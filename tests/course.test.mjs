@@ -1,24 +1,120 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lessons,chapters} from '../course.js';
-import {diagramFrame} from '../diagrams.js';
-import {freshState,loadState,saveState,score} from '../state.js';
-test('Every requested concept has substantive teaching, two practice questions and an exam scenario',()=>{
- const ids=['javascript','nodejs','threejs','react','nextjs','typescript','python','fastapi','pytorch','ollama','llm','api','sdk','tokens','context','inference','rag','embeddings','vector-db','mcp','agents','finetuning','git','github','npm'];
- assert.equal(lessons.length,26); // 25 requested terms plus a practical Vercel deployment lesson
- assert.equal(new Set(lessons.map(l=>l.id)).size,26);
- for(const id of ids)assert(lessons.some(l=>l.id===id));
- for(const l of lessons){assert(l.definition.length>140);assert.equal(l.steps.length,3);assert.equal(l.labels.length,3);assert.equal(l.questions.length,2);assert(chapters[l.chapter]);for(const q of [...l.questions,l.exam]){assert.equal(q.options.length,3);assert(Number.isInteger(q.answer)&&q.answer>=0&&q.answer<3);assert(q.explanation.length>35)}}
+import {lessons, chapters} from '../course.js';
+import {sceneCatalog} from '../diagrams.js';
+import {freshState, loadState, saveState, score, KEY} from '../state.js';
+
+const requestedConcepts = [
+  'javascript', 'nodejs', 'threejs', 'react', 'nextjs', 'typescript', 'python',
+  'fastapi', 'pytorch', 'ollama', 'llm', 'api', 'sdk', 'tokens', 'context',
+  'inference', 'rag', 'embeddings', 'vector-db', 'mcp', 'agents', 'finetuning',
+  'git', 'github', 'npm'
+];
+
+test('Every requested concept has substantive teaching, practice, and an exam scenario', () => {
+  assert.equal(lessons.length, 26); // Requested concepts plus practical Vercel deployment.
+  assert.equal(new Set(lessons.map(lesson => lesson.id)).size, 26);
+  for (const id of requestedConcepts) {
+    assert(lessons.some(lesson => lesson.id === id), `Missing requested concept: ${id}`);
+  }
+  for (const lesson of lessons) {
+    assert(lesson.definition.length > 140, `${lesson.title} needs a substantive definition`);
+    assert(Number.isInteger(lesson.chapter) && chapters[lesson.chapter]);
+    assert.equal(lesson.steps.length, 3);
+    assert.equal(lesson.labels.length, 3);
+    assert(lesson.steps.every(step => step.length > 20));
+    assert(lesson.labels.every(label => label.trim().length > 0));
+    assert.equal(lesson.questions.length, 2);
+    assert.equal(new URL(lesson.source).protocol, 'https:');
+    const questions = [...lesson.questions, lesson.exam];
+    assert.equal(new Set(questions.map(question => question.prompt)).size, 3);
+    for (const question of questions) {
+      assert(question.prompt.trim().length > 8);
+      assert.equal(question.options.length, 3);
+      assert.equal(new Set(question.options).size, 3, `${lesson.title} has repeated answer choices`);
+      assert(question.options.every(option => option.trim().length > 0));
+      assert(Number.isInteger(question.answer) && question.answer >= 0 && question.answer < 3);
+      assert(question.explanation.length > 35);
+    }
+  }
 });
-test('All diagrams generate real changing SVG geometry or visual data',()=>{
- for(const l of lessons){const a=diagramFrame(l,.1),b=diagramFrame(l,.5);assert(a.includes('<svg'));assert.notEqual(a,b,`${l.title} must have changing content`);assert(a.includes('role="img"'))}
+
+test('Every lesson has an authored 3D visual metaphor rather than an unknown-scene fallback', () => {
+  assert.deepEqual(Object.keys(sceneCatalog).sort(), lessons.map(lesson => lesson.id).sort());
+  for (const lesson of lessons) {
+    const scene = sceneCatalog[lesson.id];
+    assert(scene.title.trim().length > 0, `${lesson.title} needs a scene title`);
+    assert(scene.description.length > 30, `${lesson.title} needs a meaningful scene description`);
+  }
+  assert.equal(new Set(Object.values(sceneCatalog).map(scene => scene.description)).size, lessons.length);
 });
-test('Scoring distinguishes correct, incorrect and unanswered responses',()=>{
- const qs=lessons.map(l=>l.exam);assert.equal(score(qs,{}),0);assert.equal(score(qs,Object.fromEntries(qs.map((q,i)=>[i,q.answer]))),26);assert.equal(score(qs,Object.fromEntries(qs.map((q,i)=>[i,(q.answer+1)%3]))),0);
+
+test('Scoring distinguishes correct, incorrect, and unanswered responses', () => {
+  const questions = lessons.map(lesson => lesson.exam);
+  assert.equal(score(questions, {}), 0);
+  assert.equal(score(questions, Object.fromEntries(questions.map((question, i) => [i, question.answer]))), 26);
+  assert.equal(score(questions, Object.fromEntries(questions.map((question, i) => [i, (question.answer + 1) % 3]))), 0);
+  const mixed = Object.fromEntries(questions.map((question, i) => [i, i % 2 ? (question.answer + 1) % 3 : question.answer]));
+  assert.equal(score(questions, mixed), 13);
+  assert.equal(score(questions, {0: questions[0].answer, 25: questions[25].answer}), 2);
 });
-test('Saved lessons, exam answers and motion preferences survive reload',()=>{
- let value=null;const storage={getItem:()=>value,setItem:(k,v)=>{value=v}};let s=freshState();s.completed=['javascript'];s.answers.javascript={0:{choice:0,checked:true}};s.exam.answers[0]=2;s.reduced=true;assert(saveState(storage,s));assert.deepEqual(loadState(storage),s);
+
+test('Saved lessons, checked practice, exam navigation, and motion preferences survive reload', () => {
+  let stored = null;
+  const storage = {
+    getItem: key => { assert.equal(key, KEY); return stored; },
+    setItem: (key, value) => { assert.equal(key, KEY); stored = value; }
+  };
+  const state = freshState();
+  state.completed = ['javascript'];
+  state.answers.javascript = {0: {choice: 0, checked: true}, 1: {choice: 2, checked: false}};
+  state.exam.answers[0] = 2;
+  state.exam.index = 9;
+  state.lastLesson = 'mcp';
+  state.reduced = true;
+  assert(saveState(storage, state));
+  assert.deepEqual(loadState(storage), state);
 });
-test('Corrupt or unavailable storage never prevents learning',()=>{
- assert.deepEqual(loadState({getItem:()=>'{bad'}),freshState());assert.deepEqual(loadState({getItem:()=>{throw Error()}}),freshState());assert.equal(saveState({setItem:()=>{throw Error()}},freshState()),false);
+
+test('Submitted exam results require a complete valid answer set when restored', () => {
+  const state = freshState();
+  state.exam.submitted = true;
+  state.exam.answers = Object.fromEntries(lessons.map((lesson, i) => [i, lesson.exam.answer]));
+  assert.equal(loadState({getItem: () => JSON.stringify(state)}).exam.submitted, true);
+  delete state.exam.answers[25];
+  const restored = loadState({getItem: () => JSON.stringify(state)});
+  assert.equal(restored.exam.submitted, false);
+  assert.equal(Object.keys(restored.exam.answers).length, 25);
+});
+
+test('Malformed saved choices are discarded without losing valid work', () => {
+  const malformed = {
+    ...freshState(),
+    completed: ['javascript', 4, null],
+    reduced: 'yes',
+    answers: {javascript: {
+      0: {choice: 1, checked: true},
+      1: {choice: 6, checked: true},
+      2: {choice: 0, checked: true}
+    }},
+    exam: {answers: {0: 2, 1: '1', 2: -1, 26: 0}, submitted: true, index: 50}
+  };
+  const restored = loadState({getItem: () => JSON.stringify(malformed)});
+  assert.deepEqual(restored.completed, ['javascript']);
+  assert.deepEqual(restored.answers, {javascript: {0: {choice: 1, checked: true}}});
+  assert.deepEqual(restored.exam, {answers: {0: 2}, submitted: false, index: 0});
+  assert.equal(restored.reduced, false);
+});
+
+test('Corrupt, incompatible, or unavailable storage never prevents learning', () => {
+  for (const value of ['{bad', 'null', JSON.stringify({version: 99})]) {
+    assert.deepEqual(loadState({getItem: () => value}), freshState());
+  }
+  assert.deepEqual(loadState({getItem: () => { throw Error('Storage unavailable'); }}), freshState());
+  assert.equal(saveState({setItem: () => { throw Error('Storage unavailable'); }}, freshState()), false);
+  const first = freshState();
+  first.exam.answers[0] = 1;
+  first.completed.push('javascript');
+  assert.deepEqual(freshState().exam.answers, {});
+  assert.deepEqual(freshState().completed, []);
 });
