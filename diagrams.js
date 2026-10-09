@@ -9,34 +9,40 @@ const v=(x,y,z=0)=>new THREE.Vector3(x,y,z);
 const fract=n=>n-Math.floor(n);
 const ease=n=>n*n*(3-2*n);
 const lerp=THREE.MathUtils.lerp;
+const phase=t=>fract(t*3);
+// These are spatial teaching illustrations, so the highlighted place follows the
+// meaning of the step rather than assuming every concept is a left-to-right pipe.
+const focusPlaces={api:[-3.6,3.6,-3.6],agents:[-3.45,3.35,1.2],pytorch:[-3.6,3.6,0],tokens:[null,null,null],context:[-3.1,0,3],embeddings:[-3.6,0,3.6]};
+const focusX=(ctx,stage)=>focusPlaces[ctx.lessonId]?.[stage]??(stage-1)*3.6;
+const nearFocus=(ctx,x,stage)=>ctx.hero||ctx.lessonId==='tokens'||(ctx.lessonId==='embeddings'&&stage===2&&Math.abs(x)<1.8)||Math.abs(x-focusX(ctx,stage))<1.85;
 
 export const sceneCatalog=Object.freeze({
- javascript:{title:'An event becomes an interface update',description:'A button sends a glowing event through a function engine into a changing screen.'},
- nodejs:{title:'Requests orbit the event loop',description:'Requests circulate through a runtime while separate file and network work completes.'},
- threejs:{title:'Geometry becomes a visible avatar',description:'A lit robot mesh sits inside a scene while a camera captures its changing pose.'},
- react:{title:'Components assemble around state',description:'Reusable interface panels join a screen, and state changes redraw its answer card.'},
- nextjs:{title:'A route resolves to a rendered page',description:'A URL selects a page in a route tower before its screen reaches the browser.'},
- typescript:{title:'Check shapes before compiling',description:'Typed values pass through a validation gate; a mismatched value is visibly diverted.'},
- python:{title:'Manual text becomes reusable chunks',description:'A document passes through a processing conveyor that cuts it into numbered text blocks.'},
- fastapi:{title:'A validated request enters the service',description:'Structured request fields align with a schema gateway before a response leaves the endpoint.'},
- api:{title:'Two systems exchange a request and response',description:'A client and service exchange differently colored packets along separate outward and return paths.'},
- sdk:{title:'A library wraps the connection',description:'A code panel calls a packaged function, which handles a connection to a service.'},
- pytorch:{title:'Training adjusts a neural network',description:'Signals cross a layered network while glowing weight bars change during training.'},
- ollama:{title:'The model runs inside your computer',description:'A local machine encloses the model, with weight files entering and answer tokens leaving.'},
- llm:{title:'The next token is selected from possibilities',description:'A neural model scores possible continuations and sends one selected token to the answer.'},
- tokens:{title:'Text splits into tokenizer units',description:'A sentence separates into five illustrative token tiles and their numeric identifiers.'},
- context:{title:'A finite space holds instructions and evidence',description:'A transparent context container fills with colored token blocks and preserves an answer reserve.'},
- inference:{title:'An answer grows one token at a time',description:'A prompt enters a fixed model, then the output conveyor appends one token after another.'},
- rag:{title:'Retrieved evidence joins the question',description:'A selected manual passage moves into a context chamber before an answer with citations emerges.'},
- embeddings:{title:'Meaning becomes a position in vector space',description:'Text enters an embedding transform and appears in a clustered illustrative three-dimensional projection.'},
- 'vector-db':{title:'Nearby meaning reveals useful passages',description:'A query searches an indexed spatial cloud, highlights nearby matches, and returns their source cards.'},
- mcp:{title:'A common connector joins tools to the assistant',description:'A host and tool server meet through a standard plug and exchange tool discovery and result packets.'},
- agents:{title:'Choose a tool, observe, and decide again',description:'An assistant selects among tool stations, receives an observation, and follows a bounded action loop.'},
- finetuning:{title:'Examples change a model’s parameters',description:'Training examples adjust a weight matrix, then a separate held-out example tests the adapted model.'},
- git:{title:'A branch diverges and rejoins history',description:'Commit nodes form a main track and an experiment branch that meets at a merge commit.'},
- github:{title:'Commits become a shared review',description:'A local history enters a shared repository, then a pull request moves through a review station.'},
- npm:{title:'Packages assemble into a build',description:'A manifest selects modules from a package carousel, and a lockfile accompanies the finished application.'},
- vercel:{title:'A build reaches screens everywhere',description:'Repository files pass through a build prism and reach a desktop and phone on a deployment platform.'}
+ javascript:{title:'A click makes something happen',description:'A button sends a question through the program’s instructions and updates the assistant screen.'},
+ nodejs:{title:'The program handles jobs behind the screen',description:'Question blocks arrive, the program keeps handling work, and files or network replies return.'},
+ threejs:{title:'Shapes and a camera make a 3D avatar',description:'A 3D shape represents the building blocks, a camera chooses the view, and a lit robot appears.'},
+ react:{title:'Small screen pieces form the assistant',description:'Question, answer, and avatar cards form an interface that changes when its information changes.'},
+ nextjs:{title:'An address opens the right page',description:'A page address selects the pump page from a stack and displays it in the browser screen.'},
+ typescript:{title:'Catch the wrong kind of value early',description:'Values meet a number check; text is flagged while the checked program can become JavaScript.'},
+ python:{title:'A script prepares the manual text',description:'A manual page is divided into smaller numbered pieces that the assistant can use.'},
+ fastapi:{title:'Check a question and send a reply',description:'Question blocks pass through a check before the assistant’s service sends back its reply.'},
+ api:{title:'A question goes out and a reply comes back',description:'A green block carries a question from the screen to a service; a blue block carries the reply back.'},
+ sdk:{title:'Ready-made tools save repeated work',description:'Your program uses a toolbox that handles the details of connecting to another service.'},
+ pytorch:{title:'A tool helps a model learn from examples',description:'Example blocks enter a model, a screen compares the result with the expected answer, and the model’s settings adjust.'},
+ ollama:{title:'Run a downloaded model on your computer',description:'A downloaded model enters your computer, runs there, and produces a local answer.'},
+ llm:{title:'Choose a likely next piece of an answer',description:'A question leads to several possible next words; the chosen continuation appears on the answer screen.'},
+ tokens:{title:'A sentence becomes small text pieces',description:'A whole sentence separates into five example text tiles and then shows numbers for those pieces.'},
+ context:{title:'The model has limited working space',description:'A box holds instructions and useful information while leaving space for the model’s reply.'},
+ inference:{title:'Use the model to build an answer',description:'A question enters a model that has already learned, then the answer appears one text piece at a time.'},
+ rag:{title:'Find a manual passage before answering',description:'A useful manual page joins the question, and the robot’s answer points back to that source.'},
+ embeddings:{title:'Give similar meanings similar number patterns',description:'A passage becomes a dot on a meaning map; water and pump passages gather near related dots.'},
+ 'vector-db':{title:'Store and find passages by meaning',description:'Stored passages appear as dots; a question finds nearby related dots and returns a source page.'},
+ mcp:{title:'Use a shared connection for different tools',description:'The assistant and its tools meet through a plug that represents an agreed connection method.'},
+ agents:{title:'Choose a tool, read its result, and decide',description:'The robot searches manuals, reads what came back, and chooses whether to answer or try again.'},
+ finetuning:{title:'Teach a model with selected examples',description:'Example pages adjust a model’s internal settings, and a new case checks what it learned.'},
+ git:{title:'Save changes and try a separate idea',description:'Dots mark saved versions; a separate path lets an experiment rejoin the main project history.'},
+ github:{title:'Share saved work for review',description:'Local saved work reaches a shared project, where another person can review a proposed change.'},
+ npm:{title:'Add ready-made pieces to your project',description:'A list selects reusable packages, fixes their versions, and brings the pieces into the application.'},
+ vercel:{title:'Put the course on a public website',description:'Saved project files become a website that can be opened on a computer or a phone.'}
 });
 
 // The placeholder remains readable while WebGL initializes or when a device cannot use it.
@@ -87,16 +93,26 @@ function curve(ctx,points,color=C.mint,radius=.018){
  const tube=mesh(ctx,new THREE.TubeGeometry(path,64,radius,8,false),ctx.glass(color,.24));tube.castShadow=false;
  return path;
 }
-function flow(ctx,points,color=C.mint,{speed=1,offset=0,count=2,thickness=.014}={}){
+function flow(ctx,points,color=C.mint,{speed=1,offset=0,count=2,thickness=.014,stage}={}){
  const path=curve(ctx,points,color,thickness);
+ const sourceX=points[0][0]??points[0].x,destX=points.at(-1)[0]??points.at(-1).x;
+ const actionStage=stage??(sourceX<-.7&&destX>sourceX?0:2);
+ const tube=ctx.world.children.at(-1);
  const packets=[];
- for(let i=0;i<count;i++){
+ for(let i=0;i<(ctx.hero?count:1);i++){
   const packet=new THREE.Group();ctx.world.add(packet);
+  packet.userData.storyMoving=true;
   sphere(ctx,.085,ctx.light(color),packet);
   glow(ctx,color,.58,packet);
   packets.push(packet);
  }
- ctx.animate.push(t=>packets.forEach((p,i)=>p.position.copy(path.getPoint(fract(t*speed+offset+i/count)))));
+ ctx.animate.push((t,current)=>{
+  tube.material.opacity=ctx.hero?.24:current===actionStage?.38:.08;
+  packets.forEach((packet,i)=>{
+   packet.visible=ctx.hero||current===actionStage;
+   packet.position.copy(path.getPoint(ctx.hero?fract(t*speed+offset+i/count):ease(Math.min(phase(t)*1.25,1))));
+  });
+ });
  return path;
 }
 function platform(ctx,x=0,z=0,size=1.22,color=C.mint,title=''){
@@ -105,7 +121,7 @@ function platform(ctx,x=0,z=0,size=1.22,color=C.mint,title=''){
  const r=ring(ctx,size,.024,color,group);r.rotation.x=-Math.PI/2;r.position.y=.08;
  const inner=ring(ctx,size*.87,.008,color,group);inner.rotation.x=-Math.PI/2;inner.position.y=.085;
  if(title)label(ctx,title,2.4).position.set(x,-1.68,z+1.4);
- ctx.animate.push(t=>{r.material.opacity=.62+Math.sin(t*Math.PI*6)*.2});
+ ctx.animate.push((t,stage)=>{r.material.opacity=ctx.hero?.62:nearFocus(ctx,x,stage)?.75:.14});
  return group;
 }
 function station(ctx,x,title,color=C.mint){
@@ -156,7 +172,7 @@ function core(ctx,x=0,y=.35,z=0,color=C.mint,size=.62){
  const r1=ring(ctx,size*1.37,.032,color,group);r1.rotation.x=.8;
  const r2=ring(ctx,size*1.64,.02,C.violet,group);r2.rotation.y=.9;
  glow(ctx,color,size*3.7,group);
- ctx.animate.push(t=>{group.rotation.y=t*Math.PI*2;r1.rotation.z=t*5;r2.rotation.x=t*4;group.position.y=y+Math.sin(t*Math.PI*4)*.065});
+ ctx.animate.push((t,stage)=>{const active=nearFocus(ctx,x,stage);group.rotation.y=ctx.hero?t*Math.PI*2:active?phase(t)*.4:0;r1.rotation.z=ctx.hero?t*5:0;r2.rotation.x=ctx.hero?t*4:0;group.position.y=y});
  return group;
 }
 function robot(ctx,{x=0,y=-.93,z=0,scale=1,color=C.white}={}){
@@ -195,12 +211,13 @@ function robot(ctx,{x=0,y=-.93,z=0,scale=1,color=C.white}={}){
   box(ctx,.48,.27,.75,shell,bot,.11).position.set(side*.35,.12,.12);
  }
  const baseY=y;
- ctx.animate.push(t=>{
-  bot.position.y=baseY+Math.sin(t*2*Math.PI)*.11;
-  head.rotation.y=Math.sin(t*Math.PI*2)*.16;head.rotation.z=Math.sin(t*Math.PI*4)*.026;
-  arms[0].rotation.z=-.1+Math.sin(t*Math.PI*2)*.08;arms[1].rotation.z=.14+Math.sin(t*Math.PI*2+.8)*.11;
+ ctx.animate.push((t,stage)=>{
+  const animateBot=ctx.hero||nearFocus(ctx,x,stage);
+  bot.position.y=baseY+(animateBot?Math.sin(t*2*Math.PI)*.035:0);
+  head.rotation.y=animateBot?Math.sin(t*Math.PI*2)*.07:0;head.rotation.z=0;
+  arms[0].rotation.z=-.1;arms[1].rotation.z=.14;
   const blink=fract(t*3.1)>.967?.13:1;eyes.forEach(eye=>eye.scale.y=blink);
-  heart.scale.setScalar(1+Math.sin(t*Math.PI*8)*.15);
+  heart.scale.setScalar(1);
  });
  return bot;
 }
@@ -214,6 +231,7 @@ function matrix(ctx,x,y,z,color=C.violet,cols=5,rows=4){
 }
 function network(ctx,{x=0,y=.4,z=0,scale=1,training=false}={}){
  const group=new THREE.Group();group.position.set(x,y,z);group.scale.setScalar(scale);ctx.world.add(group);
+ group.userData.storyModel=true;
  const nodes=[];const layers=[];
  for(let l=0;l<3;l++){
   const layer=[];
@@ -230,38 +248,41 @@ function network(ctx,{x=0,y=.4,z=0,scale=1,training=false}={}){
   segment(ctx,a.position,b.position,l===0?C.blue:C.violet,.008,group);
  }
  const pulses=[];
- for(let i=0;i<8;i++){
+ for(let i=0;i<(ctx.hero?8:3);i++){
   const p=sphere(ctx,.043,ctx.light(i%2?C.mint:C.violet),group);pulses.push(p);
  }
- ctx.animate.push(t=>{
-  nodes.forEach((n,i)=>n.scale.setScalar(1+.18*Math.sin(t*Math.PI*8-i*.7)));
+ ctx.animate.push((t,stage)=>{
+  const active=ctx.lessonId==='pytorch'?stage===0:nearFocus(ctx,x,stage);
+  nodes.forEach((n,i)=>n.scale.setScalar(active?1+.12*Math.sin(phase(t)*Math.PI*2-i*.7):1));
   pulses.forEach((p,i)=>{
-   const time=fract(t*3+i/8);const l=time<.5?0:1;const alpha=fract(time*2);
+   p.visible=active;
+   const time=Math.min(phase(t)*1.15, .999);const l=time<.5?0:1;const alpha=fract(time*2);
    const a=layers[l][i%layers[l].length],b=layers[l+1][(i*3)%layers[l+1].length];
    p.position.lerpVectors(a.position,b.position,training&&i%3===0?1-alpha:alpha);
   });
-  group.rotation.y=Math.sin(t*Math.PI*2)*.065;
+  group.rotation.y=0;
  });
  return group;
 }
 function arrowPacket(ctx,x,y,z,color=C.mint){
  const g=new THREE.Group();g.position.set(x,y,z);ctx.world.add(g);
+ g.userData.storyMoving=true;
  box(ctx,.48,.38,.36,ctx.color(color),g,.08);
  box(ctx,.28,.045,.016,ctx.light(C.white),g,.008).position.z=.193;
  return g;
 }
-function endpointFlow(ctx){
- flow(ctx,[[-2.55,.15,0],[-1.6,.7,0],[-.6,.15,0]],C.mint,{speed:1.5});
+function endpointFlow(ctx,firstStage=0){
+ flow(ctx,[[-2.55,.15,0],[-1.6,.7,0],[-.6,.15,0]],C.mint,{speed:1.5,stage:firstStage});
  flow(ctx,[[.65,.15,0],[1.7,.7,0],[2.55,.15,0]],C.blue,{speed:1.5,offset:.5});
 }
 function stations(ctx,labels,colors=[C.mint,C.violet,C.blue]){
  labels.forEach((s,i)=>{
-  const base=platform(ctx,(i-1)*3.6,0,1.23,colors[i],s);
+  const base=platform(ctx,(i-1)*3.6,0,1.23,colors[i],'');
   base.userData.standardPlatform=true;
   const halo=ring(ctx,1.29,.045,colors[i],base);halo.rotation.x=-Math.PI/2;halo.position.y=.07;
   ctx.animate.push((t,stage)=>{
-   halo.material.opacity=stage===i?.82:.12;
-   halo.scale.setScalar(stage===i?1+.025*Math.sin(t*Math.PI*8):1);
+   halo.material.opacity=nearFocus(ctx,(i-1)*3.6,stage)?.9:.09;
+   halo.scale.setScalar(1);
   });
  });
 }
@@ -290,26 +311,28 @@ function heroScene(ctx){
 
 function makeLesson(ctx,lesson,hero){
  const id=lesson.id;
+ ctx.storyStart=ctx.world.children.length;
  if(hero){heroScene(ctx);return}
  stations(ctx,lesson.labels);
+ if(id==='tokens'||id==='context')ctx.world.children.filter(obj=>obj.userData.standardPlatform).forEach(obj=>obj.visible=false);
  if(id==='javascript'){
   const input=screen(ctx,-3.6,.45,0,'ASK THE ASSISTANT');
   const button=box(ctx,1.14,.35,.13,ctx.color(C.mint),input.group,.1);button.position.set(0,-.18,.23);
   label(ctx,'ASK',.6,'#082333',input.group).position.set(0,-.18,.32);
-  core(ctx,0,.5,0,C.violet,.63);label(ctx,'onClick()',1.4).position.set(0,1.75,0);
+  core(ctx,0,.5,0,C.violet,.63);label(ctx,'FOLLOW INSTRUCTIONS',2.35).position.set(0,1.75,0);
   const output=screen(ctx,3.6,.45,0,'SEARCHING MANUALS');
-  endpointFlow(ctx);
-  ctx.animate.push((t,stage)=>{button.position.z=.2-(stage===0?Math.pow(Math.max(0,Math.sin(t*Math.PI*6)),8)*.055:0);output.lines.forEach((b,i)=>b.scale.x=stage===2?.28+.72*ease(fract(t*3+i*.09)):.16)});
+  endpointFlow(ctx,1);
+  ctx.animate.push((t,stage)=>{button.position.z=.2-(stage===0?.055*ease(Math.min(phase(t)*3,1)):0);output.lines.forEach((b,i)=>b.scale.x=stage===2?.16+.84*ease(Math.min(phase(t)*1.6,1)):.16)});
  }else if(id==='nodejs'){
   codePanel(ctx,-3.6,.4,0,'REQUEST QUEUE');
   const loop=ring(ctx,.97,.07,C.mint);loop.position.y=.38;loop.rotation.x=Math.PI/2;
   const loop2=ring(ctx,.74,.016,C.blue);loop2.position.y=.38;loop2.rotation.x=Math.PI/2;
-  label(ctx,'EVENT LOOP',1.7).position.set(0,1.28,0);
+  label(ctx,'HANDLE THE NEXT REQUEST',2.6).position.set(0,1.28,0);
   core(ctx,0,.38,0,C.blue,.33);
   page(ctx,3.28,.3,0,'FILE',C.blue);codePanel(ctx,4.07,.38,-.58,'NETWORK',C.violet).scale.setScalar(.66);
-  for(let i=0;i<5;i++){
+  for(let i=0;i<3;i++){
    const p=arrowPacket(ctx,0,0,0,i%2?C.blue:C.mint);p.scale.setScalar(.5);
-   ctx.animate.push(t=>{const a=t*Math.PI*8+i/5*Math.PI*2;p.position.set(Math.cos(a)*.97,.38,Math.sin(a)*.97);p.rotation.y=-a});
+   ctx.animate.push((t,stage)=>{const a=(stage===1?phase(t)*Math.PI*2:0)+i/3*Math.PI*2;p.position.set(Math.cos(a)*.97,.38,Math.sin(a)*.97);p.rotation.y=-a;p.visible=stage===1});
   }
   endpointFlow(ctx);
  }else if(id==='threejs'){
@@ -322,23 +345,23 @@ function makeLesson(ctx,lesson,hero){
   const lensRing=ring(ctx,.25,.046,C.mint,cam);lensRing.position.z=.81;
   cylinder(ctx,.08,1.2,ctx.metal,cam).position.set(0,-.85,0);
   box(ctx,.93,.12,.78,ctx.metal,cam).position.y=-1.43;
-  label(ctx,'PERSPECTIVE CAMERA',2.25).position.set(0,1.8,0);
+  label(ctx,'CAMERA VIEW',2.25).position.set(0,1.8,0);
   flow(ctx,[[-2.95,.5,0],[-1.9,1.45,0],[-1.05,.5,0]],C.violet,{count:2});
   for(const y of [-.1,1.75])for(const z of [-.45,.55])segment(ctx,v(2.87,y,z),v(.81,.65,.02),C.blue,.008);
   flow(ctx,[[.85,.65,.1],[1.9,1.1,.1],[2.65,.65,.1]],C.blue,{count:2,offset:.5});
-  ctx.animate.push(t=>{geometry.rotation.set(t*2,t*5,t*1.4);wire.rotation.copy(geometry.rotation);cam.rotation.y=Math.PI/2+Math.sin(t*Math.PI*2)*.09});
+  ctx.animate.push((t,stage)=>{const turn=stage===0?phase(t)*.75:0;geometry.rotation.set(.25,turn,.1);wire.rotation.copy(geometry.rotation);cam.rotation.y=Math.PI/2+(stage===1?Math.sin(phase(t)*Math.PI)*.09:0)});
  }else if(id==='react'){
   const components=[];
   for(let i=0;i<3;i++){
    const g=codePanel(ctx,-3.6+(i-1)*.15,.42+i*.32,-i*.32,['QUESTION','ANSWER','AVATAR'][i],[C.blue,C.mint,C.violet][i]);
    g.scale.setScalar(.64);components.push(g);
   }
-  const state=core(ctx,0,.45,0,C.mint,.52);label(ctx,'STATE',1.4).position.set(0,1.65,0);
-  const ui=screen(ctx,3.6,.45,0,'COMPONENT TREE');
+  const state=core(ctx,0,.45,0,C.mint,.52);label(ctx,'CURRENT INFORMATION',2.45).position.set(0,1.65,0);
+  const ui=screen(ctx,3.6,.45,0,'ASSISTANT SCREEN');
   for(let i=0;i<3;i++){
    const tile=box(ctx,.45,.45,.1,ctx.color([C.blue,C.mint,C.violet][i]),ui.group,.045);tile.position.set((i-1)*.54,.04,.2);
   }
-  endpointFlow(ctx);ctx.animate.push(t=>{components.forEach((g,i)=>g.rotation.y=Math.sin(t*Math.PI*2+i)*.1);ui.lines[3].scale.x=.32+.68*fract(t*3);state.rotation.z=t});
+  endpointFlow(ctx);ctx.animate.push((t,stage)=>{components.forEach((g,i)=>{g.rotation.y=0;g.position.x=-3.6+(i-1)*.15+(stage===0?Math.sin(phase(t)*Math.PI)*.1:0)});ui.lines[3].scale.x=stage===2?.32+.68*ease(phase(t)):.32;state.rotation.z=0});
  }else if(id==='nextjs'){
   const url=codePanel(ctx,-3.6,.45,0,'/MANUALS/PUMP');url.rotation.y=.07;
   const routes=[];
@@ -346,21 +369,23 @@ function makeLesson(ctx,lesson,hero){
    const p=page(ctx,0,i*.58-.05,-i*.3,['HOME','MANUALS','PUMP'][i],[C.blue,C.violet,C.mint][i]);p.scale.setScalar(.63);routes.push(p);
   }
   const browser=screen(ctx,3.6,.5,0,'PAGE + INTERACTION');
-  endpointFlow(ctx);ctx.animate.push(t=>{routes.forEach((g,i)=>{const s=Math.floor(t*3)===i?1.08:.84;g.scale.setScalar(.63*s);g.position.x=Math.floor(t*3)===i?.2:0});browser.lines.forEach((b,i)=>b.scale.x=.55+.45*fract(t*3+i*.15))});
+  endpointFlow(ctx);ctx.animate.push((t,stage)=>{routes.forEach((g,i)=>{const picked=stage>=1&&i===2;const reveal=stage===1?ease(Math.min(phase(t)*1.4,1)):stage===2?1:0;g.scale.setScalar(.63*(picked?.84+.28*reveal:.84));g.position.x=picked?.45*reveal:0;g.position.z=-i*.3+(picked?.75*reveal:0)});browser.lines.forEach((b,i)=>b.scale.x=stage===2?.25+.75*ease(phase(t)):.25)});
  }else if(id==='typescript'){
   const values=[];
   values.push(sphere(ctx,.32,ctx.color(C.blue)));values.push(box(ctx,.54,.54,.54,ctx.color(C.amber)));values.push(mesh(ctx,new THREE.ConeGeometry(.33,.63,4),ctx.color(C.violet)));
   values.forEach((p,i)=>p.position.set(-3.6+(i-1)*.65,.45+Math.sin(i)*.25,0));
+  label(ctx,'5',.6,'#dbeeff',values[0]).position.z=.36;
+  label(ctx,'"five"',.65,'#102838',values[1]).position.z=.32;
   const gate=box(ctx,1.66,1.89,.35,ctx.metal);gate.position.y=.43;
   box(ctx,1.39,1.62,.04,ctx.screen).position.set(0,.43,.21);
   label(ctx,'TYPE CHECK',1.35).position.set(0,1.17,.26);
-  label(ctx,'number',1.2,'#83dfff').position.set(0,.51,.27);
+  label(ctx,'EXPECT A NUMBER',1.45,'#83dfff').position.set(0,.51,.27);
   const aperture=ring(ctx,.33,.049,C.blue);aperture.position.set(0,-.02,.25);
   const checked=codePanel(ctx,3.6,.45,0,'JAVASCRIPT OUTPUT',C.blue);
   const value=arrowPacket(ctx,0,0,0,C.blue);
   const reject=arrowPacket(ctx,0,0,0,C.amber);reject.scale.setScalar(.65);
-  ctx.animate.push((t,stage)=>{value.position.set(lerp(-2.9,3,fract(t*2)),.42,.65);value.rotation.y=t*3;value.visible=stage!==1;const p=fract(t*2+.5);reject.position.set(lerp(-2.8,.1,Math.min(p*2,1)),.45-Math.max(0,p-.5)*2.6,.15);reject.visible=stage===1&&p<.88;checked.rotation.y=Math.sin(t*6)*.04;values.forEach((g,i)=>g.rotation.y=t*4+i)});
-  label(ctx,'MISMATCH',1.3,'#ffcb86').position.set(.1,-1.23,.65);
+  ctx.animate.push((t,stage)=>{const p=ease(Math.min(phase(t)*1.25,1));value.position.set(lerp(.1,3,p),.42,.65);value.rotation.y=0;value.visible=stage===2;reject.position.set(lerp(-2.8,.1,Math.min(p*2,1)),.45-Math.max(0,p-.5)*2.6,.15);reject.visible=stage===1;checked.rotation.y=0;values.forEach((g,i)=>{g.rotation.y=0;g.position.x=-3.6+(i-1)*.65+(stage===0?.6*phase(t):0)})});
+  label(ctx,'WRONG KIND OF VALUE',2.15,'#ffcb86').position.set(.1,-1.23,.65);
  }else if(id==='python'){
   page(ctx,-3.6,.38,0,'MANUAL TEXT',C.blue);
   const belt=box(ctx,2.43,.16,1.16,ctx.metal);belt.position.set(0,-.42,0);
@@ -368,57 +393,59 @@ function makeLesson(ctx,lesson,hero){
   const chunks=[];
   for(let i=0;i<4;i++){const g=page(ctx,0,.32,0,String(i+1),C.mint);g.scale.setScalar(.37);chunks.push(g)}
   const grid=matrix(ctx,3.6,.42,0,C.violet,4,4);
-  ctx.animate.push(t=>{chunks.forEach((g,i)=>{const p=fract(t*2+i/4);g.position.set(lerp(-1.35,1.35,p),.18+Math.sin(p*Math.PI)*.13,0);g.rotation.z=-.03+Math.sin(p*Math.PI)*.1});grid.group.rotation.y=Math.sin(t*Math.PI*2)*.13});
+  ctx.animate.push((t,stage)=>{chunks.forEach((g,i)=>{const p=stage===1?Math.min(phase(t)*1.3,1):stage===2?1:0;g.position.set(lerp(-.45,-.81+i*.54,p),.18,0);g.scale.setScalar(.37*(stage===0?.08:.15+.85*ease(Math.max(0,Math.min(1,p*2-i*.22)))));g.rotation.z=0});grid.group.rotation.y=0});
   endpointFlow(ctx);
  }else if(id==='fastapi'){
   const request=codePanel(ctx,-3.6,.47,0,'POST /ASK');
   const gate=new THREE.Group();ctx.world.add(gate);gate.position.y=.44;
   box(ctx,1.68,1.84,.45,ctx.metal,gate);
   box(ctx,1.45,1.58,.06,ctx.screen,gate).position.z=.26;
-  label(ctx,'SCHEMA',1.25,'#d4f8ed',gate).position.set(0,.56,.3);
+  label(ctx,'CHECK THE QUESTION',1.58,'#d4f8ed',gate).position.set(0,.56,.3);
   for(let i=0;i<3;i++){
    const port=ring(ctx,.155,.025,[C.mint,C.blue,C.violet][i],gate);port.position.set((i-1)*.45,0,.3);
   }
   const answer=screen(ctx,3.6,.46,0,'VALIDATED RESPONSE');
   const fields=[];
   for(let i=0;i<3;i++){const field=arrowPacket(ctx,0,0,0,[C.mint,C.blue,C.violet][i]);field.scale.setScalar(.48);fields.push(field)}
-  ctx.animate.push(t=>{fields.forEach((g,i)=>{const p=fract(t*1.6+i*.085);g.position.set(lerp(-2.65,2.7,p),.39+Math.sin(p*Math.PI)*.19,(i-1)*.21)});request.rotation.y=Math.sin(t*5)*.04;answer.lines[3].scale.x=.45+.55*fract(t*3)});
+  ctx.animate.push((t,stage)=>{const p=ease(Math.min(phase(t)*1.3,1));fields.forEach((g,i)=>{g.visible=stage===1;g.position.set(lerp(-1.3,.5,p),.39,(i-1)*.21)});request.rotation.y=0;answer.lines[3].scale.x=stage===2?.25+.75*p:.25});
+  endpointFlow(ctx);
  }else if(id==='api'){
-  const client=screen(ctx,-3.6,.45,0,'CLIENT');
-  const gateway=core(ctx,0,.42,0,C.blue,.49);label(ctx,'ENDPOINT',1.5).position.set(0,1.55,0);
-  const service=codePanel(ctx,3.6,.5,0,'JSON RESPONSE');
-  flow(ctx,[[-2.58,.9,.12],[-1,1.32,0],[1,1.32,0],[2.58,.9,.12]],C.mint,{speed:1.15,count:3});
-  flow(ctx,[[2.58,-.2,.3],[1,-.5,.4],[-1,-.5,.4],[-2.58,-.2,.3]],C.violet,{speed:1.15,count:3,offset:.5});
-  label(ctx,'REQUEST',1.5,'#9affde').position.set(0,1.95,0);label(ctx,'JSON RESPONSE',2,'#c9b4ff').position.set(0,-.94,1.05);
-  ctx.animate.push(t=>{client.lines[3].scale.x=.4+.6*fract(t*3);service.rotation.y=Math.sin(t*4)*.04;gateway.rotation.z=-t*2});
+  const client=screen(ctx,-3.6,.45,0,'ASSISTANT SCREEN');
+  const gateway=core(ctx,0,.42,0,C.blue,.49);label(ctx,'AGREED CONNECTION',2.25).position.set(0,1.55,0);
+  const service=codePanel(ctx,3.6,.5,0,'SEARCH SERVICE');
+  const found=page(ctx,3.63,.52,.75,'FOUND PASSAGE',C.mint);found.scale.setScalar(.38);
+  flow(ctx,[[-2.58,.9,.12],[-1,1.32,0],[1,1.32,0],[2.58,.9,.12]],C.mint,{stage:0});
+  flow(ctx,[[2.58,-.2,.3],[1,-.5,.4],[-1,-.5,.4],[-2.58,-.2,.3]],C.blue,{stage:2});
+  label(ctx,'QUESTION →',1.5,'#9affde').position.set(0,1.95,0);label(ctx,'← REPLY',2,'#a6d8ff').position.set(0,-.94,1.05);
+  ctx.animate.push((t,stage)=>{client.lines[3].scale.x=stage===2?.4+.6*ease(phase(t)):.4;service.rotation.y=0;gateway.rotation.z=0;found.visible=stage===1;found.position.y=lerp(.12,.62,ease(phase(t)));found.scale.setScalar(.2+.18*ease(phase(t)))});
  }else if(id==='sdk'){
   codePanel(ctx,-3.6,.46,0,'YOUR CODE');
   const packageBox=box(ctx,1.32,1.32,1.1,ctx.color(C.violet));packageBox.position.y=.42;
   const seam=ring(ctx,.66,.028,C.white);seam.position.y=.42;seam.rotation.y=Math.PI/2;
-  label(ctx,'SDK',1.1).position.set(0,.59,.67);
+  label(ctx,'READY-MADE TOOLS',1.38).position.set(0,.59,.67);
   const handle=mesh(ctx,new THREE.TorusGeometry(.23,.065,8,24,Math.PI),ctx.color(C.mint));handle.position.set(0,1.12,.15);
   core(ctx,3.6,.46,0,C.blue,.62);endpointFlow(ctx);
-  ctx.animate.push(t=>{packageBox.rotation.y=Math.sin(t*Math.PI*2)*.11;handle.position.y=1.12+Math.sin(t*Math.PI*4)*.08;seam.rotation.x=t*2});
+  ctx.animate.push((t,stage)=>{packageBox.rotation.y=stage===1?Math.sin(phase(t)*Math.PI)*.15:0;handle.position.y=1.12;seam.rotation.x=0});
  }else if(id==='pytorch'){
   const tensor=matrix(ctx,-3.6,.43,0,C.blue,4,4);
-  label(ctx,'INPUT TENSOR',1.94).position.set(-3.6,1.6,0);
+  label(ctx,'TRAINING EXAMPLES',2.3).position.set(-3.6,1.6,0);
   network(ctx,{scale:.77,training:true,y:.48});
   const weights=matrix(ctx,0,.4,-.49,C.violet,4,4);weights.group.scale.setScalar(.56);
   const loss=screen(ctx,3.6,.43,0,'PREDICTION / TARGET');
   const lossPath=curve(ctx,[[2.8,.28,.24],[3.14,.02,.24],[3.44,-.1,.24],[3.85,-.15,.24],[4.18,-.19,.24]],C.mint,.025);
-  label(ctx,'LOSS',.8,'#9affde',loss.group).position.set(.4,-.39,.18);
+  label(ctx,'ERROR',.8,'#9affde',loss.group).position.set(.4,-.39,.18);
   flow(ctx,[[2.6,1.15,-.1],[1.75,1.65,-.1],[.8,1.18,-.1]],C.violet,{speed:1.2,count:2});
-  label(ctx,'GRADIENTS',1.5,'#c5b0ff').position.set(1.8,2.06,-.1);
-  ctx.animate.push((t,stage)=>{weights.cells.forEach((cell,i)=>{cell.scale.z=stage===0?.55:stage===1?.6+.9*(.5+.5*Math.sin(t*Math.PI*6-i*.8)):.55+.6*(.5+.5*Math.sin(i*.8));cell.material.emissive.setHex(C.violet);cell.material.emissiveIntensity=stage===1?.04+.25*fract(t*3+i*.13):.08});tensor.group.rotation.y=Math.sin(t*4)*.1;loss.lines.forEach((b,i)=>b.scale.x=i<2?.36+.45*fract(t*3+i*.1):.1)});
+  label(ctx,'CORRECTION',1.5,'#c5b0ff').position.set(1.8,2.06,-.1);
+  ctx.animate.push((t,stage)=>{const p=ease(phase(t));weights.cells.forEach((cell,i)=>{cell.scale.z=stage===2?.55+p*(.3+.6*(.5+.5*Math.sin(i*.8))):.55;cell.material.emissive.setHex(C.violet);cell.material.emissiveIntensity=stage===2?.08+.25*p:.08});tensor.group.rotation.y=0;loss.lines.forEach((b,i)=>b.scale.x=stage===1&&i<2?.75-.4*p:.1)});
   endpointFlow(ctx);
  }else if(id==='ollama'){
-  const weights=page(ctx,-3.6,.4,0,'MODEL WEIGHTS',C.violet);
+  const weights=page(ctx,-3.6,.4,0,'DOWNLOADED MODEL',C.violet);
   const enclosure=box(ctx,2.04,2.42,1.46,ctx.transparent);enclosure.position.set(0,.62,0);enclosure.castShadow=false;
   const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.04,2.42,1.46)),new THREE.LineBasicMaterial({color:C.blue,transparent:true,opacity:.5}));edges.position.copy(enclosure.position);ctx.world.add(edges);
   const ai=robot(ctx,{scale:.65,y:-.62});ai.rotation.y=-.12;
   label(ctx,'YOUR COMPUTER',2.1).position.set(0,2.04,0);
   const answer=screen(ctx,3.6,.42,0,'LOCAL ANSWER');
-  endpointFlow(ctx);ctx.animate.push(t=>{weights.rotation.z=Math.sin(t*4)*.04;answer.lines.forEach((b,i)=>b.scale.x=.3+.7*fract(t*3+i*.14))});
+  endpointFlow(ctx);ctx.animate.push((t,stage)=>{weights.rotation.z=0;answer.lines.forEach((b,i)=>b.scale.x=stage===2?.2+.8*ease(Math.min(phase(t)*1.5,1)):.2)});
  }else if(id==='llm'){
   page(ctx,-3.6,.45,0,'PROMPT',C.blue);
   network(ctx,{scale:.46,y:.76,z:-.82});
@@ -431,7 +458,7 @@ function makeLesson(ctx,lesson,hero){
   const output=screen(ctx,3.6,.47,0,'GENERATED TEXT');
   const generated=label(ctx,'Inspect the pump.',1.75,'#9affde',output.group);generated.position.set(0,.03,.19);
   const picked=arrowPacket(ctx,0,0,0,C.mint);picked.scale.setScalar(.62);
-  ctx.animate.push((t,stage)=>{bars.forEach((b,i)=>{const h=[1.15,.55,.29][i]+Math.sin(t*Math.PI*4+i)*.07;b.scale.y=h;b.position.y=-.55+h*.5});const p=fract(t*3);picked.position.set(lerp(.68,2.6,p),.6+Math.sin(p*Math.PI)*.6,.6);generated.material.opacity=stage===2?1:.25;output.lines.forEach((b,i)=>b.scale.x=i===3?.3+.6*p:.12)});
+  ctx.animate.push((t,stage)=>{bars.forEach((b,i)=>{const h=stage===1?.25+[.9,.3,.04][i]*ease(phase(t)):[1.15,.55,.29][i];b.scale.y=h;b.position.y=-.55+h*.5});const p=ease(Math.min(phase(t)*1.3,1));picked.visible=stage===2;picked.position.set(lerp(.68,2.6,p),.6+Math.sin(p*Math.PI)*.6,.6);generated.material.opacity=stage===2?Math.min(p*2,1):.1;output.lines.forEach((b,i)=>b.scale.x=i===3&&stage===2?.3+.6*p:.12)});
   endpointFlow(ctx);
  }else if(id==='tokens'){
   const words=['Check','the','sea','water','pump'];
@@ -439,14 +466,14 @@ function makeLesson(ctx,lesson,hero){
   for(let i=0;i<5;i++){
    const tile=new THREE.Group();ctx.world.add(tile);
    box(ctx,1.32,.88,.33,ctx.color(i%2?C.blue:C.mint),tile,.1);
-   label(ctx,words[i],1.07,'#102838',tile).position.set(0,.05,.2);
-   const idLabel=label(ctx,String(ids[i]),.87,'#c2b7ff',tile);idLabel.position.set(0,-.88,.25);tile.userData.idLabel=idLabel;
+   label(ctx,words[i],6,'#102838',tile).position.set(0,.05,.2);
+   const idLabel=label(ctx,String(ids[i]),6,'#c2b7ff',tile);idLabel.position.set(0,-.95,.83);tile.userData.idLabel=idLabel;
    tiles.push(tile);
   }
   const rail=box(ctx,8.4,.16,1.3,ctx.metal);rail.position.set(0,-.55,0);
-  label(ctx,'“Check the seawater pump”',4.6).position.set(0,1.78,0);
+  const sentence=label(ctx,'“Check the seawater pump”',7.4);sentence.position.set(0,1.78,0);
   label(ctx,'Illustrative splits and IDs',3,'#8eb0c6').position.set(0,-1.92,1.4);
-  ctx.animate.push((t,stage)=>tiles.forEach((g,i)=>{const spread=stage===0?.81:stage===1?.81+.19*ease(Math.min(fract(t*3)*2,1)):1;g.position.set((i-2)*1.59*spread,.29+Math.sin(t*Math.PI*6-i*.8)*.11,Math.sin(t*Math.PI*2+i*.55)*.12);g.rotation.y=Math.sin(t*Math.PI*2+i*.6)*.055;g.userData.idLabel.visible=stage===2}));
+  ctx.animate.push((t,stage)=>{sentence.position.y=stage===0?.45:1.78;sentence.position.x=stage===0?lerp(-1.4,0,phase(t)):0;tiles.forEach((g,i)=>{g.visible=stage>0;const spread=stage===1?.65+.35*ease(Math.min(phase(t)*1.3,1)):1;g.position.set((i-2)*1.59*spread,.29,0);g.rotation.y=0;g.userData.idLabel.visible=stage===2&&phase(t)>(i+.4)*.12})});
  }else if(id==='context'){
   const container=box(ctx,8.5,1.65,1.6,ctx.transparent);container.position.set(0,.11,0);container.castShadow=false;
   const border=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(8.5,1.65,1.6)),new THREE.LineBasicMaterial({color:C.blue,transparent:true,opacity:.58}));border.position.copy(container.position);ctx.world.add(border);
@@ -454,24 +481,31 @@ function makeLesson(ctx,lesson,hero){
    const color=i<2?C.violet:i<7?C.mint:C.amber;
    const token=box(ctx,.61,1.05,1.05,ctx.color(color));token.position.set((i-4.5)*.78,-.08,0);slots.push(token);
   }
+  const replySpaces=[];
+  for(let i=0;i<3;i++){
+   const outline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.61,1.05,1.05)),new THREE.LineBasicMaterial({color:C.amber,transparent:true,opacity:.15}));
+   outline.position.set((i+7-4.5)*.78,-.08,0);ctx.world.add(outline);replySpaces.push(outline);
+  }
   label(ctx,'INSTRUCTIONS',2,'#c7b5ff').position.set(-3.1,1.38,0);
-  label(ctx,'EVIDENCE',2,'#9affde').position.set(0,1.38,0);
-  label(ctx,'ANSWER RESERVE',2.6,'#ffd5a0').position.set(3,1.38,0);
+  label(ctx,'USEFUL INFORMATION',2.6,'#9affde').position.set(0,1.38,0);
+  label(ctx,'SPACE FOR REPLY',2.6,'#ffd5a0').position.set(3,1.38,0);
   const incoming=arrowPacket(ctx,0,0,0,C.mint);incoming.scale.setScalar(.8);
   ctx.animate.push((t,stage)=>{
-   const p=fract(t*3);slots.forEach((g,i)=>{g.scale.y=i<2?1:i<7?stage===0?(i<4?.64:.05):stage===1?(.24+.76*Math.min(1,p*2.5-i*.18)):.87:.3;g.position.y=-.6+g.scale.y*.52;g.material.opacity=i>6?.46:1;g.material.transparent=i>6});
-   incoming.position.set(lerp(-4,3.55,p),1.92-Math.sin(p*Math.PI)*.45,0);incoming.rotation.y=t*4;
+   const p=ease(Math.min(phase(t)*1.3,1));slots.forEach((g,i)=>{g.visible=i<7;g.scale.y=i<2?stage===0?.25+.75*p:1:stage===0?.05:stage===1?.08+.79*Math.max(0,Math.min(1,p*2-i*.17)):.87;g.position.y=-.6+g.scale.y*.52});
+   replySpaces.forEach((outline,i)=>outline.material.opacity=stage===2?.15+.75*ease(Math.max(0,Math.min(1,phase(t)*2.2-i*.42))):.15);
+   incoming.visible=stage===1;incoming.position.set(lerp(-2,1.6,p),1.92-Math.sin(p*Math.PI)*.45,0);incoming.rotation.y=0;
   });
  }else if(id==='inference'){
   codePanel(ctx,-3.6,.43,0,'QUESTION + CONTEXT');
   network(ctx,{scale:.7,y:.48});
   const output=[];for(let i=0;i<4;i++){
    const p=arrowPacket(ctx,0,0,0,i%2?C.blue:C.mint);p.scale.setScalar(.62);output.push(p);
+   label(ctx,['Inspect','the','pump','.'][i],.65,'#dbeeff',p).position.set(0,.35,.25);
   }
   const line=box(ctx,2.12,.12,1,ctx.metal);line.position.set(3.6,-.35,0);
-  label(ctx,'Inspect → the → pump',2.5).position.set(3.6,1.6,0);
+  label(ctx,'THE ANSWER GROWS',2.5).position.set(3.6,1.6,0);
   flow(ctx,[[-2.55,.35,0],[-1.7,.7,0],[-.72,.35,0]],C.violet,{speed:1.15});
-  ctx.animate.push(t=>output.forEach((g,i)=>{const p=fract(t*3);g.visible=p>i*.21;g.position.set(2.9+i*.46,.2+Math.sin(t*Math.PI*6-i)*.06,0);g.rotation.y=Math.sin(t*4)*.09}));
+  ctx.animate.push((t,stage)=>output.forEach((g,i)=>{const p=phase(t);g.visible=stage===2&&p>i*.21;g.position.set(2.9+i*.46,.2,0);g.rotation.y=0}));
  }else if(id==='rag'){
   const documents=[];for(let i=0;i<3;i++){
    const p=page(ctx,-3.6+(i-1)*.31,.56+i*.12,-.3-i*.27,'PUMP '+(i+1),i===1?C.mint:C.blue);p.scale.setScalar(.76);documents.push(p);
@@ -485,12 +519,13 @@ function makeLesson(ctx,lesson,hero){
   const assistant=robot(ctx,{x:3.6,y:-.96,scale:.68});
   const citation=page(ctx,4.2,-.04,.67,'[1]',C.blue);citation.scale.setScalar(.38);
   const moving=page(ctx,-3,.4,.6,'PASSAGE',C.mint);moving.scale.setScalar(.42);
-  ctx.animate.push(t=>{const p=fract(t*2);moving.position.set(lerp(-3.4,.4,p),.55+Math.sin(p*Math.PI)*.62,.6);moving.rotation.y=Math.sin(p*Math.PI)*.16;documents[1].rotation.z=Math.sin(t*Math.PI*4)*.035;frame.rotation.y=Math.sin(t*6)*.17;question.rotation.y=t*2;assistant.rotation.y=Math.sin(t*4)*.08;citation.position.y=-.04+Math.sin(t*5)*.06});
+  moving.userData.storyMoving=true;
+  ctx.animate.push((t,stage)=>{const p=ease(Math.min(phase(t)*1.3,1));moving.visible=stage===1;moving.position.set(lerp(-3.4,.4,p),.55+Math.sin(p*Math.PI)*.4,.6);moving.rotation.y=0;documents[1].position.z=stage===0?lerp(-.57,.05,phase(t)):.05;documents[1].rotation.z=0;frame.rotation.y=0;question.rotation.y=0;assistant.rotation.y=0;citation.visible=stage===2;evidence.visible=stage>=1});
   flow(ctx,[[.9,.48,.1],[2,1,.1],[3.14,.58,.1]],C.mint,{speed:1.05,count:2});
  }else if(id==='embeddings'||id==='vector-db'){
   const cloud=new THREE.Group();cloud.position.set(0,.39,0);ctx.world.add(cloud);
   const positions=[];const points=[];const clusters=[v(-.8,.28,.45),v(.85,.49,-.57),v(.74,-.64,.8)];
-  for(let i=0;i<36;i++){
+  for(let i=0;i<18;i++){
    const cluster=i%3;
    const p=clusters[cluster].clone().add(v(Math.sin(i*2.4)*.53,Math.cos(i*1.8)*.43,Math.sin(i*3.1)*.55));
    const dot=sphere(ctx,.065,ctx.light([C.mint,C.blue,C.violet][cluster]),cloud);dot.position.copy(p);points.push(dot);positions.push(p);
@@ -499,6 +534,9 @@ function makeLesson(ctx,lesson,hero){
   const grid=ring(ctx,1.7,.013,C.blue,cloud);grid.rotation.x=Math.PI/2;grid.position.y=-.88;
   const shell=mesh(ctx,new THREE.SphereGeometry(1.66,24,16),new THREE.MeshBasicMaterial({color:C.blue,wireframe:true,transparent:true,opacity:.045}),cloud);
   label(ctx,'Illustrative 3D projection',3.15,'#8dafc7').position.set(0,-1.96,1.7);
+  label(ctx,'WATER / PUMPS',1.55,'#9affde',cloud).position.set(-.94,1.05,.7);
+  label(ctx,'FUEL',1.15,'#a6d8ff',cloud).position.set(.96,1.4,-.5);
+  label(ctx,'ELECTRICAL',1.55,'#cbb4ff',cloud).position.set(.95,-1.18,1.08);
   if(id==='embeddings'){
    page(ctx,-3.6,.41,0,'PUMP PASSAGE',C.mint);
    const transform=core(ctx,-1.72,.51,.12,C.violet,.3);
@@ -507,7 +545,7 @@ function makeLesson(ctx,lesson,hero){
    const query=core(ctx,3.6,.6,.12,C.amber,.42);
    label(ctx,'[0.12, −0.34, …]',2.48,'#ffd199').position.set(3.6,1.74,.3);
    flow(ctx,[[3.04,.55,.2],[1.9,1.25,.5],[.8,.6,.5]],C.amber,{speed:1.1,count:2,offset:.5});
-   ctx.animate.push(t=>{transform.rotation.z=t*3;cloud.rotation.y=Math.sin(t*Math.PI*2)*.25;shell.rotation.y=t*2;points.forEach((p,i)=>p.scale.setScalar(.8+.3*Math.sin(t*Math.PI*6+i)))});
+   ctx.animate.push((t,stage)=>{transform.rotation.z=0;cloud.rotation.y=0;shell.rotation.y=0;points.forEach((p,i)=>{p.scale.setScalar(stage===1?.3+.7*ease(Math.min(phase(t)*1.4,1)):1);p.material.emissiveIntensity=stage===2&&i%3===0?.95:.22});query.visible=stage===2});
   }else{
    const database=new THREE.Group();database.position.set(-3.6,.23,0);ctx.world.add(database);
    for(let i=0;i<3;i++){
@@ -515,14 +553,14 @@ function makeLesson(ctx,lesson,hero){
     const band=ring(ctx,.65,.029,C.blue,database);band.rotation.x=Math.PI/2;band.position.y=i*.48-.18;
    }
    const query=sphere(ctx,.13,ctx.light(C.amber),cloud);glow(ctx,C.amber,.7,cloud).position.copy(clusters[0]);
-   const matchLines=[];for(let i=0;i<6;i++){
+   const matchLines=[];for(let i=0;i<3;i++){
     const line=segment(ctx,clusters[0],positions[i*3],C.amber,.009,cloud);matchLines.push(line);
    }
    const result=page(ctx,3.6,.36,.1,'SOURCE MATCH',C.mint);
    const halo=ring(ctx,.71,.016,C.amber,cloud);halo.position.copy(clusters[0]);halo.rotation.y=.3;
    flow(ctx,[[-2.9,.4,0],[-2,1.1,0],[-1.3,.4,0]],C.blue,{speed:1.1});
    flow(ctx,[[1.15,.55,.3],[2.1,1,.3],[3.04,.55,.3]],C.mint,{speed:1.1,offset:.5});
-   ctx.animate.push(t=>{query.position.copy(clusters[0]).add(v(Math.sin(t*Math.PI*4)*.17,Math.cos(t*Math.PI*4)*.12,.1));halo.scale.setScalar(.7+.3*fract(t*3));halo.rotation.z=t*4;cloud.rotation.y=Math.sin(t*Math.PI*2)*.14;matchLines.forEach((line,i)=>line.material.opacity=.35+.35*Math.sin(t*Math.PI*6-i*.3));result.rotation.y=Math.sin(t*4)*.06});
+   ctx.animate.push((t,stage)=>{query.position.copy(clusters[0]).add(v(0,0,.1));halo.visible=stage===1;query.visible=stage===1;halo.scale.setScalar(.7+.3*ease(phase(t)));halo.rotation.z=0;cloud.rotation.y=0;matchLines.forEach(line=>{line.visible=stage===1;line.material.opacity=.6});result.rotation.y=0;points.forEach((point,i)=>point.scale.setScalar(stage===1&&i%3===0?1.35:1))});
   }
  }else if(id==='mcp'){
   robot(ctx,{x:-3.6,y:-.98,scale:.73});
@@ -532,30 +570,30 @@ function makeLesson(ctx,lesson,hero){
    const pin=cylinder(ctx,.058,.53,ctx.color(C.mint));pin.rotation.z=Math.PI/2;pin.position.set(-.05,.42+(i-1)*.26,0);
   }
   const connector=ring(ctx,.97,.02,C.mint);connector.position.y=.42;connector.rotation.y=.12;
-  label(ctx,'STANDARD CONNECTION',2.48).position.set(0,1.75,0);
+  label(ctx,'SHARED CONNECTION',2.48).position.set(0,1.75,0);
   const toolPanels=[];for(let i=0;i<3;i++){
    const p=codePanel(ctx,3.6+(i-1)*.19,.16+i*.45,-i*.23,['SEARCH','READ FILE','LOOK UP'][i],[C.mint,C.blue,C.violet][i]);p.scale.setScalar(.61);toolPanels.push(p);
   }
   endpointFlow(ctx);
-  ctx.animate.push(t=>{const gap=.13+.13*(.5+.5*Math.sin(t*Math.PI*2));left.position.x=-.4-gap;right.position.x=.4+gap;connector.rotation.z=t*2;toolPanels.forEach((p,i)=>p.rotation.y=Math.sin(t*5+i)*.05)});
+  ctx.animate.push((t,stage)=>{const gap=stage===1?.28*(1-ease(phase(t))):stage===2?0:.28;left.position.x=-.4-gap;right.position.x=.4+gap;connector.rotation.z=0;toolPanels.forEach(p=>p.rotation.y=0)});
  }else if(id==='agents'){
   // Tool stations surround the assistant rather than suggesting a one-way fixed pipeline.
   ctx.world.children.filter(x=>x.userData.standardPlatform).forEach(x=>x.visible=false);
-  platform(ctx,0,0,1.55,C.mint,'BOUNDED DECISION LOOP');
+  platform(ctx,0,0,1.55,C.mint,'THE ASSISTANT');
   robot(ctx,{scale:.98});
   const places=[v(-3.45,.45,.5),v(3.35,.55,-.18),v(1.2,.45,2.6)];
   const panels=[];for(let i=0;i<3;i++){
-   const p=codePanel(ctx,places[i].x,places[i].y,places[i].z,['SEARCH MANUALS','OBSERVE RESULT','ANSWER / REPEAT'][i],[C.blue,C.violet,C.mint][i]);p.scale.setScalar(.62);panels.push(p);
+   const p=codePanel(ctx,places[i].x,places[i].y,places[i].z,['SEARCH MANUALS','READ THE RESULT','ANSWER OR TRY AGAIN'][i],[C.blue,C.violet,C.mint][i]);p.scale.setScalar(.62);panels.push(p);
   }
   const arc=curve(ctx,[[-3.45,.2,.5],[-2,1.45,-1.45],[1,1.7,-1.6],[3.35,.35,-.18],[2.8,-.1,2],[1.2,.35,2.6],[-1.5,.1,2.1],[-3.45,.2,.5]],C.blue,.014);
   const packet=arrowPacket(ctx,0,0,0,C.mint);packet.scale.setScalar(.6);
-  ctx.animate.push(t=>{packet.position.copy(arc.getPoint(t));packet.rotation.y=t*8;panels.forEach((p,i)=>p.scale.setScalar(Math.floor(t*3)===i?.72:.62))});
+  ctx.animate.push((t,stage)=>{packet.position.copy(arc.getPoint(t));packet.rotation.y=0;panels.forEach((p,i)=>p.scale.setScalar(stage===i?.72:.62))});
  }else if(id==='finetuning'){
   for(let i=0;i<3;i++){const p=page(ctx,-3.6+i*.19,.35+i*.12,-i*.22,'EXAMPLE',C.violet);p.scale.setScalar(.8)}
   const weights=matrix(ctx,0,.43,0,C.violet,6,5);
   const heldout=page(ctx,3.32,.43,0,'UNSEEN CASE',C.blue);heldout.scale.setScalar(.85);
   const bars=[];for(let i=0;i<3;i++){const bar=box(ctx,.19,.55,.2,ctx.color(C.mint));bar.position.set(4.12+i*.26,-.25,0);bars.push(bar)}
-  label(ctx,'CHANGED WEIGHTS',2.35).position.set(0,1.6,0);
+  label(ctx,'ADJUST THE MODEL',2.35).position.set(0,1.6,0);
   endpointFlow(ctx);
   ctx.animate.push((t,stage)=>{weights.cells.forEach((cell,i)=>{const p=stage===0?0:stage===1?Math.min(fract(t*3)*2,1):1;cell.scale.z=.5+p*(.25+.8*(.5+.5*Math.sin(i*3.1)));cell.material.emissive.setHex(C.violet);cell.material.emissiveIntensity=.08+.25*p});weights.group.rotation.y=Math.sin(t*4)*.12;bars.forEach((g,i)=>{g.scale.y=stage===2?.4+(i+1)*.28+.15*Math.sin(t*5+i):.28;g.position.y=-.6+.275*g.scale.y})});
  }else if(id==='git'){
@@ -572,7 +610,7 @@ function makeLesson(ctx,lesson,hero){
   label(ctx,'EXPERIMENT BRANCH',2.7,'#c8b2ff').position.set(0,2,-.4);
   label(ctx,'MAIN HISTORY',2.3,'#9affde').position.set(0,-.72,1.1);
   const p=arrowPacket(ctx,0,0,0,C.violet);p.scale.setScalar(.57);
-  ctx.animate.push(t=>{p.position.copy(branch.getPoint(t));p.rotation.y=t*4;edited.rotation.y=Math.sin(t*4)*.08;commits.forEach((c,i)=>c.scale.setScalar(1+.1*Math.sin(t*Math.PI*6-i)))});
+  ctx.animate.push((t,stage)=>{p.visible=stage===2;p.position.copy(branch.getPoint(ease(phase(t))));p.rotation.y=0;edited.rotation.y=0;edited.position.x=stage===0?lerp(-3.62,-4.1,phase(t)):-4.1;commits.forEach((c,i)=>{c.visible=stage!==1||phase(t)>i*.2;c.scale.setScalar(1)})});
  }else if(id==='github'){
   const local=page(ctx,-3.6,.37,0,'LOCAL HISTORY',C.mint);
   const vault=box(ctx,1.74,1.94,1.48,ctx.transparent);vault.position.y=.46;vault.castShadow=false;
@@ -613,6 +651,30 @@ function makeLesson(ctx,lesson,hero){
  }
 }
 
+function prepareFocus(ctx){
+ if(ctx.hero)return;
+ ctx.focusMaterials=[];ctx.originalMaterials=new Set();
+ for(const root of ctx.world.children.slice(ctx.storyStart))root.traverse(obj=>{
+  if(!obj.material)return;
+  const original=Array.isArray(obj.material)?obj.material:[obj.material];
+  const cloned=original.map(mat=>{
+   const next=mat.clone();ctx.originalMaterials.add(mat);
+   ctx.focusMaterials.push({obj,root,material:next,color:next.color?.clone(),opacity:next.opacity,emissive:next.emissiveIntensity});
+   return next;
+  });
+  obj.material=Array.isArray(obj.material)?cloned:cloned[0];
+ });
+}
+function restoreFocus(ctx){
+ ctx.focusMaterials?.forEach(({material,color,opacity,emissive})=>{if(color)material.color.copy(color);material.opacity=opacity;if(emissive!==undefined)material.emissiveIntensity=emissive});
+}
+function applyFocus(ctx,stage){
+ ctx.focusMaterials?.forEach(({obj,root,material})=>{
+  const active=root.userData.storyMoving||(ctx.lessonId==='pytorch'&&stage===0&&root.userData.storyModel)||nearFocus(ctx,root.position.x,stage);
+  if(!active){if(material.color)material.color.multiplyScalar(obj.isSprite?.65:.34);if(material.emissiveIntensity!==undefined)material.emissiveIntensity*=.12;material.opacity*=obj.isSprite?.65:.6}
+ });
+}
+
 function buildWorld(renderer,lesson,hero){
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x061420);scene.fog=new THREE.Fog(0x061420,21,43);
  const world=new THREE.Group();scene.add(world);
@@ -620,7 +682,7 @@ function buildWorld(renderer,lesson,hero){
  const g=glowCanvas.getContext('2d');const gradient=g.createRadialGradient(64,64,0,64,64,64);
  gradient.addColorStop(0,'rgba(255,255,255,1)');gradient.addColorStop(.16,'rgba(255,255,255,.7)');gradient.addColorStop(.4,'rgba(255,255,255,.14)');gradient.addColorStop(1,'rgba(255,255,255,0)');
  g.fillStyle=gradient;g.fillRect(0,0,128,128);const glowTexture=new THREE.CanvasTexture(glowCanvas);
- const ctx={scene,world,animate:[],glowTexture};
+ const ctx={scene,world,animate:[],glowTexture,hero,lessonId:lesson.id};
  ctx.metal=material(0x274559,{metalness:.67,roughness:.31});
  ctx.screen=material(0x0a2130,{metalness:.22,roughness:.3,emissive:0x122f43,emissiveIntensity:.16});
  ctx.paper=material(0xc9e1eb,{metalness:.08,roughness:.52});
@@ -641,27 +703,47 @@ function buildWorld(renderer,lesson,hero){
  floor.rotation.x=-Math.PI/2;floor.position.y=-1.82;floor.castShadow=false;
  const grid=new THREE.GridHelper(30,40,0x24465a,0x153244);grid.position.y=-1.813;grid.material.transparent=true;grid.material.opacity=.27;scene.add(grid);
  // Seeded positions make the scene repeatable while keeping the decorative field restrained.
- const dustGeometry=new THREE.BufferGeometry();const positions=[];for(let i=0;i<64;i++)positions.push(Math.sin(i*127.13)*12,1+fract(Math.sin(i*71.1)*981.77)*6,-4-fract(Math.sin(i*28.74)*167.53)*8);
+ const dustGeometry=new THREE.BufferGeometry();const positions=[];for(let i=0;i<(hero?64:16);i++)positions.push(Math.sin(i*127.13)*12,1+fract(Math.sin(i*71.1)*981.77)*6,-4-fract(Math.sin(i*28.74)*167.53)*8);
  dustGeometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
- const dust=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:C.blue,size:.05,map:glowTexture,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(dust);
- ctx.animate.push(t=>dust.rotation.y=Math.sin(t*Math.PI*2)*.016);
+ const dust=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:C.blue,size:.05,map:glowTexture,transparent:true,opacity:hero?.55:.2,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(dust);
+ if(hero)ctx.animate.push(t=>dust.rotation.y=Math.sin(t*Math.PI*2)*.016);
  makeLesson(ctx,lesson,hero);
+ prepareFocus(ctx);
  return ctx;
 }
 
-export function mountDiagram(container,lesson,{reduced=false,onStep=()=>{},hero=container.classList.contains('orbit-art')}={}){
- let playing=!reduced,disposed=false,raf=0,t=0,last=0,lastStage=-1,visible=true,inFrame=false,interacting=false,lostContext=false;
+export function mountDiagram(container,lesson,{reduced=false,onStep=()=>{},hero=container.classList.contains('orbit-art'),guided=!hero}={}){
+ let playing=!reduced&&!guided,disposed=false,raf=0,t=0,last=0,lastStage=-1,visible=true,inFrame=false,interacting=false,lostContext=false,selectedStage=0;
  let renderer,controls,ctx,camera,observer,intersection;
  container.innerHTML='';
  container.style.position='relative';
  const info=sceneCatalog[lesson.id];
- const announce=document.createElement('div');announce.className='scene-caption';announce.textContent=hero?'Search. Understand. Explain.':info.title;
+ const viewport=document.createElement('div');viewport.className='scene-viewport';
+ const announce=document.createElement('div');announce.className='scene-caption';announce.textContent='Search. Understand. Explain.';
  const overlay=document.createElement('div');overlay.className='scene-overlay';overlay.setAttribute('aria-hidden','true');
  overlay.innerHTML='<span class="scene-state-dot"></span><span class="scene-mode">LIVE 3D</span>';
  const hint=document.createElement('span');hint.className='scene-hint';hint.textContent='Drag to explore';
- const fallback=message=>{
-  container.innerHTML='<div class="scene-error"><strong>'+esc(message)+'</strong><p>'+esc(info.description)+'</p><p>'+(hero?'Choose a lesson below to follow the explanation.':'Select the three steps below to follow the explanation.')+'</p></div>';
+ const storySteps=document.createElement('div');storySteps.className='scene-story-steps';storySteps.setAttribute('role','group');storySteps.setAttribute('aria-label','Choose a step in the illustration');
+ storySteps.innerHTML=lesson.labels.map((label,i)=>'<button type="button" data-scene-step="'+i+'" aria-pressed="'+(i===0)+'"><span aria-hidden="true">'+(i+1)+'</span><strong>'+esc(label)+'</strong></button>').join('');
+ const storyCaption=document.createElement('div');storyCaption.className='scene-story-caption';
+ storyCaption.innerHTML='<span class="scene-story-kicker">STEP 1 · TEACHING ILLUSTRATION</span><strong class="scene-story-title">'+esc(lesson.labels[0])+'</strong><p class="scene-story-action">'+esc(lesson.visualGuide?.[0]||lesson.steps[0])+'</p>';
+ container.append(viewport);if(!hero)container.append(storySteps,storyCaption);
+ const updateStory=stage=>{
+  const changed=container.dataset.stage!==String(stage);
+  selectedStage=stage;container.dataset.stage=String(stage);
+  if(hero||!changed)return;
+  storySteps.querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===stage)));
+  storyCaption.querySelector('.scene-story-kicker').textContent='STEP '+(stage+1)+' · TEACHING ILLUSTRATION';
+  storyCaption.querySelector('.scene-story-title').textContent=lesson.labels[stage];
+  storyCaption.querySelector('.scene-story-action').textContent=lesson.visualGuide?.[stage]||lesson.steps[stage];
  };
+ const fallback=message=>{
+  viewport.innerHTML='<div class="scene-error"><strong>'+esc(message)+'</strong><p>'+esc(info.description)+'</p><p>'+(hero?'Choose a lesson below to follow the explanation.':'Choose a numbered step below to read what the illustration shows.')+'</p></div>';
+ };
+ const unavailableStep=stage=>{const i=Math.max(0,Math.min(2,stage));updateStory(i);onStep(i,(i+.82)/3,false)};
+ const storyClick=e=>{const button=e.target.closest('[data-scene-step]');if(button){const stage=Number(button.dataset.sceneStep);if(lostContext||!ctx){unavailableStep(stage);return}playing=false;last=0;cancelAnimationFrame(raf);raf=0;t=(stage+.82)/3;selectedStage=stage;updateStory(stage);renderStep(true);updateMode();onStep(stage,t,false)}};
+ storySteps.addEventListener('click',storyClick);
+ let renderStep=()=>{},updateMode=()=>{};
  try{
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<700?1.5:1.8));
@@ -669,7 +751,7 @@ export function mountDiagram(container,lesson,{reduced=false,onStep=()=>{},hero=
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   const canvas=renderer.domElement;canvas.className='three-scene-canvas';canvas.style.display='block';canvas.style.width='100%';canvas.style.height='100%';
   canvas.setAttribute('role','img');canvas.setAttribute('aria-label',lesson.title+'. '+info.description+'. The diagram is a teaching illustration.');
-  container.append(canvas,overlay,announce,hint);
+  viewport.append(canvas,overlay,hint);if(hero)viewport.append(announce);
   camera=new THREE.PerspectiveCamera(40,1,.1,90);
   camera.position.set(6,6,14);
   ctx=buildWorld(renderer,lesson,hero);
@@ -685,35 +767,46 @@ export function mountDiagram(container,lesson,{reduced=false,onStep=()=>{},hero=
   canvas.addEventListener('pointerdown',pointerStart);
   canvas.addEventListener('pointerup',pointerEnd);
   canvas.addEventListener('pointercancel',pointerEnd);
-  const mode=()=>{overlay.querySelector('.scene-mode').textContent=playing?'LIVE 3D':'PAUSED 3D';overlay.classList.toggle('is-paused',!playing)};
+  const mode=()=>{overlay.querySelector('.scene-mode').textContent=hero?(playing?'LIVE 3D':'PAUSED 3D'):(playing?'WATCH THIS STEP':'READY TO EXPLORE');overlay.classList.toggle('is-paused',!playing)};
+  updateMode=mode;
   const paint=(notify=true)=>{
    if(disposed||!ctx||inFrame)return;
-   if(lostContext){if(notify){const stage=Math.min(2,Math.floor(t*3));lastStage=stage;container.dataset.stage=String(stage);onStep(stage,t,false)}return}
+   if(lostContext){if(notify){const stage=Math.min(2,Math.floor(t*3));lastStage=stage;updateStory(stage);onStep(stage,t,false)}return}
    inFrame=true;
    const stage=Math.min(2,Math.floor(t*3));
-   announce.textContent=hero?'Search. Understand. Explain.':String(stage+1).padStart(2,'0')+' / '+lesson.labels[stage];
+   updateStory(stage);
+   restoreFocus(ctx);
    ctx.animate.forEach(fn=>fn(t,stage));
+   applyFocus(ctx,stage);
    controls.update();renderer.render(ctx.scene,camera);
    container.dataset.scene=lesson.id;container.dataset.stage=String(stage);container.dataset.animation=playing?'playing':'paused';
    if(notify&&stage!==lastStage){lastStage=stage;onStep(stage,t,playing)}
    inFrame=false;
   };
+  renderStep=paint;
   const cameraHome=()=>{
-   const aspect=Math.max(.6,container.clientWidth/Math.max(container.clientHeight,1));
+   const aspect=Math.max(.6,viewport.clientWidth/Math.max(viewport.clientHeight,1));
    // A straight-on view keeps the text planes and complete three-stage compositions legible.
    const distance=Math.max(13.3,6.05/(Math.tan(THREE.MathUtils.degToRad(20))*aspect));
    camera.position.set(0,distance*.33,distance*.95);controls.target.set(0,.3,0);controls.update();paint(false);
   };
   const resize=()=>{
    if(disposed)return;
-   const w=Math.max(container.clientWidth,1),h=Math.max(container.clientHeight,1);
+   const w=Math.max(viewport.clientWidth,1),h=Math.max(viewport.clientHeight,1);
    renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();cameraHome();
   };
   const schedule=()=>{if(!raf&&!disposed)raf=requestAnimationFrame(tick)};
   const tick=now=>{
    raf=0;if(disposed)return;
    if(playing&&visible&&document.visibilityState==='visible'){
-    if(last)t=fract(t+Math.min(now-last,80)/18000);
+    if(last){
+     const elapsed=Math.min(now-last,80);
+     if(guided){
+      const end=(selectedStage+1)/3-.00001;
+      t=Math.min(end,t+elapsed/24000);
+      if(t>=end){playing=false;last=0;mode();paint();onStep(selectedStage,t,false);return}
+     }else t=fract(t+elapsed/24000);
+    }
     last=now;paint();schedule();
    }else last=0;
   };
@@ -727,30 +820,32 @@ export function mountDiagram(container,lesson,{reduced=false,onStep=()=>{},hero=
   };
   canvas.addEventListener('webglcontextlost',lost);
   controls.addEventListener('change',change);document.addEventListener('visibilitychange',visibility);
-  observer=new ResizeObserver(resize);observer.observe(container);
+  observer=new ResizeObserver(resize);observer.observe(viewport);
   intersection=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting!==false;last=0;if(visible&&playing)schedule()},{rootMargin:'60px'});
   intersection.observe(container);
   resize();mode();paint();if(playing)schedule();
   return {
    pause(){playing=false;last=0;cancelAnimationFrame(raf);raf=0;mode();paint(false)},
-   play(){if(disposed||lostContext)return;playing=true;last=0;mode();paint(false);schedule()},
-   step(i){playing=false;last=0;cancelAnimationFrame(raf);raf=0;t=(Math.max(0,Math.min(2,i))+.5)/3;mode();paint()},
+   play(){if(disposed||lostContext)return;if(guided)t=(selectedStage+.00001)/3;playing=true;last=0;mode();paint(false);onStep(selectedStage,t,true);schedule()},
+   step(i){playing=false;last=0;cancelAnimationFrame(raf);raf=0;t=(Math.max(0,Math.min(2,i))+.82)/3;mode();paint();onStep(selectedStage,t,false)},
    rotate(direction){if(lostContext)return;const spherical=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));spherical.theta=THREE.MathUtils.clamp(spherical.theta+direction*.18,-.48,.48);camera.position.copy(v(0,0,0).setFromSpherical(spherical)).add(controls.target);controls.update();paint(false)},
    resetView(){cameraHome()},
    get playing(){return playing},
+   get guided(){return guided},
    destroy(){
     disposed=true;cancelAnimationFrame(raf);observer?.disconnect();intersection?.disconnect();
     document.removeEventListener('visibilitychange',visibility);canvas.removeEventListener('webglcontextlost',lost);
     canvas.removeEventListener('pointerdown',pointerStart);canvas.removeEventListener('pointerup',pointerEnd);canvas.removeEventListener('pointercancel',pointerEnd);
+    storySteps.removeEventListener('click',storyClick);
     controls.removeEventListener('change',change);controls.dispose();
     disposeWorld(ctx);renderer.dispose();renderer.forceContextLoss();container.innerHTML='';
    }
   };
  }catch(error){
   if(ctx)disposeWorld(ctx);if(renderer)renderer.dispose();fallback('3D graphics are unavailable on this device');
-  container.dataset.scene=lesson.id;container.dataset.animation='unavailable';container.dataset.stage='0';
+  container.dataset.scene=lesson.id;container.dataset.animation='unavailable';updateStory(0);
   playing=false;onStep(0,0,false);
-  return {pause(){playing=false},play(){playing=false},step(i){const stage=Math.max(0,Math.min(2,i));container.dataset.stage=String(stage);onStep(stage,(stage+.5)/3,false)},rotate(){},resetView(){},get playing(){return false},destroy(){disposed=true;container.innerHTML=''}};
+  return {pause(){playing=false},play(){playing=false},step:unavailableStep,rotate(){},resetView(){},get playing(){return false},get guided(){return guided},destroy(){disposed=true;storySteps.removeEventListener('click',storyClick);container.innerHTML=''}};
  }
 }
 
@@ -763,5 +858,5 @@ function disposeWorld(ctx){
    materials.add(mat);if(mat.map)textures.add(mat.map);
   }
  });
- geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());ctx.environmentTarget?.dispose();
+ geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());ctx.originalMaterials?.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());ctx.environmentTarget?.dispose();
 }

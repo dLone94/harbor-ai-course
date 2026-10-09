@@ -18,7 +18,7 @@ test('Every requested concept has substantive teaching, practice, and an exam sc
     assert(lessons.some(lesson => lesson.id === id), `Missing requested concept: ${id}`);
   }
   for (const lesson of lessons) {
-    assert(lesson.definition.length > 140, `${lesson.title} needs a substantive definition`);
+    assert(lesson.definition.length > 80, `${lesson.title} needs a useful explanation of its purpose`);
     assert(Number.isInteger(lesson.chapter) && chapters[lesson.chapter]);
     assert.equal(lesson.steps.length, 3);
     assert.equal(lesson.labels.length, 3);
@@ -36,6 +36,27 @@ test('Every requested concept has substantive teaching, practice, and an exam sc
       assert(Number.isInteger(question.answer) && question.answer >= 0 && question.answer < 3);
       assert(question.explanation.length > 35);
     }
+  }
+});
+
+test('Every lesson provides an everyday bridge, explained words, and three specific things to watch', () => {
+  for (const lesson of lessons) {
+    for (const field of ['analogy', 'whyItMatters', 'takeaway']) {
+      assert.equal(typeof lesson[field], 'string', `${lesson.title} needs ${field}`);
+      assert(lesson[field].trim().length > 0, `${lesson.title} has an empty ${field}`);
+    }
+    assert(Array.isArray(lesson.terms) && lesson.terms.length > 0, `${lesson.title} needs explained words`);
+    const terms = new Set();
+    for (const entry of lesson.terms) {
+      assert.equal(typeof entry.term, 'string');
+      assert.equal(typeof entry.meaning, 'string');
+      assert(entry.term.trim().length > 0 && entry.meaning.trim().length > 0, `${lesson.title} has an unexplained word`);
+      assert(!terms.has(entry.term.toLowerCase()), `${lesson.title} repeats a glossary entry`);
+      terms.add(entry.term.toLowerCase());
+    }
+    assert.equal(lesson.visualGuide.length, lesson.steps.length, `${lesson.title} must guide every animation step`);
+    assert(lesson.visualGuide.every(cue => typeof cue === 'string' && cue.trim().length > 0));
+    assert.equal(new Set(lesson.visualGuide).size, 3, `${lesson.title} must explain what changes in each step`);
   }
 });
 
