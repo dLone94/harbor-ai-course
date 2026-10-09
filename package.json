@@ -1,0 +1,5 @@
+{
+  "name": "harbor-ai-course", "version": "1.0.0", "private": true, "type": "module",
+  "scripts": { "build": "node scripts/build.mjs", "dev": "node scripts/serve.mjs", "test": "node tests/course.test.mjs" },
+  "engines": { "node": ">=20" }
+}
