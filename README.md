@@ -1,6 +1,6 @@
-# Harbor — AI & Software, Made Clear
+# Harbor Learning Studio
 
-A responsive, browser-only course with 26 animated lessons, 52 practice questions, and a 26-question final exam. Original teaching content and procedural Three.js scenes explain a local ship-manual assistant and its 3D avatar. The course needs no paid API, learner account, external font, analytics, or backend.
+A responsive, browser-only course with 26 animated lessons, 52 practice questions, and a 26-question final exam. Original teaching content and procedural Three.js workstations explain a local ship-manual assistant and its 3D avatar. The midnight, coral, and cyan interface frames an articulated helper, printed manual models, layered screens, and purpose-built scene compositions. The course needs no paid API, learner account, external font, analytics, or backend.
 
 ## Run and build
 
@@ -14,7 +14,8 @@ Import this repository into Vercel. Framework: Other. Build command: `npm run bu
 
 - Five chapters, search, chapter filters, a linked system map, and direct lesson URLs using URL hashes.
 - A beginner learning path in every lesson: a plain-language purpose, an everyday analogy, why it matters, three short explanations, a small glossary, and one takeaway. Code examples and primary documentation are optional further reading.
-- Real Three.js scenes with procedural geometry, materials, lighting, and animated visual metaphors for each concept. Lessons start paused at the first stage. “Watch this step” plays only the selected stage, then stops; “Next step” advances when the learner is ready. Each stage names a specific thing to watch and explains the visible objects. The three scene stages and the explanation cards stay synchronized. Explore scenes by dragging or using keyboard-accessible rotate/reset controls. Pause, replay, manual steps, a global reduced-motion option, and operating-system reduced-motion support let learners set their own pace.
+- Authored Three.js workstations include a detailed articulated assistant, printed thick manuals, layered browser panels, neural lattices, semantic clouds, and branching project history. Lighting, shadows, and reflective materials show depth. “Closer look” focuses on the active teaching part; “See whole scene” returns to the overview, and “Reset view” restores the camera. Dragging and keyboard-accessible view controls also explore the scene.
+- Lessons start paused at the first stage. “Watch this step” plays only the selected stage, then stops; “Next step” advances when the learner is ready. Each stage names a specific thing to watch and explains the visible objects. The three scene stages and the explanation cards stay synchronized. Pause, replay, manual steps, a global reduced-motion option, and operating-system reduced-motion support let learners set their own pace.
 - Two independently checked questions per lesson with feedback, explanations, retries, and lesson reset. Mastery requires both correct.
 - One application scenario per concept in the final exam. All 26 answers are required for submission; results include a score, correct answers, explanations, and lesson links. Target: 80%.
 - Progress, quiz answers, and exam state persist in localStorage. Persistence is per browser/device and may be cleared by private browsing or browser settings. No cross-device synchronization. Storage failure leaves the course usable with an explicit status message.
