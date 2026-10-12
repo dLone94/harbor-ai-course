@@ -354,6 +354,156 @@ const instructions = {
   }
 };
 
+Object.assign(instructions,{
+ frontend:{
+  title:'Choose at the café counter',
+  instruction:'Choose soup or toast from the menu, then put that choice on your visible order.',
+  initial:()=>({selected:'soup',order:null}),
+  controls:()=>select('item','Café menu',[['soup','Soup'],['toast','Toast']])+button('choose','Choose this item'),
+  act:(s,a,c)=>{if(a==='choose'){s.selected=c.item;s.order=c.item;}},
+  view:s=>({
+   stage:'<div class="hands-on-cafe-menu"><span class="hands-on-cafe-sign">CAFÉ MENU</span><div><strong>Soup</strong><strong>Toast</strong></div><p>Your visible order: <b>'+escape(s.order===null?'Nothing selected':s.order==='soup'?'Soup selected':'Toast selected')+'</b></p></div>',
+   ...result(s.order?'Your screen shows your choice.':'You are looking at the frontend.',
+    'The frontend is the part you see and interact with: menu, buttons, and order display. Choosing an item updates this visible screen; the kitchen work happens elsewhere.')
+  })
+ },
+ backend:{
+  title:'Prepare the order behind the counter',
+  instruction:'Send a soup order to the kitchen. Check what happens when the ingredients are unavailable.',
+  initial:()=>({sent:false,prepared:false,available:true}),
+  controls:()=>check('ingredients','Soup ingredients available',true)+button('prepare','Send soup to the kitchen'),
+  act:(s,a,c)=>{if(a==='prepare'){s.sent=true;s.available=c.ingredients;s.prepared=c.ingredients;}},
+  view:s=>({
+   stage:flow(card('Incoming order','Soup'),card('Kitchen work',!s.sent?'Not started':s.available?'Ingredients checked; soup prepared':'Ingredients missing'),card('Returned result',!s.sent?'Waiting':s.prepared?'Soup ready':'Cannot prepare this order','','hands-on-card-accent')),
+   ...result(!s.sent?'The counter sends a request.':s.prepared?'The work behind the counter finished.':'The backend returned a problem.',
+    'Backend code handles work behind the visible app: checks, preparation, and access to saved information. It returns a result or an error for the frontend to show.')
+  })
+ },
+ server:{
+  title:'Ask another computer for a page',
+  instruction:'Request the menu page. Turn the server off and compare the browser’s result.',
+  initial:()=>({asked:false,online:true}),
+  controls:()=>check('online','Server running',true)+button('request','Request the menu page'),
+  act:(s,a,c)=>{if(a==='request'){s.asked=true;s.online=c.online;}},
+  view:s=>({
+   stage:flow(card('Browser request',s.asked?'Send: menu page':'Not sent'),card('Server software',s.online?'Receives requests':'Stopped'),card('Browser result',!s.asked?'Waiting':s.online?'MENU PAGE: Soup / Toast':'No page received','','hands-on-card-accent')),
+   ...result(!s.asked?'The browser needs a reply.':s.online?'The server sent the requested page.':'The server is unavailable.',
+    'A server is software that receives requests and sends replies, often on another computer. The waiter comparison shows carrying a request and response; being a server does not mean it must be the kitchen or database.')
+  })
+ },
+ database:{
+  title:'Save a recipe and read it later',
+  instruction:'Save the tomato-soup record, then retrieve it by title. Changing the form alone does not change the saved record.',
+  initial:()=>({records:{},action:null,title:'',saved:null,error:null}),
+  controls:()=>input('title','Recipe title','Tomato soup')+input('minutes','Simmering minutes','20')+button('save','Save this recipe')+button('fetch','Find the saved recipe'),
+  act:(s,a,c)=>{
+   if(a==='save'||a==='fetch'){s.action=a;s.title=c.title.trim();s.error=null;s.saved=null;
+    const key=s.title.toLowerCase();
+    if(a==='save'){
+     const minutes=Number(c.minutes);
+     if(!key||!Number.isInteger(minutes)||minutes<1||minutes>240)s.error='Use a title and a whole number from 1 to 240.';
+     else{s.records[key]={title:s.title,minutes};s.saved=s.records[key];}
+    }else{s.saved=s.records[key]||null;}
+   }
+  },
+  view:s=>({
+   stage:'<div class="hands-on-recipe-cabinet"><span>Saved recipe cabinet · '+Object.keys(s.records).length+' records</span>'+list(Object.values(s.records).map(r=>r.title+' — '+r.minutes+' minutes'))+'</div>'+flow(card('Form',s.title||'Tomato soup'),card('Operation',s.action==='save'?'Save record':s.action==='fetch'?'Find by title':'Choose save or find'),card('Result',s.error||(!s.action?'No operation yet':s.saved?(s.action==='save'?'Saved: ':'Retrieved: ')+s.saved.minutes+' minutes':'No saved recipe with that title'),'','hands-on-card-accent')),
+   ...result(s.error?'The record needs valid details.':s.action==='save'&&s.saved?'The database stored the record.':s.action==='fetch'&&s.saved?'You read the previously saved record.':s.action==='fetch'?'Nothing matched that title.':'Try finding before saving.',
+    'A database stores organized information so programs can find and update it later. This example looks up an exact recipe title. Editing the form does not overwrite the record until you choose Save.')
+  })
+ },
+ cloud:{
+  title:'Open one album on another device',
+  instruction:'Save the example apple photo to remote computers. Then open the same album from a phone.',
+  initial:()=>({saved:false,opened:false,error:null}),
+  controls:()=>check('network','Network connection available',true)+button('upload','Save from the laptop')+button('open','Open on the phone'),
+  act:(s,a,c)=>{if(a==='upload'||a==='open'){s.error=null;if(!c.network){s.error='No network connection';s.opened=false;}
+   else if(a==='upload'){s.saved=true;}
+   else if(!s.saved)s.error='Save a photo to the remote album first';
+   else s.opened=true;
+  }},
+  view:s=>({
+   stage:'<div class="hands-on-cloud-album"><div class="hands-on-album-device"><strong>Laptop</strong><span class="hands-on-apple" role="img" aria-label="Apple photograph example"><i></i></span></div><div class="hands-on-remote-machines"><strong>Remote computers</strong><span></span><span></span><span></span><p>'+escape(s.saved?'Private example album saved':'No photo saved yet')+'</p></div><div class="hands-on-album-device"><strong>Phone</strong>'+(s.opened?'<span class="hands-on-apple" role="img" aria-label="The same apple photograph example"><i></i></span>':'<p>Album not opened</p>')+'</div></div>',
+   ...result(s.error|| (s.opened?'Both devices can use the same remotely saved photo.':s.saved?'The remote computers hold the photo.':'The photo starts on the laptop.'),
+    'Cloud services run on real computers reached over a network. A second device asks those computers for the same album. The cloud is not weather, and access still needs permission; this private sample sends no real photo.')
+  })
+ },
+ 'frontier-model':{
+  title:'Test a moving capability boundary',
+  instruction:'Run prepared challenge tests on two sample models. Then try a new, unverified case.',
+  initial:()=>({model:'earlier',task:'plan',tested:{earlier:{},newer:{}},unverified:false}),
+  controls:()=>select('model','Sample model',[['earlier','Earlier sample'],['newer','Newer sample']])+select('task','Challenge',[['plan','PLAN: follow a set of rules'],['explain','EXPLAIN: explain a difficult idea'],['check','CHECK: spot a subtle mistake']])+button('test','Run and check this task')+button('newcase','Try an unverified case'),
+  act:(s,a,c)=>{if(a==='test'){s.model=c.model;s.task=c.task;s.unverified=false;s.tested[c.model][c.task]=c.model==='newer'||c.task!=='check';}if(a==='newcase')s.unverified=true;},
+  view:s=>{
+   const counts=Object.fromEntries(Object.entries(s.tested).map(([model,tests])=>[model,Object.values(tests).filter(Boolean).length]));
+   const leader=counts.earlier===counts.newer?'No lead on checked tasks':counts.newer>counts.earlier?'Newer sample leads checked tasks':'Earlier sample leads checked tasks';
+   return {
+    stage:'<div class="hands-on-challenge-grid">'+['plan','explain','check'].map(task=>card(task.toUpperCase(),'Earlier: '+(s.tested.earlier[task]===undefined?'not checked':s.tested.earlier[task]?'passed':'missed'),'Newer: '+(s.tested.newer[task]===undefined?'not checked':s.tested.newer[task]?'passed':'missed'))).join('')+'</div>'+card('Observed capability boundary',leader,'Checked passes: earlier '+counts.earlier+' / newer '+counts.newer,'hands-on-card-accent'),
+    ...result(s.unverified?'The new case is not verified.':leader,
+     'Frontier describes a leading capability boundary at a given time and on particular tasks. These invented samples show how tested capabilities can improve. They do not rank real brands, prove perfection, or guarantee success on a new question.')
+   };
+  }
+ },
+ multimodal:{
+  title:'Combine supported kinds of input',
+  instruction:'Ask What is this? Add an apple picture or the prepared audio phrase, then compare a compatible model with a text-only model.',
+  initial:()=>({sent:false,photo:false,audio:false,compatible:true}),
+  controls:()=>check('photo','Include the apple photo')+check('audio','Include audio: “This apple”')+select('model','Model supports',[['mixed','Text, images, and audio'],['text','Text only']])+button('inspect','Use these inputs'),
+  act:(s,a,c)=>{if(a==='inspect'){s.sent=true;s.photo=c.photo;s.audio=c.audio;s.compatible=c.model==='mixed';}},
+  view:s=>{
+   const incompatible=s.sent&&!s.compatible&&(s.photo||s.audio),answer=!s.sent?'Not sent':incompatible?'Unsupported input format':s.photo||s.audio?'Apple — check against the inputs':'Need a picture or description';
+   return {
+    stage:flow(card('Text','What is this?'),card('Other inputs',[s.photo?'Apple photo':null,s.audio?'Audio: This apple':null].filter(Boolean).join(' + ')||'No photo or audio'),card('Example reply',answer,'','hands-on-card-accent'))+(s.photo?'<span class="hands-on-apple" role="img" aria-label="Apple photograph example"><i></i></span>':''),
+    ...result(incompatible?'This model cannot use the selected formats.':s.sent?'The supplied information changes the reply.':'Choose the information to provide.',
+     'Multimodal models can use more than one kind of information, such as text and pictures. Supported formats depend on the model. Recognizing an apple here is a prepared example; real replies still need checking.')
+   };
+  }
+ },
+ 'open-weights':{
+  title:'Use published model numbers under a licence',
+  instruction:'Get the sample model files, read their licence, and check whether your planned use is allowed.',
+  initial:()=>({downloaded:false,read:false,ran:false,error:null}),
+  controls:()=>select('purpose','Your planned use',[['personal','Personal learning'],['commercial','Commercial product']])+check('computer','Suitable computer and model software available',true)+button('download','Get the published files')+button('licence','Read the sample licence')+button('run','Try running the sample'),
+  act:(s,a,c)=>{if(a==='change')return;s.error=null;if(a==='download')s.downloaded=true;if(a==='licence')s.read=true;if(a==='run'){
+   s.ran=false;
+   if(!s.downloaded)s.error='Get the model files first';
+   else if(!s.read)s.error='Read the licence first';
+   else if(c.purpose==='commercial')s.error='Sample licence does not allow commercial use';
+   else if(!c.computer)s.error='A suitable computer and model software are needed';
+   else s.ran=true;
+  }},
+  view:s=>({
+   stage:flow(card('Model files',s.downloaded?'Learned numbers downloaded':'Not downloaded','Example numbers: 0.8, 0.2, −0.1'),card('Sample licence',s.read?'Personal learning allowed; commercial use not allowed':'Not read'),card('Your computer',s.ran?'Prepared model reply: Apple':s.error||'Not running','','hands-on-card-accent')),
+   ...result(s.error|| (s.ran?'The permitted sample use can run locally.':s.read?'The licence has conditions.':'Published weights are learned model numbers.'),
+    'Open weights means the trained number files are available. It does not automatically supply training data or source code, grant every use, or make a model easy to run. Real licences and computing requirements vary; this licence is an invented example.')
+  })
+ },
+ parameters:{
+  title:'Separate using numbers from changing them',
+  instruction:'Run a prediction using learned numbers. Then train on the labelled apple example and compare what changed.',
+  initial:()=>({numbers:[0.4,0.7,-0.2],predictions:0,trains:0,last:null}),
+  controls:()=>button('predict','Predict from the apple photo')+button('train','Train with the labelled apple example'),
+  act:(s,a)=>{if(a==='predict'){s.predictions++;s.last='prediction';}if(a==='train'){s.trains++;s.numbers=s.numbers.map((n,i)=>Number((n+[.1,-.05,.02][i]).toFixed(2)));s.last='training';}},
+  view:s=>({
+   stage:'<div class="hands-on-parameter-row">'+s.numbers.map((n,i)=>card('Illustrative parameter '+(i+1),n.toFixed(2))).join('')+'</div>'+flow(card('New information','Apple photo'),card('Use of model',s.predictions+' predictions made'),card('Learning',s.trains+' training updates','','hands-on-card-accent')),
+   ...result(s.last==='prediction'?'Prediction: Apple. The numbers stayed the same.':s.last==='training'?'Training changed the learned numbers.':'A model starts with learned numbers.',
+    'Parameters are numbers learned during training. Normal inference uses them without changing them; training updates them. These three values are a small comparison, not a real model or hand-written rules for recognizing fruit.')
+  })
+ },
+ hallucinations:{
+  title:'Check confidence against the source',
+  instruction:'Compare a confident five-minute claim with the saved twenty-minute recipe. Then try the matching answer.',
+  initial:()=>({answer:'five',checked:false}),
+  controls:()=>select('answer','Prepared answer',[['five','Confident claim: “Definitely 5 minutes”'],['twenty','Source-based reply: “The recipe says 20 minutes”']])+button('verify','Compare with the recipe'),
+  act:(s,a,c)=>{if(a==='change'){s.answer=c.answer;s.checked=false;}if(a==='verify'){s.answer=c.answer;s.checked=true;}},
+  view:s=>({
+   stage:flow(card('Example recipe source','Simmer for 20 minutes','Saved tomato-soup record'),card('Prepared answer',s.answer==='five'?'Definitely 5 minutes':'The recipe says 20 minutes'),card('Source check',!s.checked?'Not checked':s.answer==='five'?'Mismatch: 5 is not 20':'Matches this source','','hands-on-card-accent')),
+   ...result(!s.checked?'Confident wording is not a fact check.':s.answer==='five'?'The confident answer conflicts with the recipe.':'This claim matches the saved recipe.',
+    'A hallucination is generated information that is wrong or unsupported while sounding plausible. Checking the original source exposes this mismatch. A model can be confident and still wrong; matching one source checks this claim, not every possible claim.')
+  })
+ }
+});
+
 export const activityIds = Object.freeze(Object.keys(instructions));
 
 export function activityMarkup(lesson) {
@@ -436,5 +586,15 @@ export const activityCases = Object.freeze([
   {id:'git',steps:[selectCase('branch','experiment','Separate line of work'),selectCase('colour','mint','coral button'),clickCase('save','mint button'),clickCase('merge','3 commits')]},
   {id:'github',steps:[clickCase('push','mint button'),clickCase('approve','Approved'),clickCase('merge','Accepted change combined')]},
   {id:'npm',steps:[clickCase('build','Required tool missing'),clickCase('install','Three.js, Build tool'),clickCase('build','Website files prepared')]},
-  {id:'vercel',steps:[clickCase('build','Files prepared'),clickCase('publish','Sample version published'),clickCase('phone','phone preview')]}
+  {id:'vercel',steps:[clickCase('build','Files prepared'),clickCase('publish','Sample version published'),clickCase('phone','phone preview')]},
+{id:'frontend',steps:[clickCase('choose','Soup selected'),selectCase('item','toast','Soup selected'),clickCase('choose','Toast selected')]},
+  {id:'backend',steps:[clickCase('prepare','Soup ready'),checkCase('ingredients',false,'Soup ready'),clickCase('prepare','Cannot prepare this order')]},
+  {id:'server',steps:[clickCase('request','MENU PAGE: Soup / Toast'),checkCase('online',false,'MENU PAGE: Soup / Toast'),clickCase('request','No page received')]},
+  {id:'database',steps:[clickCase('fetch','No saved recipe'),clickCase('save','Saved: 20 minutes'),{action:'fill',selector:'[data-activity-control="minutes"]',value:'5',expect:'Saved: 20 minutes'},clickCase('fetch','Retrieved: 20 minutes')]},
+  {id:'cloud',steps:[clickCase('open','Save a photo'),clickCase('upload','remote computers hold the photo'),clickCase('open','Both devices'),checkCase('network',false,'Both devices'),clickCase('open','No network connection')]},
+  {id:'frontier-model',steps:[selectCase('task','check','No lead'),clickCase('test','missed'),selectCase('model','newer','missed'),clickCase('test','Newer sample leads'),clickCase('newcase','new case is not verified')]},
+  {id:'multimodal',steps:[clickCase('inspect','Need a picture'),checkCase('photo',true,'Need a picture'),clickCase('inspect','Apple — check'),selectCase('model','text','Apple — check'),clickCase('inspect','Unsupported input format')]},
+  {id:'open-weights',steps:[clickCase('run','Get the model files first'),clickCase('download','Learned numbers downloaded'),clickCase('run','Read the licence first'),clickCase('licence','Personal learning allowed'),selectCase('purpose','commercial','Personal learning allowed'),clickCase('run','does not allow commercial'),selectCase('purpose','personal','does not allow commercial'),clickCase('run','Prepared model reply: Apple')]},
+  {id:'parameters',steps:[clickCase('predict','numbers stayed the same'),clickCase('train','Training changed'),clickCase('predict','0.50')]},
+  {id:'hallucinations',steps:[clickCase('verify','Mismatch: 5 is not 20'),selectCase('answer','twenty','Not checked'),clickCase('verify','Matches this source')]}
 ]);

@@ -2,7 +2,7 @@ import { mkdir, copyFile, cp, stat } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { lessons } from '../course.js';
 import { illustrations } from '../illustrations.js';
-if (lessons.length !== 26 || new Set(lessons.map(l=>l.id)).size !== 26) throw Error('Course integrity failed');
+if (!lessons.length || new Set(lessons.map(l=>l.id)).size !== lessons.length) throw Error('Course integrity failed');
 for (const lesson of lessons) {
   const illustration = illustrations[lesson.id];
   if (!illustration?.alt || illustration.notes?.length !== 3) throw Error(`Missing illustrated explanation: ${lesson.id}`);

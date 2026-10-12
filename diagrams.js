@@ -12,10 +12,10 @@ const lerp=THREE.MathUtils.lerp;
 const phase=t=>fract(t*3);
 // These are spatial teaching illustrations, so the highlighted place follows the
 // meaning of the step rather than assuming every concept is a left-to-right pipe.
-const focusPlaces={api:[-3.6,3.6,-3.6],agents:[-3.45,3.35,1.2],pytorch:[-3.6,3.6,0],tokens:[null,null,null],context:[-3.1,0,3],embeddings:[-3.6,0,3.6]};
+const focusPlaces={api:[-3.6,3.6,-3.6],agents:[-3.45,3.35,1.2],pytorch:[-3.6,3.6,0],tokens:[null,null,null],context:[-3.1,0,3],embeddings:[-3.6,0,3.6],frontend:[0,0,3.6],parameters:[0,3.6,0]};
 const focusX=(ctx,stage)=>focusPlaces[ctx.lessonId]?.[stage]??(stage-1)*3.6;
 const nearFocus=(ctx,x,stage)=>ctx.hero||ctx.lessonId==='tokens'||(ctx.lessonId==='api'&&stage!==1)||(ctx.lessonId==='agents'&&Math.abs(x)<1.1)||(ctx.lessonId==='pytorch'&&stage===0&&Math.abs(x)<1.8)||(ctx.lessonId==='embeddings'&&stage===2&&Math.abs(x)<1.8)||Math.abs(x-focusX(ctx,stage))<1.85;
-const storyFamily=id=>['pytorch','ollama','llm','inference','finetuning'].includes(id)?'model':['embeddings','vector-db'].includes(id)?'meaning':['tokens','context'].includes(id)?'text':['git','github','npm','vercel'].includes(id)?'project':'information';
+const storyFamily=id=>['pytorch','ollama','llm','inference','finetuning','frontier-model','multimodal','open-weights','parameters'].includes(id)?'model':['embeddings','vector-db'].includes(id)?'meaning':['tokens','context'].includes(id)?'text':['git','github','npm','vercel'].includes(id)?'project':'information';
 
 export const sceneCatalog=Object.freeze({
  javascript:{title:'A click makes something happen',description:'A button sends a question through the program’s instructions and updates the assistant screen.'},
@@ -43,7 +43,17 @@ export const sceneCatalog=Object.freeze({
  git:{title:'Save changes and try a separate idea',description:'Dots mark saved versions; a separate path lets an experiment rejoin the main project history.'},
  github:{title:'Share saved work for review',description:'Local saved work reaches a shared project, where another person can review a proposed change.'},
  npm:{title:'Add ready-made pieces to your project',description:'A list selects reusable packages, fixes their versions, and brings the pieces into the application.'},
- vercel:{title:'Put the course on a public website',description:'Saved project files become a website that can be opened on a computer or a phone.'}
+ vercel:{title:'Put the course on a public website',description:'Saved project files become a website that can be opened on a computer or a phone.'},
+ frontend:{title:'See and use the café menu',description:'A visitor sees Soup and Toast, chooses Soup, and sees Soup selected on the order screen.'},
+ backend:{title:'Prepare the soup behind the counter',description:'A soup order reaches the kitchen, ingredients are prepared, and the finished soup returns to the counter.'},
+ server:{title:'Ask for a page and receive a reply',description:'A browser requests MENU PAGE. The waiter represents server software receiving the request and returning the menu page.'},
+ database:{title:'Save a recipe and find the same record',description:'The tomato-soup recipe is saved with a 20-minute cooking time, found by its title, and retrieved from a record cabinet.'},
+ cloud:{title:'Open the same photo on another device',description:'An apple photo is saved on real remote computers over a network, then requested and opened on a phone.'},
+ 'frontier-model':{title:'Check what a model can do today',description:'Illustrative PLAN, EXPLAIN, and CHECK tasks compare verified results. A newer result can move the leading capability marker.'},
+ multimodal:{title:'Use text, a photograph, and sound together',description:'A question, an apple photograph, and an audio description enter a compatible model and produce an example apple reply.'},
+ 'open-weights':{title:'Get model files and check their licence',description:'Published files contain learned numbers. A licence describes allowed uses before suitable model software loads the files on a computer.'},
+ parameters:{title:'Learned numbers shape a model’s prediction',description:'Three illustrative learned numbers help process an apple photo. An ordinary prediction leaves them unchanged; training changes them.'},
+ hallucinations:{title:'Check a confident answer against its source',description:'The tomato-soup recipe says 20 minutes. A confident 5-minute claim is compared with the source to reveal the mismatch.'}
 });
 
 // The placeholder remains readable while WebGL initializes or when a device cannot use it.
@@ -203,14 +213,14 @@ function messageCard(ctx,x,y,z,title,lines,color=C.mint){
  const stripe=box(ctx,1.8,.025,.018,ctx.color(color),group,.006);stripe.position.set(0,-.6,.14);
  return group;
 }
-function laptop(ctx,x,y,z){
+function laptop(ctx,x,y,z,title='OLLAMA'){
  const group=new THREE.Group();group.position.set(x,y,z);ctx.world.add(group);
  box(ctx,2.96,2.05,.18,ctx.metal,group,.13).position.y=.18;
  box(ctx,2.7,1.8,.022,ctx.screen,group,.08).position.set(0,.18,.105);
  box(ctx,3.15,.12,1.56,ctx.metal,group,.055).position.set(0,-.91,.7);
  for(let row=0;row<3;row++)for(let col=0;col<10;col++)box(ctx,.20,.018,.18,ctx.color(0x526d7d),group,.02).position.set((col-4.5)*.27,-.836,.4+row*.24);
  box(ctx,.69,.012,.34,ctx.color(0x8196a1),group,.03).position.set(0,-.838,1.2);
- label(ctx,'OLLAMA',1.65,'#dceef5',group).position.set(0,.87,.135);
+ label(ctx,title,1.65,'#dceef5',group).position.set(0,.87,.135);
  return group;
 }
 function pictureCard(ctx,x,y,z,kind,title){
@@ -238,6 +248,78 @@ function pictureCard(ctx,x,y,z,kind,title){
  g.textAlign='center';g.fillStyle='#203a4b';g.font='700 59px system-ui';g.fillText(title,300,646,520);
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
  const face=mesh(ctx,new THREE.PlaneGeometry(1.22,1.52),new THREE.MeshStandardMaterial({map:tex,roughness:.8}),group);face.position.z=.073;
+ return group;
+}
+
+function teachingGroup(ctx,x=0,y=0,z=0,parent=ctx.world){
+ const group=new THREE.Group();group.position.set(x,y,z);parent.add(group);return group;
+}
+function teachingCard(ctx,x,y,z,title,lines,color=C.mint){
+ const group=messageCard(ctx,x,y,z,title,lines,color);
+ const words=group.children.filter(obj=>obj.isSprite);
+ words.forEach((word,i)=>{
+  // Short words otherwise grow taller than their row, and camera-facing text
+  // can intersect a physical panel when the camera looks down at it.
+  word.scale.multiplyScalar(Math.min(1,(i===0?.52:.44)/word.scale.y));
+  word.position.y=i===0?.5:.09-(i-1)*.40;
+  word.material.depthTest=false;word.renderOrder=4;
+ });
+ return group;
+}
+function soupBowl(ctx,parent,x=0,y=0,z=0){
+ const group=teachingGroup(ctx,x,y,z,parent);
+ mesh(ctx,new THREE.CylinderGeometry(.55,.36,.36,40,1,true),ctx.paper,group);
+ cylinder(ctx,.36,.025,ctx.paper,group).position.y=-.165;
+ const rim=ring(ctx,.535,.045,C.white,group);rim.rotation.x=Math.PI/2;rim.position.y=.18;
+ cylinder(ctx,.475,.018,ctx.color(C.red),group).position.y=.16;
+ for(let i=0;i<3;i++){const leaf=box(ctx,.12,.017,.07,ctx.color(C.mint),group,.018);leaf.position.set((i-1)*.13,.185,.03);leaf.rotation.y=i*.8;}
+ return group;
+}
+function cafePerson(ctx,x,y,z,{waiter=false,scale=1}={}){
+ const group=teachingGroup(ctx,x,y,z);group.scale.setScalar(scale);
+ sphere(ctx,.23,ctx.color(0xdab79d),group).position.y=1.38;
+ box(ctx,.49,.66,.34,ctx.color(waiter?C.white:C.blue),group,.11).position.y=.82;
+ for(const side of [-1,1]){
+  const arm=cylinder(ctx,.075,.5,ctx.color(waiter?C.white:C.blue),group);arm.position.set(side*.31,.9,0);arm.rotation.z=side*.15;
+  cylinder(ctx,.085,.51,ctx.metal,group).position.set(side*.13,.25,0);
+  box(ctx,.16,.10,.26,ctx.metal,group,.035).position.set(side*.13,.015,.035);
+  sphere(ctx,.018,ctx.color(C.ink),group).position.set(side*.075,1.42,.214);
+ }
+ if(waiter){box(ctx,.19,.38,.016,ctx.metal,group,.03).position.set(0,.89,.187);box(ctx,.66,.07,.42,ctx.color(C.amber),group,.025).position.set(.56,.96,.17);}
+ return group;
+}
+function cafeCounter(ctx,x,y,z,{kitchen=false}={}){
+ const group=teachingGroup(ctx,x,y,z);
+ box(ctx,2.35,1.04,1.04,ctx.color(0x765f54),group,.09).position.y=-.12;
+ box(ctx,2.55,.14,1.25,ctx.paper,group,.06).position.y=.45;
+ for(const side of [-1,1])box(ctx,.11,.72,.06,ctx.color(C.amber),group,.025).position.set(side*.95,-.12,.56);
+ if(kitchen){
+  box(ctx,1.0,.10,.85,ctx.metal,group,.04).position.set(-.46,.57,0);
+  const heat=ring(ctx,.34,.032,C.red,group);heat.rotation.x=Math.PI/2;heat.position.set(-.46,.63,0);
+  const pot=cylinder(ctx,.4,.41,ctx.metal,group);pot.position.set(-.46,.84,0);
+  for(const side of [-1,1])box(ctx,.19,.06,.14,ctx.metal,group,.02).position.set(-.46+side*.45,.85,0);
+  for(let i=0;i<3;i++)sphere(ctx,.11,ctx.color(i?C.mint:C.red),group).position.set(.47+i*.18,.66,.12);
+  return {group,pot,heat};
+ }
+ return {group};
+}
+function remoteComputers(ctx,x,y,z){
+ const group=teachingGroup(ctx,x,y,z);
+ box(ctx,2.05,2.23,1.16,ctx.metal,group,.09);
+ const lights=[];
+ for(let i=0;i<4;i++){
+  box(ctx,1.79,.39,.075,ctx.color(0x334e63),group,.045).position.set(0,.78-i*.52,.62);
+  for(let j=0;j<4;j++)box(ctx,.12,.03,.02,ctx.color(0x8fa7b7),group,.008).position.set(-.61+j*.24,.79-i*.52,.67);
+  const light=sphere(ctx,.052,ctx.light(C.mint),group);light.position.set(.64,.8-i*.52,.68);lights.push(light);
+ }
+ return {group,lights};
+}
+function phoneDevice(ctx,x,y,z,title){
+ const group=teachingGroup(ctx,x,y,z);
+ box(ctx,1.42,2.23,.16,ctx.metal,group,.15);
+ box(ctx,1.23,1.99,.025,ctx.screen,group,.09).position.z=.094;
+ label(ctx,title,1.07,'#d5eff6',group).position.set(0,.72,.124);
+ box(ctx,.34,.018,.018,ctx.color(C.white),group,.006).position.set(0,-.92,.115);
  return group;
 }
 
@@ -818,6 +900,137 @@ function makeLesson(ctx,lesson,hero){
   box(ctx,.43,.89,.02,ctx.screen,phone,.04).position.z=.08;
   for(let i=0;i<4;i++)box(ctx,.31,.047,.025,ctx.color(i?C.blue:C.mint),phone,.008).position.set(0,.2-i*.13,.1);
   endpointFlow(ctx);ctx.animate.push((t,stage)=>{const build=stage===0?0:stage===1?ease(phase(t)):1;prism.rotation.y=-.18;outline.rotation.y=-.18;repo.rotation.y=0;phone.rotation.y=0;prepared.forEach((file,i)=>{const ready=stage===0?0:stage===1?ease(Math.max(0,Math.min(1,phase(t)*2-i*.34))):1;file.visible=ready>0;file.position.y=.02+(1-ready)*.7;file.scale.setScalar(.29*(.65+.35*ready))});progress.scale.x=Math.max(.015,build);progress.position.x=-.885+.885*Math.max(.015,build);published.material.opacity=stage===0?0:stage===1?ease(Math.max(0,Math.min(1,phase(t)*2-.85))):1;monitor.lines[3].scale.x=stage===2?.4+.6*ease(phase(t)):.4});
+ }else if(id==='frontend'){
+
+  const visitor=cafePerson(ctx,-3.6,-.92,.05,{scale:1.15});
+  label(ctx,'CUSTOMER',1.85).position.set(-3.6,1.18,.05);
+  const menu=teachingCard(ctx,0,.65,0,'CAFÉ MENU',['Soup','Toast'],C.amber);
+  cafeCounter(ctx,0,-.65,-.1);
+  const choice=box(ctx,1.9,.32,.034,ctx.glass(C.mint,.15),menu,.07);choice.position.set(0,.05,.18);
+  const order=teachingCard(ctx,3.6,.48,0,'YOUR ORDER',['Soup selected'],C.mint);
+  flow(ctx,[[-3.12,.8,.3],[-1.65,1.15,.3],[-.73,.65,.3]],C.blue,{stage:0});
+  flow(ctx,[[.85,.68,.3],[2,.98,.3],[2.57,.62,.3]],C.mint,{stage:2});
+  ctx.animate.push((t,stage)=>{const p=ease(phase(t));visitor.rotation.y=stage===0?-.08+.15*p:0;choice.material.opacity=stage===1?.06+.45*p:.08;order.children.filter(o=>o.isSprite).forEach(o=>o.material.opacity=stage===2?.3+.7*p:1)});
+ }else if(id==='backend'){
+
+  const ticket=teachingCard(ctx,-3.6,.55,0,'ORDER FROM COUNTER',['Soup'],C.blue);
+  const kitchen=cafeCounter(ctx,0,-.35,0,{kitchen:true});
+  label(ctx,'KITCHEN / BACKEND',2.4).position.set(0,1.7,.03);
+  const steam=[];for(let i=0;i<3;i++){const puff=sphere(ctx,.07,ctx.glass(C.white,.3));puff.position.set(-.46,1.2+i*.17,.03);steam.push(puff);}
+  const serving=teachingGroup(ctx,3.6,.35,0);soupBowl(ctx,serving);
+  label(ctx,'SOUP READY',2.1).position.set(3.6,1.3,0);
+  endpointFlow(ctx);
+  ctx.animate.push((t,stage)=>{const p=phase(t);ticket.position.x=-3.6+(stage===0?.1*ease(p):0);kitchen.heat.material.opacity=stage===1?.3+.4*Math.sin(p*Math.PI):.14;steam.forEach((puff,i)=>{puff.visible=stage===1;puff.position.y=.92+fract(p+i*.27)*.7;puff.material.opacity=.35*(1-fract(p+i*.27))});serving.scale.setScalar(stage===2?.65+.35*ease(p):1)});
+ }else if(id==='server'){
+
+  const browser=teachingCard(ctx,-3.6,.55,0,'BROWSER REQUEST',['MENU PAGE'],C.blue);
+  const messenger=cafePerson(ctx,0,-.95,.05,{waiter:true,scale:1.1});
+  label(ctx,'SERVER / MESSENGER',2.8).position.set(0,1.28,.05);
+  const server=remoteComputers(ctx,.7,.05,-.8);server.group.scale.setScalar(.38);
+  const pageReply=teachingCard(ctx,3.6,.52,0,'BROWSER PAGE',['MENU: Soup / Toast'],C.mint);
+  flow(ctx,[[-2.54,.5,.22],[-1.2,1,.2],[-.4,.65,.3]],C.blue,{stage:0});
+  flow(ctx,[[.65,.65,.3],[1.8,1,.2],[2.55,.55,.2]],C.mint,{stage:2});
+  ctx.animate.push((t,stage)=>{const p=ease(phase(t));browser.position.x=-3.6+(stage===0?.08*p:0);messenger.rotation.y=stage===1?-.2+.4*p:0;server.lights.forEach((light,i)=>light.material.emissiveIntensity=stage===1?.2+.6*Math.sin(phase(t)*Math.PI+i):.2);pageReply.scale.setScalar(stage===2?.8+.2*p:1)});
+ }else if(id==='database'){
+
+  const saved=teachingCard(ctx,-3.6,.55,0,'TOMATO SOUP',['20 minutes'],C.blue);
+  const cabinet=teachingGroup(ctx,0,.28,0);
+  box(ctx,1.85,2.18,1.25,ctx.metal,cabinet,.1);
+  const drawers=[];
+  for(let i=0;i<3;i++){
+   const drawer=teachingGroup(ctx,0,.69-i*.7,.6,cabinet);
+   box(ctx,1.65,.58,.18,ctx.color(0x45697a),drawer,.055);
+   box(ctx,.38,.065,.055,ctx.color(C.amber),drawer,.015).position.set(0,-.11,.12);
+   label(ctx,['A–F','G–R','S–Z'][i],.65,'#e7edf0',drawer).position.set(0,.1,.125);drawers.push(drawer);
+  }
+  label(ctx,'INDEXED RECIPE CABINET',2.75).position.set(0,1.77,0);
+  const recipe=page(ctx,.15,-.25,.3,'TOMATO SOUP',C.mint);recipe.scale.setScalar(.43);
+  const found=teachingCard(ctx,3.6,.55,0,'SAVED RECORD',['Tomato soup','20 minutes'],C.mint);
+  endpointFlow(ctx);
+  ctx.animate.push((t,stage)=>{const p=ease(phase(t));saved.position.x=-3.6+(stage===0?.1*p:0);drawers[2].position.z=stage===1?.6+.63*p:.6;recipe.visible=stage===1;recipe.position.z=stage===1?.32+.65*p:.32;found.children.filter(o=>o.isSprite).forEach(o=>o.material.opacity=stage===2?.3+.7*p:1)});
+ }else if(id==='cloud'){
+
+  const source=laptop(ctx,-3.6,.43,0,'PHOTO ALBUM');source.scale.setScalar(.75);
+  const firstPhoto=pictureCard(ctx,0,0,0,'apple','Apple');source.add(firstPhoto);firstPhoto.position.set(0,.1,.2);firstPhoto.scale.setScalar(.66);
+  const racks=remoteComputers(ctx,0,.33,0);
+  label(ctx,'REMOTE COMPUTERS',2.7).position.set(0,1.92,0);
+  const phone=phoneDevice(ctx,3.6,.4,0,'SAME ALBUM');
+  const secondPhoto=pictureCard(ctx,0,0,0,'apple','Apple');phone.add(secondPhoto);secondPhoto.position.set(0,-.12,.16);secondPhoto.scale.setScalar(.66);
+  flow(ctx,[[-2.45,.58,.2],[-1.6,1.2,.2],[-.95,.6,.2]],C.blue,{stage:0});
+  flow(ctx,[[3.04,.7,.25],[1.75,1.3,.3],[.98,.7,.25]],C.amber,{stage:1});
+  flow(ctx,[[.98,.25,.3],[1.8,.68,.3],[3.02,.3,.25]],C.mint,{stage:2});
+  ctx.animate.push((t,stage)=>{racks.lights.forEach((light,i)=>light.material.emissiveIntensity=stage===0||stage===1?.2+.6*(.5+.5*Math.sin(phase(t)*Math.PI*2-i*.5)):.2);secondPhoto.scale.setScalar(stage===2?.35+.31*ease(phase(t)):.66)});
+ }else if(id==='frontier-model'){
+
+  const challenges=[];
+  for(let i=0;i<3;i++){const challenge=teachingCard(ctx,-3.6,1.28-i*.94,0,['PLAN','EXPLAIN','CHECK'][i],['Challenge task'],[C.blue,C.mint,C.violet][i]);challenge.scale.setScalar(.53);challenges.push(challenge);}
+  const comparison=teachingCard(ctx,0,.64,0,'CHECKED TASKS',['Earlier: 2 / 3','Newer: 3 / 3'],C.blue);
+  const earlier=box(ctx,.38,.48,.34,ctx.color(C.blue));earlier.position.set(-.46,-.53,.65);
+  const newer=box(ctx,.38,.72,.34,ctx.color(C.mint));newer.position.set(.46,-.41,.65);
+  const boundary=teachingGroup(ctx,3.6,.05,0);
+  for(let i=0;i<3;i++)box(ctx,.65,.16+i*.18,.62,ctx.color(0x355368),boundary,.035).position.set((i-1)*.76,-.54+i*.09,0);
+  const marker=sphere(ctx,.13,ctx.light(C.amber),boundary);
+  label(ctx,'CAPABILITY CAN ADVANCE',2.9).position.set(3.6,1.56,0);
+  endpointFlow(ctx);
+  ctx.animate.push((t,stage)=>{const p=ease(phase(t));challenges.forEach((challenge,i)=>challenge.scale.setScalar(stage===0?.42+.11*ease(Math.max(0,Math.min(1,p*2-i*.4))):.53));earlier.scale.y=stage===1?.4+.6*p:1;newer.scale.y=stage===1?.4+.6*p:1;marker.position.set(stage===2?lerp(-.76,.76,p):.76,stage===2?lerp(-.1,.36,p):.36,0);comparison.rotation.y=0});
+ }else if(id==='multimodal'){
+
+  const inputs=teachingGroup(ctx,-3.6,.43,0);
+  const text=teachingCard(ctx,0,0,0,'TEXT',['What is this?'],C.blue);inputs.add(text);text.position.set(0,1.05,0);text.scale.setScalar(.56);
+  const photo=pictureCard(ctx,0,0,0,'apple','PHOTO');inputs.add(photo);photo.position.set(0,0,0);photo.scale.setScalar(.56);
+  const audio=teachingCard(ctx,0,0,0,'AUDIO',['This apple'],C.violet);inputs.add(audio);audio.position.set(0,-1.05,0);audio.scale.setScalar(.56);
+  for(let i=0;i<9;i++)box(ctx,.09,[.1,.18,.29,.16,.23,.32,.18,.26,.11][i],.026,ctx.color(C.violet),audio,.018).position.set((i-4)*.16,-.34,.17);
+  const formats=[text,photo,audio];
+  network(ctx,{scale:.72,y:.55});
+  label(ctx,'SUPPORTED FORMATS',2.55).position.set(0,1.75,0);
+  const reply=teachingCard(ctx,3.6,.55,0,'EXAMPLE REPLY',['APPLE','Check the inputs'],C.mint);
+  flow(ctx,[[-2.6,.3,.2],[-1.7,.87,.2],[-.8,.5,.2]],C.blue,{stage:1});
+  flow(ctx,[[.78,.5,.2],[1.8,.85,.2],[2.55,.5,.2]],C.mint,{stage:2});
+  ctx.animate.push((t,stage)=>{const p=ease(phase(t));formats.forEach((format,i)=>format.scale.setScalar(stage===0?.35+.21*ease(Math.max(0,Math.min(1,p*2-i*.35))):.56));reply.children.filter(o=>o.isSprite).forEach(o=>o.material.opacity=stage===2?.3+.7*p:1)});
+ }else if(id==='open-weights'){
+
+  const files=teachingGroup(ctx,-3.6,.42,0);
+  for(let i=0;i<3;i++)box(ctx,1.3,1.73,.08,ctx.paper,files,.04).position.set(i*.11,i*.08,-i*.12);
+  label(ctx,'MODEL FILES',1.65,'#d9eff5',files).position.set(0,1.28,.08);
+  const weights=label(ctx,'0.8  0.2  −0.1',1.35,'#27445a',files);weights.position.set(0,.26,.17);weights.material.depthTest=false;weights.renderOrder=4;
+  label(ctx,'Learned number files',2.45).position.set(-3.6,-.93,.25);
+  const licence=teachingCard(ctx,0,.56,0,'LICENCE',['Check allowed uses','Conditions vary'],C.amber);
+  const computer=laptop(ctx,3.6,.43,0,'MODEL SOFTWARE');computer.scale.setScalar(.75);
+  const modelPhoto=pictureCard(ctx,0,0,0,'apple','Apple reply');computer.add(modelPhoto);modelPhoto.position.set(0,.05,.19);modelPhoto.scale.setScalar(.66);
+  flow(ctx,[[-2.79,.38,.25],[-1.7,.92,.2],[-1.06,.55,.2]],C.blue,{stage:0});
+  flow(ctx,[[1.05,.55,.2],[1.9,.95,.2],[2.62,.6,.2]],C.mint,{stage:2});
+  const scan=box(ctx,1.8,.03,.025,ctx.light(C.amber),licence,.005);scan.position.z=.17;
+  ctx.animate.push((t,stage)=>{const p=ease(phase(t));files.position.x=-3.6+(stage===0?.12*p:0);scan.visible=stage===1;scan.position.y=stage===1?lerp(.32,-.46,p):-.46;modelPhoto.scale.setScalar(stage===2?.4+.26*p:.66)});
+ }else if(id==='parameters'){
+
+  pictureCard(ctx,-3.6,.43,0,'apple','Apple photo');
+  const model=teachingGroup(ctx,0,.55,0);
+  box(ctx,2.4,1.92,.24,ctx.metal,model,.12);
+  label(ctx,'LEARNED NUMBERS',2.02,'#d6e7f4',model).position.set(0,.72,.16);
+  const handles=[],oldNumbers=[],newNumbers=[];
+  for(let i=0;i<3;i++){
+   box(ctx,1.25,.043,.032,ctx.color(0x6b91a4),model,.008).position.set(-.12,.3-i*.4,.15);
+   const handle=box(ctx,.12,.19,.07,ctx.color([C.blue,C.mint,C.violet][i]),model,.025);handle.position.set([-.3,.23,-.46][i],.3-i*.4,.18);handles.push(handle);
+   const old=label(ctx,['0.40','0.70','−0.20'][i],.56,'#d8ebf5',model);old.position.set(.89,.3-i*.4,.16);oldNumbers.push(old);
+   const updated=label(ctx,['0.50','0.65','−0.18'][i],.56,'#a5edda',model);updated.position.copy(old.position);newNumbers.push(updated);
+  }
+  const highlight=ring(ctx,.16,.023,C.amber,model);highlight.position.z=.22;
+  const output=teachingCard(ctx,3.6,.55,0,'PREDICTION',['APPLE','Numbers unchanged'],C.mint);
+  const training=label(ctx,'TRAINING FEEDBACK',2.4,'#ffc77a');training.position.set(0,1.92,.1);
+  flow(ctx,[[-2.83,.5,.22],[-1.6,.9,.22],[-1.04,.55,.22]],C.blue,{stage:1});
+  flow(ctx,[[1.04,.55,.22],[1.8,.9,.22],[2.55,.5,.22]],C.mint,{stage:1});
+  flow(ctx,[[-.95,1.62,.2],[-.5,1.73,.2],[0,1.62,.2]],C.amber,{stage:2});
+  ctx.animate.push((t,stage)=>{const p=ease(phase(t));training.visible=stage===2;handles.forEach((handle,i)=>{handle.position.x=[-.3,.23,-.46][i]+(stage===2?[.17,-.09,.07][i]*p:0);oldNumbers[i].visible=stage!==2||p<.52;newNumbers[i].visible=stage===2&&p>=.52});highlight.visible=stage===0;const row=Math.min(1,Math.floor(p*2)),travel=p*2-row;highlight.position.set(lerp([-.3,.23][row],[.23,-.46][row],travel),lerp(.3-row*.4,.3-(row+1)*.4,travel),.22);highlight.material.opacity=.3+.4*Math.sin(phase(t)*Math.PI);output.children.filter(o=>o.isSprite).forEach((o,i)=>{o.visible=i!==2||stage!==2;o.material.opacity=stage===1?.3+.7*p:1})});
+ }else if(id==='hallucinations'){
+
+  const source=teachingCard(ctx,-3.6,.58,0,'TOMATO SOUP SOURCE',['20 minutes'],C.blue);
+  const claim=teachingCard(ctx,0,.58,0,'CONFIDENT CLAIM',['Definitely','5 minutes'],C.red);
+  const comparison=teachingCard(ctx,3.6,.58,0,'SOURCE CHECK',['Source: 20 / Claim: 5','MISMATCH'],C.amber);
+  const lens=ring(ctx,.25,.045,C.blue);lens.position.set(-3.6,.85,.28);
+  const wrong=label(ctx,'×',.8,'#ff9c8b',comparison);wrong.position.set(0,-.5,.2);
+  flow(ctx,[[-2.54,.55,.26],[-1.5,1.03,.26],[-1.04,.55,.26]],C.red,{stage:1});
+  flow(ctx,[[-2.6,.9,.2],[-.3,1.72,.2],[1.8,1.3,.2],[2.58,.7,.2]],C.blue,{stage:2});
+  ctx.animate.push((t,stage)=>{const p=ease(phase(t));lens.visible=stage===0;lens.position.y=stage===0?lerp(.94,.15,p):.15;claim.children.filter(o=>o.isSprite).forEach(o=>o.material.opacity=stage===1?.25+.75*p:1);wrong.scale.setScalar(stage===2?.2+.6*p:.8);comparison.children.filter(o=>o.isSprite&&o!==wrong).forEach(o=>o.material.opacity=stage===2?.3+.7*p:1);source.rotation.y=0});
  }else{
   throw new Error('No Three.js scene is defined for '+id);
  }

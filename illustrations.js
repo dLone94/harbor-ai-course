@@ -285,5 +285,115 @@ export const illustrations = {
       "The build prepares the files that visitors’ browsers will load.",
       "Visitors open the website address on their devices; a separate model on your PC is not automatically hosted."
     ]
+  },
+  "frontend": {
+    "src": "./assets/illustrations/frontend.webp",
+    "alt": "A customer touches the Soup choice on a café ordering screen beside a Toast choice and a soup confirmation card.",
+    "caption": "What you see and tap.",
+    "explanation": "The café menu is the part the customer uses. A website’s frontend is similar: the screens, buttons and forms you interact with. Tapping a choice can show that it was selected and send an order for processing.",
+    "notes": [
+      "The ordering screen stands for the part of an app you can see.",
+      "The hand choosing Soup stands for your click or tap.",
+      "The highlighted choice and confirmation show feedback on the screen."
+    ]
+  },
+  "backend": {
+    "src": "./assets/illustrations/backend.webp",
+    "alt": "A soup order card leads to a cook preparing soup and then to a finished bowl on a tray.",
+    "caption": "Work happens behind the counter.",
+    "explanation": "The café kitchen takes an order and prepares the result. An app’s backend handles work behind its screens: checking requests, reading saved information and sending back a result the screen can show.",
+    "notes": [
+      "The soup card stands for a request arriving from the app.",
+      "The kitchen stands for the programs doing the requested work.",
+      "The finished bowl stands for the result returned to the screen."
+    ]
+  },
+  "server": {
+    "src": "./assets/illustrations/server.webp",
+    "alt": "A laptop requests a Menu page; a waiter carries the request and returns a menu page from a stored menu.",
+    "caption": "Ask for a page. Get a page.",
+    "explanation": "A waiter brings the menu you asked for. A web server plays a similar role for your browser: a program running on a computer receives a request and sends back a page, file or other reply.",
+    "notes": [
+      "The coral arrow shows the browser’s request for the Menu page.",
+      "The waiter represents a computer program responding to that request.",
+      "The teal arrow shows the requested page being returned to the browser."
+    ]
+  },
+  "database": {
+    "src": "./assets/illustrations/database.webp",
+    "alt": "A tomato-soup recipe card marked 20 min is saved in a recipe cabinet; a matching 20 min card is retrieved beside a magnifier.",
+    "caption": "Save it so you can find it again.",
+    "explanation": "An organized recipe cabinet lets you save a recipe and find it later. A database stores information in an organized form so a program can add, look up and update records such as the tomato-soup recipe.",
+    "notes": [
+      "Putting the recipe card into its drawer stands for saving a record.",
+      "The soup and toast drawers stand for organized information.",
+      "Finding the saved soup card retrieves its stored details, including 20 minutes."
+    ]
+  },
+  "cloud": {
+    "src": "./assets/illustrations/cloud.webp",
+    "alt": "A phone and laptop display the same apple photo album, connected by network paths to remote computer racks.",
+    "caption": "Your photos, available on another device.",
+    "explanation": "A photo saved to an online album can appear on your phone and laptop. Cloud services use real computers in other locations to store information or run programs, which your devices reach over a network.",
+    "notes": [
+      "The phone sends the apple photo to the remote computers.",
+      "The network connections let another device reach the saved album.",
+      "The laptop opens the same photo from those computers."
+    ]
+  },
+  "frontier-model": {
+    "src": "./assets/illustrations/frontier-model.webp",
+    "alt": "Planning, explanation and checking task cards lead along a path to a coral boundary; an unfinished puzzle waits beyond it.",
+    "caption": "Harder tasks push the current boundary.",
+    "explanation": "A frontier model is near the leading edge of current AI capabilities. The task cards represent challenges used to test what it can do. That edge changes as models improve, and difficult tasks can still expose mistakes.",
+    "notes": [
+      "The cards stand for tested skills such as planning, explaining and checking.",
+      "The line marks an illustration of the current capability boundary.",
+      "The unfinished puzzle reminds you that a capable model still has limits."
+    ]
+  },
+  "multimodal": {
+    "src": "./assets/illustrations/multimodal.webp",
+    "alt": "The written word apple, an apple photo and a microphone audio card feed one model, which returns an apple answer.",
+    "caption": "Words, pictures, and sound together.",
+    "explanation": "You can communicate the same apple with a written word, a picture or speech. A multimodal model can work with more than one kind of information. The kinds it accepts and produces depend on the particular model.",
+    "notes": [
+      "The word card represents written text.",
+      "The photo and microphone represent image and audio information.",
+      "The shared model combines the supported inputs to produce a reply."
+    ]
+  },
+  "open-weights": {
+    "src": "./assets/illustrations/open-weights.webp",
+    "alt": "A downloadable package contains learned numbers 0.2, 0.7 and minus 0.1; a Licence document leads to the same model numbers on a laptop.",
+    "caption": "A downloadable model, with rules to read.",
+    "explanation": "Open weights means a model’s learned numerical values are made available to download. You may be able to run that model on a suitable computer. Read its licence to understand the permitted uses and conditions.",
+    "notes": [
+      "The number cards stand for learned model values, rather than the original training examples.",
+      "The Licence document represents rules you must check before using the download.",
+      "The laptop stands for running the model with suitable software and enough computing power."
+    ]
+  },
+  "parameters": {
+    "src": "./assets/illustrations/parameters.webp",
+    "alt": "An apple photo passes through a model panel with three sample numbers, 0.2, 0.7 and minus 0.1, to an apple result.",
+    "caption": "Learned numbers help shape the result.",
+    "explanation": "Parameters are numerical values inside a model that training adjusts. This picture uses three sample numbers to make the idea visible. Real models have many more, which help turn new input into a prediction or response.",
+    "notes": [
+      "The apple photo is the new information sent to the trained model.",
+      "The three displayed numbers are an illustration, rather than a working apple-recognition recipe.",
+      "Training adjusts parameters; an ordinary question normally uses their existing values."
+    ]
+  },
+  "hallucinations": {
+    "src": "./assets/illustrations/hallucinations.webp",
+    "alt": "A cookbook says 20 min for soup; a confident-looking answer says 5 min. A magnifier compares the conflicting times beside an alert.",
+    "caption": "A confident answer can still be wrong.",
+    "explanation": "The recipe says 20 minutes, but the answer confidently says 5. An AI hallucination is a made-up or incorrect claim presented as if it were reliable. Checking the actual recipe exposes the mismatch.",
+    "notes": [
+      "The cookbook is the source saying the recipe takes 20 minutes.",
+      "The answer’s confident appearance does not make its 5-minute claim correct.",
+      "The magnifier stands for checking an important claim against its source."
+    ]
   }
 };

@@ -1,6 +1,7 @@
+import {lessons} from './course.js';
 export const KEY='harbor-course-v1';
 export const QUIZ_REVISION=2;
-export const freshState=()=>({version:1,quizRevision:QUIZ_REVISION,refreshedQuestions:false,learningPath:'',answers:{},completed:[],exam:{answers:{},submitted:false,index:0},lastLesson:'javascript',reduced:false});
+export const freshState=()=>({version:1,quizRevision:QUIZ_REVISION,knownLessonCount:lessons.length,expandedCourse:false,refreshedQuestions:false,learningPath:'',answers:{},completed:[],exam:{answers:{},submitted:false,index:0},lastLesson:'javascript',reduced:false});
 export function loadState(storage){
  try{
   const s=JSON.parse(storage.getItem(KEY));
@@ -11,6 +12,7 @@ export function loadState(storage){
   result.reduced=s.reduced===true;
   result.learningPath=typeof s.learningPath==='string'?s.learningPath:'';
   result.refreshedQuestions=s.refreshedQuestions===true;
+  result.expandedCourse=s.expandedCourse===true||(s.quizRevision===QUIZ_REVISION&&s.knownLessonCount!==lessons.length&&(result.completed.length>0||Object.keys(s.answers||{}).length>0||Object.keys(s.exam?.answers||{}).length>0));
   // A changed question must not inherit a checked answer from the older quiz.
   // Keep lesson completion and motion preferences while offering the new checks.
   if(s.quizRevision!==QUIZ_REVISION){
@@ -25,9 +27,9 @@ export function loadState(storage){
    }
   }
   if(s.exam?.answers&&typeof s.exam.answers==='object'){
-   for(const [i,a] of Object.entries(s.exam.answers))if(/^\d+$/.test(i)&&Number(i)<26&&Number.isInteger(a)&&a>=0&&a<3)result.exam.answers[i]=a;
-   result.exam.index=Number.isInteger(s.exam.index)&&s.exam.index>=0&&s.exam.index<26?s.exam.index:0;
-   result.exam.submitted=s.exam.submitted===true&&Object.keys(result.exam.answers).length===26;
+   for(const [i,a] of Object.entries(s.exam.answers))if(/^\d+$/.test(i)&&Number(i)<lessons.length&&Number.isInteger(a)&&a>=0&&a<3)result.exam.answers[i]=a;
+   result.exam.index=Number.isInteger(s.exam.index)&&s.exam.index>=0&&s.exam.index<lessons.length?s.exam.index:0;
+   result.exam.submitted=s.exam.submitted===true&&Object.keys(result.exam.answers).length===lessons.length;
   }
   return result;
  }catch{return freshState()}

@@ -25,17 +25,27 @@ export const conceptKinds = {
   git: {label: 'Version-control tool', description: 'A tool that records project history and separate lines of work.'},
   github: {label: 'Online project service', description: 'A place to store Git projects and review proposed code changes.'},
   npm: {label: 'Package manager', description: 'A tool for installing reusable code and running project commands.'},
-  vercel: {label: 'Website hosting service', description: 'A service that publishes a website at an address visitors can open.'}
+  vercel: {label: 'Website hosting service', description: 'A service that publishes a website at an address visitors can open.'},
+  frontend: {label: 'Visible part of an app', description: 'The screen, choices, and controls you see and interact with.'},
+  backend: {label: 'Work behind the screen', description: 'Code that checks requests, applies rules, and handles information.'},
+  server: {label: 'Request-serving role', description: 'Software, or its computer, that receives requests and provides replies.'},
+  database: {label: 'Organized information storage', description: 'Information software can save, find, and update as records.'},
+  cloud: {label: 'Remote computing services', description: 'Real computers provide computing or storage through a network.'},
+  'frontier-model': {label: 'Leading capability level', description: 'A model near the leading edge of AI capability for its time.'},
+  multimodal: {label: 'More than one information type', description: 'A capability to work with supported text, images, audio, or other media.'},
+  'open-weights': {label: 'Available learned model settings', description: 'A release makes learned-number files obtainable under its terms.'},
+  parameters: {label: 'Learned numerical settings', description: 'Numbers learned during training that affect a model’s calculations.'},
+  hallucinations: {label: 'Plausible but unsupported replies', description: 'Generated information can sound convincing while being false or unsupported.'}
 };
 
-const essentials = ['api', 'llm', 'tokens', 'context', 'inference', 'embeddings', 'rag', 'agents', 'ollama'];
-const building = ['javascript', 'nodejs', 'threejs', 'react', 'nextjs', 'typescript', 'python', 'fastapi', 'sdk', 'vector-db', 'mcp', 'pytorch', 'finetuning', 'git', 'github', 'npm', 'vercel'];
+const essentials = ['api', 'llm', 'frontier-model', 'multimodal', 'tokens', 'context', 'parameters', 'inference', 'embeddings', 'rag', 'hallucinations', 'agents', 'open-weights', 'ollama'];
+const building = ['frontend', 'backend', 'server', 'database', 'javascript', 'nodejs', 'threejs', 'react', 'nextjs', 'typescript', 'python', 'fastapi', 'sdk', 'vector-db', 'mcp', 'pytorch', 'finetuning', 'git', 'github', 'npm', 'cloud', 'vercel'];
 
 export const learningPaths = [
   {
     id: 'essentials',
     title: 'Start with the AI basics',
-    description: 'Nine short lessons about asking, understanding, looking things up, and taking useful steps. Start here without a technical background.',
+    description: 'Fourteen short lessons about AI models, asking questions, looking things up, and checking replies. Start here without a technical background.',
     lessonIds: essentials
   },
   {
@@ -81,5 +91,24 @@ export const comparisonCards = [
       {name: 'RAG', description: 'Look up a soup recipe and give it to the model before it writes an answer. This supplies evidence for that request.', lessonId: 'rag'}
     ],
     takeaway: 'Training changes learned settings. Inference uses them. RAG supplies looked-up information for an inference request.'
+  },
+  {
+    id: 'frontend-backend',
+    title: 'Frontend or backend?',
+    items: [
+      {name: 'Frontend', description: 'The café counter and menu: visible choices, buttons, and the order shown to the customer.', lessonId: 'frontend'},
+      {name: 'Backend', description: 'The kitchen: checks and work behind the screen that handle the order and return its result.', lessonId: 'backend'}
+    ],
+    takeaway: 'The frontend is what you use. The backend handles the work behind it. They communicate to complete the task.'
+  },
+  {
+    id: 'model-properties',
+    title: 'Frontier, multimodal, or open weights?',
+    items: [
+      {name: 'Frontier model', description: 'Describes a capability level near the leading edge for its time.', lessonId: 'frontier-model'},
+      {name: 'Multimodal', description: 'Describes the supported kinds of information, such as text and images as inputs or outputs.', lessonId: 'multimodal'},
+      {name: 'Open weights', description: 'Describes availability of the learned-number files, with terms governing their use.', lessonId: 'open-weights'}
+    ],
+    takeaway: 'These labels describe different properties. A model can be frontier, multimodal, and open-weight at the same time.'
   }
 ];

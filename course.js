@@ -2093,5 +2093,525 @@ export const lessons = [
       "The phone and computer on the right open the published website address."
     ],
     "oneSentence": "Vercel publishes the website at an address people can open."
+  },
+  {
+    id: 'frontend',
+    title: 'Frontend',
+    chapter: 0,
+    kind: 'frontend',
+    tagline: 'The part you see and use.',
+    definition: 'The frontend is the part of an app you see and interact with: its text, pictures, buttons, and forms. On a website, your browser shows it. It can send requests to the work happening behind the screen.',
+    steps: [
+      'The café counter on the left shows a menu with Soup and Toast. It represents the choices an app presents to you.',
+      'The highlighted Soup choice represents a click or tap. The frontend responds to your action and can send an order request.',
+      'The visible order card shows Soup selected. It represents the screen showing your choice and, later, the result returned by the app.'
+    ],
+    example: 'A café ordering app shows Soup and Toast. You tap Soup and see it in your order. These visible choices and responses belong to the frontend.',
+    misconception: 'A polished screen does not prove that the work behind it succeeded. Showing an order on screen is different from preparing or saving it.',
+    code: 'Menu button → your tap → visible order card\nThe frontend can ask the backend to handle the order.',
+    labels: ['See the choices', 'Choose an item', 'See your order'],
+    source: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Introduction',
+    questions: [
+      {
+        prompt: 'You tap Soup and the order card updates. Which part of the app are you using?',
+        options: ['The frontend that shows choices and responds on screen', 'Only the stored recipe records behind the app', 'Only the kitchen work that prepares the order'],
+        answer: 0,
+        explanation: 'The frontend is what you see and interact with. A changing order card is a visible response; preparing the order or storing it happens through other parts of the app.'
+      },
+      {
+        prompt: 'The Soup button looks good, but tapping it does nothing. What should be checked first?',
+        options: ['Whether merely displaying a button already handles its action', 'Whether the tap is connected to working frontend instructions', 'Whether the selected item is remembered without connecting the tap'],
+        answer: 1,
+        explanation: 'A visible button needs instructions connected to the tap. Its appearance alone does not make an action happen or prove that a request was sent.'
+      }
+    ],
+    exam: {
+      prompt: 'The screen says Soup selected. Does that alone prove the order was prepared?',
+      options: ['Yes, a visible selection means every step behind it finished', 'Yes, the frontend performs all kitchen and storage work itself', 'No, check the result from the work behind the screen'],
+      answer: 2,
+      explanation: 'The frontend can show your selection before the backend finishes. A completed order needs confirmation from the work that actually handles it.'
+    },
+    analogy: 'Think of the frontend as the café counter and menu: the part customers can see and use.',
+    whyItMatters: 'It makes an app understandable and gives you a way to ask it to do something.',
+    takeaway: 'The frontend is the part of an app you see and use.',
+    terms: [
+      {term: 'Frontend', meaning: 'The visible, interactive part of an app.'},
+      {term: 'Interface', meaning: 'The text, pictures, buttons, and controls you use.'},
+      {term: 'Browser', meaning: 'The app that loads and shows websites on your device.'}
+    ],
+    visualGuide: [
+      'The customer-facing counter shows the available Soup and Toast choices.',
+      'Soup is selected, illustrating your tap on an app control.',
+      'The order card visibly updates to show Soup selected.'
+    ],
+    oneSentence: 'The frontend is the part of an app you see and use.'
+  },
+  {
+    id: 'backend',
+    title: 'Backend',
+    chapter: 1,
+    kind: 'backend',
+    tagline: 'The work behind the screen.',
+    definition: 'The backend is code that does work behind an app’s visible screen. It can check requests, apply rules, read or save information, and return results. For a website, this work often runs on a server rather than in your browser.',
+    steps: [
+      'The Soup order arrives at the kitchen on the left. It represents a request sent from the customer-facing frontend.',
+      'The ingredients and preparation in the middle represent backend work. The code checks the request and performs the needed steps.',
+      'The prepared soup moves toward the counter on the right. It represents a result sent back for the frontend to show.'
+    ],
+    example: 'In a café app, the frontend takes your Soup choice. The backend checks the order, looks up needed information, and sends back its result.',
+    misconception: 'The backend does not have to be a separate distant computer. Frontend and backend describe jobs; where those jobs run depends on the app.',
+    code: 'Receive order → check details → do the work → return result\nThe frontend then shows the result.',
+    labels: ['Receive the order', 'Prepare behind the scenes', 'Send the result'],
+    source: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Introduction',
+    questions: [
+      {
+        prompt: 'The café app must check that Soup is available before confirming an order. Where does this rule belong?',
+        options: ['Only in the visitor-side button, without checking the actual order', 'In the backend work that checks and handles the order', 'Only in a previously successful order used as the current result'],
+        answer: 1,
+        explanation: 'The backend can check availability and enforce the order rules. The frontend may also guide the visitor, but a visitor-side selection or earlier result is not the final check.'
+      },
+      {
+        prompt: 'The backend reports Soup unavailable. What should the frontend do with that result?',
+        options: ['Show the problem and let the customer choose again', 'Ignore it because the selection card already looks successful', 'Save an earlier successful order as this request’s result'],
+        answer: 0,
+        explanation: 'The frontend should reflect the actual backend result. A failed request must not be presented as successful just because the screen already showed a selection.'
+      }
+    ],
+    exam: {
+      prompt: 'The order screen works, but saved orders disappear. Which work should be investigated?',
+      options: ['Only whether the frontend remembers its last selection while open', 'The backend’s saving process and the storage it uses', 'Only whether showing an order card makes it permanently saved'],
+      answer: 1,
+      explanation: 'A working visible selection does not prove that information was saved. Check the backend’s storage operation and the database or other storage behind it.'
+    },
+    analogy: 'Think of the backend as the café kitchen: the preparation happens behind the customer-facing counter.',
+    whyItMatters: 'It handles the app’s rules and useful work behind what you see.',
+    takeaway: 'The backend does the work behind an app’s visible screen.',
+    terms: [
+      {term: 'Backend', meaning: 'Code that handles work behind an app’s screen.'},
+      {term: 'Request', meaning: 'A message asking a program to do a job.'},
+      {term: 'Validation', meaning: 'Checking that information meets the expected rules.'}
+    ],
+    visualGuide: [
+      'The Soup order enters the kitchen from the customer-facing counter.',
+      'Preparation happens behind the scenes, representing checks and app rules.',
+      'The prepared soup is returned to the counter, representing the result.'
+    ],
+    oneSentence: 'The backend does the work behind an app’s visible screen.'
+  },
+  {
+    id: 'server',
+    title: 'Server',
+    chapter: 1,
+    kind: 'server',
+    tagline: 'Receive a request. Send a reply.',
+    definition: 'A server provides information or services to other programs. The word can mean the serving software or the computer running it. A web server receives a browser’s request and returns a page, other information, or an error.',
+    steps: [
+      'The browser on the left requests the menu page. It represents a program asking a server for information.',
+      'The waiter in the middle receives the request. The waiter is a comparison for server software running on a real computer.',
+      'The menu page travels back to the browser on the right. It represents the server’s response, which could also report an error.'
+    ],
+    example: 'You open a café website’s menu address. A web server receives the request and sends the page files that your browser can show.',
+    misconception: 'A server is a role, not necessarily a special giant machine. A laptop can run server software too. Serving a request and the backend’s detailed work are related but different jobs.',
+    code: 'Browser: Please send /menu\nServer: Here is the menu page\nIf it cannot be found: return an error response.',
+    labels: ['Ask for a page', 'Handle the request', 'Return the page'],
+    source: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_web_server',
+    questions: [
+      {
+        prompt: 'You open the café menu address. What is the web server’s basic role?',
+        options: ['Keep the requested page stored but never send a response', 'Show the page in the visitor’s browser without receiving its request', 'Receive the request and return the requested page or an error'],
+        answer: 2,
+        explanation: 'A web server handles incoming requests and sends responses. Your browser then displays the returned page; storing a page alone does not deliver it to the visitor.'
+      },
+      {
+        prompt: 'Can a laptop be a server if it runs software that receives requests?',
+        options: ['No, only a machine in a large data centre can serve requests', 'Yes, server describes a role the laptop’s software can perform', 'Yes, but only because any laptop automatically serves all its files'],
+        answer: 1,
+        explanation: 'Server software can run on different kinds of computers, including a laptop. The software and its configuration determine what it offers; it does not automatically publish every file.'
+      }
+    ],
+    exam: {
+      prompt: 'The browser receives a “page not found” reply for /menu. What has happened?',
+      options: ['A server responded, but could not provide the requested page', 'The menu page was successfully returned because any reply means success', 'The server must be entirely unreachable because the reply reports an error'],
+      answer: 0,
+      explanation: 'An error response still shows that a server replied. It does not mean the requested page exists or was returned successfully.'
+    },
+    analogy: 'Think of a server as a waiter receiving a request and bringing back a response. The actual server is software on a computer.',
+    whyItMatters: 'It lets one device or program ask another for pages, information, or useful work.',
+    takeaway: 'A server receives requests and provides replies to other programs.',
+    terms: [
+      {term: 'Server', meaning: 'Software, or its computer, that serves other programs.'},
+      {term: 'Client', meaning: 'A program asking a server for something, such as your browser.'},
+      {term: 'Response', meaning: 'The reply to a request, including a result or error.'}
+    ],
+    visualGuide: [
+      'The browser sends a request for the menu page.',
+      'The waiter receives it, standing for server software handling a request.',
+      'A menu page returns to the browser as the response.'
+    ],
+    oneSentence: 'A server receives requests and provides replies to other programs.'
+  },
+  {
+    id: 'database',
+    title: 'Database',
+    chapter: 1,
+    kind: 'database',
+    tagline: 'Keep information organized and find it again.',
+    definition: 'A database is organized information that software can save, find, and update. Think of recipe cards stored with names and cooking times. A program can ask for one record instead of searching through an unorganized pile.',
+    steps: [
+      'The Tomato soup card on the left is saved in the cabinet. Its title and 20-minute time stand for information kept in a record.',
+      'The title is used to find the saved card in the middle. It represents a query: a request for particular information.',
+      'The Tomato soup card is returned on the right. The program can read its saved details and use them in the app.'
+    ],
+    example: 'A recipe app saves Tomato soup with its cooking time. Later, you ask for that recipe, and the database returns the saved record.',
+    misconception: 'A database keeps and retrieves information; it does not make every saved fact true. Someone still needs to check and update the records.',
+    code: 'Save: {title: "Tomato soup", minutes: 20}\nFind a record where title is "Tomato soup"\nRead its saved minutes.',
+    labels: ['Save a recipe', 'Find its record', 'Read the saved recipe'],
+    source: 'https://developer.mozilla.org/en-US/docs/Glossary/Database',
+    questions: [
+      {
+        prompt: 'You want the same soup recipe available after closing and reopening the app. What helps?',
+        options: ['Save its information in persistent storage such as a database', 'Keep it only in the words currently shown on the screen', 'Assume displaying the recipe once permanently teaches it to every model'],
+        answer: 0,
+        explanation: 'Saving a record in persistent storage lets the app retrieve it later. A current display or ordinary model reply does not itself provide that storage.'
+      },
+      {
+        prompt: 'The soup record says 20 minutes, but its trusted source has been corrected. What should happen?',
+        options: ['Treat the old record as correct because it was saved successfully', 'Keep both conflicting times without showing which one is current', 'Check the correction and update the saved record appropriately'],
+        answer: 2,
+        explanation: 'A database can store old or mistaken information successfully. Correctness depends on checking sources and keeping the records up to date.'
+      }
+    ],
+    exam: {
+      prompt: 'The app needs the stored Tomato soup cooking time. Which job is a database query?',
+      options: ['Invent a plausible cooking time from the recipe title', 'Ask for the saved Tomato soup record and read its time', 'Change the displayed time without consulting the saved record'],
+      answer: 1,
+      explanation: 'A query asks the database for particular stored information. Retrieving the saved record is different from generating a guess or editing only the screen.'
+    },
+    analogy: 'Think of a database as an organized recipe-card cabinet: save the card, find it by its details, and read it again.',
+    whyItMatters: 'It lets an app keep useful information and retrieve the part it needs.',
+    takeaway: 'A database organizes information so software can save, find, and update it.',
+    terms: [
+      {term: 'Record', meaning: 'One stored item, such as a recipe and its details.'},
+      {term: 'Query', meaning: 'A request to find or work with particular stored information.'},
+      {term: 'Persistent storage', meaning: 'Storage that keeps information beyond the current running session.'}
+    ],
+    visualGuide: [
+      'The Tomato soup card, with its 20-minute detail, is saved in the cabinet.',
+      'A request using the recipe title selects the saved record.',
+      'The matching card returns with the details that were stored.'
+    ],
+    oneSentence: 'A database organizes information so software can save, find, and update it.'
+  },
+  {
+    id: 'cloud',
+    title: 'Cloud',
+    chapter: 4,
+    kind: 'cloud',
+    tagline: 'Use remote computers through a network.',
+    definition: 'Cloud services provide computing or storage through a network, often the internet. They run on real computers managed elsewhere. A photo-album app can store your pictures there so authorized devices can reach the same album.',
+    steps: [
+      'The laptop on the left sends an apple photo to remote storage. The computers in the middle are real machines, not a weather cloud.',
+      'The phone asks for that album through a network. The service checks allowed access and retrieves the saved photo.',
+      'The same apple photo appears on the laptop and phone. Both devices can use the remotely stored album when connected and authorized.'
+    ],
+    example: 'You save an apple photo in a cloud album on your laptop. Later, your phone uses the network and your allowed account access to open the same photo.',
+    misconception: 'Cloud information still lives on physical computers. Access is not automatic for everyone, and reaching a remote copy needs a connection unless you already have a usable local copy.',
+    code: 'Laptop → network → remote photo storage\nPhone → network → same allowed album',
+    labels: ['Save a photo remotely', 'Request it on another device', 'Open the same album'],
+    source: 'https://www.nist.gov/publications/nist-definition-cloud-computing',
+    questions: [
+      {
+        prompt: 'Your laptop and phone open the same cloud album. Where is the shared remote copy stored?',
+        options: ['Nowhere physical, because cloud means the photo has no stored copy', 'On real remote computers reached through a network', 'Only in the screen currently showing it on the laptop'],
+        answer: 1,
+        explanation: 'Cloud services run on physical computers. A network connection lets authorized devices use the remotely stored information rather than only one device’s current screen.'
+      },
+      {
+        prompt: 'Your phone has no connection and no downloaded photo copy. Can it fetch a new cloud photo now?',
+        options: ['Yes, being in the cloud removes the need for any connection', 'Yes, signing in once puts every future photo on the phone', 'No, it needs a connection to retrieve that remote copy'],
+        answer: 2,
+        explanation: 'Fetching remote information requires a working connection. An already downloaded local copy may be usable offline, but that is a different situation.'
+      }
+    ],
+    exam: {
+      prompt: 'Someone knows your cloud album’s service name. Does that alone let them read your private photos?',
+      options: ['No, access still depends on the service’s permission rules', 'Yes, every cloud album is public by definition', 'Yes, remote storage automatically grants every device access'],
+      answer: 0,
+      explanation: 'Cloud describes how computing or storage is provided. Privacy and allowed access are separate controls; a remotely stored album can still be private.'
+    },
+    analogy: 'Think of a shared photo album kept on remote computers, with a network path from each allowed device.',
+    whyItMatters: 'It can make information and services available across your authorized devices.',
+    takeaway: 'Cloud services use real remote computers reached through a network.',
+    terms: [
+      {term: 'Cloud', meaning: 'Computing or storage services supplied through a network.'},
+      {term: 'Remote', meaning: 'Running or stored on another computer rather than this device.'},
+      {term: 'Permission', meaning: 'A rule deciding which access or actions are allowed.'}
+    ],
+    visualGuide: [
+      'The laptop uploads an apple photo to the remote computer storage.',
+      'The phone requests that photo over the network using allowed access.',
+      'The same stored photo is shown on both devices.'
+    ],
+    oneSentence: 'Cloud services use real remote computers reached through a network.'
+  },
+  {
+    id: 'frontier-model',
+    title: 'Frontier model',
+    chapter: 2,
+    kind: 'frontier',
+    tagline: 'Near the leading edge of AI capability.',
+    definition: 'A frontier model is near the leading edge of AI capability for its time. Researchers test difficult tasks to assess that capability. The label is relative: as models improve, which ones lead can change.',
+    steps: [
+      'The challenge cards on the left represent difficult tasks, such as planning, explaining, and checking. They are examples, not a real model ranking.',
+      'The result cards in the middle represent tested performance. Capability is judged from what models can do, rather than a name or a decorative badge.',
+      'The marker on the right moves when a newer model performs better on challenging tests. The leading edge can advance over time.'
+    ],
+    example: 'Imagine testing models on difficult planning, explanation, and checking tasks. A later model handles more of these challenges, so the leading edge of capability moves.',
+    misconception: 'Frontier does not mean perfect, best at every task, or permanently leading. It is not a fixed brand or a guarantee that a particular reply is correct.',
+    code: 'Challenging tasks → tested results → compare capability\nRecheck as models and tests improve.',
+    labels: ['Test challenging tasks', 'Compare results', 'Recheck as models improve'],
+    source: 'https://www.nvidia.com/en-us/glossary/frontier-models/',
+    questions: [
+      {
+        prompt: 'A newer model performs better on relevant difficult tests. What can happen to the capability frontier?',
+        options: ['The old leading model keeps that position forever because it was labelled frontier', 'The leading edge can advance as model capabilities improve', 'The new test results do not matter if both models have familiar names'],
+        answer: 1,
+        explanation: 'Frontier describes a relative leading edge of capability. It can move as stronger models and better evidence arrive; an earlier label is not a permanent position.'
+      },
+      {
+        prompt: 'A frontier model gives a confident recipe answer. What should you do with important factual details?',
+        options: ['Check them against a reliable source despite the model’s strong capabilities', 'Trust them automatically because frontier models cannot make factual mistakes', 'Treat the frontier label as proof that the model read the recipe'],
+        answer: 0,
+        explanation: 'Advanced capability does not remove factual errors or prove that a source was consulted. Important claims still need appropriate evidence and checking.'
+      }
+    ],
+    exam: {
+      prompt: 'A model is called frontier, but it struggles with your actual task. How should you assess its suitability?',
+      options: ['Ignore the failures because the frontier label settles the decision', 'Judge only its name or parameter count instead of testing the task', 'Use relevant task results rather than relying on the label alone'],
+      answer: 2,
+      explanation: 'Frontier is a broad capability description. A model can lead in some evaluations and still be unsuitable for a particular job, so relevant results matter.'
+    },
+    analogy: 'Think of a moving boundary of difficult challenges that today’s leading models can handle. The boundary can move as technology improves.',
+    whyItMatters: 'It helps explain why descriptions of leading AI change over time.',
+    takeaway: 'A frontier model is near the leading edge of current AI capability.',
+    terms: [
+      {term: 'Capability', meaning: 'What a model is able to do.'},
+      {term: 'Evaluation', meaning: 'Testing results to learn how well a model performs.'},
+      {term: 'Frontier', meaning: 'The leading edge of capability, which can move over time.'}
+    ],
+    visualGuide: [
+      'The PLAN, EXPLAIN, and CHECK cards stand for challenging evaluation tasks.',
+      'The model’s result cards show which example challenges it handles.',
+      'A newer result moves the capability marker, illustrating a changing frontier.'
+    ],
+    oneSentence: 'A frontier model is near the leading edge of current AI capability.'
+  },
+  {
+    id: 'multimodal',
+    title: 'Multimodal',
+    chapter: 2,
+    kind: 'multimodal',
+    tagline: 'Work with more than one kind of information.',
+    definition: 'Multimodal AI works with more than one kind of information, such as text, pictures, or audio. A supported model might combine a written question with an apple photo and a spoken description. Its reply can still contain a mistake.',
+    steps: [
+      'The cards on the left show the text What is this?, an apple photo, and spoken words about the apple. These are different kinds of input.',
+      'The middle model receives the formats it supports. Combining formats can supply useful clues, but a model may not support every type of media.',
+      'The reply on the right identifies an apple. Check whether that reply fits the actual photo and audio rather than assuming it is correct.'
+    ],
+    example: 'You send “What is this?” with an apple photo and an audio description. A model supporting those inputs combines the clues and replies in text.',
+    misconception: 'Multimodal does not mean perfect understanding or support for every format. A model can misread a picture or audio, and its supported input and output types can differ.',
+    code: 'Written question + apple photo + supported audio\n→ model → reply to check',
+    labels: ['Add different inputs', 'Use supported formats', 'Check the reply'],
+    source: 'https://ai.google.dev/gemini-api/docs/text-generation#multimodal-inputs',
+    questions: [
+      {
+        prompt: 'A model accepts your question and an apple photo, then replies only in text. Is that multimodal?',
+        options: ['Yes, it works with both text and image input', 'No, every reply must contain both a picture and audio', 'No, text output means the model could not use the picture'],
+        answer: 0,
+        explanation: 'A model can be multimodal through the types of input it handles. It does not have to generate every media type in its reply.'
+      },
+      {
+        prompt: 'The app rejects your audio file. What should you check?',
+        options: ['Whether the word multimodal guarantees every audio format will work', 'Which input types and file formats this model and app support', 'Whether changing the written question automatically converts any audio file'],
+        answer: 1,
+        explanation: 'Supported media types and file formats vary. Multimodal is a capability description, not a promise that every app accepts every picture, recording, or file format.'
+      }
+    ],
+    exam: {
+      prompt: 'The photo shows an apple, but the model’s reply describes a pear. What follows?',
+      options: ['The confident reply proves the photo must really show a pear', 'Multimodal systems cannot make this kind of mistake', 'The model may have misread the input, so check the actual evidence'],
+      answer: 2,
+      explanation: 'Processing a picture does not guarantee correctly identifying it. Compare the reply with the actual input and correct the mismatch rather than trusting confidence alone.'
+    },
+    analogy: 'Think of getting clues from a written note, a photo, and a voice recording about the same apple.',
+    whyItMatters: 'It lets supported AI tools use information beyond typed words.',
+    takeaway: 'Multimodal AI works with more than one kind of information.',
+    terms: [
+      {term: 'Modality', meaning: 'A kind of information, such as text, images, or audio.'},
+      {term: 'Input', meaning: 'Information supplied to a model.'},
+      {term: 'Supported format', meaning: 'A type of file or information the particular app can accept.'}
+    ],
+    visualGuide: [
+      'The left cards show written words, an apple photo, and an audio waveform.',
+      'The model combines the supported inputs as clues about the apple.',
+      'The right card shows an apple reply, which should be checked against those inputs.'
+    ],
+    oneSentence: 'Multimodal AI works with more than one kind of information.'
+  },
+  {
+    id: 'open-weights',
+    title: 'Open weights',
+    chapter: 2,
+    kind: 'openweights',
+    tagline: 'Published learned settings you can obtain.',
+    definition: 'An open-weight model makes its trained numerical settings available to obtain. With suitable software and hardware, you may be able to run it yourself. The release’s licence still matters, and available weights do not automatically include training data or code.',
+    steps: [
+      'The published package on the left contains model-number files. These are learned settings, not necessarily the examples used to train the model.',
+      'The licence card in the middle represents the terms for using the release. Downloadable files do not automatically mean unrestricted use.',
+      'The laptop on the right runs the model with compatible software. It still needs enough resources, and some models require additional setup files.'
+    ],
+    example: 'A model’s trained-number files are published with a licence. You check the terms, then use compatible software and a capable computer to run that release.',
+    misconception: 'Open weights and open source are not interchangeable promises. Publishing weights alone does not guarantee unrestricted rights or reveal the full training data and code.',
+    code: 'Published model weights + required setup files\n+ compatible software + suitable hardware\n→ run according to the release’s licence',
+    labels: ['Get published model files', 'Read the licence', 'Run with suitable software'],
+    source: 'https://opensource.org/ai/open-source-ai-definition',
+    questions: [
+      {
+        prompt: 'You can download a model’s weights. What should you check before using the release in a project?',
+        options: ['Assume download access gives unrestricted rights for every use', 'Assume weights include all private examples from training', 'Read its licence and check the required software and resources'],
+        answer: 2,
+        explanation: 'Available weights describe access to learned settings. The release’s terms and practical requirements still determine how you can use and run it.'
+      },
+      {
+        prompt: 'The weight files are published, but the training examples are not. Is that possible?',
+        options: ['No, weight files are simply a copy of every training document', 'Yes, weights and training data are different parts of a model release', 'No, open weights always means every training file must be public'],
+        answer: 1,
+        explanation: 'Weights are learned numerical settings, not the training collection itself. Different releases publish different parts; weights alone do not establish a fully open-source system.'
+      }
+    ],
+    exam: {
+      prompt: 'A large open-weight model will not fit your laptop’s memory. What does this show?',
+      options: ['Access to weights does not remove software and hardware requirements', 'Published weights guarantee that any device can run the model', 'The model must be closed because the laptop cannot run it'],
+      answer: 0,
+      explanation: 'Openness and resource needs are different properties. A downloadable model can still need more memory or suitable software than a particular laptop provides.'
+    },
+    analogy: 'Think of a published package of learned number settings, with terms attached. It still needs the right software and computer to use it.',
+    whyItMatters: 'It helps you distinguish downloadable models from access available only through a hosted service.',
+    takeaway: 'Open-weight models publish learned settings; the licence still defines allowed use.',
+    terms: [
+      {term: 'Weights', meaning: 'Learned numbers that affect a model’s results.'},
+      {term: 'Licence', meaning: 'The terms describing allowed use of a release.'},
+      {term: 'Open source', meaning: 'A broader openness claim involving defined freedoms and more than available weight files.'}
+    ],
+    visualGuide: [
+      'The left package contains published learned-number files, rather than a stack of training examples.',
+      'The licence beside the files reminds you to check the release’s terms.',
+      'The laptop loads the model using compatible software and sufficient resources.'
+    ],
+    oneSentence: 'Open-weight models publish learned settings; the licence still defines allowed use.'
+  },
+  {
+    id: 'parameters',
+    title: 'Parameters',
+    chapter: 2,
+    kind: 'parameters',
+    tagline: 'The learned numbers inside a model.',
+    definition: 'Model parameters are numbers learned during training, including weights. They affect how a model turns new information into a result. The three controls in this picture are a teaching comparison: real models can contain many more learned numbers.',
+    steps: [
+      'The three number controls around the model represent settings learned during earlier practice. They are simplified examples, not the model’s complete contents.',
+      'The apple photo enters the model in the middle. Its calculations use those existing learned numbers to produce a label.',
+      'The training feedback changes the controls. Ordinary use normally keeps parameters fixed; a separate training process changes learned settings.'
+    ],
+    example: 'A trained picture model uses learned numbers to label a new apple photo. Additional training can adjust those numbers after practice with corrected examples.',
+    misconception: 'Parameter count is not a word limit or a context-window size. More parameters alone do not guarantee a better result; model design, training, and the task also matter.',
+    code: 'Learned numbers + new apple photo → prediction\nTraining can update learned numbers.\nParameter count ≠ context-window size.',
+    labels: ['Start with learned numbers', 'Use them for a prediction', 'Change them through training'],
+    source: 'https://developers.google.com/machine-learning/glossary#parameter',
+    questions: [
+      {
+        prompt: 'The model labels a new apple photo without training. What are its parameters doing?',
+        options: ['Counting how many words your question may contain', 'Providing the existing learned numbers used in its calculations', 'Automatically becoming a copy of every new photo it sees'],
+        answer: 1,
+        explanation: 'Inference uses the model’s existing learned parameters to calculate a result. It does not normally store a photo in the weights or count the available context space.'
+      },
+      {
+        prompt: 'A model has more parameters than another. Does that alone prove it is better for your task?',
+        options: ['Yes, parameter count settles quality for every possible task', 'Yes, it guarantees both a larger context window and correct answers', 'No, relevant performance also depends on design, training, and the task'],
+        answer: 2,
+        explanation: 'Parameter count describes learned numbers, not a complete quality score. Different designs and training can perform differently, so relevant task results still matter.'
+      }
+    ],
+    exam: {
+      prompt: 'You want the picture model’s learned numbers to change after corrected practice examples. Which process does that?',
+      options: ['Training that updates the model’s parameters', 'Only increasing the text space for one question', 'Only asking for another prediction with the same fixed model'],
+      answer: 0,
+      explanation: 'Training updates learned parameters using examples and feedback. A larger context window or another ordinary prediction does not by itself change those learned numbers.'
+    },
+    analogy: 'Think of learned number settings that affect a machine’s calculations. The pictured controls stand for software numbers, not physical knobs inside a laptop.',
+    whyItMatters: 'It helps separate a model’s learned settings from its input and text limits.',
+    takeaway: 'Parameters are learned numbers that shape a model’s calculations.',
+    terms: [
+      {term: 'Parameter', meaning: 'A numerical setting learned during model training.'},
+      {term: 'Weight', meaning: 'A learned number affecting part of a model’s calculation.'},
+      {term: 'Parameter count', meaning: 'How many learned numerical settings a model contains.'}
+    ],
+    visualGuide: [
+      'The three controls stand for learned numbers, simplified for teaching.',
+      'The apple photo is processed using those numbers to produce an apple label.',
+      'Training feedback adjusts the controls; a normal prediction does not do that automatically.'
+    ],
+    oneSentence: 'Parameters are learned numbers that shape a model’s calculations.'
+  },
+  {
+    id: 'hallucinations',
+    title: 'Hallucinations',
+    chapter: 3,
+    kind: 'hallucinations',
+    tagline: 'A fluent reply can still be wrong.',
+    definition: 'An AI hallucination is generated information that sounds plausible but is false or unsupported. A model can confidently give a wrong fact or invented source. Fluency is how naturally a reply reads; it is not proof of accuracy.',
+    steps: [
+      'The soup recipe on the left says 20 minutes. This is the example source information available to check.',
+      'The confident reply in the middle says 5 minutes. It sounds definite but disagrees with the source.',
+      'The check on the right compares the reply with the original page and highlights the mismatch. Evidence, rather than confident wording, reveals the error.'
+    ],
+    example: 'In this teaching example, a tomato-soup page says 20 minutes, but the assistant confidently says 5. Reading the page reveals that the reply is unsupported.',
+    misconception: 'A repeated answer, a citation, or a frontier-model label does not guarantee truth. Checking the actual supporting source is different from asking the model to sound more certain.',
+    code: 'Example source: 20 minutes\nGenerated claim: 5 minutes\nCheck the source → detect the mismatch.',
+    labels: ['Read the source', 'Notice a confident claim', 'Check for a mismatch'],
+    source: 'https://openai.com/index/why-language-models-hallucinate/',
+    questions: [
+      {
+        prompt: 'The recipe page says 20 minutes, but the confident reply says 5. What should you trust first?',
+        options: ['The confident tone because it shows the model is certain', 'The shorter time because generated replies always improve the source', 'The checked source rather than the unsupported generated claim'],
+        answer: 2,
+        explanation: 'Compare the claim with its evidence. In this example, the reply conflicts with the source; confident wording does not turn the unsupported 5-minute claim into a fact.'
+      },
+      {
+        prompt: 'You ask again and receive the same 5-minute claim. Does repetition verify it?',
+        options: ['No, a repeated error is still an error without supporting evidence', 'Yes, giving the same answer twice proves the source agrees', 'Yes, consistency means a model cannot be inventing information'],
+        answer: 0,
+        explanation: 'Consistency is different from accuracy. A model can repeat a plausible mistake, so independent supporting evidence is still needed to check the claim.'
+      }
+    ],
+    exam: {
+      prompt: 'A soup reply includes a citation. What is the useful next check?',
+      options: ['Assume the citation’s presence guarantees the quoted time is correct', 'Open the source and confirm that it supports the particular claim', 'Ask for a more confident tone instead of looking at the page'],
+      answer: 1,
+      explanation: 'A source link is useful because you can inspect it. The page might be wrong for the question, or the reply might misrepresent it, so check whether it supports the actual claim.'
+    },
+    analogy: 'Think of a confident helper misquoting a recipe. The original page lets you compare the claim with the evidence.',
+    whyItMatters: 'It reminds you to check important facts rather than judging a reply by its confidence.',
+    takeaway: 'An AI hallucination is a plausible reply containing false or unsupported information.',
+    terms: [
+      {term: 'Hallucination', meaning: 'False or unsupported information generated as a plausible reply.'},
+      {term: 'Fluency', meaning: 'How natural and readable the words sound.'},
+      {term: 'Evidence', meaning: 'Information that supports or contradicts a particular claim.'}
+    ],
+    visualGuide: [
+      'The original Tomato soup page clearly shows 20 minutes.',
+      'The confident answer shows 5 minutes, conflicting with that page.',
+      'The source check highlights the mismatch so the answer can be corrected.'
+    ],
+    oneSentence: 'An AI hallucination is a plausible reply containing false or unsupported information.'
   }
 ];
