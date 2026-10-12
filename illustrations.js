@@ -174,7 +174,7 @@ export const illustrations = {
     "notes": [
       "The model has already been trained before this request.",
       "The new prompt is processed with those existing learned values.",
-      "The result is a draft to review and test; this request does not train the model."
+      "The result is a draft. Applying its file changes and checking the app are separate steps; generating the draft does not train the model."
     ]
   },
   "rag": {
@@ -388,13 +388,13 @@ export const illustrations = {
   },
   "hallucinations": {
     "src": "./assets/illustrations/ai-hallucinations.webp",
-    "alt": "All tests passed claim contrasted with Save test FAILED output and verification.",
+    "alt": "Three panels contrast an All tests passed claim with an actual Save test FAILED result and a fresh passing check after repair.",
     "caption": "A confident claim can conflict with evidence.",
-    "explanation": "The helper says all tests passed, but the actual Save test failed. Checking the output reveals the mismatch; a repair needs a fresh test.",
+    "explanation": "The helper says all tests passed. The actual Save test failed. After a repair, a fresh test passes. Each success claim needs its own checked result.",
     "notes": [
-      "The chat bubble is a claim, not proof.",
-      "The terminal supplies the actual failing result.",
-      "Only a new passing result supports a corrected success report."
+      "The chat bubble is an unverified claim.",
+      "The actual failed test contradicts that claim.",
+      "Only after a repair and a fresh passing check can a success report be supported."
     ]
   }
 };

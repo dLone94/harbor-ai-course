@@ -1,0 +1,25 @@
+.teaching-diagram { background:#f3f6ef; color:#172b2c; }
+.teaching-diagram .teaching-viewport { height:auto; min-height:0; padding:16px 20px 5px; background:#f3f6ef; overflow:hidden; }
+.teaching-status { display:flex; align-items:center; gap:8px; max-width:700px; margin:auto; color:#526964; font:600 11px/1.4 system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; }
+.teaching-status-dot { width:6px; height:6px; border-radius:50%; background:#087f70; flex:none; }
+.teaching-status.is-paused .teaching-status-dot { background:#8c7760; }
+.teaching-simulation { margin-left:auto; color:#6e807b; font-size:10px; text-align:right; }
+.teaching-svg { width:100%; height:auto; max-width:700px; display:block; margin:8px auto 0; overflow:visible; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-weight:550; }
+.teaching-svg text { user-select:none; }
+.teaching-diagram .scene-story-steps { border-color:#cedcd2; background:#f3f6ef; }
+.teaching-diagram .scene-story-steps button { color:#526964; background:transparent; }
+.teaching-diagram .scene-story-steps button+button { border-color:#cedcd2; }
+.teaching-diagram .scene-story-steps button:hover { color:#172b2c; background:#e8eee4; }
+.teaching-diagram .scene-story-steps button[aria-pressed=true] { color:#087f70; background:#e7efe0; border-bottom-color:#087f70; }
+.teaching-diagram .scene-story-steps button>span { border-color:#b0c5b7; }
+.teaching-diagram .scene-story-steps button[aria-pressed=true]>span { color:#fff; background:#087f70; border-color:#087f70; }
+.teaching-diagram .scene-story-caption { background:#ecf2e7; border-color:#cedcd2; }
+.teaching-diagram .scene-story-kicker { color:#087f70; }
+.teaching-diagram .scene-story-title { color:#172b2c; }
+.teaching-diagram .scene-story-action { color:#455e57; }
+@media(max-width:600px){
+ .teaching-diagram .teaching-viewport { padding:15px 5px 2px; }
+ .teaching-status { margin:0 10px; font-size:10px; }
+ .teaching-simulation { max-width:95px; font-size:9px; }
+ .teaching-svg { margin-top:12px; }
+}

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {lessons, chapters} from '../course.js';
 import {sceneCatalog} from '../diagrams.js';
+import {diagramLessonIds} from '../lesson-visuals.js';
 import {freshState, loadState, saveState, score, KEY, QUIZ_REVISION} from '../state.js';
 import {conceptKinds,learningPaths,comparisonCards} from '../learning.js';
 import {activityIds,activityMarkup,activityCases,compareModelChecks} from '../activities.js';
@@ -74,8 +75,12 @@ test('Every lesson provides an AI coding bridge, explained words, and three spec
   }
 });
 
-test('Every lesson has an authored 3D visual metaphor rather than an unknown-scene fallback', () => {
+test('Every lesson has an authored visual, with readable diagrams for 20 process concepts', () => {
   assert.deepEqual(Object.keys(sceneCatalog).sort(), lessons.map(lesson => lesson.id).sort());
+  assert.equal(diagramLessonIds.length,20);
+  assert.equal(new Set(diagramLessonIds).size,20);
+  assert(diagramLessonIds.every(id=>lessons.some(lesson=>lesson.id===id)));
+  assert.equal(lessons.filter(lesson=>!diagramLessonIds.includes(lesson.id)).length,16);
   for (const lesson of lessons) {
     const scene = sceneCatalog[lesson.id];
     assert(scene.title.trim().length > 0, `${lesson.title} needs a scene title`);
@@ -101,6 +106,7 @@ test('Saved lessons, checked practice, exam navigation, and motion preferences s
     setItem: (key, value) => { assert.equal(key, KEY); stored = value; }
   };
   const state = freshState();
+  state.started = true;
   state.completed = ['javascript'];
   state.answers.javascript = {0: {choice: 0, checked: true}, 1: {choice: 2, checked: false}};
   state.exam.answers[0] = 2;
@@ -187,18 +193,77 @@ test('Every lesson offers a scoped activity with a reset and meaningful tested o
 });
 
 
-test('AI coding quiz revision 3 keeps completion but clears old revision 2 checked answers',()=>{
- assert.equal(QUIZ_REVISION,3);
- const old={...freshState(),quizRevision:2,knownLessonCount:26,completed:['javascript','rag'],learningPath:'essentials',lastLesson:'rag',reduced:true,answers:{rag:{0:{choice:1,checked:true}}},exam:{answers:Object.fromEntries(lessons.slice(0,26).map((l,i)=>[i,l.exam.answer])),submitted:true,index:25}};
+test('Quiz revision 4 retains progress and preferences while clearing revision 2 or 3 answers',()=>{
+ assert.equal(QUIZ_REVISION,4);
+ for(const revision of [2,3]){
+ const old={...freshState(),quizRevision:revision,knownLessonCount:revision===2?26:36,completed:['javascript','rag'],learningPath:'essentials',lastLesson:'rag',reduced:true,answers:{rag:{0:{choice:1,checked:true}}},exam:{answers:Object.fromEntries(lessons.slice(0,26).map((l,i)=>[i,l.exam.answer])),submitted:true,index:25}};
  const restored=loadState({getItem:()=>JSON.stringify(old)});
  assert.equal(restored.knownLessonCount,lessons.length);
  assert.deepEqual(restored.completed,old.completed);assert.deepEqual(restored.answers,{});
  assert.deepEqual(restored.exam,{answers:{},submitted:false,index:0});
  assert.equal(restored.refreshedQuestions,true);assert.equal(restored.reduced,true);assert.equal(restored.learningPath,'essentials');
- assert.equal(restored.lastLesson,'rag');assert.equal(restored.quizRevision,3);
+ assert.equal(restored.lastLesson,'rag');assert.equal(restored.quizRevision,4);assert.equal(restored.started,true);
  restored.refreshedQuestions=false;restored.answers.rag={0:{choice:lessons.find(l=>l.id==='rag').questions[0].answer,checked:true}};
  restored.exam.answers=Object.fromEntries(lessons.map((l,i)=>[i,l.exam.answer]));restored.exam.submitted=true;restored.exam.index=lessons.length-1;
  assert.deepEqual(loadState({getItem:()=>JSON.stringify(restored)}),restored);
+ }
+});
+
+test('Resume state distinguishes a fresh learner from explicit starts and valid saved progress',()=>{
+ const restore=value=>loadState({getItem:()=>JSON.stringify(value)});
+ assert.equal(freshState().started,false);
+ assert.equal(restore(freshState()).started,false);
+ assert.equal(freshState().lastLesson,'llm');
+ assert.equal(restore({...freshState(),started:true}).started,true);
+ for(const progress of [
+  {completed:['frontend']},
+  {answers:{llm:{0:{choice:2,checked:false}}}},
+  {exam:{answers:{0:1},submitted:false,index:0}},
+  {learningPath:'build-app'}
+ ]) assert.equal(restore({...freshState(),...progress}).started,true);
+ const old={...freshState(),quizRevision:3,answers:{llm:{0:{choice:2,checked:true}}}};
+ const migrated=restore(old);
+ assert.equal(migrated.started,true);assert.equal(migrated.refreshedQuestions,true);
+ assert.deepEqual(migrated.answers,{});
+ const readOnlyVisit=restore({...freshState(),quizRevision:3,lastLesson:'frontend'});
+ assert.equal(readOnlyVisit.started,true);assert.equal(readOnlyVisit.lastLesson,'frontend');
+ assert.equal(readOnlyVisit.refreshedQuestions,false);
+});
+
+test('Removed lesson ids and malformed saved indices cannot create progress or a submitted exam',()=>{
+ const invalid={...freshState(),completed:['removed','llm','llm'],lastLesson:'removed',learningPath:'unknown',answers:{removed:{0:{choice:1,checked:true}},llm:{'00':{choice:1,checked:true},0:{choice:2,checked:true}}},exam:{answers:{'00':0,'01':1,'1.5':2,'-1':0},submitted:true,index:2}};
+ const restored=loadState({getItem:()=>JSON.stringify(invalid)});
+ assert.deepEqual(restored.completed,['llm']);assert.equal(restored.lastLesson,'llm');assert.equal(restored.learningPath,'');
+ assert.deepEqual(restored.answers,{llm:{0:{choice:2,checked:true}}});
+ assert.deepEqual(restored.exam.answers,{});assert.equal(restored.exam.submitted,false);
+ const noProgress={...freshState(),completed:['removed'],answers:{removed:{0:{choice:1,checked:true}}},learningPath:'removed'};
+ assert.equal(loadState({getItem:()=>JSON.stringify(noProgress)}).started,false);
+});
+
+test('Every lesson has a learning outcome, practical application, and choice-specific quiz feedback',()=>{
+ const outcomes=new Set();
+ const examples=new Set();
+ let feedbackCount=0;
+ for(const lesson of lessons){
+  assert(lesson.learningOutcome.length>25,lesson.id+' needs an observable learning outcome');
+  assert(lesson.aiExample.length>45,lesson.id+' needs a concrete coding application');
+  outcomes.add(lesson.learningOutcome);examples.add(lesson.aiExample);
+  for(const question of [...lesson.questions,lesson.exam]){
+   assert.equal(question.optionFeedback.length,question.options.length,lesson.id+' must explain each choice');
+   assert.equal(new Set(question.optionFeedback).size,3,lesson.id+' cannot reuse the same feedback for all choices');
+   assert(question.optionFeedback.every(item=>typeof item==='string'&&item.length>45),lesson.id+' feedback must explain the chosen action');
+   assert.equal(question.explanation,question.optionFeedback[question.answer],lesson.id+' correct-answer feedback must agree');
+   feedbackCount+=question.optionFeedback.length;
+  }
+ }
+ assert.equal(outcomes.size,36);assert.equal(examples.size,36);assert.equal(feedbackCount,324);
+ const essentials=learningPaths.find(path=>path.id==='essentials').lessonIds;
+ assert.equal(essentials[0],'llm');
+ assert(essentials.indexOf('llm')<essentials.indexOf('agents'));
+ assert(essentials.indexOf('context')<essentials.indexOf('rag'));
+ const building=learningPaths.find(path=>path.id==='build-app').lessonIds;
+ assert.equal(building[0],'frontend');
+ assert(building.indexOf('embeddings')<building.indexOf('vector-db'));
 });
 
 test('All 36 lessons teach realistic AI coding tasks with clear model and tool boundaries',()=>{

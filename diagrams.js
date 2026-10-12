@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {hasTeachingDiagram,mountTeachingDiagram} from './lesson-visuals.js';
+export {diagramLessonIds,hasTeachingDiagram} from './lesson-visuals.js';
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C={mint:0x68e8c2,blue:0x63d8f0,violet:0xaaa4f8,amber:0xffc77a,white:0xe6edf0,ink:0x152534,red:0xff8d78};
@@ -785,6 +787,8 @@ function buildWorld(renderer,lesson,hero){
 }
 
 export function mountDiagram(container,lesson,{reduced=false,onStep=()=>{},hero=container.classList.contains('orbit-art'),guided=!hero}={}){
+ if(!hero&&hasTeachingDiagram(lesson.id))return mountTeachingDiagram(container,lesson,{reduced,onStep,guided});
+ container.dataset.renderer='three';
  let playing=!reduced,disposed=false,raf=0,t=0,last=0,lastStage=-1,visible=true,inFrame=false,interacting=false,lostContext=false,selectedStage=0;
  let focused=!hero&&window.innerWidth<600,lastFramedStage=-1,frameCamera=()=>{};
  let renderer,controls,ctx,camera,observer,intersection;
@@ -937,7 +941,7 @@ export function mountDiagram(container,lesson,{reduced=false,onStep=()=>{},hero=
   if(ctx)disposeWorld(ctx);if(renderer)renderer.dispose();fallback('3D graphics are unavailable on this device');
   container.dataset.scene=lesson.id;container.dataset.animation='unavailable';updateStory(0);
   playing=false;onStep(0,0,false);
-  return {pause(){playing=false},play(){playing=false},step:unavailableStep,rotate(){},resetView(){},focusView(){},get focused(){return false},get playing(){return false},get guided(){return guided},destroy(){disposed=true;storySteps.removeEventListener('click',storyClick);container.innerHTML=''}};
+  return {pause(){playing=false},play(){playing=false},replay(){unavailableStep(0)},step:unavailableStep,rotate(){},resetView(){},focusView(){},get focused(){return false},get playing(){return false},get guided(){return guided},destroy(){disposed=true;storySteps.removeEventListener('click',storyClick);container.innerHTML=''}};
  }
 }
 

@@ -14,7 +14,7 @@ export const conceptKinds = {
   ollama: {label: 'Local model app', description: 'Installed software that runs supported models on your computer.'},
   llm: {label: 'Text-generating model', description: 'AI software that uses learned text patterns to produce replies.'},
   tokens: {label: 'Text pieces', description: 'The smaller units a model uses to handle and count text.'},
-  context: {label: 'Working-space limit', description: 'The amount of information a model can use for one request.'},
+  context: {label: 'Working-space limit', description: 'The limited space for instructions, evidence, and a model response.'},
   inference: {label: 'Using a trained model', description: 'Producing a new result with skills the model already learned.'},
   rag: {label: 'Look-up-and-answer method', description: 'Finding information, then giving it to a model for a reply.'},
   embeddings: {label: 'Meaning represented by numbers', description: 'Number lists that software compares to find related content.'},
@@ -38,26 +38,26 @@ export const conceptKinds = {
   hallucinations: {label: 'Plausible but unsupported replies', description: 'Generated information can sound convincing while being false or unsupported.'}
 };
 
-const essentials = ['api', 'llm', 'frontier-model', 'multimodal', 'tokens', 'context', 'parameters', 'inference', 'embeddings', 'rag', 'hallucinations', 'agents', 'open-weights', 'ollama'];
-const building = ['frontend', 'backend', 'server', 'database', 'javascript', 'nodejs', 'threejs', 'react', 'nextjs', 'typescript', 'python', 'fastapi', 'sdk', 'vector-db', 'mcp', 'pytorch', 'finetuning', 'git', 'github', 'npm', 'cloud', 'vercel'];
+const essentials = ['llm', 'context', 'tokens', 'inference', 'agents', 'hallucinations', 'multimodal', 'frontier-model', 'api', 'mcp', 'rag', 'parameters', 'open-weights', 'ollama'];
+const building = ['frontend', 'backend', 'server', 'database', 'cloud', 'javascript', 'react', 'typescript', 'nodejs', 'nextjs', 'threejs', 'python', 'fastapi', 'sdk', 'embeddings', 'vector-db', 'pytorch', 'finetuning', 'npm', 'git', 'github', 'vercel'];
 
 export const learningPaths = [
   {
     id: 'essentials',
     title: 'Start with the AI basics',
-    description: 'Fourteen short lessons about models, useful context, tools, and checked results. Follow practical Codex or Claude Code tasks without assuming a technical background.',
+    description: 'Begin with what an AI model does. Then learn how to give it useful information, understand its tools, and check its work. No coding experience needed.',
     lessonIds: essentials
   },
   {
     id: 'build-app',
     title: 'Meet the tools that build an app',
-    description: 'See how an AI coding helper can build, check, and share a Notes app. Learn the different jobs of languages, screen tools, services, and storage.',
+    description: 'Start with the screen, the work behind it, and saved information. Then meet the languages and tools a coding helper can use to build and publish an app.',
     lessonIds: building
   },
   {
     id: 'all',
     title: 'Explore the whole course',
-    description: 'Follow both paths through a practical Notes project: understand the AI helper, then the tools it can help you use.',
+    description: 'Follow both paths in beginner order: understand the AI helper first, then the app and the tools it can help you use.',
     lessonIds: [...essentials, ...building]
   }
 ];
