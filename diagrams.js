@@ -22,9 +22,9 @@ export const sceneCatalog=Object.freeze({
  nodejs:{title:'The program handles jobs behind the screen',description:'Question blocks arrive, the program keeps handling work, and files or network replies return.'},
  threejs:{title:'Shapes and a camera make a 3D avatar',description:'A 3D shape represents the building blocks, a camera chooses the view, and a lit robot appears.'},
  react:{title:'Small screen pieces form the assistant',description:'Question, answer, and avatar cards form an interface that changes when its information changes.'},
- nextjs:{title:'An address opens the right page',description:'A page address selects the pump page from a stack and displays it in the browser screen.'},
+ nextjs:{title:'An address opens the right page',description:'A page address selects a cake recipe from a stack and displays it in the browser screen.'},
  typescript:{title:'Catch the wrong kind of value early',description:'Values meet a number check; text is flagged while the checked program can become JavaScript.'},
- python:{title:'A script prepares the manual text',description:'A manual page is divided into smaller numbered pieces that the assistant can use.'},
+ python:{title:'A script prepares a book’s text',description:'A book page is divided into smaller numbered pieces that the assistant can use.'},
  fastapi:{title:'Check a question and send a reply',description:'Question blocks pass through a check before the assistant’s service sends back its reply.'},
  api:{title:'A question goes out and a reply comes back',description:'A green block carries a question from the screen to a service; a blue block carries the reply back.'},
  sdk:{title:'Ready-made tools save repeated work',description:'Your program uses a toolbox that handles the details of connecting to another service.'},
@@ -34,11 +34,11 @@ export const sceneCatalog=Object.freeze({
  tokens:{title:'A sentence becomes small text pieces',description:'A whole sentence separates into five example text tiles and then shows numbers for those pieces.'},
  context:{title:'The model has limited working space',description:'A box holds instructions and useful information while leaving space for the model’s reply.'},
  inference:{title:'Use the model to build an answer',description:'A question enters a model that has already learned, then the answer appears one text piece at a time.'},
- rag:{title:'Find a manual passage before answering',description:'A useful manual page joins the question, and the robot’s answer points back to that source.'},
- embeddings:{title:'Give similar meanings similar number patterns',description:'A passage becomes a dot on a meaning map; water and pump passages gather near related dots.'},
+ rag:{title:'Find a recipe passage before answering',description:'A useful recipe page joins the question, and the robot’s answer points back to that source.'},
+ embeddings:{title:'Give similar meanings similar number patterns',description:'A passage becomes a dot on a meaning map; cake and baking passages gather near related dots.'},
  'vector-db':{title:'Store and find passages by meaning',description:'Stored passages appear as dots; a question finds nearby related dots and returns a source page.'},
  mcp:{title:'Use a shared connection for different tools',description:'The assistant and its tools meet through a plug that represents an agreed connection method.'},
- agents:{title:'Choose a tool, read its result, and decide',description:'The robot searches manuals, reads what came back, and chooses whether to answer or try again.'},
+ agents:{title:'Choose a tool, read its result, and decide',description:'The robot searches recipes, reads what came back, and chooses whether to answer or try again.'},
  finetuning:{title:'Teach a model with selected examples',description:'Example pages adjust a model’s internal settings, and a new case checks what it learned.'},
  git:{title:'Save changes and try a separate idea',description:'Dots mark saved versions; a separate path lets an experiment rejoin the main project history.'},
  github:{title:'Share saved work for review',description:'Local saved work reaches a shared project, where another person can review a proposed change.'},
@@ -130,7 +130,7 @@ function station(ctx,x,title,color=C.mint){
  platform(ctx,x,0,1.23,color,title);
  return new THREE.Group();
 }
-function page(ctx,x=0,y=.35,z=0,title='MANUAL',color=C.white){
+function page(ctx,x=0,y=.35,z=0,title='BOOK',color=C.white){
  const group=new THREE.Group();group.position.set(x,y,z);ctx.world.add(group);
  const cover=material(0x274357,{metalness:.12,roughness:.58});
  box(ctx,1.25,1.75,.23,cover,group,.045).position.z=-.12;
@@ -139,14 +139,19 @@ function page(ctx,x=0,y=.35,z=0,title='MANUAL',color=C.white){
  for(let i=0;i<5;i++)box(ctx,1.08,.007,.01,ctx.color(0xa0b2b8),group,.002).position.set(0,-.76+i*.012,.092+i*.004);
  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=1080;
  const g=canvas.getContext('2d');g.fillStyle='#e9eef0';g.fillRect(0,0,768,1080);
- g.fillStyle='#203a4b';g.font='700 34px system-ui';g.fillText('HARBOR / REFERENCE',55,90);
+ g.fillStyle='#203a4b';g.font='700 34px system-ui';g.fillText('EVERYDAY / REFERENCE',55,90);
  g.fillStyle='#506776';g.font='500 25px system-ui';g.fillText('DOCUMENT  /  01',55,136);
- g.fillStyle='#243d4d';g.font='700 62px system-ui';g.fillText(title||'TECHNICAL MANUAL',55,235,655);
+ g.fillStyle='#243d4d';g.font='700 62px system-ui';g.fillText(title||'ILLUSTRATED GUIDE',55,235,655);
  g.strokeStyle='#6c9ba6';g.lineWidth=5;g.beginPath();g.moveTo(55,272);g.lineTo(710,272);g.stroke();
  g.strokeStyle='#677f8c';g.lineWidth=10;
  for(let i=0;i<7;i++){g.beginPath();g.moveTo(55,337+i*36);g.lineTo(55+[638,600,638,530,615,580,450][i],337+i*36);g.stroke();}
- g.strokeStyle='#355c6e';g.lineWidth=6;g.strokeRect(200,720,350,200);g.strokeRect(230,750,115,130);g.beginPath();g.arc(440,815,65,0,Math.PI*2);g.moveTo(370,815);g.lineTo(510,815);g.moveTo(440,744);g.lineTo(440,886);g.stroke();
- g.lineWidth=3;g.beginPath();g.moveTo(80,815);g.lineTo(200,815);g.moveTo(550,815);g.lineTo(690,815);g.stroke();
+ // A familiar open-book drawing keeps the prop useful across everyday examples.
+ // Each page curves gently toward the centre; it is not machinery or a schematic.
+ g.strokeStyle='#355c6e';g.lineWidth=6;g.beginPath();
+ g.moveTo(384,765);g.quadraticCurveTo(295,710,185,740);g.lineTo(185,925);g.quadraticCurveTo(295,895,384,950);
+ g.quadraticCurveTo(473,895,583,925);g.lineTo(583,740);g.quadraticCurveTo(473,710,384,765);g.lineTo(384,950);g.stroke();
+ g.strokeStyle='#6c9ba6';g.lineWidth=4;
+ for(let i=0;i<4;i++){const y=795+i*31;g.beginPath();g.moveTo(219,y);g.quadraticCurveTo(290,y-17,351,y+17);g.moveTo(417,y+17);g.quadraticCurveTo(478,y-17,549,y);g.stroke();}
  g.fillStyle='#6d808a';g.font='500 22px system-ui';g.fillText('ILLUSTRATED REFERENCE',55,1010);
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
  const sheet=mesh(ctx,new THREE.PlaneGeometry(1.06,1.49),new THREE.MeshStandardMaterial({map:texture,roughness:.7,metalness:0}),group);sheet.position.set(.025,.02,.094);sheet.castShadow=false;
@@ -374,17 +379,17 @@ function stations(ctx,labels,colors=[C.mint,C.violet,C.blue]){
 function heroScene(ctx){
  platform(ctx,0,.65,1.52,C.blue,'');
  const bot=robot(ctx,{scale:1.3,z:.65});bot.rotation.y=-.13;
- const manual=page(ctx,-2.7,.58,.45,'SHIP MANUAL',C.blue);manual.rotation.y=.15;manual.rotation.z=-.12;manual.scale.setScalar(1.35);
- const second=page(ctx,-2.93,.73,.15,'PUMP SYSTEM',C.blue);second.rotation.y=.15;second.rotation.z=-.06;second.scale.setScalar(1.35);
- const third=page(ctx,-3.16,.88,-.17,'MAINTENANCE',C.blue);third.rotation.y=.15;third.rotation.z=0;third.scale.setScalar(1.35);
- // Put the front manual last in depth, without depending on translucent overlays.
+ const frontBook=page(ctx,-2.7,.58,.45,'RECIPE BOOK',C.blue);frontBook.rotation.y=.15;frontBook.rotation.z=-.12;frontBook.scale.setScalar(1.35);
+ const second=page(ctx,-2.93,.73,.15,'GARDENING',C.blue);second.rotation.y=.15;second.rotation.z=-.06;second.scale.setScalar(1.35);
+ const third=page(ctx,-3.16,.88,-.17,'TRAVEL GUIDE',C.blue);third.rotation.y=.15;third.rotation.z=0;third.scale.setScalar(1.35);
+ // Put the front book last in depth, without depending on translucent overlays.
  const semantic=network(ctx,{x:2.65,y:1.02,z:-.65,scale:.86});
  const outer=ring(ctx,1.49,.021,C.violet);outer.position.set(2.65,1.02,-.65);outer.rotation.y=.22;
- label(ctx,'SHIP MANUALS',2.35).position.set(-2.82,-.98,1.45);
+ label(ctx,'EVERYDAY BOOKS',2.35).position.set(-2.82,-.98,1.45);
  label(ctx,'LOCAL KNOWLEDGE',2.35).position.set(2.65,-.98,.75);
  flow(ctx,[[-2.25,.8,.65],[-1.4,2.0,-.85],[0,2.2,-1.5],[1.4,1.9,-1.1],[2.12,1.15,-.65]],C.blue,{speed:.65,count:2});
  flow(ctx,[[2.15,.4,-.3],[1.75,.13,.9],[.85,.65,1.15]],C.mint,{speed:.65,count:1});
- ctx.animate.push(t=>{manual.rotation.y=.15+.07*Math.sin(t*Math.PI*2);semantic.rotation.y=-.17;outer.rotation.y=.22;bot.rotation.y=-.13+.08*Math.sin(t*Math.PI*2)});
+ ctx.animate.push(t=>{frontBook.rotation.y=.15+.07*Math.sin(t*Math.PI*2);semantic.rotation.y=-.17;outer.rotation.y=.22;bot.rotation.y=-.13+.08*Math.sin(t*Math.PI*2)});
 }
 
 function makeLesson(ctx,lesson,hero){
@@ -398,7 +403,7 @@ function makeLesson(ctx,lesson,hero){
   const button=box(ctx,1.14,.35,.13,ctx.color(C.mint),input.group,.1);button.position.set(0,-.18,.23);
   label(ctx,'ASK',.74,'#082333',input.group).position.set(0,-.18,.32);
   core(ctx,0,.5,0,C.violet,.63);label(ctx,'FOLLOW INSTRUCTIONS',2.35).position.set(0,1.75,0);
-  const output=screen(ctx,3.6,.45,0,'SEARCHING MANUALS');
+  const output=screen(ctx,3.6,.45,0,'SEARCHING RECIPES');
   endpointFlow(ctx,1);
   ctx.animate.push((t,stage)=>{button.position.z=.2-(stage===0?.055*ease(Math.min(phase(t)*3,1)):0);output.lines.forEach((b,i)=>b.scale.x=stage===2?.16+.84*ease(Math.min(phase(t)*1.6,1)):.16)});
  }else if(id==='nodejs'){
@@ -437,17 +442,17 @@ function makeLesson(ctx,lesson,hero){
   const state=screen(ctx,0,.45,0,'CURRENT ANSWER',C.mint);
   state.lines.slice(0,3).forEach(line=>line.visible=false);
   const waiting=label(ctx,'Waiting for an answer',1.69,'#9ab5c5',state.group);waiting.position.set(0,.03,.21);
-  const newAnswer=label(ctx,'See manual, p. 4',1.63,'#a2efda',state.group);newAnswer.position.set(0,.03,.22);
+  const newAnswer=label(ctx,'See recipe, p. 4',1.63,'#a2efda',state.group);newAnswer.position.set(0,.03,.22);
   const ui=screen(ctx,3.6,.45,0,'ASSISTANT SCREEN');
   for(let i=0;i<3;i++){
    const tile=box(ctx,.45,.45,.1,ctx.color([C.blue,C.mint,C.violet][i]),ui.group,.045);tile.position.set((i-1)*.54,.04,.2);
   }
   endpointFlow(ctx);ctx.animate.push((t,stage)=>{const update=stage===0?0:stage===1?ease(Math.min(phase(t)*1.45,1)):1;waiting.material.opacity=1-update;newAnswer.material.opacity=update;newAnswer.position.y=.03+(1-update)*.14;state.lines[3].scale.x=.14+.86*update;components.forEach((g,i)=>{g.rotation.y=0;g.position.x=-3.6+(i-1)*.15+(stage===0?Math.sin(phase(t)*Math.PI)*.1:0)});ui.lines[3].scale.x=stage===2?.32+.68*ease(phase(t)):.32;state.group.rotation.z=0});
  }else if(id==='nextjs'){
-  const url=codePanel(ctx,-3.6,.45,0,'/MANUALS/PUMP');url.rotation.y=.07;
+  const url=codePanel(ctx,-3.6,.45,0,'/RECIPES/CAKE');url.rotation.y=.07;
   const routes=[];
   for(let i=0;i<3;i++){
-   const p=page(ctx,0,i*.58-.05,-i*.3,['HOME','MANUALS','PUMP'][i],[C.blue,C.violet,C.mint][i]);p.scale.setScalar(.63);routes.push(p);
+   const p=page(ctx,0,i*.58-.05,-i*.3,['HOME','RECIPES','CAKE'][i],[C.blue,C.violet,C.mint][i]);p.scale.setScalar(.63);routes.push(p);
   }
   const browser=screen(ctx,3.6,.5,0,'PAGE + INTERACTION');
   endpointFlow(ctx);ctx.animate.push((t,stage)=>{routes.forEach((g,i)=>{const picked=stage>=1&&i===2;const reveal=stage===1?ease(Math.min(phase(t)*1.4,1)):stage===2?1:0;g.scale.setScalar(.63*(picked?.84+.28*reveal:.84));g.position.x=picked?.45*reveal:0;g.position.z=-i*.3+(picked?.75*reveal:0)});browser.lines.forEach((b,i)=>b.scale.x=stage===2?.25+.75*ease(phase(t)):.25)});
@@ -468,7 +473,7 @@ function makeLesson(ctx,lesson,hero){
   ctx.animate.push((t,stage)=>{const p=ease(Math.min(phase(t)*1.25,1));value.position.set(lerp(.1,3,p),.42,.65);value.rotation.y=0;value.visible=stage===2;reject.position.set(lerp(-2.8,.1,Math.min(p*2,1)),.45-Math.max(0,p-.5)*2.6,.15);reject.visible=stage===1;checked.rotation.y=0;values.forEach((g,i)=>{g.rotation.y=0;g.position.x=-3.6+(i-1)*.65+(stage===0?.6*phase(t):0)})});
   label(ctx,'WRONG KIND OF VALUE',2.15,'#ffcb86').position.set(.1,-1.23,.65);
  }else if(id==='python'){
-  page(ctx,-3.6,.38,0,'MANUAL TEXT',C.blue);
+  page(ctx,-3.6,.38,0,'BOOK TEXT',C.blue);
   const belt=box(ctx,2.43,.16,1.16,ctx.metal);belt.position.set(0,-.42,0);
   for(let i=0;i<7;i++){const roller=cylinder(ctx,.1,1.08,ctx.color(0x78919f));roller.rotation.x=Math.PI/2;roller.position.set(-1+i*.34,-.31,0)}
   const chunks=[];
@@ -530,19 +535,19 @@ function makeLesson(ctx,lesson,hero){
  }else if(id==='llm'){
   page(ctx,-3.6,.45,0,'PROMPT',C.blue);
   network(ctx,{scale:.46,y:.76,z:-.82});
-  const candidates=['Inspect','Replace','Ignore'];
+  const candidates=['Bake','Stir','Serve'];
   const bars=[];
   for(let i=0;i<3;i++){
    const bar=box(ctx,.32,1,.39,ctx.color(i?C.violet:C.mint));bar.position.set(-.57+i*.57,0,.45);bars.push(bar);
    label(ctx,candidates[i],.8).position.set(-.57+i*.57,-.8,.7);
   }
   const output=screen(ctx,3.6,.47,0,'GENERATED TEXT');
-  const generated=label(ctx,'Inspect the pump.',1.75,'#9affde',output.group);generated.position.set(0,.03,.19);
+  const generated=label(ctx,'Bake the cake.',1.75,'#9affde',output.group);generated.position.set(0,.03,.19);
   const picked=arrowPacket(ctx,0,0,0,C.mint);picked.scale.setScalar(.62);
   ctx.animate.push((t,stage)=>{bars.forEach((b,i)=>{const h=stage===1?.25+[.9,.3,.04][i]*ease(phase(t)):[1.15,.55,.29][i];b.scale.y=h;b.position.y=-.55+h*.5});const p=ease(Math.min(phase(t)*1.3,1));picked.visible=stage===2;picked.position.set(lerp(.68,2.6,p),.6+Math.sin(p*Math.PI)*.6,.6);generated.material.opacity=stage===2?Math.min(p*2,1):.1;output.lines.forEach((b,i)=>b.scale.x=i===3&&stage===2?.3+.6*p:.12)});
   endpointFlow(ctx);
  }else if(id==='tokens'){
-  const words=['Check','the','sea','water','pump'];
+  const words=['Bake','the','choco','late','cake.'];
   const ids=[914,279,1205,1324,8732];const tiles=[];
   for(let i=0;i<5;i++){
    const tile=new THREE.Group();ctx.world.add(tile);
@@ -552,7 +557,7 @@ function makeLesson(ctx,lesson,hero){
    tiles.push(tile);
   }
   const rail=box(ctx,8.4,.16,1.3,ctx.metal);rail.position.set(0,-.55,0);
-  const sentence=label(ctx,'“Check the seawater pump”',6.1);sentence.position.set(0,1.78,0);
+  const sentence=label(ctx,'“Bake the chocolate cake.”',6.1);sentence.position.set(0,1.78,0);
   label(ctx,'Illustrative splits and IDs',3,'#8eb0c6').position.set(0,-1.92,1.4);
   ctx.animate.push((t,stage)=>{sentence.position.y=stage===0?.45:1.78;sentence.position.x=stage===0?lerp(-1.4,0,phase(t)):0;tiles.forEach((g,i)=>{g.visible=stage>0;const spread=stage===1?.65+.35*ease(Math.min(phase(t)*1.3,1)):1;g.position.set((i-2)*1.59*spread,.29,0);g.rotation.y=0;g.userData.idLabel.visible=stage===2&&phase(t)>(i+.4)*.12})});
  }else if(id==='context'){
@@ -568,7 +573,7 @@ function makeLesson(ctx,lesson,hero){
    outline.position.set((i+7-4.5)*.78,-.08,0);ctx.world.add(outline);replySpaces.push(outline);
   }
   label(ctx,'Question',1.8,'#c7b5ff').position.set(-3.1,1.38,0);
-  label(ctx,'Manual pages',2.15,'#9affde').position.set(0,1.38,0);
+  label(ctx,'Useful pages',2.15,'#9affde').position.set(0,1.38,0);
   label(ctx,'Reply space',2.1,'#ffd5a0').position.set(3,1.38,0);
   const incoming=arrowPacket(ctx,0,0,0,C.mint);incoming.scale.setScalar(.8);
   ctx.animate.push((t,stage)=>{
@@ -581,7 +586,7 @@ function makeLesson(ctx,lesson,hero){
   network(ctx,{scale:.7,y:.48});
   const output=[];for(let i=0;i<4;i++){
    const p=arrowPacket(ctx,0,0,0,i%2?C.blue:C.mint);p.scale.setScalar(.62);output.push(p);
-   label(ctx,['Inspect','the','pump','.'][i],.65,'#dbeeff',p).position.set(0,.35,.25);
+   label(ctx,['Bake','the','cake','.'][i],.65,'#dbeeff',p).position.set(0,.35,.25);
   }
   const line=box(ctx,2.12,.12,1,ctx.metal);line.position.set(3.6,-.35,0);
   label(ctx,'THE ANSWER GROWS',2.5).position.set(3.6,1.6,0);
@@ -589,10 +594,10 @@ function makeLesson(ctx,lesson,hero){
   ctx.animate.push((t,stage)=>output.forEach((g,i)=>{const p=phase(t);g.visible=stage===2&&p>i*.21;g.position.set(2.9+i*.46,.2,0);g.rotation.y=0}));
  }else if(id==='rag'){
   const documents=[];for(let i=0;i<3;i++){
-   const p=page(ctx,-3.6+(i-1)*.31,.56+i*.12,-.3-i*.27,'PUMP '+(i+1),i===1?C.mint:C.blue);p.scale.setScalar(1.01);documents.push(p);
+   const p=page(ctx,-3.6+(i-1)*.31,.56+i*.12,-.3-i*.27,'RECIPE '+(i+1),i===1?C.mint:C.blue);p.scale.setScalar(1.01);documents.push(p);
   }
   const queryCard=codePanel(ctx,-3.66,.14,.58,'USER QUESTION',C.violet);queryCard.scale.setScalar(.73);
-  label(ctx,'Reset the pump?',1.33,'#c7b6ff',queryCard).position.set(0,-.12,.19);
+  label(ctx,'Bake the cake?',1.33,'#c7b6ff',queryCard).position.set(0,-.12,.19);
   const chamber=box(ctx,2.08,2.15,1.25,ctx.transparent);chamber.position.y=.39;chamber.castShadow=false;
   const frame=ring(ctx,1.17,.035,C.violet);frame.position.y=.4;
   const question=arrowPacket(ctx,-.34,.05,.1,C.violet);
@@ -615,11 +620,11 @@ function makeLesson(ctx,lesson,hero){
   const grid=ring(ctx,1.7,.013,C.blue,cloud);grid.rotation.x=Math.PI/2;grid.position.y=-.88;
   const shell=mesh(ctx,new THREE.SphereGeometry(1.66,24,16),new THREE.MeshBasicMaterial({color:C.blue,wireframe:true,transparent:true,opacity:.045}),cloud);
   label(ctx,'Illustrative 3D projection',3.15,'#8dafc7').position.set(0,-1.96,1.7);
-  label(ctx,'WATER / PUMPS',1.55,'#9affde',cloud).position.set(-.94,1.05,.7);
-  label(ctx,'FUEL',1.15,'#a6d8ff',cloud).position.set(.96,1.4,-.5);
-  label(ctx,'ELECTRICAL',1.55,'#cbb4ff',cloud).position.set(.95,-1.18,1.08);
+  label(ctx,'CAKES / BAKING',1.55,'#9affde',cloud).position.set(-.94,1.05,.7);
+  label(ctx,'GARDENING',1.55,'#a6d8ff',cloud).position.set(.96,1.4,-.5);
+  label(ctx,'TRAVEL',1.35,'#cbb4ff',cloud).position.set(.95,-1.18,1.08);
   if(id==='embeddings'){
-   page(ctx,-3.6,.41,0,'PUMP PASSAGE',C.mint);
+   page(ctx,-3.6,.41,0,'CAKE RECIPE',C.mint);
    const transform=core(ctx,-1.72,.51,.12,C.violet,.3);
    flow(ctx,[[-3.05,.5,.2],[-2.6,.9,.2],[-2.08,.5,.2]],C.mint,{speed:1.1,count:2});
    flow(ctx,[[-1.39,.5,.2],[-.93,.9,.7],[-.55,.68,.7]],C.violet,{speed:1.1,count:2});
@@ -664,7 +669,7 @@ function makeLesson(ctx,lesson,hero){
   robot(ctx,{scale:.98});
   const places=[v(-3.45,.45,.5),v(3.35,.55,-.18),v(1.2,.45,2.6)];
   const panels=[];for(let i=0;i<3;i++){
-   const p=codePanel(ctx,places[i].x,places[i].y,places[i].z,['SEARCH MANUALS','READ THE RESULT','ANSWER OR TRY AGAIN'][i],[C.blue,C.violet,C.mint][i]);p.scale.setScalar(.62);panels.push(p);
+   const p=codePanel(ctx,places[i].x,places[i].y,places[i].z,['SEARCH RECIPES','READ THE RESULT','ANSWER OR TRY AGAIN'][i],[C.blue,C.violet,C.mint][i]);p.scale.setScalar(.62);panels.push(p);
   }
   // Each action travels in front of its two participants, so it remains visible
   // in the phone's closer view instead of disappearing behind tool panels.
