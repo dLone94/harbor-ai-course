@@ -1,4 +1,4 @@
-// Each lesson starts with plain language, an everyday analogy, and a guide to what the animation shows.
+// Plain explanations, everyday examples, and decision-based questions.
 export const chapters = [
   {
     "name": "The interface",
@@ -40,7 +40,7 @@ export const lessons = [
       "The middle object represents a function, a set of instructions. JavaScript runs it to read your question and start the search.",
       "The right screen changes to Searching recipes. JavaScript can update what you see without opening a new page."
     ],
-    "example": "You ask “How do I bake a simple cake?” and press Ask. JavaScript shows “Searching recipes…” while the answer is being prepared.",
+    "example": "You ask “How long should tomato soup simmer?” and press Ask. Like a doorbell triggering a response, JavaScript shows “Searching recipes…” while the search works.",
     "misconception": "JavaScript and Java are different languages with similar names. JavaScript can also run outside a browser, using a tool such as Node.js.",
     "code": "askButton.addEventListener('click', () => {\n  status.textContent = 'Searching recipes…';\n});",
     "labels": [
@@ -51,35 +51,35 @@ export const lessons = [
     "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
     "questions": [
       {
-        "prompt": "What makes the Ask button respond to a click?",
+        "prompt": "You tap Ask, like pressing a doorbell. What should JavaScript do first?",
         "options": [
-          "A JavaScript event listener",
-          "A saved project version",
-          "A recipe book page number"
+          "Run the instructions connected to that tap",
+          "Wait for you to refresh the whole website",
+          "Change the button only after a new page opens"
         ],
         "answer": 0,
-        "explanation": "An event listener waits for the click and starts the instructions that handle it."
+        "explanation": "The tap is an event. JavaScript can run its event-handling instructions immediately, including showing “Searching recipes…” while the search continues."
       },
       {
-        "prompt": "What is a function?",
+        "prompt": "Ask is tapped twice. Why put its response instructions in one reusable function?",
         "options": [
-          "A website address",
-          "A reusable set of instructions",
-          "A model’s space limit"
+          "The second tap will need no instructions at all",
+          "The same instructions can run for either tap",
+          "The function will remember every earlier answer forever"
         ],
         "answer": 1,
-        "explanation": "A function groups instructions so the program can run the same job again when it is needed."
+        "explanation": "A function groups instructions that can be used again. Reusing it makes the response consistent; it does not give the website permanent memory."
       }
     ],
     "exam": {
-      "prompt": "The screen should show “Searching” as soon as Ask is pressed. Which tool handles that response?",
+      "prompt": "The recipe search takes a moment. Which website behaviour uses JavaScript well?",
       "options": [
-        "GitHub",
-        "PyTorch",
-        "JavaScript"
+        "Leave the screen unchanged because JavaScript cannot show waiting",
+        "Reload the whole page each time the waiting message changes",
+        "Show “Searching recipes…” after the tap, then update when the result arrives"
       ],
       "answer": 2,
-      "explanation": "JavaScript handles the click and changes the message displayed in the browser."
+      "explanation": "JavaScript can handle the tap and update the visible message without opening a new page. The search itself may still need time to finish."
     },
     "analogy": "Think of JavaScript as the instructions behind a doorbell: when someone presses it, something happens.",
     "whyItMatters": "It makes website buttons and on-screen messages respond to you.",
@@ -102,7 +102,8 @@ export const lessons = [
       "The left button is pressed. It represents your tap on Ask.",
       "The moving block reaches the middle. It represents the click starting a set of instructions.",
       "The right screen changes. It represents the website showing that your search has started."
-    ]
+    ],
+    "oneSentence": "JavaScript tells the website how to respond to your actions."
   },
   {
     "id": "nodejs",
@@ -118,7 +119,7 @@ export const lessons = [
     ],
     "example": "A website asks for your saved shopping list. A Node.js program reads the file on the computer and sends the list back.",
     "misconception": "Node.js does not draw the avatar; Three.js does that. You may not need Node.js if a Python program already handles your assistant’s questions.",
-    "code": "const response = await fetch(localModelUrl);\nconst answer = await response.json();",
+    "code": "import {readFile} from 'node:fs/promises';\nconst list = await readFile('shopping-list.txt', 'utf8');",
     "labels": [
       "A question arrives",
       "Keep work moving",
@@ -127,35 +128,35 @@ export const lessons = [
     "source": "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs",
     "questions": [
       {
-        "prompt": "What does Node.js let you do?",
+        "prompt": "A shopping-list website needs a JavaScript program to read a saved file on its server. What would Node.js provide?",
         "options": [
-          "Draw 3D shapes without graphics code",
-          "Run JavaScript outside a browser",
-          "Automatically find every recipe"
+          "Run it as a 3D drawing library inside the visitor’s browser",
+          "A way to run that JavaScript outside the browser",
+          "Translate it into a different programming language before it can run"
         ],
         "answer": 1,
-        "explanation": "Node.js provides an environment for JavaScript to run on a computer outside the browser."
+        "explanation": "Node.js runs JavaScript outside a browser, where the program can read allowed files. The developer still writes the instructions and decides what visitors can access."
       },
       {
-        "prompt": "While one task waits for a file, Node.js can…",
+        "prompt": "One shopping-list request is waiting for a file to arrive. Another request is ready to continue. What can Node.js do?",
         "options": [
-          "Handle other ready work",
-          "Make every calculation instantly fast",
-          "Automatically draw the avatar"
+          "Continue the ready work while the file operation waits",
+          "Finish the waiting file instantly by skipping the storage system",
+          "Run every slow calculation at the same time with no extra setup"
         ],
         "answer": 0,
-        "explanation": "Node.js can continue other ready work while an operation such as reading a file is waiting."
+        "explanation": "Waiting for a file or network result can leave room for other ready work. This does not make every calculation parallel or remove the time needed by the file operation."
       }
     ],
     "exam": {
-      "prompt": "You want a JavaScript program on your PC to read files and receive questions from a website. What can run it?",
+      "prompt": "The shopping list is returned correctly, but a character on the page does not wave. What does this reveal?",
       "options": [
-        "Node.js",
-        "Three.js alone",
-        "The website’s colours"
+        "The file-handling program and the 3D drawing code do different jobs",
+        "Node.js must draw the wave before it can send any list",
+        "A browser cannot show a list received from Node.js"
       ],
       "answer": 0,
-      "explanation": "Node.js runs JavaScript outside the browser, where it can read files and handle incoming requests."
+      "explanation": "Node.js can handle the request behind the screen. Separate browser code, such as Three.js animation code, draws and moves the character."
     },
     "analogy": "Think of a café coordinator taking the next order while someone else prepares the first one.",
     "whyItMatters": "It lets JavaScript do useful work behind a website, such as reading saved information.",
@@ -178,7 +179,8 @@ export const lessons = [
       "The left panel holds incoming requests: messages asking the computer to do something.",
       "Blocks move around the middle ring. They represent tasks taking turns as their results become ready.",
       "The panels on the right represent file and connection tasks finishing, so a reply can be sent."
-    ]
+    ],
+    "oneSentence": "Node.js is a place for JavaScript to run outside the browser."
   },
   {
     "id": "threejs",
@@ -203,35 +205,35 @@ export const lessons = [
     "source": "https://threejs.org/manual/#en/fundamentals",
     "questions": [
       {
-        "prompt": "What chooses the viewpoint of a 3D scene?",
+        "prompt": "The same 3D character is visible, but you want to look at it from the side. What should change?",
         "options": [
-          "The camera",
-          "The book page",
-          "The model’s answer"
+          "The camera viewpoint",
+          "Only the brightness of the lights",
+          "Only how shiny the character’s surface looks"
         ],
         "answer": 0,
-        "explanation": "The camera defines the viewpoint from which Three.js draws the objects in the scene."
+        "explanation": "The camera controls the viewpoint used to draw the scene. Moving it changes the view without requiring a different AI reply or a new character shape."
       },
       {
-        "prompt": "How can Three.js make an avatar move?",
+        "prompt": "A character should wave instead of staying in one pose. What needs to happen?",
         "options": [
-          "Save the project every second",
-          "Train the language model again",
-          "Change its pose and draw new frames"
+          "The same still pose is redrawn faster without changing it",
+          "One new waving pose replaces the first picture and then stays still",
+          "Its pose changes and Three.js draws the changing frames"
         ],
         "answer": 2,
-        "explanation": "An animation shows a sequence of pictures with the avatar in changing positions or poses."
+        "explanation": "Movement comes from drawing new frames with changed poses. Drawing an unchanged pose repeatedly remains still; training a text model does not move the character."
       }
     ],
     "exam": {
-      "prompt": "The assistant gives the right answer, but the avatar’s head does not move. Which part should you check?",
+      "prompt": "You see a polished waving character. What can you safely conclude about the assistant?",
       "options": [
-        "Recipe search",
-        "Three.js animation code",
-        "GitHub account settings"
+        "The character’s confident appearance proves its answers are correct",
+        "The graphics code can draw an animated character",
+        "A moving character proves the AI understands like a person"
       ],
       "answer": 1,
-      "explanation": "The code that changes the avatar’s pose and draws its frames controls its movement."
+      "explanation": "Three.js controls the character’s visible movement. A smooth animation does not establish that the language model is accurate or thinks like a person."
     },
     "analogy": "Think of Three.js as a tiny film studio: build the character, place the camera, and take pictures fast enough to show movement.",
     "whyItMatters": "It can bring a website character, product, or game world to life.",
@@ -258,7 +260,8 @@ export const lessons = [
       "The object on the left is a 3D shape. Its shiny surface shows how a material changes its appearance.",
       "The camera in the middle chooses the viewpoint used to draw the scene.",
       "The robot on the right represents the avatar. A sequence of new pictures shows its movement."
-    ]
+    ],
+    "oneSentence": "Three.js draws 3D objects and their movement."
   },
   {
     "id": "react",
@@ -272,9 +275,9 @@ export const lessons = [
       "The middle object represents state: the information currently held by the screen. A new answer changes that information.",
       "The screen on the right shows the pieces together. React updates the answer card to display the new answer."
     ],
-    "example": "An online shop reuses the same product-card design for every item. React can update the basket total when you add an item.",
+    "example": "Every recipe reply uses the same answer-card layout. A new reply replaces the words while the card keeps its familiar design.",
     "misconception": "React manages what the screen shows. Other code still does jobs such as searching a recipe book or producing an AI reply.",
-    "code": "const [answer, setAnswer] = useState('');\nsetAnswer('Bake for 20 minutes.');",
+    "code": "const [answer, setAnswer] = useState('');\nsetAnswer('Read the soup recipe’s simmering instructions.');",
     "labels": [
       "Reusable pieces",
       "New information",
@@ -283,35 +286,35 @@ export const lessons = [
     "source": "https://react.dev/learn",
     "questions": [
       {
-        "prompt": "A reusable answer card in React is called a…",
+        "prompt": "Every recipe reply needs the same card layout but different words. Which React approach fits?",
         "options": [
-          "Runtime",
-          "Component",
-          "Token"
+          "Keep the answer text fixed inside the component’s design",
+          "Reuse one answer-card component with different information",
+          "Duplicate the whole card design for every reply and edit each separately"
         ],
         "answer": 1,
-        "explanation": "A component is a reusable screen piece, such as an answer card with text and source links."
+        "explanation": "A component is a reusable screen piece. Passing different information to the same answer-card component preserves its layout while changing its content."
       },
       {
-        "prompt": "What tells React to display a new answer?",
+        "prompt": "A new recipe answer arrives, but the screen still holds the old answer. What should the app update?",
         "options": [
-          "A change in the screen’s state",
-          "A new recorded project version",
-          "An npm account"
+          "The answer stored in the screen’s state",
+          "Change a separate stored reply without updating the screen’s state",
+          "Edit only the component’s starting answer while the current screen keeps its old state"
         ],
         "answer": 0,
-        "explanation": "State is the information the screen holds. When the answer in that state changes, React updates the display."
+        "explanation": "State is the information the screen currently holds. Updating the answer in that state lets React show the new words using the existing component."
       }
     ],
     "exam": {
-      "prompt": "You want every answer to use the same layout for its source links. Which React idea helps?",
+      "prompt": "The answer card looks correct, but the recipe search returns no useful result. What should you investigate?",
       "options": [
-        "A bigger context window",
-        "Different model weights",
-        "A reusable component"
+        "Only whether the card can reuse its layout for different answers",
+        "Whether the answer-card component contains every recipe the visitor might ask for",
+        "The search code and its information, separately from the card layout"
       ],
       "answer": 2,
-      "explanation": "One reusable source-link component can give every answer the same consistent layout."
+      "explanation": "React helps show information in reusable screen pieces. A separate search process must find the useful recipe; making the card attractive does not perform that search."
     },
     "analogy": "Think of React as reusable building blocks: the same answer-card block can be used for every new reply.",
     "whyItMatters": "It helps developers reuse familiar screen pieces and keep them up to date.",
@@ -334,7 +337,8 @@ export const lessons = [
       "The small panels on the left are reusable screen pieces, called components.",
       "The middle object represents the information that changes, such as a new answer.",
       "The screen on the right updates its answer area when that information changes."
-    ]
+    ],
+    "oneSentence": "React assembles reusable screen pieces and updates them when information changes."
   },
   {
     "id": "nextjs",
@@ -342,15 +346,15 @@ export const lessons = [
     "chapter": 0,
     "kind": "routes",
     "tagline": "Organize the pages of a React website.",
-    "definition": "Next.js helps organize a website built with React. It connects each web address to the right page and provides tools for preparing those pages. For example, /recipes and /shopping can open different parts of one site.",
+    "definition": "Next.js helps organize a website built with React. It connects each web address to the right page and provides tools for preparing those pages. For example, /recipes/soup and /shopping open different parts of one site.",
     "steps": [
-      "The address on the left asks for a page, such as /recipes/cake. It works like choosing which room to visit.",
-      "The stack in the middle represents available pages. Next.js chooses the page that belongs to the address.",
-      "The screen on the right shows the chosen page. Its buttons and controls then run in the browser."
+      "The address on the left asks for /recipes/soup. It works like choosing which room to visit.",
+      "The stack in the middle represents available pages. Next.js chooses the soup page that belongs to that address.",
+      "The screen on the right shows the chosen page. React builds its screen pieces, and its controls run in the browser."
     ],
-    "example": "A recipe website uses /recipes for its recipe collection and /shopping for your shopping list.",
+    "example": "A recipe website opens the soup page at /recipes/soup and your ingredient list at /shopping.",
     "misconception": "Next.js uses React; it does not replace JavaScript. A small course like this can also be built with simple website files without Next.js.",
-    "code": "// app/recipes/page.jsx\nexport default function Recipes() {\n  return <h1>Favourite recipes</h1>;\n}",
+    "code": "// app/recipes/soup/page.jsx\nexport default function Soup() {\n  return <h1>Tomato soup recipe</h1>;\n}",
     "labels": [
       "Open an address",
       "Choose the page",
@@ -359,35 +363,35 @@ export const lessons = [
     "source": "https://nextjs.org/docs",
     "questions": [
       {
-        "prompt": "Next.js adds website tools around which library?",
+        "prompt": "A recipe site has /recipes and /shopping. What should visiting /shopping do?",
         "options": [
-          "PyTorch",
-          "React",
-          "Ollama"
+          "Open the most recently visited page regardless of the address",
+          "Open the page connected to that address",
+          "Open the first page built, because the other addresses only rename it"
         ],
         "answer": 1,
-        "explanation": "Next.js builds on React and adds tools for organizing pages and preparing a website."
+        "explanation": "A route connects a particular address to its page. Next.js can organize those routes so visiting /shopping opens the intended shopping page."
       },
       {
-        "prompt": "What does a route connect?",
+        "prompt": "The address is correct but opens the wrong recipe page. Which connection should the developer inspect?",
         "options": [
-          "A website address to a page",
-          "A sentence to a model weight",
-          "An avatar to a sound"
+          "The route from that address to its page",
+          "Only the browser’s list of previously visited addresses",
+          "Only which answer text the current screen remembers"
         ],
         "answer": 0,
-        "explanation": "A route decides which page or operation belongs to a particular website address."
+        "explanation": "The route determines which page belongs to the address. Context size and animation speed do not decide which page /recipes/soup opens."
       }
     ],
     "exam": {
-      "prompt": "A React website needs separate /recipes and /shopping pages. Which framework can organize them?",
+      "prompt": "A recipe site uses Next.js and React. How do their jobs fit together?",
       "options": [
-        "npm",
-        "TypeScript alone",
-        "Next.js"
+        "Next.js is a replacement language that runs instead of JavaScript",
+        "React chooses every page address, and Next.js only stores the recipe text",
+        "Next.js organizes page addresses; React builds the pieces shown on those pages"
       ],
       "answer": 2,
-      "explanation": "Next.js provides routing, so different website addresses can open the appropriate React pages."
+      "explanation": "Next.js builds on React. It adds page structure and other website tools, while React components provide the screen pieces within the pages."
     },
     "analogy": "Think of Next.js as the signs and floor plan of a building: each address leads to the right room.",
     "whyItMatters": "It helps give a larger website clear pages and addresses.",
@@ -407,10 +411,11 @@ export const lessons = [
       }
     ],
     "visualGuide": [
-      "The panel on the left holds a website address, like /recipes/cake.",
-      "The middle stack contains different pages. The address selects the right one.",
+      "The left panel holds the address /recipes/soup.",
+      "The middle stack contains different pages. The address selects the soup page.",
       "The screen on the right displays that page and its controls."
-    ]
+    ],
+    "oneSentence": "Next.js adds page structure and other website tools around React."
   },
   {
     "id": "typescript",
@@ -426,7 +431,7 @@ export const lessons = [
     ],
     "example": "You want an answer to link to page 12. TypeScript can flag code that accidentally uses “twelve” where a page number is expected.",
     "misconception": "TypeScript does not automatically check every message arriving from another program. The running app still needs to check incoming data.",
-    "code": "type Citation = { title: string; page: number };\nconst citation: Citation = { title: 'Cake recipes', page: 12 };",
+    "code": "type Citation = { title: string; page: number };\nconst citation: Citation = { title: 'Soup recipes', page: 12 };",
     "labels": [
       "Expected information",
       "Spot a mismatch",
@@ -435,35 +440,35 @@ export const lessons = [
     "source": "https://www.typescriptlang.org/docs/",
     "questions": [
       {
-        "prompt": "What does TypeScript add to JavaScript?",
+        "prompt": "A recipe link expects page number 12, but the developer writes the text “twelve”. What can TypeScript catch?",
         "options": [
-          "A 3D camera",
-          "Checks for expected kinds of values",
-          "Permanent AI memory"
+          "The recipe’s cooking time is factually wrong",
+          "The code uses text where it declared a number",
+          "The reader cannot reach that page on the internet"
         ],
         "answer": 1,
-        "explanation": "TypeScript can spot mistakes such as text being used where the code expects a number."
+        "explanation": "TypeScript checks the kinds of values declared in code. It can flag text in place of a number; it cannot establish that a recipe fact or internet connection is correct."
       },
       {
-        "prompt": "Does information arriving from another program still need to be checked while the app runs?",
+        "prompt": "The code passed TypeScript checks. A different program now sends a malformed recipe reply. What should the running app do?",
         "options": [
-          "Yes, a declared type is not enough",
-          "No, TypeScript automatically checks every incoming message",
-          "Only if the app uses Git"
+          "Check the incoming information before relying on it",
+          "Trust it because TypeScript checked the developer’s code",
+          "Treat any incoming text as a valid page number"
         ],
         "answer": 0,
-        "explanation": "A TypeScript declaration does not automatically inspect outside data arriving while the app runs."
+        "explanation": "TypeScript checks code before it runs, but a declared type does not validate every outside message. The running app needs checks for incoming information."
       }
     ],
     "exam": {
-      "prompt": "Another service sends a page number as “twelve” instead of 12. Is declaring it a number in TypeScript enough?",
+      "prompt": "A link uses a real number, 99, but the recipe is actually on page 12. What does this show about TypeScript?",
       "options": [
-        "Yes, the declaration fixes it",
-        "Only if React is used",
-        "No, check the arriving value"
+        "TypeScript automatically knows every cookbook’s page numbers",
+        "Using numbers removes the need to check source links",
+        "A value can have the expected kind and still be factually wrong"
       ],
       "answer": 2,
-      "explanation": "The running program must check incoming information; a TypeScript type does not turn “twelve” into 12."
+      "explanation": "Both 99 and 12 are numbers, so a type check alone cannot tell which page contains the recipe. The app still needs correct information and useful verification."
     },
     "analogy": "Think of TypeScript as checking that a form has a number in its page-number box before the form is used.",
     "whyItMatters": "It helps developers catch simple mix-ups while they write their code.",
@@ -486,7 +491,8 @@ export const lessons = [
       "The shapes on the left stand for different kinds of information, such as numbers and text.",
       "The middle gate spots a value of the wrong kind and sends it aside.",
       "The right panel represents JavaScript produced after the developer fixes the mistake."
-    ]
+    ],
+    "oneSentence": "TypeScript checks what kind of information your code expects before it runs."
   },
   {
     "id": "python",
@@ -511,35 +517,35 @@ export const lessons = [
     "source": "https://docs.python.org/3/tutorial/",
     "questions": [
       {
-        "prompt": "What is Python?",
+        "prompt": "You want a cookbook divided into searchable recipe sections. What must a Python developer provide?",
         "options": [
-          "A programming language",
-          "A website hosting service",
-          "A searchable recipe book"
+          "Instructions for reading, dividing, and saving the text",
+          "Install Python and assume it chooses how to divide the cookbook",
+          "Rename the cookbook file as a Python script without writing the processing steps"
         ],
         "answer": 0,
-        "explanation": "Python is a language for giving a computer instructions, including document-processing jobs."
+        "explanation": "Python runs the instructions the developer writes. It does not decide the whole job from the file’s name, and preparing text does not verify all its claims."
       },
       {
-        "prompt": "Reading and preparing recipe text before search is called…",
+        "prompt": "Why divide a cookbook into smaller useful sections before search?",
         "options": [
-          "Drawing frames",
-          "Data ingestion",
-          "Combining project branches"
+          "The shorter sections automatically become permanently learned facts",
+          "A search can select the relevant section instead of the entire book",
+          "Every recipe will need exactly the same number of words"
         ],
         "answer": 1,
-        "explanation": "Data ingestion means reading, preparing, and storing information so the application can use it."
+        "explanation": "Useful sections let search retrieve a focused part of the book. This preparation does not train the AI model or require all recipes to have identical lengths."
       }
     ],
     "exam": {
-      "prompt": "You need a program to read recipe text and divide it into shorter sections. Which option is a suitable language?",
+      "prompt": "The program saved recipe sections but lost their original page numbers. What should be improved?",
       "options": [
-        "GitHub",
-        "MCP",
-        "Python"
+        "Ask the model to guess the original page from the section’s wording",
+        "Treat a similar-looking section as enough evidence of an exact page number",
+        "Save source details alongside each section"
       ],
       "answer": 2,
-      "explanation": "Python can be used to write the instructions that read text and split it into searchable passages."
+      "explanation": "Keeping page details with each section lets a later answer point back to its source. A model should not have to guess where the section came from."
     },
     "analogy": "Think of a Python program as a written recipe: follow the steps in order to get a useful result.",
     "whyItMatters": "It can automate repeated jobs, such as organizing a recipe collection.",
@@ -566,7 +572,8 @@ export const lessons = [
       "The left page is the text the program reads.",
       "The moving small pages are shorter sections of that text.",
       "The prepared sections are saved so a later search can find them."
-    ]
+    ],
+    "oneSentence": "Python is a language for writing instructions a computer can follow."
   },
   {
     "id": "fastapi",
@@ -580,7 +587,7 @@ export const lessons = [
       "The gate in the middle represents checking those details. FastAPI then calls the Python function that handles the question.",
       "The screen on the right represents the reply. It can include the answer, the recipe book title, and the page number."
     ],
-    "example": "A recipe website sends “Find a simple cake recipe” to /ask. The Python program finds a recipe and sends it back.",
+    "example": "A recipe website sends “Find tomato soup” to /ask. The Python program searches the recipes and sends its result back.",
     "misconception": "FastAPI checks and passes on the request. The developer still writes the code that finds a recipe or calls a model.",
     "code": "@app.post('/ask')\ndef ask(request: Question):\n    return {'answer': search_and_answer(request.text)}",
     "labels": [
@@ -591,35 +598,35 @@ export const lessons = [
     "source": "https://fastapi.tiangolo.com/",
     "questions": [
       {
-        "prompt": "What can FastAPI help a Python program do?",
+        "prompt": "A website sends a recipe question to a Python program. What role can FastAPI play?",
         "options": [
-          "Draw a 3D scene",
-          "Receive website requests and send replies",
-          "Record project history"
+          "Search the cookbook automatically just because the /ask address exists",
+          "Receive the request, check expected details, and call the right Python code",
+          "Replace the search code by declaring what the reply should look like"
         ],
         "answer": 1,
-        "explanation": "FastAPI gives Python functions addresses where a website can send requests and receive responses."
+        "explanation": "FastAPI provides an entrance for requests and replies. The developer supplies the Python code that searches recipes or generates the answer."
       },
       {
-        "prompt": "What is an endpoint?",
+        "prompt": "The /ask entrance requires a question, but the request has none. What is a useful response?",
         "options": [
-          "An address for asking a service to do a job",
-          "A setting inside a model",
-          "A recipe book’s file name"
+          "Report that the required information is missing",
+          "Reuse an earlier recipe answer without reporting the missing question",
+          "Pass on a blank question as if all the expected details were present"
         ],
         "answer": 0,
-        "explanation": "An endpoint such as /ask identifies an operation a service can receive and handle."
+        "explanation": "Checking required details lets the program report a malformed request clearly. It should not pretend an invented question was supplied by the visitor."
       }
     ],
     "exam": {
-      "prompt": "Your Python search program needs to receive questions from a website. Which tool can provide the request doorway?",
+      "prompt": "The website calls /ask correctly, but the search code finds the wrong recipe. Where is the likely issue?",
       "options": [
-        "Three.js",
-        "FastAPI",
-        "Git"
+        "Only whether the request arrived in the expected message format",
+        "In the search work behind the request-handling entrance",
+        "Only whether the returned answer matches the declared reply format"
       ],
       "answer": 1,
-      "explanation": "FastAPI can give the Python search program an endpoint that accepts questions and returns results."
+      "explanation": "FastAPI can route a valid request while the underlying search still performs poorly. Request checking and finding the right recipe are separate responsibilities."
     },
     "analogy": "Think of FastAPI as a reception desk: it checks that the request has the required details, then sends it to the right person.",
     "whyItMatters": "It provides a clear way for a website to ask a Python program for help.",
@@ -642,7 +649,8 @@ export const lessons = [
       "The left panel sends a question to the Python program’s /ask address.",
       "The middle gate checks that the required information is present and of the expected kind.",
       "The right screen receives the answer and its source details."
-    ]
+    ],
+    "oneSentence": "FastAPI gives a Python program a doorway for requests and replies."
   },
   {
     "id": "api",
@@ -650,15 +658,15 @@ export const lessons = [
     "chapter": 1,
     "kind": "api",
     "tagline": "Let programs ask each other for something.",
-    "definition": "An API is an agreed way for one program to ask another for something. It says what can be requested, what details to send, and what comes back. A weather app can use an API to ask for tomorrow’s forecast.",
+    "definition": "An API is an agreed way for one program to ask another for something. It says what can be requested, what details to send, and what comes back. A recipe app can use an API to ask a service for tomato soup.",
     "steps": [
-      "The screen on the left is an app sending a request. It supplies the details the other program needs, such as a city name.",
-      "The service on the right receives the request and does the job. The agreed message format helps both sides understand each other.",
-      "The returning path represents the response. The website shows the result, or explains the problem if the service returns an error."
+      "The screen on the left is a recipe app asking for tomato soup. It sends the dish name in the format the service expects.",
+      "The service on the right receives the request and searches its recipes. The agreed message format helps both sides communicate.",
+      "The returning path represents the reply. The app shows the soup recipe, or explains the problem if the service reports an error."
     ],
-    "example": "A weather app sends a city name to a weather service. The service replies with the forecast in the expected format.",
+    "example": "Like ordering soup from a menu, a recipe app requests tomato soup through a service’s API and receives a recipe or a clear error.",
     "misconception": "An API is a way to connect software, not automatically an AI system. APIs can connect programs on one computer or across a network.",
-    "code": "GET /weather?city=London\n→ { \"forecast\": \"sunny\" }",
+    "code": "const reply = await fetch('/recipes?dish=tomato-soup');\nconst recipe = await reply.json();",
     "labels": [
       "Ask for something",
       "Do the job",
@@ -667,35 +675,35 @@ export const lessons = [
     "source": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Client-side_APIs/Introduction",
     "questions": [
       {
-        "prompt": "What is an API used for?",
+        "prompt": "A recipe service asks for the dish name in an agreed format. Why should your app follow that format?",
         "options": [
-          "Choosing a website’s colours",
-          "Defining how software can ask other software for something",
-          "Saving all answers forever"
+          "So every well-formatted request is guaranteed to succeed",
+          "So the service can understand the request and return the expected reply",
+          "So the app can skip checking whether the reply reports an error"
         ],
         "answer": 1,
-        "explanation": "An API describes how to make a request and what kind of reply the calling program should expect."
+        "explanation": "An API defines the available requests and their expected details. Following it makes communication possible, but the app still needs to handle failed requests."
       },
       {
-        "prompt": "The service sends back an error instead of a result. What should the website do?",
+        "prompt": "The recipe API reports “dish not found” instead of returning tomato soup. What should the app do?",
         "options": [
-          "Pretend the result succeeded",
-          "Train the model again",
-          "Explain the failure to the user"
+          "Use an old cached soup result and present it as a successful fresh search",
+          "Treat the error as a valid recipe result and show no explanation",
+          "Explain the problem and let you try another search"
         ],
         "answer": 2,
-        "explanation": "The website should check the response and show a useful explanation when the request fails."
+        "explanation": "A response can report an error rather than a recipe. The app should handle that response honestly and help the visitor adjust the request."
       }
     ],
     "exam": {
-      "prompt": "The website and search program need an agreed message format for questions and results. What are you defining?",
+      "prompt": "You want to order soup ingredients, but the recipe service only searches recipes. What is the sensible next step?",
       "options": [
-        "An API",
-        "A camera viewpoint",
-        "A training example"
+        "Find an authorized service or operation that supports ordering",
+        "Treat a recipe-search reply as proof that ingredients were ordered",
+        "Assume installing the recipe SDK adds ordering operations to the service"
       ],
       "answer": 0,
-      "explanation": "The API defines how the website asks the search service for a result and understands the reply."
+      "explanation": "An API offers specified operations. A recipe-search request cannot place an order if the service has no such operation; ordering also needs the appropriate authorization."
     },
     "analogy": "Think of an API as a restaurant menu and order form: it tells you what you can ask for and how to ask.",
     "whyItMatters": "It lets separate programs exchange information in a way they both understand.",
@@ -722,7 +730,8 @@ export const lessons = [
       "The left screen sends a question. The green blocks represent the request travelling to a service.",
       "The panel on the right represents the service doing the requested job.",
       "The returning blocks represent the reply travelling back to the left screen."
-    ]
+    ],
+    "oneSentence": "An API defines how one piece of software asks another piece for help."
   },
   {
     "id": "sdk",
@@ -736,9 +745,9 @@ export const lessons = [
       "The box in the middle represents the SDK toolkit. Its code prepares the message and handles parts of the connection.",
       "The object on the right represents the service receiving the request. The toolkit gives the reply back to the developer’s code."
     ],
-    "example": "A ready-made model toolkit can give a developer an ask function, instead of making them write every detail of the request.",
-    "misconception": "Installing the toolkit does not necessarily install or start the service it calls. An Ollama client still needs a running Ollama service.",
-    "code": "from ollama import chat\nresponse = chat(model='your-local-model',\n                messages=messages)",
+    "example": "A recipe-service toolkit offers findRecipe(dish), handling connection details so the developer can focus on what the app should show.",
+    "misconception": "Installing the toolkit does not necessarily install or start the service it calls. A recipe-service toolkit still needs access to that recipe service.",
+    "code": "const recipe = await recipeKit.findRecipe('tomato soup');\n// The toolkit still needs a working recipe service.",
     "labels": [
       "Write your request",
       "Use the toolkit",
@@ -747,35 +756,35 @@ export const lessons = [
     "source": "https://docs.ollama.com/api/introduction",
     "questions": [
       {
-        "prompt": "What is an SDK?",
+        "prompt": "A ready-made recipe toolkit offers findRecipe(dish). What work can this SDK save?",
         "options": [
-          "A collection of tools for working with a platform",
-          "The model’s space limit",
-          "A computer’s graphics card"
+          "Preparing some of the service’s request and response details",
+          "Choosing the visitor’s intended dish without receiving their request",
+          "Making the real recipe service unnecessary whenever the toolkit is installed"
         ],
         "answer": 0,
-        "explanation": "An SDK supplies tools such as ready-made functions, examples, and instructions for a platform."
+        "explanation": "An SDK can wrap connection details in reusable helper functions. The developer still chooses the request, and the service still needs to be available."
       },
       {
-        "prompt": "An Ollama client library still needs…",
+        "prompt": "You use the toolkit’s soup-search function, but the service is unavailable. What should you expect?",
         "options": [
-          "A public code repository",
-          "A running Ollama service",
-          "A moving avatar"
+          "The toolkit must find the real source recipe with no service",
+          "The request can still fail and needs error handling",
+          "Installing the toolkit permanently downloads every future recipe"
         ],
         "answer": 1,
-        "explanation": "The client library sends requests to Ollama, so the Ollama service still needs to be available."
+        "explanation": "The SDK makes the service easier to call; it does not remove the service dependency. The app must still handle failures and unavailable services."
       }
     ],
     "exam": {
-      "prompt": "You replace hand-written requests with a toolkit’s ready-made calling function. What are you using?",
+      "prompt": "A developer can already send valid recipe API requests by hand. Why might they choose its SDK?",
       "options": [
-        "An embedding",
-        "An SDK",
-        "A Git branch"
+        "Because the API cannot be called directly without that toolkit",
+        "To reuse supported helper code instead of writing every connection detail",
+        "Because installing the SDK guarantees successful replies from the service"
       ],
       "answer": 1,
-      "explanation": "An SDK can provide ready-made functions that prepare requests and handle service replies."
+      "explanation": "An SDK is a convenience toolkit for working with the service. An API can often be used directly, and neither approach guarantees the truth of every returned fact."
     },
     "analogy": "Think of an SDK as a prepared tool bag: it gives you useful tools so you do not have to make them yourself.",
     "whyItMatters": "It saves developers time when they connect their app to a service.",
@@ -798,7 +807,8 @@ export const lessons = [
       "The left panel represents your code asking to send a question.",
       "The middle tool box represents ready-made code that prepares the request.",
       "The right object represents the service being called. It still has to be running."
-    ]
+    ],
+    "oneSentence": "An SDK provides tools that make a service easier to use from code."
   },
   {
     "id": "pytorch",
@@ -808,11 +818,11 @@ export const lessons = [
     "tagline": "Build models that learn from examples.",
     "definition": "PyTorch gives developers tools to build and train AI models. During training, a model tries an example, its mistake is measured, and its internal numbers are adjusted. Repeating this can improve its results.",
     "steps": [
-      "The number grid on the left represents an example given to the model. The connected dots in the middle represent calculations inside the model.",
-      "The screen on the right compares the model’s result with the expected result. The difference is measured by a number called loss.",
-      "The changing bars in the middle represent weights being adjusted. Training repeats this process over many examples."
+      "The cat photo on the left is a practice example. The model tries to decide whether it shows a cat or a dog.",
+      "The result on the right is compared with the correct label. A number called loss measures the mistake.",
+      "The changing bars in the middle represent learned numbers being adjusted. Practice repeats, then separate new photos test the skill."
     ],
-    "example": "A developer could use labelled cat and dog photos to train a model to tell them apart. You can also use an already-trained model.",
+    "example": "A model guesses “dog” for a cat photo. PyTorch can compare the guess with the correct cat label and help adjust the model. New photos test whether the practice helped.",
     "misconception": "PyTorch is a developer’s tool, not a ready-made chat assistant. Running a trained model and training a model are different jobs.",
     "code": "prediction = model(inputs)\nloss = criterion(prediction, target)\nloss.backward()\noptimizer.step()",
     "labels": [
@@ -823,35 +833,35 @@ export const lessons = [
     "source": "https://pytorch.org/tutorials/beginner/basics/intro.html",
     "questions": [
       {
-        "prompt": "In PyTorch, what is a tensor?",
+        "prompt": "A practice model calls a cat photo “dog”. What does training need next?",
         "options": [
-          "A collection of numbers",
-          "A button click",
-          "A website review"
+          "Compare it with the correct cat label and adjust the model",
+          "Keep the wrong result because it was confidently produced",
+          "Change the photo’s true label to dog to match the model"
         ],
         "answer": 0,
-        "explanation": "A tensor is numerical information arranged as a list, a table, or a structure with more dimensions."
+        "explanation": "Training uses the expected label to measure the mistake and guide changes to learned numbers. A confident prediction is not a reason to change the correct example."
       },
       {
-        "prompt": "During training, what is adjusted inside the model?",
+        "prompt": "The model gets all its practice photos right. How should you check whether it learned a useful cat/dog skill?",
         "options": [
-          "The website address",
-          "The model’s weights",
-          "The screen’s colours"
+          "Show only the same practice photos again",
+          "Test on different correctly labelled photos kept out of practice",
+          "Check only that the training progress bar reached the end"
         ],
         "answer": 1,
-        "explanation": "Training adjusts learned numbers called weights to try to improve results on the examples."
+        "explanation": "New test photos help check whether the model handles unfamiliar examples. Repeating the practice photos alone can hide memorization rather than a useful learned pattern."
       }
     ],
     "exam": {
-      "prompt": "You want tools to train a specialist AI model from examples. Which library can help?",
+      "prompt": "A cat/dog model has already been trained. What can a developer also use PyTorch for?",
       "options": [
-        "Next.js",
-        "npm",
-        "PyTorch"
+        "Automatically make every new prediction correct",
+        "Turn every prediction into another training update without setup",
+        "Run the trained model on a new photo"
       ],
       "answer": 2,
-      "explanation": "PyTorch supplies calculations and training tools for building and adjusting AI models."
+      "explanation": "PyTorch supports using trained models as well as training them. Running a new prediction does not automatically update the model or guarantee correctness."
     },
     "analogy": "Think of training as practice with feedback: try an example, measure the mistake, then adjust how you do the task.",
     "whyItMatters": "It helps developers teach a model a task using examples.",
@@ -875,10 +885,11 @@ export const lessons = [
       }
     ],
     "visualGuide": [
-      "The left grid contains numbers representing an example. The model in the middle calculates a result.",
-      "The right screen compares that result with the expected answer and measures the mistake.",
-      "The changing middle bars represent adjustments inside the model to improve later results."
-    ]
+      "The left photo is a practice example. The middle model makes a cat-or-dog guess.",
+      "The right panel compares the guess with the correct cat label.",
+      "The changing bars show adjustments to learned numbers before another practice attempt."
+    ],
+    "oneSentence": "PyTorch helps developers train AI models and use them after training."
   },
   {
     "id": "ollama",
@@ -886,13 +897,13 @@ export const lessons = [
     "chapter": 2,
     "kind": "local",
     "tagline": "Run a model on your own computer.",
-    "definition": "Ollama is software for running supported AI models on your own computer. After you download a model, an app can ask it a question and receive a response. Your computer needs enough memory and speed for the chosen model.",
+    "definition": "Ollama is an app for running supported AI models on your own computer. Download a model, then ask it for a reply. The model is software, and your computer needs enough memory and speed to run it.",
     "steps": [
-      "The page on the left represents the model files. You usually download these during setup, which requires an internet connection.",
-      "The transparent computer in the middle represents your own machine. Ollama loads the model there to run it.",
-      "The screen on the right represents the generated answer. An app on the same computer can request it through a local connection."
+      "The page on the left represents downloaded model files. Ollama is installed software, not an extra device to buy.",
+      "The laptop in the middle represents your computer running the model. It needs enough memory and computing power.",
+      "The screen on the right shows the reply. Local use can work without internet once the required files are downloaded, unless an outside tool needs a connection."
     ],
-    "example": "An everyday helper sends “Suggest a simple dinner” to a model running through Ollama on your computer.",
+    "example": "You install Ollama on your laptop, download a supported model, and send ‘Hello’. The laptop runs that model and returns a reply such as ‘Hi’.",
     "misconception": "Opening a website on your phone does not automatically connect it to Ollama on your PC. The devices need an intentionally configured connection.",
     "code": "ollama run your-model-name\n# Default local API: http://localhost:11434",
     "labels": [
@@ -903,35 +914,35 @@ export const lessons = [
     "source": "https://docs.ollama.com/api/introduction",
     "questions": [
       {
-        "prompt": "What does Ollama help you do?",
+        "prompt": "You install Ollama and download a supported model on your laptop. Where does that local model run?",
         "options": [
-          "Store project code online",
-          "Run supported models on your own computer",
-          "Draw the 3D avatar"
+          "Inside the website address opened on every visitor’s phone",
+          "On the computer where you installed and run it",
+          "Only on the server that supplied the download"
         ],
         "answer": 1,
-        "explanation": "Ollama loads and runs supported models on the machine where it is installed."
+        "explanation": "Ollama runs the downloaded model on your own computer. Other devices do not automatically receive or run that model just by opening a website."
       },
       {
-        "prompt": "Does opening a website on your phone automatically connect it to Ollama on your PC?",
+        "prompt": "The model download is complete, and it needs no outside tools. Can a supported local model produce a reply without internet?",
         "options": [
-          "Yes, every website can do that",
-          "Only if the answer has tokens",
-          "No, the devices need a configured connection"
+          "No, every reply must download the whole model again",
+          "Yes, even if the required model files are missing",
+          "Yes, if the computer can run it and the required files are already present"
         ],
         "answer": 2,
-        "explanation": "The phone and PC are different devices. A connection to the PC’s local service must be set up deliberately."
+        "explanation": "Once the supported model and needed software are present, local inference can work without internet. Initial downloads and any outside information tools are separate needs."
       }
     ],
     "exam": {
-      "prompt": "You want a supported model to answer questions on your PC. Which software can run it there?",
+      "prompt": "A very large model runs slowly on your laptop. What is a reasonable next step?",
       "options": [
-        "GitHub",
-        "Ollama",
-        "Vercel website hosting"
+        "Keep the same model because running locally guarantees a fast reply",
+        "Try a supported smaller model that fits the computer’s resources",
+        "Assume publishing the website moves the laptop’s model to the website host"
       ],
       "answer": 1,
-      "explanation": "Ollama can run supported models on local hardware, subject to that computer’s resources."
+      "explanation": "Local models still need enough memory and computing power. A smaller supported model may fit better; website hosting does not upgrade the computer running Ollama."
     },
     "analogy": "Think of Ollama as a workshop at home: you install the model there and use it on that computer.",
     "whyItMatters": "It offers a way to run a supported AI model locally on your computer.",
@@ -951,10 +962,11 @@ export const lessons = [
       }
     ],
     "visualGuide": [
-      "The left page represents the model files downloaded during setup.",
-      "The model is inside the computer in the middle. It represents the model running on your own machine.",
-      "The right screen displays an answer returned by that local model."
-    ]
+      "The left page stands for software model files downloaded during setup.",
+      "The model runs on the laptop in the middle, where Ollama is installed.",
+      "The right screen displays a reply from that locally running model."
+    ],
+    "oneSentence": "Ollama runs a supported model on the computer where Ollama is installed."
   },
   {
     "id": "llm",
@@ -964,9 +976,9 @@ export const lessons = [
     "tagline": "Generate text from learned language patterns.",
     "definition": "LLM means large language model. It is AI software trained on many examples of text. It uses learned patterns to generate a reply, one text piece at a time. A reply can sound natural and still contain a mistake.",
     "steps": [
-      "The page on the left represents the prompt: your question plus any instructions and recipe book passages.",
-      "The bars in the middle show possible next pieces of text. Taller bars mean the model gives those choices a higher probability.",
-      "The screen on the right represents generated text. The model selects another piece and repeats to build a longer reply."
+      "The page on the left represents your prompt, such as “Write a friendly birthday message”. Include any personal details you want the draft to use.",
+      "The bars in the middle show possible next text pieces. Taller bars stand for choices the model estimates as more likely.",
+      "The screen on the right shows the draft forming one piece at a time. Read it and check any names or personal claims before using it."
     ],
     "example": "You ask “Help me write a friendly birthday message.” An LLM drafts a message that you can read and change.",
     "misconception": "An LLM does not automatically know your private files or guarantee a true answer. Give it useful information and check claims that matter.",
@@ -979,39 +991,39 @@ export const lessons = [
     "source": "https://huggingface.co/learn/llm-course/chapter1/1",
     "questions": [
       {
-        "prompt": "How does an LLM build a reply?",
+        "prompt": "An LLM drafts a friendly birthday message. How should you use the result?",
         "options": [
-          "Select successive pieces of text",
-          "Automatically open every private PDF",
-          "Record the website’s history"
+          "Read it, check personal details, and edit it for the recipient",
+          "Assume it knows the recipient’s life without being told",
+          "Send it without reading because fluent text cannot be wrong"
         ],
         "answer": 0,
-        "explanation": "An LLM repeatedly calculates and selects the next text piece based on the supplied information."
+        "explanation": "An LLM generates a draft from learned patterns and the information supplied. You still need to check names and details and make the message suitable for the person."
       },
       {
-        "prompt": "An answer sounds confident and natural. Does that prove it is correct?",
+        "prompt": "You give the model no recipient name, but its birthday draft includes one. What should you conclude?",
         "options": [
-          "Yes, confident wording proves it",
-          "Yes, if the avatar moves",
-          "No, it still needs to be checked"
+          "The model has verified the recipient’s identity",
+          "A natural-sounding name is proof that it searched your contacts",
+          "The name may be invented rather than known"
         ],
         "answer": 2,
-        "explanation": "A model can produce fluent text containing mistakes, so important claims need supporting evidence."
+        "explanation": "Models can generate plausible details that were never supplied. A fluent draft does not prove access to your contacts or reliable knowledge of the recipient."
       }
     ],
     "exam": {
-      "prompt": "An AI reply sounds confident. What is a good way to check a factual claim?",
+      "prompt": "The birthday draft is too formal. Which first step is most useful?",
       "options": [
-        "Trust it because it sounds confident",
-        "Check a reliable source for evidence",
-        "Make the avatar move faster"
+        "Assume a different style always requires another round of model training",
+        "Ask for a warmer, shorter version and review the new draft",
+        "Keep the first draft because changing instructions cannot affect the reply"
       ],
       "answer": 1,
-      "explanation": "A confident reply is not proof. Comparing a factual claim with a reliable source helps you check it."
+      "explanation": "Changing the instruction can guide the style of a new draft. This is ordinary use of the model, not a requirement to retrain it for every wording change."
     },
     "analogy": "Think of the text suggestions on your phone, expanded into a system that can draft a whole message or explanation.",
     "whyItMatters": "It can help draft messages, summarize text, and explain information.",
-    "takeaway": "An LLM generates text; a confident answer still needs supporting evidence.",
+    "takeaway": "An LLM drafts text from learned patterns; read and check its reply.",
     "terms": [
       {
         "term": "LLM",
@@ -1034,7 +1046,8 @@ export const lessons = [
       "The left page is the question and information given to the model.",
       "The middle bars show possible next pieces of text. Their heights represent the model’s estimates of likelihood.",
       "The right screen shows a reply built one piece at a time."
-    ]
+    ],
+    "oneSentence": "An LLM drafts text from learned patterns; read and check its reply."
   },
   {
     "id": "tokens",
@@ -1048,7 +1061,7 @@ export const lessons = [
       "The separated tiles show one possible split into smaller pieces. Here, chocolate is shown as choco and late.",
       "The numbers below the tiles are labels for those pieces. The model works with these labels, then its reply becomes readable text again."
     ],
-    "example": "The word “chocolate” could take more than one token. The exact split depends on the model’s text-splitting tool.",
+    "example": "In “Bake the chocolate cake.”, chocolate is shown as choco and late. This illustrates a possible split; real pieces depend on the model’s text-splitting system.",
     "misconception": "These splits and numbers are examples, not the output of a real tokenizer. Different models can split the same sentence differently.",
     "code": "Illustrative only:\n'chocolate cake' → ['choco', 'late', ' cake']\n→ token IDs → model",
     "labels": [
@@ -1059,35 +1072,35 @@ export const lessons = [
     "source": "https://huggingface.co/learn/llm-course/chapter2/4",
     "questions": [
       {
-        "prompt": "Is one token always one whole word?",
+        "prompt": "“Bake the chocolate cake.” has four words. Does that guarantee it uses exactly four tokens?",
         "options": [
-          "Yes",
-          "No",
-          "Only in Python"
+          "Yes; every model uses exactly one token per word",
+          "No; a word or punctuation can be split into separate text pieces",
+          "No; tokens count only the letters and ignore word boundaries"
         ],
         "answer": 1,
-        "explanation": "A token can be a word, part of a word, punctuation, or another unit defined by the tokenizer."
+        "explanation": "Tokens are pieces chosen by a model’s text-splitting system. A word may be split, and punctuation can count too, so word count does not determine the exact token count."
       },
       {
-        "prompt": "How can you find the actual token count for a model?",
+        "prompt": "The animation splits chocolate into choco and late. What does that illustrate?",
         "options": [
-          "Count the spaces",
-          "Use that model’s tokenizer",
-          "Count the recipe book pages"
+          "Every model must use those exact two pieces for chocolate",
+          "One word can take more than one token",
+          "The word loses its meaning whenever it is split"
         ],
         "answer": 1,
-        "explanation": "The model’s tokenizer defines how the text is split and gives the actual token count."
+        "explanation": "The split shows the idea of smaller text pieces. It is an illustration rather than a guarantee of the exact split used by every model."
       }
     ],
     "exam": {
-      "prompt": "A recipe includes a long ingredient name. How do you find its actual token count?",
+      "prompt": "Two models count the same cake sentence differently. What is the likely reason?",
       "options": [
-        "Treat every character as exactly one token",
-        "Count only the sentences",
-        "Use the selected model’s tokenizer"
+        "One model is making a word count and calling it an exact token count",
+        "Identical text must have an identical token count for every model",
+        "They may use different systems for splitting text into tokens"
       ],
       "answer": 2,
-      "explanation": "Long or unusual words can be split into several pieces. The selected model’s tokenizer gives the actual count."
+      "explanation": "Different text-splitting systems can produce different token counts for the same text. That is why exact counts should be checked with the relevant model’s tokenizer."
     },
     "analogy": "Think of tokens as tiles used to build a sentence: some tiles hold a whole word and others hold only part of one.",
     "whyItMatters": "Token counts help measure how much text a model can work with.",
@@ -1110,7 +1123,8 @@ export const lessons = [
       "Read the sentence above the tiles: “Bake the chocolate cake.”",
       "The tiles separate into example pieces. Chocolate is shown as two pieces.",
       "A number appears under each tile. It is a label the model uses for that piece."
-    ]
+    ],
+    "oneSentence": "Tokens are text pieces, and one token is not always one word."
   },
   {
     "id": "context",
@@ -1124,7 +1138,7 @@ export const lessons = [
       "The green blocks are useful recipe sections. Choose the information needed for this question instead of unrelated pages.",
       "The amber section represents room reserved for the answer. If everything will not fit, choose fewer passages or shorten the input."
     ],
-    "example": "To ask about a cake, provide its recipe rather than a whole cookbook. This leaves more room for your question and the reply.",
+    "example": "To ask how long tomato soup should simmer, supply its recipe passage rather than the whole cookbook. Leave room for the question and reply.",
     "misconception": "A larger context window does not guarantee a better answer. A saved chat history is not automatically all available to the model in every request.",
     "code": "Budget = instructions + history + passages + output\nKeep the total within the model’s supported limit.",
     "labels": [
@@ -1135,39 +1149,39 @@ export const lessons = [
     "source": "https://huggingface.co/docs/transformers/llm_tutorial",
     "questions": [
       {
-        "prompt": "What is a context window?",
+        "prompt": "You ask how long tomato soup should simmer. The model has limited working space. What should you include?",
         "options": [
-          "The model’s permanent memory",
-          "A limited space for a request’s information",
-          "A pop-up on the website"
+          "Every page of every cookbook before including the question",
+          "The question and the relevant soup passage, leaving reply space",
+          "Only unrelated dessert pages because more text is always better"
         ],
         "answer": 1,
-        "explanation": "The context window limits the token information the model can use for a particular request."
+        "explanation": "A context window is limited working space. Relevant soup information uses it better than unrelated pages, and the reply also needs room within the model’s supported limits."
       },
       {
-        "prompt": "Why leave room for the answer?",
+        "prompt": "Extra cookbook pages crowd out room for a useful soup reply. What should you try?",
         "options": [
-          "The generated text also needs capacity",
-          "Git needs another branch",
-          "The avatar needs more colours"
+          "Remove unrelated pages or shorten the supplied information",
+          "Keep adding pages because more input creates unlimited space",
+          "Expect the model to read pages that were never supplied or retrieved"
         ],
         "answer": 0,
-        "explanation": "Instructions, source passages, and generated output must fit the limits supported by the model and software."
+        "explanation": "Choose the information needed for this request and leave room for the answer. The model cannot use missing pages simply because they exist somewhere else."
       }
     ],
     "exam": {
-      "prompt": "A whole cookbook leaves too little space for your question and reply. What helps?",
+      "prompt": "A new request does not include an earlier soup detail. What should you expect?",
       "options": [
-        "Add more unrelated pages",
-        "Include fewer useful passages and leave answer space",
-        "Change the website’s colours"
+        "Every past detail is permanently learned just by chatting",
+        "The model may need the detail supplied again",
+        "Its working space automatically expands to contain all earlier chats"
       ],
       "answer": 1,
-      "explanation": "Choosing the relevant recipe uses the limited space better than sending an entire cookbook."
+      "explanation": "The context window is information supplied for the current request, not guaranteed permanent memory. An app must retain or retrieve details if it wants to supply them again."
     },
     "analogy": "Think of the context window as a desk with limited space: keep the pages needed for this question within reach.",
     "whyItMatters": "It explains why a short, relevant set of information can be more useful than sending everything.",
-    "takeaway": "A context window holds information for the current request; it is limited and is not permanent memory.",
+    "takeaway": "A context window is limited working space for one request, not permanent memory.",
     "terms": [
       {
         "term": "Context",
@@ -1186,7 +1200,8 @@ export const lessons = [
       "The purple blocks are instructions and the question. The container has a fixed amount of space.",
       "The green blocks are useful recipe book passages added to that space.",
       "The amber section is kept for the answer. Too many passages can crowd it out."
-    ]
+    ],
+    "oneSentence": "A context window is limited working space for one request, not permanent memory."
   },
   {
     "id": "inference",
@@ -1196,50 +1211,50 @@ export const lessons = [
     "tagline": "Use a model that is already trained.",
     "definition": "Inference means using a model that has already been trained. Give it new information, and it produces a result using its existing learned settings. Answering a new question is inference; it does not normally retrain the model.",
     "steps": [
-      "The panel on the left represents the new question and any useful passages. The model has already been trained before this request.",
-      "The connected dots in the middle represent the model’s calculations. It uses its existing learned numbers, called weights.",
-      "The blocks on the right represent pieces of the generated answer. They appear one after another as the model runs."
+      "The apple photo on the left is new information. The model has already learned its photo-recognition skill before this example arrives.",
+      "The connected dots in the middle represent calculations using the model’s existing learned numbers, called weights.",
+      "The result on the right labels the picture “apple”. Using a learned skill for a new result is inference; it does not normally change the model."
     ],
     "example": "A trained photo model sees a new apple picture and labels it “apple”. Using its learned skill for this new picture is inference.",
     "misconception": "A normal question does not automatically change the model permanently. Using information for one answer is different from training on it.",
-    "code": "answer = model.generate(prompt)\n# Uses trained weights; does not train on this prompt.",
+    "code": "prediction = trained_model(apple_photo)\n# Uses learned settings; this call does not train the model.",
     "labels": [
-      "Provide a question",
+      "Provide a new photo",
       "Use the trained model",
-      "Generate an answer"
+      "Get a prediction"
     ],
     "source": "https://pytorch.org/tutorials/beginner/basics/quickstart_tutorial.html",
     "questions": [
       {
-        "prompt": "What happens during ordinary inference?",
+        "prompt": "A trained photo model sees a new apple picture and returns “apple”. Which part is inference?",
         "options": [
-          "The model is retrained on every message",
-          "The existing trained model produces a result",
-          "A new online repository is created"
+          "The earlier process of adjusting its learned numbers",
+          "Using the learned model to produce that new prediction",
+          "Collecting labels before any model is trained"
         ],
         "answer": 1,
-        "explanation": "Inference uses the model’s already-learned settings to produce an output from new input."
+        "explanation": "Inference puts an existing learned model to use on new information. Earlier practice and weight adjustment are training, a different stage."
       },
       {
-        "prompt": "You include a recipe book passage with a question. What is that normally doing?",
+        "prompt": "The apple prediction was wrong. Does merely producing the prediction normally correct the model?",
         "options": [
-          "Automatically retraining the model",
-          "Giving the model information for this request",
-          "Installing a new package"
+          "Yes; every wrong prediction automatically retrains the model",
+          "No; learning from the mistake needs a training process",
+          "Yes; reading the result alone changes all its learned settings"
         ],
         "answer": 1,
-        "explanation": "The supplied passage can guide this reply without changing the model’s learned settings."
+        "explanation": "Ordinary inference uses the model’s existing settings. Updating those settings from corrected examples needs a separate training process."
       }
     ],
     "exam": {
-      "prompt": "Ollama uses an already-trained model to generate an answer to a new question. What is this called?",
+      "prompt": "The developer runs the same trained apple model on another new photo. What usually stays the same during this use?",
       "options": [
-        "Inference",
-        "Fine-tuning",
-        "Git merging"
+        "Its learned settings, unless a separate training process changes them",
+        "Every result, regardless of what the new photo contains",
+        "The new photo’s contents after the model sees them"
       ],
       "answer": 0,
-      "explanation": "Inference is using an already-trained model to produce a result from new information."
+      "explanation": "Inference uses existing learned settings to calculate a result for each input. Different photos can yield different results while the settings remain unchanged."
     },
     "analogy": "Think of inference as using a skill after practice: training prepared the model, and inference puts it to use.",
     "whyItMatters": "It is the step where a trained model does the job you ask it to do.",
@@ -1258,15 +1273,16 @@ export const lessons = [
         "meaning": "Learned numbers inside the model that affect its results."
       },
       {
-        "term": "Prompt",
-        "meaning": "The question, instructions, and other information supplied to the model."
+        "term": "Input",
+        "meaning": "The new information supplied to a model, such as a photo or question."
       }
     ],
     "visualGuide": [
-      "The left panel supplies a new question and useful information to an already-trained model.",
-      "The middle network represents calculations using the model’s existing learned settings.",
-      "The blocks on the right appear one after another, representing pieces of the answer."
-    ]
+      "The left photo shows a new apple picture supplied to an already-trained model.",
+      "The middle network uses its existing learned settings to calculate a result.",
+      "The right card shows the prediction “apple”, rather than another training update."
+    ],
+    "oneSentence": "Inference uses the model’s existing learned settings to produce a new result."
   },
   {
     "id": "rag",
@@ -1280,7 +1296,7 @@ export const lessons = [
       "The moving passage enters the middle container beside the question. Both are now part of the information supplied to the model.",
       "The avatar and source card on the right represent the reply with a citation. The citation lets you open the original page and check the explanation."
     ],
-    "example": "You ask “How long should this cake bake?” Search finds the recipe page, and the model explains its baking time with a link to that page.",
+    "example": "You ask “How long should this tomato soup simmer?” Search finds the soup recipe, and the model explains the instruction with a link to that page.",
     "misconception": "RAG does not retrain the model or guarantee a correct answer. Search may find an outdated page or the wrong recipe.",
     "code": "passages = retrieve(question)\nprompt = question + format_sources(passages)\nanswer = local_model(prompt)",
     "labels": [
@@ -1291,35 +1307,35 @@ export const lessons = [
     "source": "https://huggingface.co/docs/transformers/model_doc/rag",
     "questions": [
       {
-        "prompt": "How does RAG supply useful information?",
+        "prompt": "You ask how long this tomato soup should simmer. What is the RAG approach?",
         "options": [
-          "Retrain the model for every question",
-          "Find passages and include them with the question",
-          "Change the avatar’s shape"
+          "Ask for a confident answer without giving the model any recipe information",
+          "Find the soup passage and supply it with the question before generating the reply",
+          "Train the model again on the whole cookbook for this one question"
         ],
         "answer": 1,
-        "explanation": "RAG retrieves relevant source passages and provides them to the model for the current answer."
+        "explanation": "RAG retrieves useful information, then gives it to the model for the current reply. Supplying the recipe is different from training the model on it."
       },
       {
-        "prompt": "Why include the recipe book title and page with a passage?",
+        "prompt": "The reply cites a soup recipe, but the cited page describes a different dish. What should you do?",
         "options": [
-          "So the reader can check the source",
-          "So the avatar moves faster",
-          "So version history is unnecessary"
+          "Check the retrieved page and fix the source mismatch",
+          "Trust the reply because any citation guarantees correctness",
+          "Remove all sources so the mismatch is harder to notice"
         ],
         "answer": 0,
-        "explanation": "Source details let the user open the original passage and check the explanation against it."
+        "explanation": "A citation lets you check the evidence; it does not guarantee the right page was retrieved or used correctly. Verify that the source supports the soup answer."
       }
     ],
     "exam": {
-      "prompt": "Your recipe collection changes often. How can a model use its current pages without retraining every time?",
+      "prompt": "The cookbook’s soup instructions change. How can a RAG helper use the update?",
       "options": [
-        "RAG with updated searchable documents",
-        "A larger avatar",
-        "Training again for every question"
+        "Update the searchable recipe information, then retrieve the new passage",
+        "Keep the old search data because retrieval changes the model permanently",
+        "Assume the model knows the edit without receiving or finding it"
       ],
       "answer": 0,
-      "explanation": "RAG searches the updated collection and supplies useful pages for the answer without changing the model’s learned settings."
+      "explanation": "RAG can use updated information by retrieving it. Keeping the search collection current is a separate job from changing the model’s learned settings."
     },
     "analogy": "Think of opening the right cookbook page before answering a question about a recipe.",
     "whyItMatters": "It lets a model use information from your chosen sources without training it again.",
@@ -1346,7 +1362,8 @@ export const lessons = [
       "The left stack contains recipe books. One useful passage is selected for the question.",
       "The selected page moves into the middle container with the question.",
       "The avatar gives an answer on the right, with a source card so you can check the recipe book."
-    ]
+    ],
+    "oneSentence": "RAG finds useful information first, then supplies it to the model."
   },
   {
     "id": "embeddings",
@@ -1356,9 +1373,9 @@ export const lessons = [
     "tagline": "Compare meanings using lists of numbers.",
     "definition": "An embedding represents something, such as a sentence, as a list of numbers. Software compares these lists to find similar meanings. This can connect “quick dinner” with “easy evening meal” even though the words differ.",
     "steps": [
-      "The page on the left represents a recipe book passage. An embedding model converts its text into a list of numbers.",
-      "The dots in the middle represent passages arranged by their number lists. Related passages may appear nearby in this simplified view.",
-      "The amber object is the question’s number list. The question and source text use the same embedding model, so their lists can be compared."
+      "The text on the left is “quick dinner”. An embedding model turns its meaning into a list of numbers.",
+      "The nearby meal ideas in the middle represent similar number lists. “Easy evening meal” can be close even though its words differ.",
+      "The question’s numbers are compared with recipe numbers made by the same embedding model. Similarity suggests a useful match, which still needs checking."
     ],
     "example": "You search for “quick dinner”. Embeddings can help find a recipe described as an “easy evening meal”.",
     "misconception": "The dots are a simplified picture. Real embeddings are lists of numbers, and a similar meaning does not prove a result is correct.",
@@ -1371,35 +1388,35 @@ export const lessons = [
     "source": "https://www.sbert.net/docs/sentence_transformer/usage/semantic_textual_similarity.html",
     "questions": [
       {
-        "prompt": "What is an embedding?",
+        "prompt": "A recipe says “easy evening meal”, while you search for “quick dinner”. Why might embeddings help?",
         "options": [
-          "A list of numbers representing content",
-          "A readable copy of the full recipe book",
-          "A website address"
+          "They can compare related meanings even when the exact words differ",
+          "They guarantee the two phrases mean exactly the same thing in every situation",
+          "They replace the recipe text with a complete written answer"
         ],
         "answer": 0,
-        "explanation": "An embedding represents content numerically so a computer can compare it with other content."
+        "explanation": "Embeddings represent content as number lists that can be compared. Related phrases can be close, but the result still needs checking for the particular request."
       },
       {
-        "prompt": "For a simple, consistent setup, create the question and passage number lists using…",
+        "prompt": "A search finds a similar dinner recipe that takes two hours. What should you conclude?",
         "options": [
-          "Unrelated models chosen at random",
-          "The same embedding model",
-          "A different list length every time"
+          "Any nearby embedding guarantees a quick cooking time",
+          "Meaning similarity alone did not ensure that it met the time requirement",
+          "Embeddings can only compare identical words"
         ],
         "answer": 1,
-        "explanation": "Using the same embedding model gives the question and passages number lists that can be meaningfully compared."
+        "explanation": "A similar meaning can be a useful lead without satisfying every condition. Check the recipe’s time or use suitable filters before treating it as a quick dinner."
       }
     ],
     "exam": {
-      "prompt": "You ask for “quick dinner”, but a recipe says “easy evening meal”. What can help connect these meanings?",
+      "prompt": "You saved recipe embeddings with one model. Why should the question use a compatible embedding model?",
       "options": [
-        "Exact-word matching alone",
-        "Embeddings",
-        "Project history"
+        "So the question must contain the recipe’s exact words",
+        "So both number lists can be compared in the same representation",
+        "So the model can skip reading the question entirely"
       ],
       "answer": 1,
-      "explanation": "Embeddings can make related meanings comparable even when the question and passage use different words."
+      "explanation": "The question and saved items need compatible representations for meaningful comparison. Using the same embedding model is a common way to achieve that."
     },
     "analogy": "Think of embeddings as placing books near related subjects on a shelf, even when their titles use different words.",
     "whyItMatters": "They help search find related ideas, even when the wording is different.",
@@ -1423,10 +1440,11 @@ export const lessons = [
       }
     ],
     "visualGuide": [
-      "The left page is a recipe book passage being converted into a list of numbers.",
-      "The middle dots represent passage meanings. Nearby dots illustrate more similar meanings.",
-      "The amber object represents the question. Its numbers are compared with the passage numbers."
-    ]
+      "The left phrase “quick dinner” is represented by a list of numbers.",
+      "“Easy evening meal” is placed nearby to illustrate a related meaning; “weekend gardening” is farther away.",
+      "The question is compared with stored recipe meanings to find a possible match."
+    ],
+    "oneSentence": "Embeddings represent content with numbers that help compare similarity of meaning."
   },
   {
     "id": "vector-db",
@@ -1440,7 +1458,7 @@ export const lessons = [
       "The amber marker represents your question. Highlighted connections point to items with similar number lists.",
       "The page on the right is a matching result. A filter can narrow the choices, such as returning only vegetarian recipes."
     ],
-    "example": "You search for “quick dinner” and choose a vegetarian filter. The database looks for related recipes within that category.",
+    "example": "You search for “tomato soup” and choose a vegetarian filter. The database finds related recipes within that category.",
     "misconception": "A vector database finds information; it does not write the final answer. A similar result may still need a filter to suit your needs.",
     "code": "matches = index.search(question_vector,\n    filter={'category': 'vegetarian'}, top_k=3)",
     "labels": [
@@ -1451,35 +1469,35 @@ export const lessons = [
     "source": "https://qdrant.tech/documentation/concepts/search/",
     "questions": [
       {
-        "prompt": "What does a vector database mainly do?",
+        "prompt": "You have many soup recipes and their number lists. What useful job can a vector database do?",
         "options": [
-          "Write the final answer",
-          "Store number lists and find similar ones",
-          "Animate the avatar"
+          "Write every recipe answer without a language model or other code",
+          "Find stored lists similar to the list made from your question",
+          "Guarantee the first similar item satisfies every dietary condition"
         ],
         "answer": 1,
-        "explanation": "It stores vectors and associated information, then returns records with similar vectors."
+        "explanation": "A vector database stores embeddings and searches for similar ones. It retrieves candidates; the app must still check constraints and decide how to present an answer."
       },
       {
-        "prompt": "Why use a vegetarian filter when searching for dinner recipes?",
+        "prompt": "You need vegetarian tomato soup. What helps prevent meat-based soups from appearing among similar results?",
         "options": [
-          "To limit results to the recipe category you want",
-          "To train the website layout",
-          "To make tokens bigger"
+          "Apply a vegetarian filter using the saved recipe details",
+          "Assume the similarity score automatically proves every ingredient is vegetarian",
+          "Remove all category information from the stored recipes"
         ],
         "answer": 0,
-        "explanation": "A filter narrows the collection first, so similar results also belong to the category you need."
+        "explanation": "Useful saved details can support filters such as vegetarian. Meaning similarity alone is not a reliable guarantee that every ingredient meets the requirement."
       }
     ],
     "exam": {
-      "prompt": "Search finds dinner recipes that contain meat. What can narrow it to vegetarian recipes?",
+      "prompt": "A matching recipe is returned with no book title or page number. What should the stored record also include?",
       "options": [
-        "A faster animation",
-        "More installed packages",
-        "A filter for the vegetarian category"
+        "Only a larger similarity score with no source information",
+        "A promise that similar recipes never need verification",
+        "Source details so the original recipe can be found and checked"
       ],
       "answer": 2,
-      "explanation": "A category filter limits the records considered so the returned recipes fit your chosen category."
+      "explanation": "Keeping source details alongside the number list and text lets the app link back to the original. A similarity score alone cannot identify or verify the source."
     },
     "analogy": "Think of a vector database as a filing cabinet that can find related subjects, not just exact labels.",
     "whyItMatters": "It helps find related items in a large collection.",
@@ -1506,7 +1524,8 @@ export const lessons = [
       "The cylinder on the left represents saved passages, number lists, and source details.",
       "The amber marker is your question. Lines highlight stored passages with similar meaning.",
       "The right page is a matching result, returned with details that identify its source."
-    ]
+    ],
+    "oneSentence": "A vector database stores number lists and finds similar items."
   },
   {
     "id": "mcp",
@@ -1522,7 +1541,7 @@ export const lessons = [
     ],
     "example": "Two compatible assistant apps could use the same recipe-search tool through MCP, instead of needing two separate custom connections.",
     "misconception": "MCP is not an AI model and does not grant unlimited permission. The app still needs to control which tools and information it allows.",
-    "code": "Tool: search_recipes\nArguments: { query: 'quick dinner' }\nResult: matching recipes and source links",
+    "code": "Tool: search_recipes\nArguments: { query: 'tomato soup' }\nResult: matching recipes and source links",
     "labels": [
       "Ask for a tool",
       "Use a common connection",
@@ -1531,35 +1550,35 @@ export const lessons = [
     "source": "https://modelcontextprotocol.io/docs/learn/architecture",
     "questions": [
       {
-        "prompt": "What does MCP provide a common way to connect?",
+        "prompt": "Two compatible assistant apps need the same recipe-search tool. What can MCP help with?",
         "options": [
-          "Model training examples",
-          "AI apps with tools and information",
-          "3D shapes with lights"
+          "Making the apps share all private information automatically",
+          "A shared way to describe and call that tool",
+          "Ensuring the recipe tool returns the correct result every time"
         ],
         "answer": 1,
-        "explanation": "MCP supplies shared message rules for compatible AI applications and tool-providing programs."
+        "explanation": "MCP provides common message rules for compatible apps and tool providers. It does not automatically share private data or guarantee the quality of every tool result."
       },
       {
-        "prompt": "Who still needs to decide which tools and data are allowed?",
+        "prompt": "A calendar tool is connected through MCP, but the app allows only reading events. What should happen to a request to delete one?",
         "options": [
-          "The app offering the assistant",
-          "The dots in the animation",
-          "No one"
+          "It should be blocked by the app or tool’s access rules",
+          "Treat permission to read events as permission to change them",
+          "Assume the common connector overrides the app’s action restrictions"
         ],
         "answer": 0,
-        "explanation": "A standard connection does not grant unlimited access; the assistant app still controls its permissions."
+        "explanation": "Connection and permission are separate. A common protocol does not override the access rules enforced by the app and tool."
       }
     ],
     "exam": {
-      "prompt": "Several compatible AI apps should use one recipe-search tool through a shared connection. Which standard can help?",
+      "prompt": "A recipe tool and an assistant both claim MCP support, but one requires permission you have not granted. What is still needed?",
       "options": [
-        "TypeScript alone",
-        "MCP",
-        "Website animation code"
+        "Treat a listed tool as available for use before its required access is granted",
+        "The required authorized access before the tool can do that job",
+        "Assume protocol compatibility automatically supplies the required credentials"
       ],
       "answer": 1,
-      "explanation": "MCP provides shared connection rules so compatible applications can use offered tools and information."
+      "explanation": "Compatibility helps the systems communicate, but required access still needs to be authorized. The protocol is not a permission bypass."
     },
     "analogy": "Think of MCP as a common plug shape: compatible apps and tools can connect without a different custom connector for each pair.",
     "whyItMatters": "It helps compatible AI apps connect to tools in a common way.",
@@ -1586,7 +1605,8 @@ export const lessons = [
       "The assistant on the left needs help from a tool, such as recipe book search.",
       "The middle plug represents the standard connection used to send that tool request.",
       "The panels on the right represent tools that do the job and return their results."
-    ]
+    ],
+    "oneSentence": "MCP standardizes tool connections; the app still controls access."
   },
   {
     "id": "agents",
@@ -1596,11 +1616,11 @@ export const lessons = [
     "tagline": "Let an assistant choose its next step.",
     "definition": "An AI agent uses a model to choose steps toward a goal. It can use an allowed tool, read the result, then choose whether to continue or finish. The app sets its tools, permissions, and limits.",
     "steps": [
-      "The assistant chooses an allowed action. For a dinner plan, it might start by searching for an easy recipe.",
-      "The returned page is the result of that action. The assistant checks whether it has enough information to continue.",
-      "The assistant finishes, tries another allowed step, or stops at its limit. It must stay within the app’s permissions."
+      "The assistant chooses an allowed action: search for a tomato-soup recipe.",
+      "The returned soup page is the result of that action. The assistant reads it to see which ingredients the shopping list needs.",
+      "The assistant drafts the list, tries another allowed step if needed, or stops at its limit. Drafting a list does not mean buying the ingredients."
     ],
-    "example": "You ask for an easy dinner and a shopping list. An agent can find a recipe, check the ingredients, and draft the list.",
+    "example": "You ask for tomato soup and a shopping list. An agent can search for the soup recipe, read its ingredients, then draft the list using only allowed actions.",
     "misconception": "An agent can choose the wrong action or repeat itself. The app should give it limited tools and a clear rule for when to stop.",
     "code": "for step in range(max_steps):\n    action = choose_allowed_action(context)\n    if action.is_final: break\n    context += run_tool(action)",
     "labels": [
@@ -1611,35 +1631,35 @@ export const lessons = [
     "source": "https://huggingface.co/docs/smolagents/conceptual_guides/intro_agents",
     "questions": [
       {
-        "prompt": "What makes this an agent workflow?",
+        "prompt": "You ask a helper to find tomato soup and draft its shopping list. After searching, what should an agent do?",
         "options": [
-          "It only has more space for text",
-          "It chooses actions and uses their results toward a goal",
-          "It has a moving character"
+          "Repeat the same search without looking at any result",
+          "Read the result and decide which allowed step is useful next",
+          "Buy ingredients automatically even when purchasing was not allowed"
         ],
         "answer": 1,
-        "explanation": "An agent can choose a tool, inspect its result, and use that information to decide what to do next."
+        "explanation": "An agent uses observations from its actions to decide what to do next. Its tools and permissions define whether it can search, draft a list, or perform other actions."
       },
       {
-        "prompt": "What helps keep an agent’s actions within limits?",
+        "prompt": "The soup search returns no usable recipe. What is a sensible agent behaviour?",
         "options": [
-          "Unlimited repeated searches",
-          "Every available permission",
-          "A step limit and a small set of allowed tools"
+          "Invent a source and claim the search found it",
+          "Continue searching forever until the user closes the page",
+          "Try an allowed alternative or explain the missing information, within its limit"
         ],
         "answer": 2,
-        "explanation": "A step limit and narrow tools define what the agent can do and when it needs to stop."
+        "explanation": "An agent should use results honestly and have a way to finish. It can try another permitted step or report what is missing, rather than inventing evidence or looping endlessly."
       }
     ],
     "exam": {
-      "prompt": "An assistant keeps searching without ever answering. What design change helps?",
+      "prompt": "The soup helper can search recipes and draft lists. You ask it to place a grocery order. What should its design enforce?",
       "options": [
-        "Remove its stopping rules",
-        "Add a step limit and a clear way to finish",
-        "Make its avatar larger"
+        "Treat every new user goal as permission for every possible action",
+        "Stay within those tools and request any separately required purchasing permission",
+        "Assume drafting a list already completes a paid order"
       ],
       "answer": 1,
-      "explanation": "An agent needs a limit and a rule for answering or reporting that it lacks enough evidence."
+      "explanation": "An agent’s goal does not erase its tool and permission limits. Drafting a list and placing an order are different actions with different requirements."
     },
     "analogy": "Think of a helper following a small plan: do a useful step, check what happened, then decide what to do next.",
     "whyItMatters": "It can help with a task that needs several steps rather than one reply.",
@@ -1663,10 +1683,11 @@ export const lessons = [
       }
     ],
     "visualGuide": [
-      "The assistant chooses an allowed action, such as Search recipes.",
-      "It checks the returned result to see what information it has found.",
-      "It finishes, tries another allowed step, or stops when it reaches its limit."
-    ]
+      "The assistant chooses Search recipes to find tomato soup.",
+      "It checks the soup page returned by the search and reads the ingredients.",
+      "It finishes the draft shopping list or stops if it cannot complete the task within its limits."
+    ],
+    "oneSentence": "An agent chooses actions and uses their results, within limits set by the app."
   },
   {
     "id": "finetuning",
@@ -1691,35 +1712,35 @@ export const lessons = [
     "source": "https://huggingface.co/docs/peft/index",
     "questions": [
       {
-        "prompt": "What does fine-tuning change?",
+        "prompt": "A model is given extra reviewed examples of short, friendly replies during training. What can fine-tuning change?",
         "options": [
-          "Learned settings inside the model",
-          "Only the website address",
-          "Only the information in one question"
+          "The model’s learned settings and future response behaviour",
+          "Only the extra text available in one current question",
+          "Only the location of the website’s answer card"
         ],
         "answer": 0,
-        "explanation": "Fine-tuning uses additional training to adjust the model’s learned weights or other trainable settings."
+        "explanation": "Fine-tuning is additional training that changes learned settings. Providing extra text for a single reply or changing a screen layout is a different process."
       },
       {
-        "prompt": "Why test with examples kept out of training?",
+        "prompt": "The adapted model follows every practice reply perfectly. What is the useful next check?",
         "options": [
-          "To practise the same answers again",
-          "To check how the model handles new cases",
-          "To install website packages"
+          "Score only the replies it practised until the score is perfect",
+          "Try new messages kept out of the extra training examples",
+          "Assume perfect practice results guarantee all future behaviour"
         ],
         "answer": 1,
-        "explanation": "Separate test examples help reveal whether the training improved performance beyond familiar examples."
+        "explanation": "Held-out messages help check whether the adaptation works beyond the familiar examples. Strong practice results alone may hide overfitting."
       }
     ],
     "exam": {
-      "prompt": "You want a model to follow a consistent answer style across requests. What can adapt its learned behaviour?",
+      "prompt": "A friendly customer reply needs today’s opening hours. Which first approach fits this factual need?",
       "options": [
-        "Only updating a search index",
-        "Fine-tuning on reviewed examples",
-        "Changing the code repository’s privacy"
+        "Fine-tune only so the model guesses today’s hours from old examples",
+        "Retrieve the current hours and supply them with the question",
+        "Reuse an old practice reply because its friendly wording sounds reliable"
       ],
       "answer": 1,
-      "explanation": "Fine-tuning can adjust the model’s behaviour through training on reviewed examples of the desired responses."
+      "explanation": "Retrieval can supply current facts for a particular customer reply. Fine-tuning adapts learned behaviour and is not a substitute for keeping changing information current."
     },
     "analogy": "Think of fine-tuning as extra practice for a specific job after the basic training is complete.",
     "whyItMatters": "It can help adapt a model to a particular response style or task.",
@@ -1746,7 +1767,8 @@ export const lessons = [
       "The left pages contain reviewed examples used for additional training.",
       "The changing middle bars represent learned settings being adjusted inside the model.",
       "The right page is a separate test case that was not used during training."
-    ]
+    ],
+    "oneSentence": "Fine-tuning changes the model through training, rather than adding information to one question."
   },
   {
     "id": "git",
@@ -1762,7 +1784,7 @@ export const lessons = [
     ],
     "example": "Save a working website, then try a new button colour on a branch. Compare the result before adding it to the main version.",
     "misconception": "A Git commit is a local recorded version. It does not automatically upload your files or publish your website.",
-    "code": "git add .\ngit commit -m 'Add source citations'\ngit switch -c avatar-animation",
+    "code": "git add .\ngit commit -m 'Save the working button'\ngit switch -c button-colour",
     "labels": [
       "Choose your changes",
       "Record a version",
@@ -1771,35 +1793,35 @@ export const lessons = [
     "source": "https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control",
     "questions": [
       {
-        "prompt": "What does a Git commit record?",
+        "prompt": "You want a clear save point before changing a website button. What should you do with Git?",
         "options": [
-          "A version of project files and its history",
-          "A piece of model text",
-          "A public website address"
+          "Record the chosen file changes in a commit",
+          "Assume editing the files automatically records a commit",
+          "Make a branch but leave the chosen changes unrecorded"
         ],
         "answer": 0,
-        "explanation": "A commit records a snapshot of chosen project files along with a message and history."
+        "explanation": "A commit records the changes you choose, with a useful description and history. Editing files alone does not automatically create that save point."
       },
       {
-        "prompt": "Does making a local commit automatically publish the website?",
+        "prompt": "You commit the button change on your laptop. What has definitely happened?",
         "options": [
-          "Yes",
-          "No",
-          "Only when Python is used"
+          "The public website has already been updated",
+          "The change is recorded in the local project history",
+          "Every collaborator has automatically downloaded it"
         ],
         "answer": 1,
-        "explanation": "A local commit records changes. Uploading and publishing need a separate command or configured workflow."
+        "explanation": "A local commit records history on your computer. Sending it to GitHub and publishing the website require additional actions or a configured workflow."
       }
     ],
     "exam": {
-      "prompt": "You want to try a new avatar animation while preserving the main version. Which Git feature helps?",
+      "prompt": "You want to compare a new button colour with the working version before combining it. What Git approach fits?",
       "options": [
-        "Tokenization",
-        "A branch",
-        "A context window"
+        "Commit the experiment directly to the main line without separating it",
+        "Try the change on a branch, review it, then combine it when ready",
+        "Assume recording any commit automatically creates a separate experiment branch"
       ],
       "answer": 1,
-      "explanation": "A branch provides a separate line of work that you can compare and later combine with the main version."
+      "explanation": "A branch is a separate line of work for the experiment. It can be reviewed and merged later; making the branch does not itself publish a website."
     },
     "analogy": "Think of Git as named save points and a separate practice copy for experiments.",
     "whyItMatters": "It helps developers try changes and keep a useful history of their work.",
@@ -1826,7 +1848,8 @@ export const lessons = [
       "The left page represents file changes chosen for the next save point.",
       "Each dot on the main line is a recorded version of the project, called a commit.",
       "The purple line is an experiment branch. It rejoins the main history when changes are combined."
-    ]
+    ],
+    "oneSentence": "Git records project history and lets you experiment on separate branches."
   },
   {
     "id": "github",
@@ -1851,35 +1874,35 @@ export const lessons = [
     "source": "https://docs.github.com/en/get-started/start-your-journey/about-github-and-git",
     "questions": [
       {
-        "prompt": "What is GitHub?",
+        "prompt": "A colleague needs to review your committed button change online. What can GitHub provide?",
         "options": [
-          "An online service for project repositories and review",
-          "A JavaScript runtime",
-          "A model for comparing text meaning"
+          "An online project and a pull request showing the proposed change",
+          "An uploaded project where all proposed changes are accepted automatically",
+          "Only a finished hosted page without any way to inspect the source change"
         ],
         "answer": 0,
-        "explanation": "GitHub stores Git repositories online and adds tools for sharing work and reviewing changes."
+        "explanation": "GitHub can host the Git project and present proposed changes for review. A pull request supports inspection; it does not automatically mean the change has been approved."
       },
       {
-        "prompt": "Can a private GitHub project provide source files for a public Vercel website?",
+        "prompt": "Your website source is private on GitHub, but you want visitors to use the finished course. Is that possible?",
         "options": [
-          "No",
-          "Yes",
-          "Only if a paid AI model is used"
+          "No, public website visitors must also have access to private source history",
+          "Yes, an authorized hosting service can publish the finished website publicly",
+          "Yes, but every visitor must first be added to the private GitHub repository"
         ],
         "answer": 1,
-        "explanation": "Source-code access and published website access are separate settings, so this is possible."
+        "explanation": "Source access and finished-site access are separate settings. Hosting can build authorized private source and make the resulting website available without exposing your account."
       }
     ],
     "exam": {
-      "prompt": "You want the code to stay private but the finished course to be public. Is that possible?",
+      "prompt": "The laptop has a new commit, but GitHub still shows the old project. What step is probably missing?",
       "options": [
-        "No, both settings must match",
-        "Only if Git is removed",
-        "Yes, use private source and public hosting"
+        "Make another local commit but do not send either commit online",
+        "Assume recording the commit locally has already uploaded it",
+        "Push the recorded commit to the online repository"
       ],
       "answer": 2,
-      "explanation": "An authorized hosting service can build private source code and publish the resulting website publicly."
+      "explanation": "Git records the version locally; a push sends it to GitHub. Another local save point alone does not send the existing change to the online project."
     },
     "analogy": "Think of GitHub as a shared project room where code is stored and proposed changes can be checked.",
     "whyItMatters": "It gives a project an online home where changes can be shared and reviewed.",
@@ -1906,7 +1929,8 @@ export const lessons = [
       "The left page is the project history saved on a computer. It is uploaded to GitHub.",
       "The middle box represents the online repository holding the files and history.",
       "The right panel represents a proposed change being reviewed before it is accepted."
-    ]
+    ],
+    "oneSentence": "GitHub hosts the project and supports review; Git records the versions."
   },
   {
     "id": "npm",
@@ -1931,35 +1955,35 @@ export const lessons = [
     "source": "https://docs.npmjs.com/about-npm",
     "questions": [
       {
-        "prompt": "What can package.json list?",
+        "prompt": "The website needs Three.js. What is npm’s relevant job?",
         "options": [
-          "The project’s packages and commands",
-          "Only model weights",
-          "Only the 3D camera position"
+          "Install the reusable package listed by the project",
+          "Run the package’s graphics automatically without the app using it",
+          "Publish a new website version whenever any package is installed"
         ],
         "answer": 0,
-        "explanation": "The package.json file describes required packages and named commands such as the build command."
+        "explanation": "npm can install reusable packages such as Three.js. The app uses that package to draw graphics, and a separate hosting workflow publishes the website."
       },
       {
-        "prompt": "What is a lockfile useful for?",
+        "prompt": "Two developers should install the same resolved package versions. What helps?",
         "options": [
-          "Remembering your exam score",
-          "Recording exact package versions",
-          "Increasing the model’s context space"
+          "Let each installation choose whatever newer versions happen to be available",
+          "Keep and use the project’s lockfile",
+          "Copy only the package names and ignore their resolved versions"
         ],
         "answer": 1,
-        "explanation": "A lockfile records chosen package versions so later installations can use the same resolved versions."
+        "explanation": "A lockfile records the exact resolved versions selected for the project. Keeping it supports consistent installations rather than choosing unrelated versions each time."
       }
     ],
     "exam": {
-      "prompt": "You see npm run build in the publishing settings. Where is that job defined?",
+      "prompt": "You type npm run build. How does npm know which preparation job to run?",
       "options": [
-        "In the model’s tokenizer",
-        "In repository privacy settings",
-        "In package.json’s build command"
+        "It performs the same universal build procedure for every project",
+        "It uses the last package-install command as the build instructions",
+        "It reads the build command defined in package.json"
       ],
       "answer": 2,
-      "explanation": "npm runs the command the project defines under the build name in its package.json file."
+      "explanation": "The project defines a named build script in package.json. npm runs that script; the command does not independently invent a build process."
     },
     "analogy": "Think of npm as a tool supplier and checklist: get the tools the project needs, then run the agreed preparation job.",
     "whyItMatters": "It helps developers get the reusable tools their project needs.",
@@ -1986,7 +2010,8 @@ export const lessons = [
       "The left page lists the packages and commands the project needs.",
       "The middle boxes are packages. The lock stands for a record of their exact versions.",
       "The right screen represents the finished files prepared by the project’s build command."
-    ]
+    ],
+    "oneSentence": "npm installs packages and runs the commands defined by the project."
   },
   {
     "id": "vercel",
@@ -2011,35 +2036,35 @@ export const lessons = [
     "source": "https://vercel.com/docs/deployments",
     "questions": [
       {
-        "prompt": "What is a deployment?",
+        "prompt": "A website works on your laptop, and you want your family to open it elsewhere. What can Vercel supply?",
         "options": [
-          "A version of a website published to hosting",
-          "A piece of model text",
-          "A table of training numbers"
+          "Hosting and an address for the published website",
+          "A website address that works elsewhere before any files are published",
+          "A public copy of every app running on the developer’s laptop"
         ],
         "answer": 0,
-        "explanation": "A deployment is a prepared version of the project published so visitors can open it."
+        "explanation": "Vercel hosts the prepared website files at an address visitors can open. It publishes the configured project, not all files or local apps on the developer’s computer."
       },
       {
-        "prompt": "What should be checked after publishing?",
+        "prompt": "The local build succeeds. What should you do before saying the course is live?",
         "options": [
-          "Only the change description",
-          "The public address and its working controls",
-          "Only the name of the source file"
+          "Assume the local result proves the public address works",
+          "Open the published address and check its actual pages and controls",
+          "Check only that the project folder exists on your laptop"
         ],
         "answer": 1,
-        "explanation": "Checking the real website confirms that publishing succeeded and its buttons and pages work."
+        "explanation": "A successful local build shows the files can be prepared. The real public address must also be checked to verify publishing and usable website behaviour."
       }
     ],
     "exam": {
-      "prompt": "The course builds successfully on your computer. Is that enough to say the public website is live?",
+      "prompt": "The course is public on Vercel, but its Ollama model is running only on your laptop. What follows?",
       "options": [
-        "Yes, a local build proves it",
-        "No, check the published website first",
-        "Only if the source project is public"
+        "Every course visitor now runs your laptop’s model through Vercel",
+        "Hosting the website did not automatically host that local model",
+        "The laptop can be turned off while its local model continues running there"
       ],
       "answer": 1,
-      "explanation": "A local build does not prove publishing succeeded. Verify the finished public website at its address."
+      "explanation": "Website hosting and running a local model are separate jobs. Publishing website files does not move an Ollama process from your laptop to the hosting service."
     },
     "analogy": "Think of Vercel as giving your finished website a home and an address where people can visit it.",
     "whyItMatters": "It makes a website available to visitors on different devices.",
@@ -2066,6 +2091,7 @@ export const lessons = [
       "The left panel is the website project stored in GitHub.",
       "The middle object represents preparing and publishing the finished website files.",
       "The phone and computer on the right open the published website address."
-    ]
+    ],
+    "oneSentence": "Vercel publishes the website at an address people can open."
   }
 ];

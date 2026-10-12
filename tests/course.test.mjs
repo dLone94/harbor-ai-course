@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {lessons, chapters} from '../course.js';
 import {sceneCatalog} from '../diagrams.js';
 import {freshState, loadState, saveState, score, KEY} from '../state.js';
+import {conceptKinds,learningPaths,comparisonCards} from '../learning.js';
+import {activityIds,activityMarkup,activityCases} from '../activities.js';
 
 const requestedConcepts = [
   'javascript', 'nodejs', 'threejs', 'react', 'nextjs', 'typescript', 'python',
@@ -138,4 +140,36 @@ test('Corrupt, incompatible, or unavailable storage never prevents learning', ()
   first.completed.push('javascript');
   assert.deepEqual(freshState().exam.answers, {});
   assert.deepEqual(freshState().completed, []);
+});
+
+test('Revised quizzes retain lesson completion but do not reuse answers to different questions', () => {
+  const previous={version:1,completed:['javascript','rag'],lastLesson:'rag',reduced:true,
+    answers:{javascript:{0:{choice:0,checked:true}}},
+    exam:{answers:{0:2},submitted:false,index:7}};
+  const migrated=loadState({getItem:()=>JSON.stringify(previous)});
+  assert.deepEqual(migrated.completed,['javascript','rag']);
+  assert.equal(migrated.lastLesson,'rag');assert.equal(migrated.reduced,true);
+  assert.deepEqual(migrated.answers,{});assert.deepEqual(migrated.exam,{answers:{},submitted:false,index:0});
+  assert.equal(migrated.refreshedQuestions,true);
+  migrated.learningPath='essentials';migrated.refreshedQuestions=false;
+  migrated.answers.rag={0:{choice:1,checked:true}};
+  assert.deepEqual(loadState({getItem:()=>JSON.stringify(migrated)}),migrated);
+});
+
+test('Learning paths cover every concept and comparisons link real lessons', () => {
+  const ids=lessons.map(l=>l.id);
+  assert.deepEqual(Object.keys(conceptKinds).sort(),[...ids].sort());
+  assert(learningPaths.some(p=>p.id==='essentials'&&p.lessonIds.length===9));
+  assert(learningPaths.some(p=>p.id==='build-app'&&p.lessonIds.length===17));
+  for(const path of learningPaths){assert(path.title&&path.description);assert.equal(new Set(path.lessonIds).size,path.lessonIds.length);assert(path.lessonIds.every(id=>ids.includes(id)));}
+  assert.deepEqual(learningPaths.find(p=>p.id==='all').lessonIds.slice().sort(),ids.slice().sort());
+  for(const c of comparisonCards){assert(c.title&&c.takeaway);assert(c.items.length>=2);assert(c.items.every(i=>ids.includes(i.lessonId)&&i.name&&i.description));}
+  for(const l of lessons){assert(l.oneSentence.trim().length>15);assert(l.oneSentence.split(/\s+/).length<=35);}
+});
+
+test('Every lesson offers a scoped activity with a reset and meaningful tested outcomes', () => {
+  assert.deepEqual(activityIds.slice().sort(),lessons.map(l=>l.id).sort());
+  assert.deepEqual(activityCases.map(c=>c.id).sort(),activityIds.slice().sort());
+  for(const l of lessons){const markup=activityMarkup(l);assert(markup.includes('data-activity="'+l.id+'"'));assert(markup.includes('Teaching simulation'));assert(markup.includes('role="status"'));assert(markup.includes('data-activity-action="reset"'));assert(!markup.includes('style='));}
+  assert(activityCases.every(c=>c.steps.length>0&&c.steps.every(s=>s.selector&&s.action&&s.expect)));
 });

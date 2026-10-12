@@ -1,4 +1,4 @@
-// Pictures are everyday teaching comparisons. Their captions explain the real software idea.
+// Everyday pictures support the same example used by each lesson and activity.
 export const illustrations = {
   "javascript": {
     "src": "./assets/illustrations/javascript.webp",
@@ -48,11 +48,11 @@ export const illustrations = {
     "src": "./assets/illustrations/nextjs.webp",
     "alt": "A building floor plan and signs guide visitors to different rooms.",
     "caption": "Each address leads to the right room.",
-    "explanation": "A building uses signs to help people find a room. Next.js helps a React website connect each address to the right page and provides tools for preparing those pages.",
+    "explanation": "A building has different rooms, and signs help you find the one you want. A website has different pages. Next.js helps connect an address such as /recipes/soup to the tomato-soup page.",
     "notes": [
-      "A website address is like choosing which room you want to visit.",
-      "A route connects an address to its page, such as a recipe collection.",
-      "React still builds the screen pieces inside the chosen page."
+      "Choosing a room stands for choosing a website address.",
+      "The room for /recipes/soup stands for the tomato-soup page.",
+      "React still builds the reusable screen pieces inside that page."
     ]
   },
   "typescript": {
@@ -92,11 +92,11 @@ export const illustrations = {
     "src": "./assets/illustrations/api.webp",
     "alt": "A restaurant menu and order form connect a customer’s request to a returned order.",
     "caption": "A menu tells you what you can ask for.",
-    "explanation": "A menu and order form tell you what a restaurant offers and how to request it. An API defines how one program asks another program for help.",
+    "explanation": "Ordering soup from a menu follows agreed rules: say what you want and receive a reply. An API gives programs agreed rules too. A recipe app can request the tomato-soup recipe from a recipe service.",
     "notes": [
-      "The menu represents the operations the other program makes available.",
-      "The order form represents a request in the expected format.",
-      "The returned order stands for a reply, such as the weather forecast you requested."
+      "The menu represents the requests the other program accepts.",
+      "The soup order represents a request in the expected format, just as the app requests a tomato-soup recipe.",
+      "The returned soup stands for the reply. The app receives recipe information rather than a physical meal."
     ]
   },
   "sdk": {
@@ -112,35 +112,35 @@ export const illustrations = {
   },
   "pytorch": {
     "src": "./assets/illustrations/pytorch.webp",
-    "alt": "A hand practises fitting a triangle into a shape board, with sample shapes, a correct example, and a feedback arrow.",
-    "caption": "Practise, measure the mistake, adjust.",
-    "explanation": "Practice improves a task when feedback leads to useful changes. PyTorch gives developers tools for the calculations that train AI models and for running models after training.",
+    "alt": "Labelled cat and dog photographs sit beside a laptop where a wrong dog guess for a cat is corrected and model settings are updated.",
+    "caption": "Learn from examples and useful corrections.",
+    "explanation": "A model practises telling cat photos from dog photos. It compares its guess with the correct label, then changes learned numbers to reduce its mistakes. PyTorch provides tools to do these training calculations.",
     "notes": [
-      "The correct triangle card stands for an example of the desired result.",
-      "The attempted fit is checked against that example, like measuring a model’s mistake.",
-      "The feedback arrow stands for another try after adjustment. A model adjusts learned numbers."
+      "The labelled photos provide examples of the result the model should learn to produce.",
+      "The laptop guesses dog for a cat. Comparing the guess with the cat label supplies feedback.",
+      "The sliders stand for learned numbers, not named controls a model actually uses. Training adjusts these numbers before another try."
     ]
   },
   "ollama": {
     "src": "./assets/illustrations/ollama.webp",
-    "alt": "A home laptop shows a chat beside a model cartridge connected by a short cable on the same desk mat.",
-    "caption": "Use a model on your own computer.",
-    "explanation": "Ollama runs supported AI models on your computer. After downloading a model, an app can send it a question and receive a response. The computer must have enough memory and speed for that model.",
+    "alt": "A laptop app labelled Ollama shows a downloaded model ready to use, a Hello message, and a Hi reply.",
+    "caption": "An app and a downloaded model on your laptop.",
+    "explanation": "Ollama is software you install on your computer. You download a supported model, then your app can ask it a question. The picture shows the work happening inside the laptop.",
     "notes": [
-      "The cartridge is a picture of a downloaded software model; it is not an extra device you need to buy.",
-      "The laptop’s chat bubbles show a question and response using that model.",
-      "The shared desk mat stands for running locally, on this computer."
+      "The Ollama window represents installed software. It is an illustration of the idea, not an exact product screenshot.",
+      "Model ready means a software model has been downloaded. You do not need to buy an extra model device.",
+      "Hello and Hi show a request and reply on the same computer. It still needs enough memory and speed."
     ]
   },
   "llm": {
     "src": "./assets/illustrations/llm.webp",
     "alt": "Text pieces continue into a longer response produced by a trained text system.",
     "caption": "Build a response from learned text patterns.",
-    "explanation": "An LLM is a large language model: software trained on text patterns that can generate a response. It produces text piece by piece, and a fluent answer can still be wrong.",
+    "explanation": "An LLM is software that generates text using patterns learned during training. Ask it for a birthday message and it builds a draft piece by piece. Read the draft before using it.",
     "notes": [
-      "Your question and any extra information are the starting point.",
-      "The trained model uses learned patterns to generate the next pieces of text.",
-      "Read the draft and check factual claims against reliable sources."
+      "The starting tiles stand for your request: write a birthday message.",
+      "The next tiles represent pieces added to the draft, such as Happy birthday.",
+      "The model follows learned patterns. A smooth-sounding draft can still contain a mistake."
     ]
   },
   "tokens": {
@@ -160,8 +160,8 @@ export const illustrations = {
     "caption": "A small desk has only so much room.",
     "explanation": "You can only keep so many pages on a small desk. A model also has limited space for the text it uses for one request. Keep useful information in reach and leave room for the reply.",
     "notes": [
-      "The question card and two useful recipe pages take space on the desk.",
-      "The blank sheet leaves room for the reply. This limit is measured in tokens, the model’s text pieces.",
+      "The question card asks about tomato soup. Two useful recipe pages take space on the desk.",
+      "The blank sheet leaves room for the reply. The real limit is measured in tokens, the model’s text pieces.",
       "The extra stack stays outside. The desk stands for working space for this request."
     ]
   },
@@ -189,24 +189,24 @@ export const illustrations = {
   },
   "embeddings": {
     "src": "./assets/illustrations/embeddings.webp",
-    "alt": "Food, gardening, and travel books sit above a tray where two apple pieces are close together and a flower piece is farther away.",
-    "caption": "Put similar ideas close together.",
-    "explanation": "You can group books by subject, even when their titles differ. Embeddings compare ideas using numbers. Each item gets a number list, and software compares the lists to find related meanings.",
+    "alt": "Nearby cards say quick dinner and easy evening meal, while weekend gardening sits farther away; each card has a different number list.",
+    "caption": "Different words, a similar meaning.",
+    "explanation": "Quick dinner and easy evening meal use different words, but both are about a simple meal. Embeddings turn text into number lists so software can compare meanings, rather than just match identical words.",
     "notes": [
-      "The books represent different subjects: food, gardening, and travel.",
-      "The two nearby apple pieces stand for related ideas; the flower is a different subject.",
-      "The tray is a comparison. Real embeddings are number lists, and a match can still need checking."
+      "The two meal cards are close together because their meanings are related, even though their words and drawings differ.",
+      "Weekend gardening is farther away because it is about a different subject.",
+      "The numbers are simplified examples. Real lists are much longer, and a similar meaning does not guarantee a correct result."
     ]
   },
   "vector-db": {
     "src": "./assets/illustrations/vector-db.webp",
     "alt": "An apple search card points into a cabinet of food, garden, and travel cards, then to an apple result with a source bookmark.",
     "caption": "A cabinet that finds related ideas.",
-    "explanation": "Imagine a cabinet that finds related subjects instead of only exact labels. A vector database stores number lists and finds similar ones. It can return the original item and where it came from.",
+    "explanation": "A recipe helper asks for a vegetarian soup. A vector database compares the question’s number list with saved ones and finds related recipes. It can also return where each recipe came from.",
     "notes": [
-      "The apple card on the left stands for what you are looking for.",
-      "The cabinet stands for saved items and the number lists used to find related meanings.",
-      "The matching card is the result. Its bookmark stands for details of where the information came from."
+      "The food picture on the query card stands for a recipe question, such as finding a vegetarian soup.",
+      "The food, garden, and travel drawers stand for saved information with number lists for meaning comparisons.",
+      "The result keeps its source bookmark. A separate ingredient filter can require vegetarian recipes; meaning similarity alone cannot guarantee that."
     ]
   },
   "mcp": {
@@ -224,11 +224,11 @@ export const illustrations = {
     "src": "./assets/illustrations/agents.webp",
     "alt": "A friendly robot holds a checked plan beside a soup question, a cookbook with a magnifier, and a soup answer card.",
     "caption": "Make a plan, take a step, check the result.",
-    "explanation": "An agent is an AI system that chooses steps toward a goal. For a dinner plan, it could look up a recipe, check the ingredients, and decide what to add to a shopping list.",
+    "explanation": "An agent is an AI system that can choose steps toward a goal. Asked for tomato soup and a shopping list, it can search the cookbook, read the ingredients, then draft a list.",
     "notes": [
-      "The soup question is a goal; the checklist stands for a plan to answer it.",
-      "The cookbook and magnifier show an allowed search for useful information.",
-      "The checked reply is a finished result. The app controls allowed actions and when to stop."
+      "The soup question is the goal. The checklist stands for a plan.",
+      "The cookbook and magnifier show an allowed search for the tomato-soup recipe.",
+      "The checklist can become a draft shopping list. The app limits actions and decides when to stop; writing a list does not buy anything."
     ]
   },
   "finetuning": {
