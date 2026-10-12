@@ -45,19 +45,19 @@ export const learningPaths = [
   {
     id: 'essentials',
     title: 'Start with the AI basics',
-    description: 'Fourteen short lessons about AI models, asking questions, looking things up, and checking replies. Start here without a technical background.',
+    description: 'Fourteen short lessons about models, useful context, tools, and checked results. Follow practical Codex or Claude Code tasks without assuming a technical background.',
     lessonIds: essentials
   },
   {
     id: 'build-app',
     title: 'Meet the tools that build an app',
-    description: 'Explore the languages, screen pieces, connections, and publishing tools. Each tool has a different job; an app does not need every one.',
+    description: 'See how an AI coding helper can build, check, and share a Notes app. Learn the different jobs of languages, screen tools, services, and storage.',
     lessonIds: building
   },
   {
     id: 'all',
     title: 'Explore the whole course',
-    description: 'Follow both paths: the AI ideas first, then the tools developers can use to build and share an app.',
+    description: 'Follow both paths through a practical Notes project: understand the AI helper, then the tools it can help you use.',
     lessonIds: [...essentials, ...building]
   }
 ];
@@ -67,9 +67,9 @@ export const comparisonCards = [
     id: 'javascript-node-three',
     title: 'JavaScript, Node.js, or Three.js?',
     items: [
-      {name: 'JavaScript', description: 'The language used to write instructions, such as responding to a button tap.', lessonId: 'javascript'},
-      {name: 'Node.js', description: 'A place to run JavaScript outside the browser, such as a program reading a saved shopping list.', lessonId: 'nodejs'},
-      {name: 'Three.js', description: 'A set of JavaScript tools that draws the 3D character and its wave on screen.', lessonId: 'threejs'}
+      {name: 'JavaScript', description: 'The language the helper can use to make Save respond and update the note list.', lessonId: 'javascript'},
+      {name: 'Node.js', description: 'Software that runs JavaScript outside the browser, such as a service reading notes.json.', lessonId: 'nodejs'},
+      {name: 'Three.js', description: 'JavaScript tools the helper can use to draw and animate a 3D note-card preview.', lessonId: 'threejs'}
     ],
     takeaway: 'One is a language, one runs that language, and one is a toolkit written for that language.'
   },
@@ -77,8 +77,8 @@ export const comparisonCards = [
     id: 'api-sdk',
     title: 'API or SDK?',
     items: [
-      {name: 'API', description: 'The recipe service’s agreement: what you can request, what details to send, and what reply to expect.', lessonId: 'api'},
-      {name: 'SDK', description: 'A ready-made toolkit that helps your code follow that agreement, such as a findRecipe function.', lessonId: 'sdk'}
+      {name: 'API', description: 'An agreement between programs: the Notes app sends a supported request and handles its actual reply.', lessonId: 'api'},
+      {name: 'SDK', description: 'Ready-made helper code for a platform, such as starting a coding-agent task from a script.', lessonId: 'sdk'}
     ],
     takeaway: 'The API defines the conversation. The SDK supplies tools for carrying it out.'
   },
@@ -86,9 +86,9 @@ export const comparisonCards = [
     id: 'training-inference-rag',
     title: 'Training, inference, or RAG?',
     items: [
-      {name: 'Training', description: 'Practice with examples and feedback changes the model’s learned settings. PyTorch can help with this work.', lessonId: 'pytorch'},
-      {name: 'Inference', description: 'Use the already-trained model for a new result, such as labelling an apple photo.', lessonId: 'inference'},
-      {name: 'RAG', description: 'Look up a soup recipe and give it to the model before it writes an answer. This supplies evidence for that request.', lessonId: 'rag'}
+      {name: 'Training', description: 'Reviewed Bug/Feature examples change a separate classifier’s learned settings. A coding helper can write that experiment.', lessonId: 'pytorch'},
+      {name: 'Inference', description: 'Use an already-trained model to generate a new Save proposal without automatically changing its learned settings.', lessonId: 'inference'},
+      {name: 'RAG', description: 'Find the actual storage documentation and supply it before generating an explanation of Save.', lessonId: 'rag'}
     ],
     takeaway: 'Training changes learned settings. Inference uses them. RAG supplies looked-up information for an inference request.'
   },
@@ -96,19 +96,19 @@ export const comparisonCards = [
     id: 'frontend-backend',
     title: 'Frontend or backend?',
     items: [
-      {name: 'Frontend', description: 'The café counter and menu: visible choices, buttons, and the order shown to the customer.', lessonId: 'frontend'},
-      {name: 'Backend', description: 'The kitchen: checks and work behind the screen that handle the order and return its result.', lessonId: 'backend'}
+      {name: 'Frontend', description: 'The Notes input, Save button, note cards, and result feedback you see and use.', lessonId: 'frontend'},
+      {name: 'Backend', description: 'The code checking the title, saving the record, and returning the actual result.', lessonId: 'backend'}
     ],
-    takeaway: 'The frontend is what you use. The backend handles the work behind it. They communicate to complete the task.'
+    takeaway: 'A coding helper can build both. A responsive screen and a genuinely saved record need separate checks.'
   },
   {
     id: 'model-properties',
     title: 'Frontier, multimodal, or open weights?',
     items: [
-      {name: 'Frontier model', description: 'Describes a capability level near the leading edge for its time.', lessonId: 'frontier-model'},
-      {name: 'Multimodal', description: 'Describes the supported kinds of information, such as text and images as inputs or outputs.', lessonId: 'multimodal'},
-      {name: 'Open weights', description: 'Describes availability of the learned-number files, with terms governing their use.', lessonId: 'open-weights'}
+      {name: 'Frontier model', description: 'A capability level near the leading edge. Relevant coding checks still matter.', lessonId: 'frontier-model'},
+      {name: 'Multimodal', description: 'Supported information types, such as a written bug report plus a screenshot.', lessonId: 'multimodal'},
+      {name: 'Open weights', description: 'Obtainable learned-number files for a model release, with terms and runtime needs.', lessonId: 'open-weights'}
     ],
-    takeaway: 'These labels describe different properties. A model can be frontier, multimodal, and open-weight at the same time.'
+    takeaway: 'These describe different properties and can overlap. Writing an open-weight integration does not make the coding helper’s own model open-weight.'
   }
 ];

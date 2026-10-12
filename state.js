@@ -1,6 +1,6 @@
 import {lessons} from './course.js';
 export const KEY='harbor-course-v1';
-export const QUIZ_REVISION=2;
+export const QUIZ_REVISION=3;
 export const freshState=()=>({version:1,quizRevision:QUIZ_REVISION,knownLessonCount:lessons.length,expandedCourse:false,refreshedQuestions:false,learningPath:'',answers:{},completed:[],exam:{answers:{},submitted:false,index:0},lastLesson:'javascript',reduced:false});
 export function loadState(storage){
  try{
@@ -16,6 +16,7 @@ export function loadState(storage){
   // A changed question must not inherit a checked answer from the older quiz.
   // Keep lesson completion and motion preferences while offering the new checks.
   if(s.quizRevision!==QUIZ_REVISION){
+   result.expandedCourse=false;
    result.refreshedQuestions=result.completed.length>0||Object.keys(s.answers||{}).length>0||Object.keys(s.exam?.answers||{}).length>0;
    return result;
   }

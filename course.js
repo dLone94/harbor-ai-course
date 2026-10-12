@@ -1,28 +1,28 @@
-// Plain explanations, everyday examples, and decision-based questions.
+// Beginner explanations and practical AI coding scenarios. Quiz revision 3.
 export const chapters = [
   {
     "name": "The interface",
-    "subtitle": "From a button to a 3D avatar",
+    "subtitle": "Build a clear Notes screen",
     "color": "mint"
   },
   {
     "name": "Behind the screen",
-    "subtitle": "Languages, services & connections",
+    "subtitle": "Requests, code, and saved information",
     "color": "blue"
   },
   {
     "name": "Inside the model",
-    "subtitle": "How local AI reads and responds",
+    "subtitle": "Understand AI coding proposals",
     "color": "lilac"
   },
   {
     "name": "Knowledge & action",
-    "subtitle": "Find useful information and use tools",
+    "subtitle": "Find evidence, act, and verify",
     "color": "amber"
   },
   {
     "name": "Build & share",
-    "subtitle": "A reliable workflow for your project",
+    "subtitle": "Check, record, and publish the app",
     "color": "rose"
   }
 ];
@@ -33,2585 +33,3419 @@ export const lessons = [
     "title": "JavaScript",
     "chapter": 0,
     "kind": "event",
-    "tagline": "Tell a button what to do.",
-    "definition": "JavaScript is a language for giving a computer instructions. On a website, it makes things happen when you tap a button, type a message, or choose an answer.",
+    "tagline": "JavaScript gives a website instructions for responding to your actions.",
+    "definition": "JavaScript is a programming language: a way to write instructions a computer follows. In a Notes website, it can respond when you press Save and update the visible note list.",
     "steps": [
-      "You press Ask on the left screen. That click is an event: something the website can respond to.",
-      "The middle object represents a function, a set of instructions. JavaScript runs it to read your question and start the search.",
-      "The right screen changes to Searching recipes. JavaScript can update what you see without opening a new page."
+      "A code editor visibly gains the Save button handler. Insert a click handler in app.js.",
+      "A pointer presses Save; the handler line lights up and a new note card slides in. Click Save with Meeting ideas in the input.",
+      "The preview shows Meeting ideas and a check marks the expected screen change. Confirm the saved note is displayed."
     ],
-    "example": "You ask “How long should tomato soup simmer?” and press Ask. Like a doorbell triggering a response, JavaScript shows “Searching recipes…” while the search works.",
-    "misconception": "JavaScript and Java are different languages with similar names. JavaScript can also run outside a browser, using a tool such as Node.js.",
-    "code": "askButton.addEventListener('click', () => {\n  status.textContent = 'Searching recipes…';\n});",
+    "example": "Codex or Claude Code can write the Save-button instructions, inspect the changed file, and run a check that the new note appears.",
+    "misconception": "A button can look finished while its instructions are missing. A generated change needs to be applied and checked in the actual app.",
+    "code": "saveButton.addEventListener('click', () => {\n  addNote(titleInput.value);\n});",
     "labels": [
-      "Tap Ask",
-      "Run instructions",
-      "Update the screen"
+      "Write the response",
+      "Press Save",
+      "Check the screen"
     ],
     "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
     "questions": [
       {
-        "prompt": "You tap Ask, like pressing a doorbell. What should JavaScript do first?",
+        "prompt": "Codex adds a Save button, but pressing it changes nothing. What should you ask it to inspect?",
         "options": [
-          "Run the instructions connected to that tap",
-          "Wait for you to refresh the whole website",
-          "Change the button only after a new page opens"
+          "The instructions connected to the button press",
+          "Only whether the button label says Save",
+          "Whether showing a button automatically sends a save request"
         ],
         "answer": 0,
-        "explanation": "The tap is an event. JavaScript can run its event-handling instructions immediately, including showing “Searching recipes…” while the search continues."
+        "explanation": "The appearance and action are separate. The helper should inspect the click handler, make the required change, and check what actually happens when Save is pressed."
       },
       {
-        "prompt": "Ask is tapped twice. Why put its response instructions in one reusable function?",
+        "prompt": "Claude Code changes the Save handler. Which check best verifies the requested screen behaviour?",
         "options": [
-          "The second tap will need no instructions at all",
-          "The same instructions can run for either tap",
-          "The function will remember every earlier answer forever"
+          "Read the handler and assume its wording proves it works",
+          "Check only that app.js now contains more lines",
+          "Enter Meeting ideas, press Save, and check the displayed note"
         ],
-        "answer": 1,
-        "explanation": "A function groups instructions that can be used again. Reusing it makes the response consistent; it does not give the website permanent memory."
+        "answer": 2,
+        "explanation": "A meaningful check performs the action and observes its result. More code or a plausible-looking handler is not evidence that the expected note appears."
       }
     ],
     "exam": {
-      "prompt": "The recipe search takes a moment. Which website behaviour uses JavaScript well?",
+      "prompt": "You want a waiting message while a note is being saved. What should the coding helper implement?",
       "options": [
-        "Leave the screen unchanged because JavaScript cannot show waiting",
-        "Reload the whole page each time the waiting message changes",
-        "Show “Searching recipes…” after the tap, then update when the result arrives"
+        "Keep Saved visible even if the save operation fails",
+        "Reload the page repeatedly instead of handling the response",
+        "Show Saving after the tap, then update it from the actual result"
       ],
       "answer": 2,
-      "explanation": "JavaScript can handle the tap and update the visible message without opening a new page. The search itself may still need time to finish."
+      "explanation": "JavaScript can update the screen while a request is pending and when it finishes. The message should reflect the actual result, including a failure."
     },
-    "analogy": "Think of JavaScript as the instructions behind a doorbell: when someone presses it, something happens.",
-    "whyItMatters": "It makes website buttons and on-screen messages respond to you.",
-    "takeaway": "JavaScript tells the website how to respond to your actions.",
+    "analogy": "An AI coding helper wires the Notes app Save button to instructions that add a note.",
+    "whyItMatters": "Connect visible controls to useful app behaviour.",
+    "takeaway": "JavaScript gives a website instructions for responding to your actions.",
     "terms": [
       {
         "term": "Event",
-        "meaning": "Something that happens, such as a click or a key press."
+        "meaning": "Something that happens, such as pressing Save."
       },
       {
         "term": "Function",
-        "meaning": "A named set of instructions you can use again."
+        "meaning": "A reusable set of instructions."
       },
       {
         "term": "Event listener",
-        "meaning": "Instructions that wait for an event, then run a function."
+        "meaning": "Code that waits for an event and runs instructions in response."
       }
     ],
     "visualGuide": [
-      "The left button is pressed. It represents your tap on Ask.",
-      "The moving block reaches the middle. It represents the click starting a set of instructions.",
-      "The right screen changes. It represents the website showing that your search has started."
+      "A code editor visibly gains the Save button handler.",
+      "A pointer presses Save; the handler line lights up and a new note card slides in.",
+      "The preview shows Meeting ideas and a check marks the expected screen change."
     ],
-    "oneSentence": "JavaScript tells the website how to respond to your actions."
+    "oneSentence": "JavaScript gives a website instructions for responding to your actions.",
+    "aiPrompt": "Make the Notes app Save button add the typed note to the list. Explain the click handler and test the visible result.",
+    "aiUse": "Codex or Claude Code can write the Save-button instructions, inspect the changed file, and run a check that the new note appears.",
+    "pictureCaption": "An AI coding helper wires the Notes app Save button to instructions that add a note.",
+    "pictureGuide": [
+      "Insert a click handler in app.js.",
+      "Click Save with Meeting ideas in the input.",
+      "Confirm the saved note is displayed."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "nodejs",
     "title": "Node.js",
     "chapter": 0,
     "kind": "runtime",
-    "tagline": "Run JavaScript on a computer.",
-    "definition": "Node.js lets JavaScript run on a computer outside a web browser. A program can read files and handle messages from a website. While one job waits for a file, other ready work can continue.",
+    "tagline": "Node.js runs JavaScript outside a browser to perform computer-side work.",
+    "definition": "Node.js is software that runs JavaScript outside a web browser. A notes service can use it to read an allowed file, receive a request, and send back saved records.",
     "steps": [
-      "The left panel represents questions waiting to be handled. A Node.js program can receive them from the website.",
-      "The moving blocks around the middle ring represent waiting tasks. When one task is waiting for a file, Node.js can handle other ready work.",
-      "The file and network panels represent the work finishing. The program can then send the result back to the person who asked."
+      "Terminal command starts server.js and a running badge appears. Run the Node.js notes service.",
+      "A request card reaches the service; the notes file opens and its record moves into a reply. Handle a notes request and read notes.json.",
+      "The app preview receives and displays the returned Meeting ideas record. Send the saved list back."
     ],
-    "example": "A website asks for your saved shopping list. A Node.js program reads the file on the computer and sends the list back.",
-    "misconception": "Node.js does not draw the avatar; Three.js does that. You may not need Node.js if a Python program already handles your assistant’s questions.",
-    "code": "import {readFile} from 'node:fs/promises';\nconst list = await readFile('shopping-list.txt', 'utf8');",
+    "example": "Codex or Claude Code can build and run a Node.js notes service when the project has the required tools and access.",
+    "misconception": "Node.js runs the instructions; it does not automatically create the service or draw a 3D preview. The developer still writes and checks those separate jobs.",
+    "code": "import {readFile} from 'node:fs/promises';\nconst notes = await readFile('notes.json', 'utf8');",
     "labels": [
-      "A question arrives",
-      "Keep work moving",
-      "Send the reply"
+      "Start the service",
+      "Read the file",
+      "Return the notes"
     ],
     "source": "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs",
     "questions": [
       {
-        "prompt": "A shopping-list website needs a JavaScript program to read a saved file on its server. What would Node.js provide?",
+        "prompt": "You ask Codex to read notes.json with JavaScript outside the page. What needs to be set up?",
         "options": [
-          "Run it as a 3D drawing library inside the visitor’s browser",
-          "A way to run that JavaScript outside the browser",
-          "Translate it into a different programming language before it can run"
+          "Only a browser button with the file name as its label",
+          "A JavaScript runtime such as Node.js and file-reading code",
+          "A different language because JavaScript can run only in browsers"
         ],
         "answer": 1,
-        "explanation": "Node.js runs JavaScript outside a browser, where the program can read allowed files. The developer still writes the instructions and decides what visitors can access."
+        "explanation": "Node.js provides a place to run the JavaScript program outside the browser. The helper also needs the allowed file and the instructions that read it."
       },
       {
-        "prompt": "One shopping-list request is waiting for a file to arrive. Another request is ready to continue. What can Node.js do?",
+        "prompt": "Claude Code’s notes service waits for one file read. What can Node.js often do meanwhile?",
         "options": [
-          "Continue the ready work while the file operation waits",
-          "Finish the waiting file instantly by skipping the storage system",
-          "Run every slow calculation at the same time with no extra setup"
+          "Continue other ready work while the file operation waits",
+          "Make the file operation finish instantly",
+          "Run every heavy calculation in parallel without any setup"
         ],
         "answer": 0,
-        "explanation": "Waiting for a file or network result can leave room for other ready work. This does not make every calculation parallel or remove the time needed by the file operation."
+        "explanation": "Node.js can keep other ready work moving during asynchronous waiting. This does not eliminate file delays or automatically make all calculations parallel."
       }
     ],
     "exam": {
-      "prompt": "The shopping list is returned correctly, but a character on the page does not wave. What does this reveal?",
+      "prompt": "The Node.js notes reply is correct, but the 3D card stays still. What should you ask the helper to check?",
       "options": [
-        "The file-handling program and the 3D drawing code do different jobs",
-        "Node.js must draw the wave before it can send any list",
-        "A browser cannot show a list received from Node.js"
+        "Only the file-reading program because Node.js must draw every frame",
+        "The browser’s animation code as a separate responsibility",
+        "Whether a successful reply guarantees the graphics are correct"
       ],
-      "answer": 0,
-      "explanation": "Node.js can handle the request behind the screen. Separate browser code, such as Three.js animation code, draws and moves the character."
+      "answer": 1,
+      "explanation": "A service returning records and browser code drawing movement do different jobs. Check the animation and its changing frames rather than assuming the data reply proves it."
     },
-    "analogy": "Think of a café coordinator taking the next order while someone else prepares the first one.",
-    "whyItMatters": "It lets JavaScript do useful work behind a website, such as reading saved information.",
-    "takeaway": "Node.js is a place for JavaScript to run outside the browser.",
+    "analogy": "The helper builds a JavaScript service that reads saved notes outside the browser.",
+    "whyItMatters": "Handle JavaScript service and file work outside the page.",
+    "takeaway": "Node.js runs JavaScript outside a browser to perform computer-side work.",
     "terms": [
       {
         "term": "Runtime",
-        "meaning": "Software that runs instructions written in a programming language."
+        "meaning": "Software that runs a programming language’s instructions."
       },
       {
         "term": "Request",
-        "meaning": "A message asking a program to do something."
+        "meaning": "A message asking a program to do a job."
       },
       {
-        "term": "Event loop",
-        "meaning": "The part that checks which waiting tasks are ready to continue."
+        "term": "Waiting operation",
+        "meaning": "Work such as a file read whose result is not ready yet."
       }
     ],
     "visualGuide": [
-      "The left panel holds incoming requests: messages asking the computer to do something.",
-      "Blocks move around the middle ring. They represent tasks taking turns as their results become ready.",
-      "The panels on the right represent file and connection tasks finishing, so a reply can be sent."
+      "Terminal command starts server.js and a running badge appears.",
+      "A request card reaches the service; the notes file opens and its record moves into a reply.",
+      "The app preview receives and displays the returned Meeting ideas record."
     ],
-    "oneSentence": "Node.js is a place for JavaScript to run outside the browser."
+    "oneSentence": "Node.js runs JavaScript outside a browser to perform computer-side work.",
+    "aiPrompt": "Create a small Node.js service that reads notes.json and returns the saved notes. Explain what runs outside the browser and verify a request.",
+    "aiUse": "Codex or Claude Code can build and run a Node.js notes service when the project has the required tools and access.",
+    "pictureCaption": "The helper builds a JavaScript service that reads saved notes outside the browser.",
+    "pictureGuide": [
+      "Run the Node.js notes service.",
+      "Handle a notes request and read notes.json.",
+      "Send the saved list back."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "threejs",
     "title": "Three.js",
     "chapter": 0,
     "kind": "avatar",
-    "tagline": "Put a moving 3D character on screen.",
-    "definition": "Three.js is a set of JavaScript tools for drawing 3D objects in a website. You choose the shapes, lights, and camera view. Drawing new pictures as a character changes its pose makes it appear to move.",
+    "tagline": "Three.js helps JavaScript draw and animate 3D objects in a website.",
+    "definition": "Three.js is a JavaScript library for drawing 3D scenes. It supplies tools for shapes, surfaces, lights, and camera views. Changing an object and drawing new frames can make it visibly move.",
     "steps": [
-      "The rotating shape on the left shows geometry: the shape of an object. Its surface appearance is called its material.",
-      "The camera in the middle represents the viewpoint. Lights and a camera help turn 3D objects into a picture you can see.",
-      "The avatar on the right is made from 3D shapes. Changing its pose and drawing the next picture makes it appear to move."
+      "A flat note card gains depth, surface styling and the title Meeting ideas. Create a note-card shape with a readable surface.",
+      "A camera visibly moves to frame the card; a light changes its surface shading. Place a camera and lights.",
+      "The note card continuously turns between front and side views in the live preview. Rotate the card and draw new frames."
     ],
-    "example": "A website shows a friendly 3D character waving hello. Three.js draws the character and its movement.",
-    "misconception": "A moving avatar does not mean the AI is thinking like a person. Three.js controls its appearance and movement; the language model produces text.",
-    "code": "avatar.rotation.y += 0.01;\nrenderer.render(scene, camera);",
+    "example": "Codex or Claude Code can add a Three.js note-card preview and check whether the card actually rotates in the browser.",
+    "misconception": "A still 3D scene is not an animation. Three.js controls graphics; a convincing graphic does not prove an AI-generated answer or code change is correct.",
+    "code": "noteCard.rotation.y += 0.01;\nrenderer.render(scene, camera);",
     "labels": [
-      "Build a shape",
-      "Choose a viewpoint",
-      "Show the avatar"
+      "Build the 3D card",
+      "Choose the view",
+      "Animate the card"
     ],
     "source": "https://threejs.org/manual/#en/fundamentals",
     "questions": [
       {
-        "prompt": "The same 3D character is visible, but you want to look at it from the side. What should change?",
+        "prompt": "Codex builds a 3D note card, but it never turns. What should you ask it to verify?",
         "options": [
-          "The camera viewpoint",
-          "Only the brightness of the lights",
-          "Only how shiny the character’s surface looks"
+          "The card changes pose and new frames are drawn",
+          "Only that Three.js appears in the package list",
+          "Only that one still frame looks three-dimensional"
         ],
         "answer": 0,
-        "explanation": "The camera controls the viewpoint used to draw the scene. Moving it changes the view without requiring a different AI reply or a new character shape."
+        "explanation": "Installing a graphics library or drawing a single frame does not create motion. The helper must change the card over time and render those changes."
       },
       {
-        "prompt": "A character should wave instead of staying in one pose. What needs to happen?",
+        "prompt": "The card moves but important text is off screen. What is a useful next task for Claude Code?",
         "options": [
-          "The same still pose is redrawn faster without changing it",
-          "One new waving pose replaces the first picture and then stays still",
-          "Its pose changes and Three.js draws the changing frames"
+          "Train the language model again to improve the camera",
+          "Adjust the camera framing and verify the readable view",
+          "Treat visible movement as proof that the layout is usable"
         ],
-        "answer": 2,
-        "explanation": "Movement comes from drawing new frames with changed poses. Drawing an unchanged pose repeatedly remains still; training a text model does not move the character."
+        "answer": 1,
+        "explanation": "The camera controls the view of the scene. Check framing and readability as well as movement, including on smaller screens."
       }
     ],
     "exam": {
-      "prompt": "You see a polished waving character. What can you safely conclude about the assistant?",
+      "prompt": "You ask a coding helper for Pause in the 3D preview. What demonstrates that it works?",
       "options": [
-        "The character’s confident appearance proves its answers are correct",
-        "The graphics code can draw an animated character",
-        "A moving character proves the AI understands like a person"
+        "The button says Paused while the card keeps rotating",
+        "Successive frames stay unchanged until you resume",
+        "The app stops accepting every unrelated control"
       ],
       "answer": 1,
-      "explanation": "Three.js controls the character’s visible movement. A smooth animation does not establish that the language model is accurate or thinks like a person."
+      "explanation": "Pausing should stop the changing scene while leaving useful controls available. A changed button label alone is not proof that motion stopped."
     },
-    "analogy": "Think of Three.js as a tiny film studio: build the character, place the camera, and take pictures fast enough to show movement.",
-    "whyItMatters": "It can bring a website character, product, or game world to life.",
-    "takeaway": "Three.js draws 3D objects and their movement.",
+    "analogy": "The helper adds an actual rotating 3D note card to a browser preview.",
+    "whyItMatters": "Make 3D previews visibly move and remain usable.",
+    "takeaway": "Three.js helps JavaScript draw and animate 3D objects in a website.",
     "terms": [
       {
         "term": "Geometry",
         "meaning": "The shape of a 3D object."
       },
       {
-        "term": "Material",
-        "meaning": "How its surface looks, such as shiny metal or glass."
-      },
-      {
         "term": "Camera",
-        "meaning": "The viewpoint used to draw the 3D scene."
+        "meaning": "The viewpoint used to draw a scene."
       },
       {
         "term": "Frame",
-        "meaning": "One picture in an animation."
+        "meaning": "One drawn picture in an animation."
       }
     ],
     "visualGuide": [
-      "The object on the left is a 3D shape. Its shiny surface shows how a material changes its appearance.",
-      "The camera in the middle chooses the viewpoint used to draw the scene.",
-      "The robot on the right represents the avatar. A sequence of new pictures shows its movement."
+      "A flat note card gains depth, surface styling and the title Meeting ideas.",
+      "A camera visibly moves to frame the card; a light changes its surface shading.",
+      "The note card continuously turns between front and side views in the live preview."
     ],
-    "oneSentence": "Three.js draws 3D objects and their movement."
+    "oneSentence": "Three.js helps JavaScript draw and animate 3D objects in a website.",
+    "aiPrompt": "Add a simple readable 3D note card with Three.js. Animate its rotation, include Pause, and check the result on a phone-sized screen.",
+    "aiUse": "Codex or Claude Code can add a Three.js note-card preview and check whether the card actually rotates in the browser.",
+    "pictureCaption": "The helper adds an actual rotating 3D note card to a browser preview.",
+    "pictureGuide": [
+      "Create a note-card shape with a readable surface.",
+      "Place a camera and lights.",
+      "Rotate the card and draw new frames."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "react",
     "title": "React",
     "chapter": 0,
     "kind": "components",
-    "tagline": "Build a screen from reusable pieces.",
-    "definition": "React helps build a website from reusable screen pieces called components. A search box, shopping-cart item, or answer card can each be a piece. When information changes, React updates the screen to show it.",
+    "tagline": "React builds reusable screen pieces and updates them when information changes.",
+    "definition": "React is a library for building a screen from reusable components. A NoteCard can show different notes using one layout. When the app’s state changes, React can update the displayed list.",
     "steps": [
-      "The panels on the left represent separate screen pieces. One can be a question box, another an answer card, and another the avatar area.",
-      "The middle object represents state: the information currently held by the screen. A new answer changes that information.",
-      "The screen on the right shows the pieces together. React updates the answer card to display the new answer."
+      "A single component file opens and two note cards appear using the same layout. Author one NoteCard component.",
+      "The state list gains one record, with the inserted row highlighted. Add Meeting ideas to the notes state.",
+      "A third matching note card slides into the app preview. Render the new card from changed state."
     ],
-    "example": "Every recipe reply uses the same answer-card layout. A new reply replaces the words while the card keeps its familiar design.",
-    "misconception": "React manages what the screen shows. Other code still does jobs such as searching a recipe book or producing an AI reply.",
-    "code": "const [answer, setAnswer] = useState('');\nsetAnswer('Read the soup recipe’s simmering instructions.');",
+    "example": "Codex or Claude Code can create a reusable NoteCard and connect it to the notes the screen currently remembers.",
+    "misconception": "Showing a note with React does not automatically save it permanently. The app needs a separate storage process if notes must survive closing it.",
+    "code": "const [notes, setNotes] = useState([]);\nsetNotes([...notes, {title: 'Meeting ideas'}]);",
     "labels": [
-      "Reusable pieces",
-      "New information",
-      "Updated screen"
+      "Make a reusable card",
+      "Change the information",
+      "Update the screen"
     ],
     "source": "https://react.dev/learn",
     "questions": [
       {
-        "prompt": "Every recipe reply needs the same card layout but different words. Which React approach fits?",
+        "prompt": "You ask Claude Code for the same layout on every note. Which approach fits React?",
         "options": [
-          "Keep the answer text fixed inside the component’s design",
-          "Reuse one answer-card component with different information",
-          "Duplicate the whole card design for every reply and edit each separately"
+          "Copy an unrelated layout into the project for every note",
+          "Reuse one NoteCard component with different note information",
+          "Fix every card’s words permanently inside its layout"
         ],
         "answer": 1,
-        "explanation": "A component is a reusable screen piece. Passing different information to the same answer-card component preserves its layout while changing its content."
+        "explanation": "A component separates reusable layout from the particular information it displays. Different records can use the same NoteCard."
       },
       {
-        "prompt": "A new recipe answer arrives, but the screen still holds the old answer. What should the app update?",
+        "prompt": "Codex adds a note to storage, but the displayed list stays old. What should it inspect?",
         "options": [
-          "The answer stored in the screen’s state",
-          "Change a separate stored reply without updating the screen’s state",
-          "Edit only the component’s starting answer while the current screen keeps its old state"
+          "Only whether the component file has a new name",
+          "Whether the screen’s notes state is updated from the result",
+          "Whether React automatically knows every change made in outside storage"
         ],
-        "answer": 0,
-        "explanation": "State is the information the screen currently holds. Updating the answer in that state lets React show the new words using the existing component."
+        "answer": 1,
+        "explanation": "React renders the information supplied to its components. The app must update its state or receive new data; a separate storage change alone is not enough."
       }
     ],
     "exam": {
-      "prompt": "The answer card looks correct, but the recipe search returns no useful result. What should you investigate?",
+      "prompt": "The new React note appears, but disappears after reopening the app. What needs attention?",
       "options": [
-        "Only whether the card can reuse its layout for different answers",
-        "Whether the answer-card component contains every recipe the visitor might ask for",
-        "The search code and its information, separately from the card layout"
+        "Persistent saving and loading, beyond the visible component",
+        "Only duplicating the component for more notes",
+        "Whether a displayed card has permanently trained the model"
       ],
-      "answer": 2,
-      "explanation": "React helps show information in reusable screen pieces. A separate search process must find the useful recipe; making the card attractive does not perform that search."
+      "answer": 0,
+      "explanation": "A working component can show temporary state. Keeping notes for later requires storage and retrieval, which are separate from React’s display role."
     },
-    "analogy": "Think of React as reusable building blocks: the same answer-card block can be used for every new reply.",
-    "whyItMatters": "It helps developers reuse familiar screen pieces and keep them up to date.",
-    "takeaway": "React assembles reusable screen pieces and updates them when information changes.",
+    "analogy": "The helper reuses a NoteCard component and updates the visible list when note state changes.",
+    "whyItMatters": "Reuse note layouts while keeping displayed information current.",
+    "takeaway": "React builds reusable screen pieces and updates them when information changes.",
     "terms": [
       {
         "term": "Component",
-        "meaning": "A reusable piece of a screen, such as an answer card."
+        "meaning": "A reusable piece of a screen."
       },
       {
         "term": "State",
-        "meaning": "Information the screen remembers while you use it, such as the current answer."
+        "meaning": "The information the screen currently remembers."
       },
       {
-        "term": "Interface",
-        "meaning": "The buttons, text, and controls you use to interact with an app."
+        "term": "Rendering",
+        "meaning": "Preparing what will appear on screen."
       }
     ],
     "visualGuide": [
-      "The small panels on the left are reusable screen pieces, called components.",
-      "The middle object represents the information that changes, such as a new answer.",
-      "The screen on the right updates its answer area when that information changes."
+      "A single component file opens and two note cards appear using the same layout.",
+      "The state list gains one record, with the inserted row highlighted.",
+      "A third matching note card slides into the app preview."
     ],
-    "oneSentence": "React assembles reusable screen pieces and updates them when information changes."
+    "oneSentence": "React builds reusable screen pieces and updates them when information changes.",
+    "aiPrompt": "Create one reusable React NoteCard component. Add a new card when the notes state changes, and test that existing cards keep their layout.",
+    "aiUse": "Codex or Claude Code can create a reusable NoteCard and connect it to the notes the screen currently remembers.",
+    "pictureCaption": "The helper reuses a NoteCard component and updates the visible list when note state changes.",
+    "pictureGuide": [
+      "Author one NoteCard component.",
+      "Add Meeting ideas to the notes state.",
+      "Render the new card from changed state."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "nextjs",
     "title": "Next.js",
     "chapter": 0,
     "kind": "routes",
-    "tagline": "Organize the pages of a React website.",
-    "definition": "Next.js helps organize a website built with React. It connects each web address to the right page and provides tools for preparing those pages. For example, /recipes/soup and /shopping open different parts of one site.",
+    "tagline": "Next.js adds page structure and website tools around React.",
+    "definition": "Next.js is a framework built around React. It can organize page addresses and how pages are prepared. In a Notes site, /notes and /settings can lead to different screens.",
     "steps": [
-      "The address on the left asks for /recipes/soup. It works like choosing which room to visit.",
-      "The stack in the middle represents available pages. Next.js chooses the soup page that belongs to that address.",
-      "The screen on the right shows the chosen page. React builds its screen pieces, and its controls run in the browser."
+      "The project tree gains app/notes/page and app/settings/page. Add Notes and Settings page files.",
+      "The address bar changes from /notes to /settings and the matching route lights up. Navigate the browser to /settings.",
+      "The preview switches from note cards to the Settings page and back through navigation. Render the Settings screen."
     ],
-    "example": "A recipe website opens the soup page at /recipes/soup and your ingredient list at /shopping.",
-    "misconception": "Next.js uses React; it does not replace JavaScript. A small course like this can also be built with simple website files without Next.js.",
-    "code": "// app/recipes/soup/page.jsx\nexport default function Soup() {\n  return <h1>Tomato soup recipe</h1>;\n}",
+    "example": "Codex or Claude Code can add the page files, connect navigation, and check that each address opens the intended screen.",
+    "misconception": "Next.js uses React and JavaScript; it is not a replacement language. An address existing in a link does not prove the correct page is connected to it.",
+    "code": "app/notes/page.jsx → /notes\napp/settings/page.jsx → /settings",
     "labels": [
+      "Create the pages",
       "Open an address",
-      "Choose the page",
-      "Show the page"
+      "Show the right page"
     ],
     "source": "https://nextjs.org/docs",
     "questions": [
       {
-        "prompt": "A recipe site has /recipes and /shopping. What should visiting /shopping do?",
+        "prompt": "Codex adds a Settings link, but /settings opens Notes. What should it inspect?",
         "options": [
-          "Open the most recently visited page regardless of the address",
-          "Open the page connected to that address",
-          "Open the first page built, because the other addresses only rename it"
-        ],
-        "answer": 1,
-        "explanation": "A route connects a particular address to its page. Next.js can organize those routes so visiting /shopping opens the intended shopping page."
-      },
-      {
-        "prompt": "The address is correct but opens the wrong recipe page. Which connection should the developer inspect?",
-        "options": [
-          "The route from that address to its page",
-          "Only the browser’s list of previously visited addresses",
-          "Only which answer text the current screen remembers"
+          "The route connecting /settings to its page",
+          "Only which address the user visited most recently",
+          "Only whether the link contains the word Settings"
         ],
         "answer": 0,
-        "explanation": "The route determines which page belongs to the address. Context size and animation speed do not decide which page /recipes/soup opens."
+        "explanation": "A route determines which page belongs to the address. A correctly worded link is not enough if the route or target page is wrong."
+      },
+      {
+        "prompt": "Claude Code builds the Settings screen with React. What can Next.js add around it?",
+        "options": [
+          "A replacement for every JavaScript instruction",
+          "Page routing and other website preparation tools",
+          "Permanent model memory for the page’s information"
+        ],
+        "answer": 1,
+        "explanation": "React supplies screen components; Next.js adds website structure and other capabilities around them. It does not replace the language or train an AI model."
       }
     ],
     "exam": {
-      "prompt": "A recipe site uses Next.js and React. How do their jobs fit together?",
+      "prompt": "The helper says both pages are ready. Which check best supports that claim?",
       "options": [
-        "Next.js is a replacement language that runs instead of JavaScript",
-        "React chooses every page address, and Next.js only stores the recipe text",
-        "Next.js organizes page addresses; React builds the pieces shown on those pages"
+        "Open /notes and /settings and inspect their actual screens",
+        "Count the links without opening their destinations",
+        "Assume naming two page files guarantees correct navigation"
       ],
-      "answer": 2,
-      "explanation": "Next.js builds on React. It adds page structure and other website tools, while React components provide the screen pieces within the pages."
+      "answer": 0,
+      "explanation": "Inspect both the addresses and their rendered content. That checks the page structure visitors actually use, rather than only the existence of files or links."
     },
-    "analogy": "Think of Next.js as the signs and floor plan of a building: each address leads to the right room.",
-    "whyItMatters": "It helps give a larger website clear pages and addresses.",
-    "takeaway": "Next.js adds page structure and other website tools around React.",
+    "analogy": "The helper organizes a React Notes site into /notes and /settings pages.",
+    "whyItMatters": "Give each app page a clear working address.",
+    "takeaway": "Next.js adds page structure and website tools around React.",
     "terms": [
       {
         "term": "Framework",
-        "meaning": "A set of tools and a suggested structure for building an app."
+        "meaning": "Tools and a suggested structure for building an app."
       },
       {
         "term": "Route",
-        "meaning": "The connection between a website address and the page it opens."
+        "meaning": "The connection between an address and its page or operation."
       },
       {
-        "term": "Rendering",
-        "meaning": "Preparing the content that will be shown on a screen."
+        "term": "Page",
+        "meaning": "The content shown for a particular website address."
       }
     ],
     "visualGuide": [
-      "The left panel holds the address /recipes/soup.",
-      "The middle stack contains different pages. The address selects the soup page.",
-      "The screen on the right displays that page and its controls."
+      "The project tree gains app/notes/page and app/settings/page.",
+      "The address bar changes from /notes to /settings and the matching route lights up.",
+      "The preview switches from note cards to the Settings page and back through navigation."
     ],
-    "oneSentence": "Next.js adds page structure and other website tools around React."
+    "oneSentence": "Next.js adds page structure and website tools around React.",
+    "aiPrompt": "Add /notes and /settings pages to this Next.js app. Keep the navigation clear, explain the page files, and verify both addresses.",
+    "aiUse": "Codex or Claude Code can add the page files, connect navigation, and check that each address opens the intended screen.",
+    "pictureCaption": "The helper organizes a React Notes site into /notes and /settings pages.",
+    "pictureGuide": [
+      "Add Notes and Settings page files.",
+      "Navigate the browser to /settings.",
+      "Render the Settings screen."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "typescript",
     "title": "TypeScript",
     "chapter": 0,
     "kind": "types",
-    "tagline": "Catch wrong kinds of values early.",
-    "definition": "TypeScript checks JavaScript code for certain mistakes before it runs. For example, your code may expect a page number such as 12. TypeScript can flag text such as “twelve” being used in its place.",
+    "tagline": "TypeScript checks the kinds of values your code expects before it runs.",
+    "definition": "TypeScript adds type checks to JavaScript. A task record can require a text title and a true-or-false done value. The checker can flag text such as yes where a boolean is expected.",
     "steps": [
-      "The different shapes on the left represent different kinds of values. Your code can say that a citation needs a numeric page number.",
-      "The gate in the middle represents a check. A wrong kind of value is diverted, so the developer can fix the mistake.",
-      "The panel on the right represents the resulting JavaScript code. It can run after the code has passed its checks."
+      "A Task type appears beside a record with title and done fields. Define title as text and done as true/false.",
+      "The wrong text value receives a clear type error underline and explanation. Check a record using done:'yes'.",
+      "The record changes to done:true, the error disappears and a type-check result passes. Change done to true and rerun the check."
     ],
-    "example": "You want an answer to link to page 12. TypeScript can flag code that accidentally uses “twelve” where a page number is expected.",
-    "misconception": "TypeScript does not automatically check every message arriving from another program. The running app still needs to check incoming data.",
-    "code": "type Citation = { title: string; page: number };\nconst citation: Citation = { title: 'Soup recipes', page: 12 };",
+    "example": "Codex or Claude Code can inspect a type error, change the incorrect value, and rerun the project’s check.",
+    "misconception": "A value can have the right type and still be wrong for the task. Incoming information from another program also needs checks while the app runs.",
+    "code": "type Task = { title: string; done: boolean };\nconst task: Task = { title: 'Meeting ideas', done: true };",
     "labels": [
-      "Expected information",
-      "Spot a mismatch",
-      "Use checked code"
+      "Declare expected values",
+      "Catch the mismatch",
+      "Fix and check again"
     ],
     "source": "https://www.typescriptlang.org/docs/",
     "questions": [
       {
-        "prompt": "A recipe link expects page number 12, but the developer writes the text “twelve”. What can TypeScript catch?",
+        "prompt": "Claude Code sees done:\"yes\" where done must be true or false. What can TypeScript report?",
         "options": [
-          "The recipe’s cooking time is factually wrong",
-          "The code uses text where it declared a number",
-          "The reader cannot reach that page on the internet"
-        ],
-        "answer": 1,
-        "explanation": "TypeScript checks the kinds of values declared in code. It can flag text in place of a number; it cannot establish that a recipe fact or internet connection is correct."
-      },
-      {
-        "prompt": "The code passed TypeScript checks. A different program now sends a malformed recipe reply. What should the running app do?",
-        "options": [
-          "Check the incoming information before relying on it",
-          "Trust it because TypeScript checked the developer’s code",
-          "Treat any incoming text as a valid page number"
+          "The record uses the wrong kind of value",
+          "The task has definitely been completed in real life",
+          "The text title is necessarily factually incorrect"
         ],
         "answer": 0,
-        "explanation": "TypeScript checks code before it runs, but a declared type does not validate every outside message. The running app needs checks for incoming information."
+        "explanation": "TypeScript checks the declared kinds of values. It can catch text instead of a boolean, but it does not establish whether a task was actually done."
+      },
+      {
+        "prompt": "Codex’s code passes a type check, but an outside service sends malformed task data. What is still needed?",
+        "options": [
+          "Validate that incoming data before relying on it",
+          "Trust it because the code’s types were checked earlier",
+          "Convert every missing value to completed:true"
+        ],
+        "answer": 0,
+        "explanation": "Declared types are not automatic validation of all outside messages. The running app should check incoming information and handle missing or wrong values honestly."
       }
     ],
     "exam": {
-      "prompt": "A link uses a real number, 99, but the recipe is actually on page 12. What does this show about TypeScript?",
+      "prompt": "The record uses done:true, but the task is unfinished. Does passing TypeScript prove the value is correct?",
       "options": [
-        "TypeScript automatically knows every cookbook’s page numbers",
-        "Using numbers removes the need to check source links",
-        "A value can have the expected kind and still be factually wrong"
+        "No, it has the expected kind but may represent the wrong fact",
+        "Yes, true-or-false values are always correct once typed",
+        "Yes, a type checker knows whether every task was performed"
       ],
-      "answer": 2,
-      "explanation": "Both 99 and 12 are numbers, so a type check alone cannot tell which page contains the recipe. The app still needs correct information and useful verification."
+      "answer": 0,
+      "explanation": "Type checks and factual correctness are different. A boolean is the right kind of value, but the app still needs the right value for the actual situation."
     },
-    "analogy": "Think of TypeScript as checking that a form has a number in its page-number box before the form is used.",
-    "whyItMatters": "It helps developers catch simple mix-ups while they write their code.",
-    "takeaway": "TypeScript checks what kind of information your code expects before it runs.",
+    "analogy": "The helper catches done:'yes' where a task record expects a true/false value.",
+    "whyItMatters": "Catch mismatched values before running the app.",
+    "takeaway": "TypeScript checks the kinds of values your code expects before it runs.",
     "terms": [
       {
         "term": "Type",
-        "meaning": "The kind of a value, such as a number, text, or a list."
+        "meaning": "The expected kind of a value, such as text or true/false."
       },
       {
-        "term": "Compiler",
-        "meaning": "A tool that checks code and turns it into code that can be run."
+        "term": "Boolean",
+        "meaning": "A value that is true or false."
       },
       {
         "term": "Runtime check",
-        "meaning": "A check made while a program is running, for example when new data arrives."
+        "meaning": "A check performed while the program is running."
       }
     ],
     "visualGuide": [
-      "The shapes on the left stand for different kinds of information, such as numbers and text.",
-      "The middle gate spots a value of the wrong kind and sends it aside.",
-      "The right panel represents JavaScript produced after the developer fixes the mistake."
+      "A Task type appears beside a record with title and done fields.",
+      "The wrong text value receives a clear type error underline and explanation.",
+      "The record changes to done:true, the error disappears and a type-check result passes."
     ],
-    "oneSentence": "TypeScript checks what kind of information your code expects before it runs."
+    "oneSentence": "TypeScript checks the kinds of values your code expects before it runs.",
+    "aiPrompt": "Define a TypeScript Task with title:string and done:boolean. Fix any mismatched values, explain the error, and run the type check.",
+    "aiUse": "Codex or Claude Code can inspect a type error, change the incorrect value, and rerun the project’s check.",
+    "pictureCaption": "The helper catches done:'yes' where a task record expects a true/false value.",
+    "pictureGuide": [
+      "Define title as text and done as true/false.",
+      "Check a record using done:'yes'.",
+      "Change done to true and rerun the check."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "python",
     "title": "Python",
     "chapter": 1,
     "kind": "pipeline",
-    "tagline": "Give the computer a list of jobs.",
-    "definition": "Python is a language for giving a computer instructions. A program follows the steps its developer writes, like following a recipe. Python is often used to organize information, handle files, and work with AI tools.",
+    "tagline": "Python is a language for writing instructions a computer follows.",
+    "definition": "Python is a programming language used for many computer tasks. A script can read a notes file, check its rows, and save clean records. The program follows the instructions its developer writes.",
     "steps": [
-      "The page on the left represents text from a recipe book. A Python program follows instructions to work through that text.",
-      "The little pages on the conveyor are shorter sections. Dividing the text makes it easier for search to find the useful part.",
-      "The number grid on the right represents prepared search information. The app stores it with the original text and page details."
+      "The terminal runs import_notes.py and CSV rows appear in an input panel. Open notes.csv with the Python script.",
+      "Valid rows become note records; the blank row is visibly flagged instead of silently accepted. Convert rows and skip a blank title.",
+      "A new JSON file appears with the valid notes and a checked record count. Write imported_notes.json and inspect it."
     ],
-    "example": "A Python program reads your recipe collection and saves shorter sections so a search can find the recipe you need.",
-    "misconception": "Python is a language. FastAPI and PyTorch are tools that can be used from Python; Python by itself is not a chat model.",
-    "code": "sections = split_text(recipe_text)\nfor section in sections:\n    save_for_search(section)",
+    "example": "Codex or Claude Code can write a notes-import script, run it on a small sample, and inspect the saved output.",
+    "misconception": "Installing Python does not choose the import rules. A successful command also does not prove every imported record is correct; inspect the useful result.",
+    "code": "for row in read_csv(\"notes.csv\"):\n    if row[\"title\"].strip():\n        save_note(row)",
     "labels": [
-      "Read the text",
-      "Split the text",
-      "Prepare for search"
+      "Read the notes file",
+      "Follow the instructions",
+      "Save the result"
     ],
     "source": "https://docs.python.org/3/tutorial/",
     "questions": [
       {
-        "prompt": "You want a cookbook divided into searchable recipe sections. What must a Python developer provide?",
+        "prompt": "You ask Codex to import notes.csv. What must its Python script define?",
         "options": [
-          "Instructions for reading, dividing, and saving the text",
-          "Install Python and assume it chooses how to divide the cookbook",
-          "Rename the cookbook file as a Python script without writing the processing steps"
+          "How to read, check, and save the note rows",
+          "Only a new filename, with no processing instructions",
+          "A rule that every input row must be valid because it is in a file"
         ],
         "answer": 0,
-        "explanation": "Python runs the instructions the developer writes. It does not decide the whole job from the file’s name, and preparing text does not verify all its claims."
+        "explanation": "Python follows written instructions. The helper should make the intended import rules explicit, including what happens to missing or invalid information."
       },
       {
-        "prompt": "Why divide a cookbook into smaller useful sections before search?",
+        "prompt": "Claude Code’s script finishes without crashing. How should you check the import?",
         "options": [
-          "The shorter sections automatically become permanently learned facts",
-          "A search can select the relevant section instead of the entire book",
-          "Every recipe will need exactly the same number of words"
+          "Assume a successful exit proves every title was imported correctly",
+          "Check only that Python is installed",
+          "Inspect the saved records and compare them with the sample input"
         ],
-        "answer": 1,
-        "explanation": "Useful sections let search retrieve a focused part of the book. This preparation does not train the AI model or require all recipes to have identical lengths."
+        "answer": 2,
+        "explanation": "A command completing is useful evidence, but the output must also meet the request. Compare the records and the treatment of blank titles with the sample."
       }
     ],
     "exam": {
-      "prompt": "The program saved recipe sections but lost their original page numbers. What should be improved?",
+      "prompt": "The importer silently turns blank titles into valid-looking notes. What should you ask the helper to improve?",
       "options": [
-        "Ask the model to guess the original page from the section’s wording",
-        "Treat a similar-looking section as enough evidence of an exact page number",
-        "Save source details alongside each section"
+        "Hide the invalid rows only in the output screenshot",
+        "Treat every invented title as the original source information",
+        "Explicitly reject or report invalid rows and test that behaviour"
       ],
       "answer": 2,
-      "explanation": "Keeping page details with each section lets a later answer point back to its source. A model should not have to guess where the section came from."
+      "explanation": "The script should follow clear data rules and report or handle invalid rows. Invented valid-looking information is not a faithful import of the input."
     },
-    "analogy": "Think of a Python program as a written recipe: follow the steps in order to get a useful result.",
-    "whyItMatters": "It can automate repeated jobs, such as organizing a recipe collection.",
-    "takeaway": "Python is a language for writing instructions a computer can follow.",
+    "analogy": "The helper writes a Python script that imports a small notes CSV into clean records.",
+    "whyItMatters": "Automate file processing with explicit checked instructions.",
+    "takeaway": "Python is a language for writing instructions a computer follows.",
     "terms": [
       {
         "term": "Script",
-        "meaning": "A file containing a list of instructions for the computer."
+        "meaning": "A file of instructions the computer can run."
       },
       {
-        "term": "Library",
-        "meaning": "Reusable code that adds a capability to a program."
+        "term": "CSV",
+        "meaning": "A text format representing rows and columns."
       },
       {
-        "term": "Chunk",
-        "meaning": "A short passage cut from a longer document."
-      },
-      {
-        "term": "Data ingestion",
-        "meaning": "Reading and preparing information so another part of the app can use it."
+        "term": "Record",
+        "meaning": "One structured item, such as a note and its details."
       }
     ],
     "visualGuide": [
-      "The left page is the text the program reads.",
-      "The moving small pages are shorter sections of that text.",
-      "The prepared sections are saved so a later search can find them."
+      "The terminal runs import_notes.py and CSV rows appear in an input panel.",
+      "Valid rows become note records; the blank row is visibly flagged instead of silently accepted.",
+      "A new JSON file appears with the valid notes and a checked record count."
     ],
-    "oneSentence": "Python is a language for writing instructions a computer can follow."
+    "oneSentence": "Python is a language for writing instructions a computer follows.",
+    "aiPrompt": "Write a Python script to import notes.csv. Reject blank titles, save clean records as JSON, and check the output on a small sample.",
+    "aiUse": "Codex or Claude Code can write a notes-import script, run it on a small sample, and inspect the saved output.",
+    "pictureCaption": "The helper writes a Python script that imports a small notes CSV into clean records.",
+    "pictureGuide": [
+      "Open notes.csv with the Python script.",
+      "Convert rows and skip a blank title.",
+      "Write imported_notes.json and inspect it."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "fastapi",
     "title": "FastAPI",
     "chapter": 1,
     "kind": "api",
-    "tagline": "Let a website ask a Python program.",
-    "definition": "FastAPI helps a Python program receive questions from another app and send back replies. The developer sets up an address such as /ask. FastAPI checks the required details and directs the question to the right code.",
+    "tagline": "FastAPI gives Python code an entrance for requests and replies.",
+    "definition": "FastAPI is a framework for making APIs with Python. A /notes operation can receive a title, check the expected details, and call code that saves a note. It then returns a result or error.",
     "steps": [
-      "The panel on the left represents the website sending a question to /ask. The message must contain the details the service expects.",
-      "The gate in the middle represents checking those details. FastAPI then calls the Python function that handles the question.",
-      "The screen on the right represents the reply. It can include the answer, the recipe book title, and the page number."
+      "The app sends a request containing title:Meeting ideas to a Python route. POST a title to /notes.",
+      "The title field passes a check; a blank-title alternative visibly receives an error. Validate the required title and call save_note.",
+      "A reply card contains the note id/title and the preview displays it. Send saved-note data back to the app."
     ],
-    "example": "A recipe website sends “Find tomato soup” to /ask. The Python program searches the recipes and sends its result back.",
-    "misconception": "FastAPI checks and passes on the request. The developer still writes the code that finds a recipe or calls a model.",
-    "code": "@app.post('/ask')\ndef ask(request: Question):\n    return {'answer': search_and_answer(request.text)}",
+    "example": "Codex or Claude Code can write the route and request checks, while separate application code performs the actual saving.",
+    "misconception": "A route and a reply format do not save notes by themselves. The app still needs storage code, meaningful checks, and suitable access rules.",
+    "code": "@app.post('/notes')\ndef create_note(request: NoteRequest):\n    return save_note(request.title)",
     "labels": [
-      "Send a question",
+      "Send a note request",
       "Check the details",
-      "Return an answer"
+      "Return a reply"
     ],
     "source": "https://fastapi.tiangolo.com/",
     "questions": [
       {
-        "prompt": "A website sends a recipe question to a Python program. What role can FastAPI play?",
+        "prompt": "Codex creates /notes, but never calls saving code. What is missing?",
         "options": [
-          "Search the cookbook automatically just because the /ask address exists",
-          "Receive the request, check expected details, and call the right Python code",
-          "Replace the search code by declaring what the reply should look like"
+          "Only a response description saying Saved",
+          "A second route name that sounds more like storage",
+          "The work that actually stores the validated note"
         ],
-        "answer": 1,
-        "explanation": "FastAPI provides an entrance for requests and replies. The developer supplies the Python code that searches recipes or generates the answer."
+        "answer": 2,
+        "explanation": "FastAPI provides request handling, but the developer must connect the required work. Describing a saved response is not equivalent to storing the note."
       },
       {
-        "prompt": "The /ask entrance requires a question, but the request has none. What is a useful response?",
+        "prompt": "Claude Code’s /notes endpoint receives a blank title. What should a useful implementation do?",
         "options": [
-          "Report that the required information is missing",
-          "Reuse an earlier recipe answer without reporting the missing question",
-          "Pass on a blank question as if all the expected details were present"
+          "Invent a title and present it as the visitor’s original text",
+          "Report the invalid request instead of claiming a note was saved",
+          "Return an earlier saved note as this request’s successful result"
         ],
-        "answer": 0,
-        "explanation": "Checking required details lets the program report a malformed request clearly. It should not pretend an invented question was supplied by the visitor."
+        "answer": 1,
+        "explanation": "Check the expected details and return a clear error for invalid input. That keeps the result truthful and gives the app a way to explain the problem."
       }
     ],
     "exam": {
-      "prompt": "The website calls /ask correctly, but the search code finds the wrong recipe. Where is the likely issue?",
+      "prompt": "The request format is correct, but the saved note cannot be retrieved. Where should the helper investigate next?",
       "options": [
-        "Only whether the request arrived in the expected message format",
-        "In the search work behind the request-handling entrance",
-        "Only whether the returned answer matches the declared reply format"
+        "Only whether FastAPI accepted the title’s kind",
+        "Only whether the response is formatted as JSON",
+        "The saving and retrieval work behind the request handler"
       ],
-      "answer": 1,
-      "explanation": "FastAPI can route a valid request while the underlying search still performs poorly. Request checking and finding the right recipe are separate responsibilities."
+      "answer": 2,
+      "explanation": "Request validation can succeed while application storage fails. Inspect the work behind the endpoint rather than treating a valid message as proof of correct persistence."
     },
-    "analogy": "Think of FastAPI as a reception desk: it checks that the request has the required details, then sends it to the right person.",
-    "whyItMatters": "It provides a clear way for a website to ask a Python program for help.",
-    "takeaway": "FastAPI gives a Python program a doorway for requests and replies.",
+    "analogy": "The helper adds a Python /notes entrance that checks a request before saving a note.",
+    "whyItMatters": "Let a Python service receive and answer app requests.",
+    "takeaway": "FastAPI gives Python code an entrance for requests and replies.",
     "terms": [
       {
         "term": "Endpoint",
-        "meaning": "An address where an app can ask a service to do a particular job."
+        "meaning": "An address for a particular service operation."
       },
       {
-        "term": "Schema",
-        "meaning": "A description of the information a message should contain."
+        "term": "Validation",
+        "meaning": "Checking information against expected rules."
       },
       {
         "term": "JSON",
-        "meaning": "A common text format for sending named values between programs."
+        "meaning": "A text format for exchanging structured information."
       }
     ],
     "visualGuide": [
-      "The left panel sends a question to the Python program’s /ask address.",
-      "The middle gate checks that the required information is present and of the expected kind.",
-      "The right screen receives the answer and its source details."
+      "The app sends a request containing title:Meeting ideas to a Python route.",
+      "The title field passes a check; a blank-title alternative visibly receives an error.",
+      "A reply card contains the note id/title and the preview displays it."
     ],
-    "oneSentence": "FastAPI gives a Python program a doorway for requests and replies."
+    "oneSentence": "FastAPI gives Python code an entrance for requests and replies.",
+    "aiPrompt": "Add a FastAPI create-note endpoint that requires a nonblank title. Save valid notes, return clear errors, and test both cases.",
+    "aiUse": "Codex or Claude Code can write the route and request checks, while separate application code performs the actual saving.",
+    "pictureCaption": "The helper adds a Python /notes entrance that checks a request before saving a note.",
+    "pictureGuide": [
+      "POST a title to /notes.",
+      "Validate the required title and call save_note.",
+      "Send saved-note data back to the app."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "api",
     "title": "API",
     "chapter": 1,
     "kind": "api",
-    "tagline": "Let programs ask each other for something.",
-    "definition": "An API is an agreed way for one program to ask another for something. It says what can be requested, what details to send, and what comes back. A recipe app can use an API to ask a service for tomato soup.",
+    "tagline": "An API defines how one program asks another to do something.",
+    "definition": "An API is an agreed interface between programs. It describes supported operations, the details to send, and the replies to expect. A Notes app can use an API to ask a service to save a title.",
     "steps": [
-      "The screen on the left is a recipe app asking for tomato soup. It sends the dish name in the format the service expects.",
-      "The service on the right receives the request and searches its recipes. The agreed message format helps both sides communicate.",
-      "The returning path represents the reply. The app shows the soup recipe, or explains the problem if the service reports an error."
+      "The browser forms POST /notes with a clearly labelled title field. Send the supported create-note operation with title.",
+      "Matching request fields align with the service's documented required fields. The service reads the expected message.",
+      "A success reply adds a note; an alternate error state displays Missing title honestly. Show the saved note or a reported error."
     ],
-    "example": "Like ordering soup from a menu, a recipe app requests tomato soup through a service’s API and receives a recipe or a clear error.",
-    "misconception": "An API is a way to connect software, not automatically an AI system. APIs can connect programs on one computer or across a network.",
-    "code": "const reply = await fetch('/recipes?dish=tomato-soup');\nconst recipe = await reply.json();",
+    "example": "Codex or Claude Code can connect Save to the documented operation and handle the service’s success or error reply.",
+    "misconception": "A well-formatted request can still fail. The app must interpret the actual response rather than assume any reply means the note was saved.",
+    "code": "POST /notes\n{title: 'Meeting ideas'}\n→ saved record or a clear error",
     "labels": [
-      "Ask for something",
-      "Do the job",
-      "Send a reply"
+      "Prepare the request",
+      "Follow the agreement",
+      "Handle the reply"
     ],
     "source": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Client-side_APIs/Introduction",
     "questions": [
       {
-        "prompt": "A recipe service asks for the dish name in an agreed format. Why should your app follow that format?",
+        "prompt": "Codex connects Save to an API requiring a title. Why follow the documented message format?",
         "options": [
-          "So every well-formatted request is guaranteed to succeed",
-          "So the service can understand the request and return the expected reply",
-          "So the app can skip checking whether the reply reports an error"
-        ],
-        "answer": 1,
-        "explanation": "An API defines the available requests and their expected details. Following it makes communication possible, but the app still needs to handle failed requests."
-      },
-      {
-        "prompt": "The recipe API reports “dish not found” instead of returning tomato soup. What should the app do?",
-        "options": [
-          "Use an old cached soup result and present it as a successful fresh search",
-          "Treat the error as a valid recipe result and show no explanation",
-          "Explain the problem and let you try another search"
+          "So every request is guaranteed to succeed regardless of its data",
+          "So the app can stop checking the returned result",
+          "So the service can understand the requested operation and details"
         ],
         "answer": 2,
-        "explanation": "A response can report an error rather than a recipe. The app should handle that response honestly and help the visitor adjust the request."
+        "explanation": "The agreement makes communication possible, but correctness and success still need checks. A valid format does not override missing data or service failures."
+      },
+      {
+        "prompt": "The API returns Missing title. What should you ask Claude Code to show?",
+        "options": [
+          "A Saved message because the service sent some response",
+          "An old saved note presented as a fresh successful result",
+          "The error with a way to correct the input"
+        ],
+        "answer": 2,
+        "explanation": "An error is a response, but it is not a successful save. The app should represent it honestly and help the visitor fix the request."
       }
     ],
     "exam": {
-      "prompt": "You want to order soup ingredients, but the recipe service only searches recipes. What is the sensible next step?",
+      "prompt": "The API supports saving notes but not deleting them. What should the helper do for a Delete feature?",
       "options": [
-        "Find an authorized service or operation that supports ordering",
-        "Treat a recipe-search reply as proof that ingredients were ordered",
-        "Assume installing the recipe SDK adds ordering operations to the service"
+        "Send the save operation repeatedly and treat it as deletion",
+        "Use or implement a supported delete operation with appropriate rules",
+        "Assume adding a Delete button creates a new server operation"
       ],
-      "answer": 0,
-      "explanation": "An API offers specified operations. A recipe-search request cannot place an order if the service has no such operation; ordering also needs the appropriate authorization."
+      "answer": 1,
+      "explanation": "A visible control cannot create an unsupported service capability. The app needs an actual operation that performs the requested work and enforces its rules."
     },
-    "analogy": "Think of an API as a restaurant menu and order form: it tells you what you can ask for and how to ask.",
-    "whyItMatters": "It lets separate programs exchange information in a way they both understand.",
-    "takeaway": "An API defines how one piece of software asks another piece for help.",
+    "analogy": "The app and its service exchange a notes request and reply using agreed details.",
+    "whyItMatters": "Connect app parts using supported requests and honest replies.",
+    "takeaway": "An API defines how one program asks another to do something.",
     "terms": [
       {
         "term": "API",
-        "meaning": "Application Programming Interface: an agreed way to use another program’s capabilities."
+        "meaning": "An agreed way to use another program’s capabilities."
       },
       {
         "term": "Request",
-        "meaning": "The message asking for something."
+        "meaning": "The message asking for an operation."
       },
       {
         "term": "Response",
-        "meaning": "The message sent back, containing a result or an error."
-      },
-      {
-        "term": "Service",
-        "meaning": "A program that does a job for other programs."
+        "meaning": "The returned result or reported error."
       }
     ],
     "visualGuide": [
-      "The left screen sends a question. The green blocks represent the request travelling to a service.",
-      "The panel on the right represents the service doing the requested job.",
-      "The returning blocks represent the reply travelling back to the left screen."
+      "The browser forms POST /notes with a clearly labelled title field.",
+      "Matching request fields align with the service's documented required fields.",
+      "A success reply adds a note; an alternate error state displays Missing title honestly."
     ],
-    "oneSentence": "An API defines how one piece of software asks another piece for help."
+    "oneSentence": "An API defines how one program asks another to do something.",
+    "aiPrompt": "Connect Save to the documented notes API. Send its required fields and show honest success or error feedback after the response.",
+    "aiUse": "Codex or Claude Code can connect Save to the documented operation and handle the service’s success or error reply.",
+    "pictureCaption": "The app and its service exchange a notes request and reply using agreed details.",
+    "pictureGuide": [
+      "Send the supported create-note operation with title.",
+      "The service reads the expected message.",
+      "Show the saved note or a reported error."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "sdk",
     "title": "SDK",
     "chapter": 1,
     "kind": "sdk",
-    "tagline": "Use a ready-made toolkit.",
-    "definition": "SDK means software development kit. It is a toolkit of ready-made code, examples, and instructions for a service or platform. Developers can use these tools instead of building every connection from scratch.",
+    "tagline": "An SDK supplies ready-made code for working with a service or platform.",
+    "definition": "SDK means software development kit. It is ready-made code and guidance for using a platform. A coding-agent SDK can let a developer’s script start a task and read its result.",
     "steps": [
-      "The panel on the left represents the developer’s code. It calls a ready-made function with the question.",
-      "The box in the middle represents the SDK toolkit. Its code prepares the message and handles parts of the connection.",
-      "The object on the right represents the service receiving the request. The toolkit gives the reply back to the developer’s code."
+      "A short script calls a labelled SDK run function with the coding task. A script requests Add a Notes page and test it.",
+      "The toolkit's message fields populate and a coding-task request reaches the configured agent. The SDK handles supported request details.",
+      "Changed-file and test-result cards arrive; an unavailable-service alternative is shown as an error. Return the agent's result to the script."
     ],
-    "example": "A recipe-service toolkit offers findRecipe(dish), handling connection details so the developer can focus on what the app should show.",
-    "misconception": "Installing the toolkit does not necessarily install or start the service it calls. A recipe-service toolkit still needs access to that recipe service.",
-    "code": "const recipe = await recipeKit.findRecipe('tomato soup');\n// The toolkit still needs a working recipe service.",
+    "example": "The Codex SDK can automate coding tasks. Claude’s Agent SDK can also expose coding-agent capabilities; the interfaces and setup are not identical.",
+    "misconception": "An SDK makes a supported system easier to use; it does not remove runtime, access, or service requirements. Installing it does not guarantee a task succeeds.",
+    "code": "// Codex SDK example, after setup:\nconst thread = codex.startThread();\nconst result = await thread.run('Add a Notes page and test it.');",
     "labels": [
-      "Write your request",
-      "Use the toolkit",
-      "Call the service"
+      "Use a helper function",
+      "Prepare the connection",
+      "Read the task result"
     ],
-    "source": "https://docs.ollama.com/api/introduction",
+    "source": "https://learn.chatgpt.com/docs/codex-sdk",
     "questions": [
       {
-        "prompt": "A ready-made recipe toolkit offers findRecipe(dish). What work can this SDK save?",
+        "prompt": "You want a script to ask Codex for a Notes page. Why use a supported SDK?",
         "options": [
-          "Preparing some of the service’s request and response details",
-          "Choosing the visitor’s intended dish without receiving their request",
-          "Making the real recipe service unnecessary whenever the toolkit is installed"
-        ],
-        "answer": 0,
-        "explanation": "An SDK can wrap connection details in reusable helper functions. The developer still chooses the request, and the service still needs to be available."
-      },
-      {
-        "prompt": "You use the toolkit’s soup-search function, but the service is unavailable. What should you expect?",
-        "options": [
-          "The toolkit must find the real source recipe with no service",
-          "The request can still fail and needs error handling",
-          "Installing the toolkit permanently downloads every future recipe"
+          "To make the underlying agent and its access unnecessary",
+          "To reuse the platform’s coding-task helper interface",
+          "To guarantee every generated page will pass its tests"
         ],
         "answer": 1,
-        "explanation": "The SDK makes the service easier to call; it does not remove the service dependency. The app must still handle failures and unavailable services."
+        "explanation": "An SDK offers reusable code for a supported workflow. Setup and permissions still matter, and the returned work still needs verification."
+      },
+      {
+        "prompt": "Claude Code helps write an SDK script, but the configured service is unavailable. What should the script do?",
+        "options": [
+          "Invent a successful changed-file result",
+          "Assume installing the toolkit downloaded every future answer",
+          "Handle and report the failed task request"
+        ],
+        "answer": 2,
+        "explanation": "A toolkit does not eliminate the system it calls. Meaningful error handling reports the actual failure instead of pretending work was completed."
       }
     ],
     "exam": {
-      "prompt": "A developer can already send valid recipe API requests by hand. Why might they choose its SDK?",
+      "prompt": "A developer already follows an API directly. What does adding its SDK mainly offer?",
       "options": [
-        "Because the API cannot be called directly without that toolkit",
-        "To reuse supported helper code instead of writing every connection detail",
-        "Because installing the SDK guarantees successful replies from the service"
+        "New operations the underlying platform never offered",
+        "Convenience code for supported requests and results",
+        "Proof that all returned code is correct"
       ],
       "answer": 1,
-      "explanation": "An SDK is a convenience toolkit for working with the service. An API can often be used directly, and neither approach guarantees the truth of every returned fact."
+      "explanation": "The toolkit can save connection work, but the platform determines supported operations. An SDK does not independently guarantee correctness or invent capabilities."
     },
-    "analogy": "Think of an SDK as a prepared tool bag: it gives you useful tools so you do not have to make them yourself.",
-    "whyItMatters": "It saves developers time when they connect their app to a service.",
-    "takeaway": "An SDK provides tools that make a service easier to use from code.",
+    "analogy": "A ready-made coding-agent SDK starts a coding task from a developer's script.",
+    "whyItMatters": "Automate supported coding tasks with reusable platform helpers.",
+    "takeaway": "An SDK supplies ready-made code for working with a service or platform.",
     "terms": [
       {
         "term": "SDK",
-        "meaning": "Software Development Kit: a collection of tools for building software with a platform."
+        "meaning": "A toolkit of code and guidance for developers."
       },
       {
-        "term": "Client library",
-        "meaning": "Reusable code that helps your program call a service."
+        "term": "Helper function",
+        "meaning": "Reusable code handling part of a job."
       },
       {
-        "term": "API",
-        "meaning": "The agreed way to ask another program to do something."
+        "term": "Integration",
+        "meaning": "Connecting software so the parts work together."
       }
     ],
     "visualGuide": [
-      "The left panel represents your code asking to send a question.",
-      "The middle tool box represents ready-made code that prepares the request.",
-      "The right object represents the service being called. It still has to be running."
+      "A short script calls a labelled SDK run function with the coding task.",
+      "The toolkit's message fields populate and a coding-task request reaches the configured agent.",
+      "Changed-file and test-result cards arrive; an unavailable-service alternative is shown as an error."
     ],
-    "oneSentence": "An SDK provides tools that make a service easier to use from code."
+    "oneSentence": "An SDK supplies ready-made code for working with a service or platform.",
+    "aiPrompt": "Show a minimal coding-agent SDK example that asks for a Notes page and tests. Explain its setup and error handling without calling a paid service.",
+    "aiUse": "The Codex SDK can automate coding tasks. Claude’s Agent SDK can also expose coding-agent capabilities; the interfaces and setup are not identical.",
+    "pictureCaption": "A ready-made coding-agent SDK starts a coding task from a developer's script.",
+    "pictureGuide": [
+      "A script requests Add a Notes page and test it.",
+      "The SDK handles supported request details.",
+      "Return the agent's result to the script."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "pytorch",
     "title": "PyTorch",
     "chapter": 1,
     "kind": "network",
-    "tagline": "Build models that learn from examples.",
-    "definition": "PyTorch gives developers tools to build and train AI models. During training, a model tries an example, its mistake is measured, and its internal numbers are adjusted. Repeating this can improve its results.",
+    "tagline": "PyTorch supplies tools for training models and using trained models.",
+    "definition": "PyTorch is a framework for building, training, and running machine-learning models. Training compares predictions with examples and adjusts learned numbers. A separate demo can classify note text as Bug or Feature.",
     "steps": [
-      "The cat photo on the left is a practice example. The model tries to decide whether it shows a cat or a dog.",
-      "The result on the right is compared with the correct label. A number called loss measures the mistake.",
-      "The changing bars in the middle represent learned numbers being adjusted. Practice repeats, then separate new photos test the skill."
+      "A labelled training example Fix Save / Bug enters a PyTorch experiment and a wrong Feature prediction appears. A demo model predicts Feature for Fix Save.",
+      "The predicted and correct labels are compared, and the mistake indicator changes. Compare the prediction with Bug.",
+      "The experiment updates number settings and a new test note is evaluated separately. Training updates learned numbers, then tries a held-out note."
     ],
-    "example": "A model guesses “dog” for a cat photo. PyTorch can compare the guess with the correct cat label and help adjust the model. New photos test whether the practice helped.",
-    "misconception": "PyTorch is a developer’s tool, not a ready-made chat assistant. Running a trained model and training a model are different jobs.",
-    "code": "prediction = model(inputs)\nloss = criterion(prediction, target)\nloss.backward()\noptimizer.step()",
+    "example": "Codex or Claude Code can help write this experiment’s code. That does not mean the experiment trains the coding assistant’s own model.",
+    "misconception": "Training and using a model are different jobs. Good results on practice notes alone do not establish that the classifier handles new notes well.",
+    "code": "prediction = model(note_input)\nloss = compare(prediction, correct_label)\nloss.backward()\noptimizer.step()",
     "labels": [
-      "Try an example",
-      "Measure the mistake",
-      "Adjust the model"
+      "Try a labelled example",
+      "Measure the error",
+      "Adjust and test"
     ],
     "source": "https://pytorch.org/tutorials/beginner/basics/intro.html",
     "questions": [
       {
-        "prompt": "A practice model calls a cat photo “dog”. What does training need next?",
+        "prompt": "Codex’s separate classifier calls Fix Save a Feature instead of Bug. What should training use?",
         "options": [
-          "Compare it with the correct cat label and adjust the model",
-          "Keep the wrong result because it was confidently produced",
-          "Change the photo’s true label to dog to match the model"
+          "The wrong prediction as proof that the example’s label should change",
+          "Only the confidence of the prediction instead of the correct example",
+          "The correct Bug label to measure the mistake and guide an update"
         ],
-        "answer": 0,
-        "explanation": "Training uses the expected label to measure the mistake and guide changes to learned numbers. A confident prediction is not a reason to change the correct example."
+        "answer": 2,
+        "explanation": "Training compares a prediction with the desired result. A confident mistake should inform an update, not replace the correct label."
       },
       {
-        "prompt": "The model gets all its practice photos right. How should you check whether it learned a useful cat/dog skill?",
+        "prompt": "Claude Code’s experiment gets every practice note right. What is the useful next check?",
         "options": [
-          "Show only the same practice photos again",
-          "Test on different correctly labelled photos kept out of practice",
-          "Check only that the training progress bar reached the end"
+          "Repeat only the same practice notes until the score stays perfect",
+          "Evaluate different labelled notes kept out of training",
+          "Assume finishing the training command proves general accuracy"
         ],
         "answer": 1,
-        "explanation": "New test photos help check whether the model handles unfamiliar examples. Repeating the practice photos alone can hide memorization rather than a useful learned pattern."
+        "explanation": "Held-out examples check whether the model learned useful patterns beyond its practice cases. Perfect practice performance alone can hide memorization."
       }
     ],
     "exam": {
-      "prompt": "A cat/dog model has already been trained. What can a developer also use PyTorch for?",
+      "prompt": "The helper edits your project files to add PyTorch training code for your classifier. What has it actually changed?",
       "options": [
-        "Automatically make every new prediction correct",
-        "Turn every prediction into another training update without setup",
-        "Run the trained model on a new photo"
+        "Your project’s experiment code, not automatically its own underlying model",
+        "Its own coding model permanently through your ordinary request",
+        "Every model installed on the computer without further work"
       ],
-      "answer": 2,
-      "explanation": "PyTorch supports using trained models as well as training them. Running a new prediction does not automatically update the model or guarantee correctness."
+      "answer": 0,
+      "explanation": "Editing the experiment code changes your project files. Updating a separate model requires running that training process; it is not the same as retraining the coding assistant."
     },
-    "analogy": "Think of training as practice with feedback: try an example, measure the mistake, then adjust how you do the task.",
-    "whyItMatters": "It helps developers teach a model a task using examples.",
-    "takeaway": "PyTorch helps developers train AI models and use them after training.",
+    "analogy": "A coding helper writes a separate training experiment that classifies note text as Bug or Feature.",
+    "whyItMatters": "Understand a separate model experiment and its checks.",
+    "takeaway": "PyTorch supplies tools for training models and using trained models.",
     "terms": [
       {
-        "term": "Tensor",
-        "meaning": "A collection of numbers, arranged as a list, a table, or more dimensions."
-      },
-      {
-        "term": "Weights",
-        "meaning": "Numbers inside a model that affect how it produces a result."
+        "term": "Training",
+        "meaning": "Adjusting a model with examples and feedback."
       },
       {
         "term": "Loss",
-        "meaning": "A number that measures how far a training result is from the expected result."
+        "meaning": "A number measuring a training mistake."
       },
       {
-        "term": "Optimizer",
-        "meaning": "The training tool that adjusts weights to try to reduce the mistake."
+        "term": "Held-out example",
+        "meaning": "An example reserved for checking unfamiliar cases."
       }
     ],
     "visualGuide": [
-      "The left photo is a practice example. The middle model makes a cat-or-dog guess.",
-      "The right panel compares the guess with the correct cat label.",
-      "The changing bars show adjustments to learned numbers before another practice attempt."
+      "A labelled training example Fix Save / Bug enters a PyTorch experiment and a wrong Feature prediction appears.",
+      "The predicted and correct labels are compared, and the mistake indicator changes.",
+      "The experiment updates number settings and a new test note is evaluated separately."
     ],
-    "oneSentence": "PyTorch helps developers train AI models and use them after training."
+    "oneSentence": "PyTorch supplies tools for training models and using trained models.",
+    "aiPrompt": "Write a small PyTorch Bug-or-Feature note-classifier example. Explain training feedback and test on held-out examples; do not claim to retrain the coding assistant.",
+    "aiUse": "Codex or Claude Code can help write this experiment’s code. That does not mean the experiment trains the coding assistant’s own model.",
+    "pictureCaption": "A coding helper writes a separate training experiment that classifies note text as Bug or Feature.",
+    "pictureGuide": [
+      "A demo model predicts Feature for Fix Save.",
+      "Compare the prediction with Bug.",
+      "Training updates learned numbers, then tries a held-out note."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "ollama",
     "title": "Ollama",
     "chapter": 2,
     "kind": "local",
-    "tagline": "Run a model on your own computer.",
-    "definition": "Ollama is an app for running supported AI models on your own computer. Download a model, then ask it for a reply. The model is software, and your computer needs enough memory and speed to run it.",
+    "tagline": "Ollama runs supported downloaded models on the computer where it is installed.",
+    "definition": "Ollama is software for running supported AI models on your own computer. After downloading a model, your Notes app can send it a request through a local service. The chosen model needs suitable computing resources.",
     "steps": [
-      "The page on the left represents downloaded model files. Ollama is installed software, not an extra device to buy.",
-      "The laptop in the middle represents your computer running the model. It needs enough memory and computing power.",
-      "The screen on the right shows the reply. Local use can work without internet once the required files are downloaded, unless an outside tool needs a connection."
+      "A laptop's software window shows the model download completing, without a physical cartridge. Download a supported model with installed Ollama.",
+      "Selected notes move into a request aimed at localhost on the same computer. The Notes app sends a summarizing request to the local service.",
+      "The app displays the returned summary; memory/resource requirements remain visible. Return a note summary to the app."
     ],
-    "example": "You install Ollama on your laptop, download a supported model, and send ‘Hello’. The laptop runs that model and returns a reply such as ‘Hi’.",
-    "misconception": "Opening a website on your phone does not automatically connect it to Ollama on your PC. The devices need an intentionally configured connection.",
-    "code": "ollama run your-model-name\n# Default local API: http://localhost:11434",
+    "example": "Codex or Claude Code can help integrate your app with that separate local service. This does not say their own coding model runs through Ollama.",
+    "misconception": "Publishing the website does not publish Ollama on your laptop. Other devices need a deliberately configured connection; local models still need enough memory and speed.",
+    "code": "Selected notes → local Ollama service → summary\nYour app feature and your coding helper are separate systems.",
     "labels": [
-      "Get model files",
-      "Run on your PC",
-      "Receive the answer"
+      "Prepare the local model",
+      "Call it from the app",
+      "Use the local reply"
     ],
     "source": "https://docs.ollama.com/api/introduction",
     "questions": [
       {
-        "prompt": "You install Ollama and download a supported model on your laptop. Where does that local model run?",
+        "prompt": "You ask Codex to add an Ollama summary feature. What must the app actually reach?",
         "options": [
-          "Inside the website address opened on every visitor’s phone",
-          "On the computer where you installed and run it",
-          "Only on the server that supplied the download"
+          "Only a label saying Local AI in the page",
+          "A running compatible Ollama service with a suitable model",
+          "The helper’s own model automatically renamed Ollama"
         ],
         "answer": 1,
-        "explanation": "Ollama runs the downloaded model on your own computer. Other devices do not automatically receive or run that model just by opening a website."
+        "explanation": "The app integration needs the real service, model files, and a usable connection. A new interface label does not supply them or change the coding assistant’s model."
       },
       {
-        "prompt": "The model download is complete, and it needs no outside tools. Can a supported local model produce a reply without internet?",
+        "prompt": "Claude Code deploys the website, but Ollama runs only on your laptop. What follows?",
         "options": [
-          "No, every reply must download the whole model again",
-          "Yes, even if the required model files are missing",
-          "Yes, if the computer can run it and the required files are already present"
+          "The website deployment did not automatically host that local model",
+          "Every visitor now has the laptop’s model running on the hosting service",
+          "The local model continues on the laptop even when that computer is off"
         ],
-        "answer": 2,
-        "explanation": "Once the supported model and needed software are present, local inference can work without internet. Initial downloads and any outside information tools are separate needs."
+        "answer": 0,
+        "explanation": "Website files and a local model process are separate. Hosting the page does not move the Ollama service to the web host or keep an off computer running."
       }
     ],
     "exam": {
-      "prompt": "A very large model runs slowly on your laptop. What is a reasonable next step?",
+      "prompt": "The optional model is too large for the laptop’s resources. What should the helper investigate?",
       "options": [
-        "Keep the same model because running locally guarantees a fast reply",
-        "Try a supported smaller model that fits the computer’s resources",
-        "Assume publishing the website moves the laptop’s model to the website host"
+        "A suitable smaller supported model and the app’s failure handling",
+        "Whether a local label guarantees instant replies from any model",
+        "Whether another website build automatically increases laptop memory"
       ],
-      "answer": 1,
-      "explanation": "Local models still need enough memory and computing power. A smaller supported model may fit better; website hosting does not upgrade the computer running Ollama."
+      "answer": 0,
+      "explanation": "A local model still has practical memory and computing needs. Choose a compatible setup and handle unavailable or slow responses honestly."
     },
-    "analogy": "Think of Ollama as a workshop at home: you install the model there and use it on that computer.",
-    "whyItMatters": "It offers a way to run a supported AI model locally on your computer.",
-    "takeaway": "Ollama runs a supported model on the computer where Ollama is installed.",
+    "analogy": "The helper integrates a separately installed local model into the user's Notes app.",
+    "whyItMatters": "Connect an optional local model feature without confusing systems.",
+    "takeaway": "Ollama runs supported downloaded models on the computer where it is installed.",
     "terms": [
       {
-        "term": "Model",
-        "meaning": "A trained system of calculations that produces outputs from inputs."
-      },
-      {
         "term": "Local",
-        "meaning": "Running on your own device rather than another company’s remote computer."
+        "meaning": "Running on this computer rather than a remote service."
       },
       {
-        "term": "Model weights",
-        "meaning": "The learned numbers stored in a model’s files."
+        "term": "Model files",
+        "meaning": "Software files containing learned settings and related setup."
+      },
+      {
+        "term": "Service",
+        "meaning": "A running program that responds to other programs."
       }
     ],
     "visualGuide": [
-      "The left page stands for software model files downloaded during setup.",
-      "The model runs on the laptop in the middle, where Ollama is installed.",
-      "The right screen displays a reply from that locally running model."
+      "A laptop's software window shows the model download completing, without a physical cartridge.",
+      "Selected notes move into a request aimed at localhost on the same computer.",
+      "The app displays the returned summary; memory/resource requirements remain visible."
     ],
-    "oneSentence": "Ollama runs a supported model on the computer where Ollama is installed."
+    "oneSentence": "Ollama runs supported downloaded models on the computer where it is installed.",
+    "aiPrompt": "Add an optional Notes summary feature using a separately running Ollama service. Explain setup, local connection limits, and errors without changing the coding assistant’s model.",
+    "aiUse": "Codex or Claude Code can help integrate your app with that separate local service. This does not say their own coding model runs through Ollama.",
+    "pictureCaption": "The helper integrates a separately installed local model into the user's Notes app.",
+    "pictureGuide": [
+      "Download a supported model with installed Ollama.",
+      "The Notes app sends a summarizing request to the local service.",
+      "Return a note summary to the app."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "llm",
     "title": "LLM",
     "chapter": 2,
     "kind": "predict",
-    "tagline": "Generate text from learned language patterns.",
-    "definition": "LLM means large language model. It is AI software trained on many examples of text. It uses learned patterns to generate a reply, one text piece at a time. A reply can sound natural and still contain a mistake.",
+    "tagline": "An LLM generates language and code from learned text patterns.",
+    "definition": "LLM means large language model. It uses patterns learned during training to generate text, including code, one piece at a time. A natural or confident proposal can still contain a mistake.",
     "steps": [
-      "The page on the left represents your prompt, such as “Write a friendly birthday message”. Include any personal details you want the draft to use.",
-      "The bars in the middle show possible next text pieces. Taller bars stand for choices the model estimates as more likely.",
-      "The screen on the right shows the draft forming one piece at a time. Read it and check any names or personal claims before using it."
+      "A prompt card and app.js excerpt enter the model's input panel. Supply Add a Save button and relevant app code.",
+      "Readable code lines are typed steadily into a draft panel. Generate a proposed code change piece by piece.",
+      "The draft becomes a proposed diff beside an actual Save-button test result. Review and test the generated change."
     ],
-    "example": "You ask “Help me write a friendly birthday message.” An LLM drafts a message that you can read and change.",
-    "misconception": "An LLM does not automatically know your private files or guarantee a true answer. Give it useful information and check claims that matter.",
-    "code": "Input: 'Write a friendly birthday message.'\nOutput: a draft message you can review",
+    "example": "In Codex or Claude Code, a model proposes what to do while the surrounding tools read files, apply changes, and run checks.",
+    "misconception": "Generated code is not automatically applied or verified. A model’s wording does not prove that it inspected a file or ran a command.",
+    "code": "Request + useful code → generated proposal\nTools apply files and run checks separately.",
     "labels": [
-      "Give it information",
-      "Compare next pieces",
-      "Build the reply"
+      "Give a clear request",
+      "Draft the text",
+      "Check the proposal"
     ],
-    "source": "https://huggingface.co/learn/llm-course/chapter1/1",
+    "source": "https://code.claude.com/docs/en/how-claude-code-works",
     "questions": [
       {
-        "prompt": "An LLM drafts a friendly birthday message. How should you use the result?",
+        "prompt": "Codex drafts a convincing Save-handler patch. What does the draft alone establish?",
         "options": [
-          "Read it, check personal details, and edit it for the recipient",
-          "Assume it knows the recipient’s life without being told",
-          "Send it without reading because fluent text cannot be wrong"
-        ],
-        "answer": 0,
-        "explanation": "An LLM generates a draft from learned patterns and the information supplied. You still need to check names and details and make the message suitable for the person."
-      },
-      {
-        "prompt": "You give the model no recipient name, but its birthday draft includes one. What should you conclude?",
-        "options": [
-          "The model has verified the recipient’s identity",
-          "A natural-sounding name is proof that it searched your contacts",
-          "The name may be invented rather than known"
+          "The file was certainly edited and all tests passed",
+          "The model has permanently learned your app’s current files",
+          "A proposed text change was generated"
         ],
         "answer": 2,
-        "explanation": "Models can generate plausible details that were never supplied. A fluent draft does not prove access to your contacts or reliable knowledge of the recipient."
+        "explanation": "A generated proposal is useful, but it is not evidence that tools applied it or ran tests. Check the actual changes and results."
+      },
+      {
+        "prompt": "Claude Code claims it read app.js, but gives no file-based details. What is a useful request?",
+        "options": [
+          "Ask it to sound more confident without inspecting anything",
+          "Inspect the actual file and ground the explanation in its contents",
+          "Assume fluent descriptions prove access to the correct file"
+        ],
+        "answer": 1,
+        "explanation": "Language can sound plausible without being grounded in the project. Actual file inspection provides the evidence needed for a reliable explanation."
       }
     ],
     "exam": {
-      "prompt": "The birthday draft is too formal. Which first step is most useful?",
+      "prompt": "The proposed Save code looks right but fails a real check. What should happen next?",
       "options": [
-        "Assume a different style always requires another round of model training",
-        "Ask for a warmer, shorter version and review the new draft",
-        "Keep the first draft because changing instructions cannot affect the reply"
+        "Treat confident generated comments as stronger evidence than the failure",
+        "Use the failure to repair the proposal and rerun the check",
+        "Declare success because the model produced valid-looking text"
       ],
       "answer": 1,
-      "explanation": "Changing the instruction can guide the style of a new draft. This is ordinary use of the model, not a requirement to retrain it for every wording change."
+      "explanation": "The check tests behaviour that a draft alone cannot establish. Use its feedback to improve the actual work and verify the result."
     },
-    "analogy": "Think of the text suggestions on your phone, expanded into a system that can draft a whole message or explanation.",
-    "whyItMatters": "It can help draft messages, summarize text, and explain information.",
-    "takeaway": "An LLM drafts text from learned patterns; read and check its reply.",
+    "analogy": "The language model drafts a Save-button change from a plain-language request.",
+    "whyItMatters": "Separate generated proposals from applied and verified work.",
+    "takeaway": "An LLM generates language and code from learned text patterns.",
     "terms": [
       {
         "term": "LLM",
-        "meaning": "Large Language Model: an AI model trained to work with language."
-      },
-      {
-        "term": "Token",
-        "meaning": "A piece of text a model processes, such as a word or part of a word."
+        "meaning": "A trained model that generates and works with language."
       },
       {
         "term": "Prompt",
-        "meaning": "The instructions, question, and other information supplied to the model."
+        "meaning": "Instructions and information supplied to the model."
       },
       {
-        "term": "Probability",
-        "meaning": "A measure of how likely an option is according to the model."
+        "term": "Proposal",
+        "meaning": "A suggested change that still needs application and checking."
       }
     ],
     "visualGuide": [
-      "The left page is the question and information given to the model.",
-      "The middle bars show possible next pieces of text. Their heights represent the model’s estimates of likelihood.",
-      "The right screen shows a reply built one piece at a time."
+      "A prompt card and app.js excerpt enter the model's input panel.",
+      "Readable code lines are typed steadily into a draft panel.",
+      "The draft becomes a proposed diff beside an actual Save-button test result."
     ],
-    "oneSentence": "An LLM drafts text from learned patterns; read and check its reply."
+    "oneSentence": "An LLM generates language and code from learned text patterns.",
+    "aiPrompt": "Explain the current Save code, then propose a small fix. Separate your proposed text from the files you actually edit and the checks you actually run.",
+    "aiUse": "In Codex or Claude Code, a model proposes what to do while the surrounding tools read files, apply changes, and run checks.",
+    "pictureCaption": "The language model drafts a Save-button change from a plain-language request.",
+    "pictureGuide": [
+      "Supply Add a Save button and relevant app code.",
+      "Generate a proposed code change piece by piece.",
+      "Review and test the generated change."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "tokens",
     "title": "Tokens",
     "chapter": 2,
     "kind": "tokens",
-    "tagline": "Understand the pieces a model reads.",
-    "definition": "AI text models work with smaller pieces of text called tokens. One token may be a whole word, part of a word, or punctuation. This is why counting tokens is different from simply counting words.",
+    "tagline": "Tokens are the smaller text pieces a model processes and counts.",
+    "definition": "Tokens are units a text model uses to process language and code. A piece might be a word, part of a word, or punctuation. A coding request’s word count therefore does not determine its exact token count.",
     "steps": [
-      "The sentence above the tiles represents ordinary text you type. You can read its words normally.",
-      "The separated tiles show one possible split into smaller pieces. Here, chocolate is shown as choco and late.",
-      "The numbers below the tiles are labels for those pieces. The model works with these labels, then its reply becomes readable text again."
+      "A large readable prompt appears as a full sentence. Type Add a Save button.",
+      "Five clearly labelled text-piece cards move apart, with spaces explained as simplified. Separate the sentence into Add / a / Save / button / .",
+      "Each piece receives an example number; a note says Actual splits depend on the model. Assign illustrative number labels and show five pieces."
     ],
-    "example": "In “Bake the chocolate cake.”, chocolate is shown as choco and late. This illustrates a possible split; real pieces depend on the model’s text-splitting system.",
-    "misconception": "These splits and numbers are examples, not the output of a real tokenizer. Different models can split the same sentence differently.",
-    "code": "Illustrative only:\n'chocolate cake' → ['choco', 'late', ' cake']\n→ token IDs → model",
+    "example": "When working with Codex or Claude Code, concise relevant code and instructions can use the available text space more effectively.",
+    "misconception": "The five displayed pieces and their number labels are a teaching example, not a real tokenizer result. Different models can split identical text differently.",
+    "code": "Illustrative: 'Add a Save button.'\n→ ['Add', 'a', 'Save', 'button', '.']\nActual token splits depend on the model.",
     "labels": [
-      "Start with text",
-      "Split into pieces",
-      "Give pieces numbers"
+      "Start with a request",
+      "Split the text",
+      "Count the pieces"
     ],
     "source": "https://huggingface.co/learn/llm-course/chapter2/4",
     "questions": [
       {
-        "prompt": "“Bake the chocolate cake.” has four words. Does that guarantee it uses exactly four tokens?",
+        "prompt": "Your Codex request has four words. Does that prove it uses exactly four tokens?",
         "options": [
-          "Yes; every model uses exactly one token per word",
-          "No; a word or punctuation can be split into separate text pieces",
-          "No; tokens count only the letters and ignore word boundaries"
+          "Yes, every model uses precisely one token per word",
+          "No, words and punctuation can be divided into different pieces",
+          "No, tokens count only files and ignore the request text"
         ],
         "answer": 1,
-        "explanation": "Tokens are pieces chosen by a model’s text-splitting system. A word may be split, and punctuation can count too, so word count does not determine the exact token count."
+        "explanation": "Tokens are model text pieces rather than a universal word count. The relevant tokenizer determines the actual split, including code and punctuation."
       },
       {
-        "prompt": "The animation splits chocolate into choco and late. What does that illustrate?",
+        "prompt": "Claude Code receives a long log. Which change can reduce unnecessary text usage?",
         "options": [
-          "Every model must use those exact two pieces for chocolate",
-          "One word can take more than one token",
-          "The word loses its meaning whenever it is split"
+          "Remove the actual error and keep only the longest unrelated section",
+          "Assume repeating the same log never uses additional token space",
+          "Send the relevant error section instead of repeated unrelated lines"
         ],
-        "answer": 1,
-        "explanation": "The split shows the idea of smaller text pieces. It is an illustration rather than a guarantee of the exact split used by every model."
+        "answer": 2,
+        "explanation": "Useful context matters more than repeated volume. A focused error excerpt can preserve needed evidence while removing irrelevant text."
       }
     ],
     "exam": {
-      "prompt": "Two models count the same cake sentence differently. What is the likely reason?",
+      "prompt": "Two models count the same Save request differently. What should you conclude?",
       "options": [
-        "One model is making a word count and calling it an exact token count",
-        "Identical text must have an identical token count for every model",
-        "They may use different systems for splitting text into tokens"
+        "The request must have secretly changed because exact text cannot differ in count",
+        "One model is necessarily counting successful tests instead of text",
+        "They may use different token-splitting systems"
       ],
       "answer": 2,
-      "explanation": "Different text-splitting systems can produce different token counts for the same text. That is why exact counts should be checked with the relevant model’s tokenizer."
+      "explanation": "Identical text can be split differently by different tokenizers. Exact counts should be checked with the system relevant to the model being used."
     },
-    "analogy": "Think of tokens as tiles used to build a sentence: some tiles hold a whole word and others hold only part of one.",
-    "whyItMatters": "Token counts help measure how much text a model can work with.",
-    "takeaway": "Tokens are text pieces, and one token is not always one word.",
+    "analogy": "The coding request Add a Save button. is divided into illustrative model text pieces.",
+    "whyItMatters": "Understand text-piece limits when supplying code and instructions.",
+    "takeaway": "Tokens are the smaller text pieces a model processes and counts.",
     "terms": [
       {
         "term": "Token",
-        "meaning": "One unit of text processed by a model."
+        "meaning": "One text unit a model processes."
       },
       {
         "term": "Tokenizer",
-        "meaning": "The tool that splits text into tokens and converts them into numbered labels."
+        "meaning": "A system that divides text into tokens and number labels."
       },
       {
-        "term": "Token ID",
-        "meaning": "The numbered label assigned to a particular token."
+        "term": "Token count",
+        "meaning": "The number of token pieces under a particular splitting system."
       }
     ],
     "visualGuide": [
-      "Read the sentence above the tiles: “Bake the chocolate cake.”",
-      "The tiles separate into example pieces. Chocolate is shown as two pieces.",
-      "A number appears under each tile. It is a label the model uses for that piece."
+      "A large readable prompt appears as a full sentence.",
+      "Five clearly labelled text-piece cards move apart, with spaces explained as simplified.",
+      "Each piece receives an example number; a note says Actual splits depend on the model."
     ],
-    "oneSentence": "Tokens are text pieces, and one token is not always one word."
+    "oneSentence": "Tokens are the smaller text pieces a model processes and counts.",
+    "aiPrompt": "Explain tokens using the request Add a Save button. Label the split as illustrative and explain why exact counts depend on the model.",
+    "aiUse": "When working with Codex or Claude Code, concise relevant code and instructions can use the available text space more effectively.",
+    "pictureCaption": "The coding request Add a Save button. is divided into illustrative model text pieces.",
+    "pictureGuide": [
+      "Type Add a Save button.",
+      "Separate the sentence into Add / a / Save / button / .",
+      "Assign illustrative number labels and show five pieces."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "context",
     "title": "Context windows",
     "chapter": 2,
     "kind": "context",
-    "tagline": "Fit the useful information into limited space.",
-    "definition": "A context window is the limited amount of text a model can work with for one request. Your question, instructions, earlier messages, and useful source text share that space. The reply also needs room.",
+    "tagline": "A context window is limited working space for one model request.",
+    "definition": "The context window is the limited information a model can use for a request. Instructions, messages, file excerpts, and tool results can share that space. The response also needs room within the supported limits.",
     "steps": [
-      "The purple blocks represent the instructions and question. The transparent container represents the model’s limited available space.",
-      "The green blocks are useful recipe sections. Choose the information needed for this question instead of unrelated pages.",
-      "The amber section represents room reserved for the answer. If everything will not fit, choose fewer passages or shorten the input."
+      "A context panel receives the task and a compact instruction card. Place Fix Save and its instructions in working space.",
+      "Relevant file and error excerpts enter; unrelated long logs remain outside. Add app.js and the failing Save test.",
+      "The capacity meter shows reserved response room while irrelevant material is removed. Keep space for the proposed change."
     ],
-    "example": "To ask how long tomato soup should simmer, supply its recipe passage rather than the whole cookbook. Leave room for the question and reply.",
-    "misconception": "A larger context window does not guarantee a better answer. A saved chat history is not automatically all available to the model in every request.",
-    "code": "Budget = instructions + history + passages + output\nKeep the total within the model’s supported limit.",
+    "example": "Give Codex or Claude Code the current task, relevant app code, and the useful test failure rather than assuming all past information is automatically available.",
+    "misconception": "Saved conversation history is not guaranteed permanent model memory or automatically included in every request. More input does not guarantee a better result.",
+    "code": "Useful task + relevant files + error evidence + response room\nKeep the supplied information within the supported limit.",
     "labels": [
-      "Keep the instructions",
-      "Add useful pages",
-      "Leave answer space"
+      "Keep the task",
+      "Add useful evidence",
+      "Leave reply space"
     ],
     "source": "https://huggingface.co/docs/transformers/llm_tutorial",
     "questions": [
       {
-        "prompt": "You ask how long tomato soup should simmer. The model has limited working space. What should you include?",
+        "prompt": "Codex needs to fix Save. Which context is most useful first?",
         "options": [
-          "Every page of every cookbook before including the question",
-          "The question and the relevant soup passage, leaving reply space",
-          "Only unrelated dessert pages because more text is always better"
+          "Every unrelated log before including the failing code",
+          "Only a claim that the project worked last month",
+          "The current task, relevant app file, and actual failure details"
         ],
-        "answer": 1,
-        "explanation": "A context window is limited working space. Relevant soup information uses it better than unrelated pages, and the reply also needs room within the model’s supported limits."
+        "answer": 2,
+        "explanation": "Specific current evidence helps the helper investigate the real problem. Unrelated volume or old claims can crowd out the information needed for the fix."
       },
       {
-        "prompt": "Extra cookbook pages crowd out room for a useful soup reply. What should you try?",
+        "prompt": "Claude Code’s working space is crowded by repeated logs. What should you try?",
         "options": [
-          "Remove unrelated pages or shorten the supplied information",
-          "Keep adding pages because more input creates unlimited space",
-          "Expect the model to read pages that were never supplied or retrieved"
+          "Keep the relevant error and remove redundant unrelated material",
+          "Keep adding duplicates because context space expands without limit",
+          "Expect omitted code to be available merely because it exists on disk"
         ],
         "answer": 0,
-        "explanation": "Choose the information needed for this request and leave room for the answer. The model cannot use missing pages simply because they exist somewhere else."
+        "explanation": "The available space is limited. Relevant file inspection and focused excerpts preserve useful evidence; missing material must be read or supplied before it can be used."
       }
     ],
     "exam": {
-      "prompt": "A new request does not include an earlier soup detail. What should you expect?",
+      "prompt": "A new request omits an important earlier decision. What is a reasonable step?",
       "options": [
-        "Every past detail is permanently learned just by chatting",
-        "The model may need the detail supplied again",
-        "Its working space automatically expands to contain all earlier chats"
+        "Supply or retrieve that decision again and check the helper uses it",
+        "Assume ordinary conversation permanently changed the model’s learned settings",
+        "Treat any generated guess about the decision as reliable memory"
       ],
-      "answer": 1,
-      "explanation": "The context window is information supplied for the current request, not guaranteed permanent memory. An app must retain or retrieve details if it wants to supply them again."
+      "answer": 0,
+      "explanation": "Working context is different from permanent learned settings. The app can retain or retrieve information, but you should not assume an omitted detail is automatically available."
     },
-    "analogy": "Think of the context window as a desk with limited space: keep the pages needed for this question within reach.",
-    "whyItMatters": "It explains why a short, relevant set of information can be more useful than sending everything.",
-    "takeaway": "A context window is limited working space for one request, not permanent memory.",
+    "analogy": "A coding helper receives the current task, relevant app file and failing test within limited working space.",
+    "whyItMatters": "Give the helper the relevant evidence it can use.",
+    "takeaway": "A context window is limited working space for one model request.",
     "terms": [
       {
         "term": "Context",
-        "meaning": "The information supplied for the model’s current request."
+        "meaning": "Information available to the model for this request."
       },
       {
         "term": "Context window",
-        "meaning": "The model’s limit on how much token information it can use for a request."
+        "meaning": "The limit on the amount of supplied information it can use."
       },
       {
-        "term": "Token budget",
-        "meaning": "The amount of the available space assigned to instructions, evidence, and an answer."
+        "term": "Compaction",
+        "meaning": "Summarizing earlier information to make room for continuing work."
       }
     ],
     "visualGuide": [
-      "The purple blocks are instructions and the question. The container has a fixed amount of space.",
-      "The green blocks are useful recipe book passages added to that space.",
-      "The amber section is kept for the answer. Too many passages can crowd it out."
+      "A context panel receives the task and a compact instruction card.",
+      "Relevant file and error excerpts enter; unrelated long logs remain outside.",
+      "The capacity meter shows reserved response room while irrelevant material is removed."
     ],
-    "oneSentence": "A context window is limited working space for one request, not permanent memory."
+    "oneSentence": "A context window is limited working space for one model request.",
+    "aiPrompt": "Diagnose the Save failure using app.js and this test error. Read the relevant files, ignore unrelated logs, and state what evidence supports your fix.",
+    "aiUse": "Give Codex or Claude Code the current task, relevant app code, and the useful test failure rather than assuming all past information is automatically available.",
+    "pictureCaption": "A coding helper receives the current task, relevant app file and failing test within limited working space.",
+    "pictureGuide": [
+      "Place Fix Save and its instructions in working space.",
+      "Add app.js and the failing Save test.",
+      "Keep space for the proposed change."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "inference",
     "title": "Inference",
     "chapter": 2,
     "kind": "network",
-    "tagline": "Use a model that is already trained.",
-    "definition": "Inference means using a model that has already been trained. Give it new information, and it produces a result using its existing learned settings. Answering a new question is inference; it does not normally retrain the model.",
+    "tagline": "Inference uses a trained model’s existing settings to produce a new result.",
+    "definition": "Inference is using a model after training. A new coding request produces a response from the model’s existing learned settings. Ordinary generation does not normally update those settings permanently.",
     "steps": [
-      "The apple photo on the left is new information. The model has already learned its photo-recognition skill before this example arrives.",
-      "The connected dots in the middle represent calculations using the model’s existing learned numbers, called weights.",
-      "The result on the right labels the picture “apple”. Using a learned skill for a new result is inference; it does not normally change the model."
+      "A new coding request enters a panel marked Already trained. Supply Add a Save button to a trained model.",
+      "A processing indicator advances while the learned-settings panel remains fixed. Calculate a response with existing numbers.",
+      "A new Save-handler draft appears, with a clear note that no training update happened. Return a fresh code draft."
     ],
-    "example": "A trained photo model sees a new apple picture and labels it “apple”. Using its learned skill for this new picture is inference.",
-    "misconception": "A normal question does not automatically change the model permanently. Using information for one answer is different from training on it.",
-    "code": "prediction = trained_model(apple_photo)\n# Uses learned settings; this call does not train the model.",
+    "example": "Asking Codex or Claude Code for another Save proposal uses model inference; applying files and checking the app are separate tool actions.",
+    "misconception": "Another request can change the supplied context and the reply without changing model weights. A fresh answer still needs evidence and useful checks.",
+    "code": "Already-trained model + new coding request → new proposal\nThe ordinary request does not run a training update.",
     "labels": [
-      "Provide a new photo",
-      "Use the trained model",
-      "Get a prediction"
+      "Send a new task",
+      "Use learned settings",
+      "Receive a proposal"
     ],
     "source": "https://pytorch.org/tutorials/beginner/basics/quickstart_tutorial.html",
     "questions": [
       {
-        "prompt": "A trained photo model sees a new apple picture and returns “apple”. Which part is inference?",
+        "prompt": "Codex generates a new Save proposal. Which part is inference?",
         "options": [
-          "The earlier process of adjusting its learned numbers",
-          "Using the learned model to produce that new prediction",
-          "Collecting labels before any model is trained"
+          "Automatically rewriting the model’s learned settings for all future users",
+          "Using the trained model to produce that response",
+          "Saving app.js in Git history"
         ],
         "answer": 1,
-        "explanation": "Inference puts an existing learned model to use on new information. Earlier practice and weight adjustment are training, a different stage."
+        "explanation": "Inference uses existing learned settings for a new input. Editing a project file or recording a commit is a different kind of action."
       },
       {
-        "prompt": "The apple prediction was wrong. Does merely producing the prediction normally correct the model?",
+        "prompt": "You correct Claude Code’s proposal and ask again. What can change without retraining?",
         "options": [
-          "Yes; every wrong prediction automatically retrains the model",
-          "No; learning from the mistake needs a training process",
-          "Yes; reading the result alone changes all its learned settings"
+          "The supplied context and the resulting proposal",
+          "The entire underlying model permanently for every user",
+          "Every installed model’s weights merely because you read the reply"
         ],
-        "answer": 1,
-        "explanation": "Ordinary inference uses the model’s existing settings. Updating those settings from corrected examples needs a separate training process."
+        "answer": 0,
+        "explanation": "New information can guide a different response in the current interaction. It does not imply a training update to the model’s permanent learned numbers."
       }
     ],
     "exam": {
-      "prompt": "The developer runs the same trained apple model on another new photo. What usually stays the same during this use?",
+      "prompt": "The helper produced a new code draft, but the app is unchanged. What is still needed?",
       "options": [
-        "Its learned settings, unless a separate training process changes them",
-        "Every result, regardless of what the new photo contains",
-        "The new photo’s contents after the model sees them"
+        "Assume generating a response automatically edits every relevant file",
+        "Run model training instead of applying the app patch",
+        "Apply the intended file change and verify the result"
       ],
-      "answer": 0,
-      "explanation": "Inference uses existing learned settings to calculate a result for each input. Different photos can yield different results while the settings remain unchanged."
+      "answer": 2,
+      "explanation": "A response from inference can propose code. The surrounding tools or developer must apply it and run appropriate checks before claiming the app changed."
     },
-    "analogy": "Think of inference as using a skill after practice: training prepared the model, and inference puts it to use.",
-    "whyItMatters": "It is the step where a trained model does the job you ask it to do.",
-    "takeaway": "Inference uses the model’s existing learned settings to produce a new result.",
+    "analogy": "An already-trained model produces a new proposed code change without updating its learned numbers.",
+    "whyItMatters": "Distinguish ordinary model use from permanent training changes.",
+    "takeaway": "Inference uses a trained model’s existing settings to produce a new result.",
     "terms": [
       {
-        "term": "Training",
-        "meaning": "Adjusting a model using examples."
-      },
-      {
         "term": "Inference",
-        "meaning": "Using a trained model on new input to produce an output."
+        "meaning": "Using a trained model to calculate a new result."
       },
       {
         "term": "Weights",
-        "meaning": "Learned numbers inside the model that affect its results."
+        "meaning": "Learned numbers used in the model’s calculations."
       },
       {
-        "term": "Input",
-        "meaning": "The new information supplied to a model, such as a photo or question."
+        "term": "Training",
+        "meaning": "A separate process that adjusts learned settings."
       }
     ],
     "visualGuide": [
-      "The left photo shows a new apple picture supplied to an already-trained model.",
-      "The middle network uses its existing learned settings to calculate a result.",
-      "The right card shows the prediction “apple”, rather than another training update."
+      "A new coding request enters a panel marked Already trained.",
+      "A processing indicator advances while the learned-settings panel remains fixed.",
+      "A new Save-handler draft appears, with a clear note that no training update happened."
     ],
-    "oneSentence": "Inference uses the model’s existing learned settings to produce a new result."
+    "oneSentence": "Inference uses a trained model’s existing settings to produce a new result.",
+    "aiPrompt": "Propose a fix for this Save handler. Explain why generating this reply uses a trained model rather than automatically training it on my project.",
+    "aiUse": "Asking Codex or Claude Code for another Save proposal uses model inference; applying files and checking the app are separate tool actions.",
+    "pictureCaption": "An already-trained model produces a new proposed code change without updating its learned numbers.",
+    "pictureGuide": [
+      "Supply Add a Save button to a trained model.",
+      "Calculate a response with existing numbers.",
+      "Return a fresh code draft."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "rag",
     "title": "RAG",
     "chapter": 3,
     "kind": "rag",
-    "tagline": "Find the right pages before answering.",
-    "definition": "RAG means finding useful information before asking a model to write an answer. Search finds a relevant page, then the model receives that page with your question. Its answer can point back to the page it used.",
+    "tagline": "RAG retrieves useful information and supplies it before generating a reply.",
+    "definition": "RAG means retrieval-augmented generation. It finds relevant information and supplies it to a model with the question. A project explanation can then use the actual storage documentation instead of an unsupported guess.",
     "steps": [
-      "The recipe book pages on the left represent the document collection. Search selects a passage relevant to the question.",
-      "The moving passage enters the middle container beside the question. Both are now part of the information supplied to the model.",
-      "The avatar and source card on the right represent the reply with a citation. The citation lets you open the original page and check the explanation."
+      "Search results select docs/storage.md rather than an unrelated file. Search for Save storage behaviour.",
+      "The line Saved in browser storage enters the model input with the source filename. Put the documented storage passage beside the question.",
+      "The reply says Save uses browser storage and cites docs/storage.md for checking. Explain Save and link to the supporting file."
     ],
-    "example": "You ask “How long should this tomato soup simmer?” Search finds the soup recipe, and the model explains the instruction with a link to that page.",
-    "misconception": "RAG does not retrain the model or guarantee a correct answer. Search may find an outdated page or the wrong recipe.",
-    "code": "passages = retrieve(question)\nprompt = question + format_sources(passages)\nanswer = local_model(prompt)",
+    "example": "Codex or Claude Code can inspect relevant files before answering. This also explains a retrieval feature they can help build, without claiming every internal search uses a vector database.",
+    "misconception": "Retrieval does not retrain the model or guarantee a correct reply. A found passage can be outdated, unrelated, or misinterpreted; check its support for the claim.",
+    "code": "Find relevant project passage\n→ supply it with the question\n→ generate an answer linked to its source",
     "labels": [
-      "Find the passage",
-      "Supply the evidence",
-      "Answer with a source"
+      "Find relevant information",
+      "Supply the source",
+      "Answer with evidence"
     ],
     "source": "https://huggingface.co/docs/transformers/model_doc/rag",
     "questions": [
       {
-        "prompt": "You ask how long this tomato soup should simmer. What is the RAG approach?",
+        "prompt": "You ask Codex where Save stores notes. What is a useful evidence-based approach?",
         "options": [
-          "Ask for a confident answer without giving the model any recipe information",
-          "Find the soup passage and supply it with the question before generating the reply",
-          "Train the model again on the whole cookbook for this one question"
+          "Guess from the function name without reading its contents",
+          "Train the model on the whole project for this one question",
+          "Inspect the storage code and relevant documentation before answering"
         ],
-        "answer": 1,
-        "explanation": "RAG retrieves useful information, then gives it to the model for the current reply. Supplying the recipe is different from training the model on it."
+        "answer": 2,
+        "explanation": "Looking up relevant evidence can ground the reply in the actual project. It is different from retraining the model or guessing from a name."
       },
       {
-        "prompt": "The reply cites a soup recipe, but the cited page describes a different dish. What should you do?",
+        "prompt": "Claude Code cites docs/storage.md, but the file describes a different app version. What should happen?",
         "options": [
-          "Check the retrieved page and fix the source mismatch",
-          "Trust the reply because any citation guarantees correctness",
-          "Remove all sources so the mismatch is harder to notice"
+          "Trust any citation regardless of whether it supports the present claim",
+          "Hide the source link so the mismatch is less visible",
+          "Check current code and update or qualify the explanation"
         ],
-        "answer": 0,
-        "explanation": "A citation lets you check the evidence; it does not guarantee the right page was retrieved or used correctly. Verify that the source supports the soup answer."
+        "answer": 2,
+        "explanation": "A citation enables checking; it is not a guarantee. Verify that the retrieved information is current and supports the actual explanation."
       }
     ],
     "exam": {
-      "prompt": "The cookbook’s soup instructions change. How can a RAG helper use the update?",
+      "prompt": "The project’s storage implementation changes. How can a retrieval-based helper use that update?",
       "options": [
-        "Update the searchable recipe information, then retrieve the new passage",
-        "Keep the old search data because retrieval changes the model permanently",
-        "Assume the model knows the edit without receiving or finding it"
+        "Keep the old passage because one retrieval permanently taught the model",
+        "Assume the model knows every file edit without inspecting it",
+        "Read or index the updated information and supply the relevant part"
       ],
-      "answer": 0,
-      "explanation": "RAG can use updated information by retrieving it. Keeping the search collection current is a separate job from changing the model’s learned settings."
+      "answer": 2,
+      "explanation": "The updated information must become available to the retrieval and request process. Looking it up is separate from changing learned model settings."
     },
-    "analogy": "Think of opening the right cookbook page before answering a question about a recipe.",
-    "whyItMatters": "It lets a model use information from your chosen sources without training it again.",
-    "takeaway": "RAG finds useful information first, then supplies it to the model.",
+    "analogy": "A coding helper looks up the project's storage documentation before explaining how Save works.",
+    "whyItMatters": "Ground project explanations in actual retrieved information.",
+    "takeaway": "RAG retrieves useful information and supplies it before generating a reply.",
     "terms": [
       {
-        "term": "RAG",
-        "meaning": "Retrieval-Augmented Generation: search for useful information, then use it when generating a reply."
-      },
-      {
         "term": "Retrieval",
-        "meaning": "Finding and bringing back relevant information."
+        "meaning": "Finding and bringing back useful information."
       },
       {
-        "term": "Citation",
-        "meaning": "A source reference, such as the recipe book title and page number."
+        "term": "Source",
+        "meaning": "The file or information supporting a claim."
       },
       {
-        "term": "Chunk",
-        "meaning": "A short passage taken from a longer document."
+        "term": "RAG",
+        "meaning": "Using retrieved information when generating a reply."
       }
     ],
     "visualGuide": [
-      "The left stack contains recipe books. One useful passage is selected for the question.",
-      "The selected page moves into the middle container with the question.",
-      "The avatar gives an answer on the right, with a source card so you can check the recipe book."
+      "Search results select docs/storage.md rather than an unrelated file.",
+      "The line Saved in browser storage enters the model input with the source filename.",
+      "The reply says Save uses browser storage and cites docs/storage.md for checking."
     ],
-    "oneSentence": "RAG finds useful information first, then supplies it to the model."
+    "oneSentence": "RAG retrieves useful information and supplies it before generating a reply.",
+    "aiPrompt": "Explain how Save works by inspecting the relevant code and docs/storage.md. Cite the actual supporting file and distinguish evidence from assumptions.",
+    "aiUse": "Codex or Claude Code can inspect relevant files before answering. This also explains a retrieval feature they can help build, without claiming every internal search uses a vector database.",
+    "pictureCaption": "A coding helper looks up the project's storage documentation before explaining how Save works.",
+    "pictureGuide": [
+      "Search for Save storage behaviour.",
+      "Put the documented storage passage beside the question.",
+      "Explain Save and link to the supporting file."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "embeddings",
     "title": "Embeddings",
     "chapter": 3,
     "kind": "vectors",
-    "tagline": "Compare meanings using lists of numbers.",
-    "definition": "An embedding represents something, such as a sentence, as a list of numbers. Software compares these lists to find similar meanings. This can connect “quick dinner” with “easy evening meal” even though the words differ.",
+    "tagline": "Embeddings represent content with numbers that help compare related meanings.",
+    "definition": "An embedding is a list of numbers representing content such as note text. Software compares these lists to find related meanings. A search for repair Save can match a note saying fix Save button.",
     "steps": [
-      "The text on the left is “quick dinner”. An embedding model turns its meaning into a list of numbers.",
-      "The nearby meal ideas in the middle represent similar number lists. “Easy evening meal” can be close even though its words differ.",
-      "The question’s numbers are compared with recipe numbers made by the same embedding model. Similarity suggests a useful match, which still needs checking."
+      "The note Fix Save button becomes a labelled example number list. Create number lists for saved note text.",
+      "The query and note number lists are compared, distinct from an unrelated layout note. Represent repair Save with the compatible model.",
+      "The search highlights Fix Save button, with a reminder to check the match. Return the related Save note."
     ],
-    "example": "You search for “quick dinner”. Embeddings can help find a recipe described as an “easy evening meal”.",
-    "misconception": "The dots are a simplified picture. Real embeddings are lists of numbers, and a similar meaning does not prove a result is correct.",
-    "code": "vector = embed('quick dinner')\n# Example shape: [0.12, -0.34, 0.08, …]",
+    "example": "Codex or Claude Code can help build this optional meaning-based search feature. This does not assume their own file search uses the same mechanism.",
+    "misconception": "Similarity is a useful lead, not proof that a result satisfies every condition. The displayed short number lists are simplified examples.",
+    "code": "embed('repair Save') ↔ embed('fix Save button')\nCompare compatible representations; check the returned note.",
     "labels": [
-      "Read a passage",
-      "Represent its meaning",
-      "Compare the question"
+      "Represent the text",
+      "Compare meanings",
+      "Show a candidate match"
     ],
     "source": "https://www.sbert.net/docs/sentence_transformer/usage/semantic_textual_similarity.html",
     "questions": [
       {
-        "prompt": "A recipe says “easy evening meal”, while you search for “quick dinner”. Why might embeddings help?",
+        "prompt": "You ask Codex to match repair Save with fix Save button. Why consider embeddings?",
         "options": [
-          "They can compare related meanings even when the exact words differ",
-          "They guarantee the two phrases mean exactly the same thing in every situation",
-          "They replace the recipe text with a complete written answer"
+          "They can compare related meaning despite different wording",
+          "They guarantee the phrases are identical in every situation",
+          "They replace every stored note with a verified written answer"
         ],
         "answer": 0,
-        "explanation": "Embeddings represent content as number lists that can be compared. Related phrases can be close, but the result still needs checking for the particular request."
+        "explanation": "Embeddings can connect related wording through comparable number lists. This supports candidate search rather than a guarantee of identity or correctness."
       },
       {
-        "prompt": "A search finds a similar dinner recipe that takes two hours. What should you conclude?",
+        "prompt": "Claude Code’s semantic search returns a layout note that is not about Save. What should it check?",
         "options": [
-          "Any nearby embedding guarantees a quick cooking time",
-          "Meaning similarity alone did not ensure that it met the time requirement",
-          "Embeddings can only compare identical words"
+          "Whether every similar number list must be a correct result",
+          "The candidate matches and how similarity is being used",
+          "Whether changing the result label proves its meaning is right"
         ],
         "answer": 1,
-        "explanation": "A similar meaning can be a useful lead without satisfying every condition. Check the recipe’s time or use suitable filters before treating it as a quick dinner."
+        "explanation": "Similarity can produce imperfect candidates. Inspect actual results, representations, and useful constraints rather than treating a score as proof."
       }
     ],
     "exam": {
-      "prompt": "You saved recipe embeddings with one model. Why should the question use a compatible embedding model?",
+      "prompt": "Stored note embeddings use one model, but the query uses an incompatible representation. What should the helper fix?",
       "options": [
-        "So the question must contain the recipe’s exact words",
-        "So both number lists can be compared in the same representation",
-        "So the model can skip reading the question entirely"
+        "Use compatible embedding representations for query and stored notes",
+        "Require every query to repeat the exact saved note words",
+        "Assume all number lists mean the same thing regardless of their model"
       ],
-      "answer": 1,
-      "explanation": "The question and saved items need compatible representations for meaningful comparison. Using the same embedding model is a common way to achieve that."
+      "answer": 0,
+      "explanation": "Meaningful comparison needs compatible representations. A common approach uses the same embedding model for the stored content and the query."
     },
-    "analogy": "Think of embeddings as placing books near related subjects on a shelf, even when their titles use different words.",
-    "whyItMatters": "They help search find related ideas, even when the wording is different.",
-    "takeaway": "Embeddings represent content with numbers that help compare similarity of meaning.",
+    "analogy": "The helper builds meaning-based note search matching repair Save with fix Save button.",
+    "whyItMatters": "Find related notes even when their wording differs.",
+    "takeaway": "Embeddings represent content with numbers that help compare related meanings.",
     "terms": [
       {
         "term": "Embedding",
-        "meaning": "A list of numbers representing content in a form a computer can compare."
-      },
-      {
-        "term": "Vector",
-        "meaning": "An ordered list of numbers."
+        "meaning": "A number-list representation of content."
       },
       {
         "term": "Similarity",
-        "meaning": "A measure of how closely two representations match."
+        "meaning": "How closely two representations match."
       },
       {
-        "term": "Projection",
-        "meaning": "A simplified picture of information that has more dimensions than we can show."
+        "term": "Compatible representation",
+        "meaning": "Number lists made in a form that can meaningfully be compared."
       }
     ],
     "visualGuide": [
-      "The left phrase “quick dinner” is represented by a list of numbers.",
-      "“Easy evening meal” is placed nearby to illustrate a related meaning; “weekend gardening” is farther away.",
-      "The question is compared with stored recipe meanings to find a possible match."
+      "The note Fix Save button becomes a labelled example number list.",
+      "The query and note number lists are compared, distinct from an unrelated layout note.",
+      "The search highlights Fix Save button, with a reminder to check the match."
     ],
-    "oneSentence": "Embeddings represent content with numbers that help compare similarity of meaning."
+    "oneSentence": "Embeddings represent content with numbers that help compare related meanings.",
+    "aiPrompt": "Design meaning-based Notes search so repair Save can match fix Save button. Explain embeddings, use compatible representations, and check imperfect matches.",
+    "aiUse": "Codex or Claude Code can help build this optional meaning-based search feature. This does not assume their own file search uses the same mechanism.",
+    "pictureCaption": "The helper builds meaning-based note search matching repair Save with fix Save button.",
+    "pictureGuide": [
+      "Create number lists for saved note text.",
+      "Represent repair Save with the compatible model.",
+      "Return the related Save note."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "vector-db",
     "title": "Vector databases",
     "chapter": 3,
     "kind": "search",
-    "tagline": "Store and find meaning-based matches.",
-    "definition": "A vector database stores embeddings: lists of numbers representing items such as recipes or photos. It finds lists similar to the one made from your question. It can also keep source details and apply filters to narrow results.",
+    "tagline": "A vector database stores number lists and finds similar saved items.",
+    "definition": "A vector database stores embeddings and searches for similar representations. A note record can also keep its text, Bug tag, and source id. Filters can narrow the search before records are returned.",
     "steps": [
-      "The cylinder on the left represents saved information and its number lists. Each item can also keep details such as a recipe category.",
-      "The amber marker represents your question. Highlighted connections point to items with similar number lists.",
-      "The page on the right is a matching result. A filter can narrow the choices, such as returning only vegetarian recipes."
+      "A structured table visibly gains the Fix Save button record. Save note text, number list, Bug tag and source id.",
+      "The query number list activates comparison rows while the Bug filter excludes Feature records. Compare repair Save within Bug-tagged records.",
+      "The matching Fix Save button record returns with source id note-7. Show a matching note with its id."
     ],
-    "example": "You search for “tomato soup” and choose a vegetarian filter. The database finds related recipes within that category.",
-    "misconception": "A vector database finds information; it does not write the final answer. A similar result may still need a filter to suit your needs.",
-    "code": "matches = index.search(question_vector,\n    filter={'category': 'vegetarian'}, top_k=3)",
+    "example": "Codex or Claude Code can build a note-search feature that retrieves candidates with useful tags and source details.",
+    "misconception": "The database retrieves information; it does not by itself write the final answer. A similar record still needs checking against the request.",
+    "code": "Search: repair Save\nFilter: tag = Bug\nReturn: matching note text + source id",
     "labels": [
-      "Store the passages",
-      "Find nearby meanings",
-      "Return useful matches"
+      "Store note records",
+      "Search and filter",
+      "Return the record"
     ],
     "source": "https://qdrant.tech/documentation/concepts/search/",
     "questions": [
       {
-        "prompt": "You have many soup recipes and their number lists. What useful job can a vector database do?",
+        "prompt": "You ask Claude Code for Bug-only semantic search. What should the stored records support?",
         "options": [
-          "Write every recipe answer without a language model or other code",
-          "Find stored lists similar to the list made from your question",
-          "Guarantee the first similar item satisfies every dietary condition"
+          "Only a large similarity score with no category information",
+          "A rule that every similar note must automatically be a Bug",
+          "Compatible embeddings plus reliable Bug tags for filtering"
         ],
-        "answer": 1,
-        "explanation": "A vector database stores embeddings and searches for similar ones. It retrieves candidates; the app must still check constraints and decide how to present an answer."
+        "answer": 2,
+        "explanation": "Representations support similarity, while useful record details support filters. A score alone does not establish that the note belongs to the requested category."
       },
       {
-        "prompt": "You need vegetarian tomato soup. What helps prevent meat-based soups from appearing among similar results?",
+        "prompt": "Codex returns a matching note without its id or text. What is missing for a useful result?",
         "options": [
-          "Apply a vegetarian filter using the saved recipe details",
-          "Assume the similarity score automatically proves every ingredient is vegetarian",
-          "Remove all category information from the stored recipes"
+          "Only a more confident sentence declaring it correct",
+          "Proof that vector storage generates the final reply automatically",
+          "The original content and identifying details needed to inspect it"
         ],
-        "answer": 0,
-        "explanation": "Useful saved details can support filters such as vegetarian. Meaning similarity alone is not a reliable guarantee that every ingredient meets the requirement."
+        "answer": 2,
+        "explanation": "A similarity match is useful when the app can retrieve and identify its actual content. Source details let the user inspect the candidate rather than trust a bare score."
       }
     ],
     "exam": {
-      "prompt": "A matching recipe is returned with no book title or page number. What should the stored record also include?",
+      "prompt": "The first similar note is unrelated to the Save bug. What should the coding helper do?",
       "options": [
-        "Only a larger similarity score with no source information",
-        "A promise that similar recipes never need verification",
-        "Source details so the original recipe can be found and checked"
+        "Treat the first similarity result as guaranteed correct",
+        "Train its own underlying model by renaming the stored row",
+        "Check candidates and improve retrieval or filters"
       ],
       "answer": 2,
-      "explanation": "Keeping source details alongside the number list and text lets the app link back to the original. A similarity score alone cannot identify or verify the source."
+      "explanation": "Retrieval can miss the desired information. Inspect the candidates and the search design; renaming a row or trusting rank alone does not resolve the mismatch."
     },
-    "analogy": "Think of a vector database as a filing cabinet that can find related subjects, not just exact labels.",
-    "whyItMatters": "It helps find related items in a large collection.",
-    "takeaway": "A vector database stores number lists and finds similar items.",
+    "analogy": "The helper stores note embeddings and retrieves a related Bug record with its source details.",
+    "whyItMatters": "Retrieve useful matches with filters and source details.",
+    "takeaway": "A vector database stores number lists and finds similar saved items.",
     "terms": [
       {
         "term": "Vector",
-        "meaning": "An ordered list of numbers, often used to represent a passage’s meaning."
-      },
-      {
-        "term": "Database",
-        "meaning": "An organized collection of information that a program can store and search."
+        "meaning": "An ordered list of numbers."
       },
       {
         "term": "Filter",
-        "meaning": "A rule that narrows results, such as only showing vegetarian recipes."
+        "meaning": "A rule narrowing eligible records."
       },
       {
-        "term": "Index",
-        "meaning": "A structure that helps a program find stored items more quickly."
+        "term": "Source id",
+        "meaning": "A reference that identifies the original stored item."
       }
     ],
     "visualGuide": [
-      "The cylinder on the left represents saved passages, number lists, and source details.",
-      "The amber marker is your question. Lines highlight stored passages with similar meaning.",
-      "The right page is a matching result, returned with details that identify its source."
+      "A structured table visibly gains the Fix Save button record.",
+      "The query number list activates comparison rows while the Bug filter excludes Feature records.",
+      "The matching Fix Save button record returns with source id note-7."
     ],
-    "oneSentence": "A vector database stores number lists and finds similar items."
+    "oneSentence": "A vector database stores number lists and finds similar saved items.",
+    "aiPrompt": "Show a small vector-search Notes design with text, embeddings, tags, and source ids. Apply a Bug filter and explain what retrieval does and does not guarantee.",
+    "aiUse": "Codex or Claude Code can build a note-search feature that retrieves candidates with useful tags and source details.",
+    "pictureCaption": "The helper stores note embeddings and retrieves a related Bug record with its source details.",
+    "pictureGuide": [
+      "Save note text, number list, Bug tag and source id.",
+      "Compare repair Save within Bug-tagged records.",
+      "Show a matching note with its id."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "mcp",
     "title": "MCP",
     "chapter": 3,
     "kind": "mcp",
-    "tagline": "Give different AI apps a common tool connection.",
-    "definition": "MCP means Model Context Protocol. It is a shared way for compatible AI apps to connect to tools and information. For example, an app could connect to a recipe search or a calendar tool. The app still controls what access is allowed.",
+    "tagline": "MCP provides shared rules for connecting compatible AI apps and tools.",
+    "definition": "MCP means Model Context Protocol. Compatible apps use its message rules to discover and call tools or access information. A configured browser tool can return observations about the Notes preview to a coding helper.",
     "steps": [
-      "The assistant on the left needs a tool. It can find out what a connected recipe-search tool offers.",
-      "The plug in the middle represents the shared MCP message rules. The app uses those rules to ask the tool for a search.",
-      "The panels on the right represent available tools. The chosen tool performs the search and returns the result to the assistant."
+      "A tool panel describes inspect_page and its required page address. List the configured inspect-page tool.",
+      "A clearly labelled MCP request travels from helper to permitted browser tool. Send the Notes preview address using the shared protocol.",
+      "The tool returns Save button missing and a page snapshot to the coding helper. Return observed page information."
     ],
-    "example": "Two compatible assistant apps could use the same recipe-search tool through MCP, instead of needing two separate custom connections.",
-    "misconception": "MCP is not an AI model and does not grant unlimited permission. The app still needs to control which tools and information it allows.",
-    "code": "Tool: search_recipes\nArguments: { query: 'tomato soup' }\nResult: matching recipes and source links",
+    "example": "Codex and Claude Code support MCP connections. Tool availability and allowed access depend on the configured environment and permissions.",
+    "misconception": "A common protocol is not unlimited permission or a guarantee of correct results. The tool must be configured and the requested access must be allowed.",
+    "code": "Configured inspect_page tool\n→ allowed request for Notes preview\n→ observed page information",
     "labels": [
-      "Ask for a tool",
-      "Use a common connection",
-      "Get the tool result"
+      "Discover the tool",
+      "Make an allowed call",
+      "Read the result"
     ],
-    "source": "https://modelcontextprotocol.io/docs/learn/architecture",
+    "source": "https://learn.chatgpt.com/docs/extend/mcp?surface=cli",
     "questions": [
       {
-        "prompt": "Two compatible assistant apps need the same recipe-search tool. What can MCP help with?",
+        "prompt": "Codex can see an MCP tool description. Does that alone grant every action the tool offers?",
         "options": [
-          "Making the apps share all private information automatically",
-          "A shared way to describe and call that tool",
-          "Ensuring the recipe tool returns the correct result every time"
+          "Yes, a listed tool overrides all access restrictions",
+          "Yes, compatible messages automatically supply every required credential",
+          "No, configuration and permission rules still apply"
         ],
-        "answer": 1,
-        "explanation": "MCP provides common message rules for compatible apps and tool providers. It does not automatically share private data or guarantee the quality of every tool result."
+        "answer": 2,
+        "explanation": "MCP helps compatible systems communicate. It does not bypass required access or the rules enforced by the helper and tool."
       },
       {
-        "prompt": "A calendar tool is connected through MCP, but the app allows only reading events. What should happen to a request to delete one?",
+        "prompt": "Claude Code calls a permitted page-inspection tool and sees Save missing. What does that result provide?",
         "options": [
-          "It should be blocked by the app or tool’s access rules",
-          "Treat permission to read events as permission to change them",
-          "Assume the common connector overrides the app’s action restrictions"
+          "Proof that the tool already edited and fixed the page",
+          "A permanent training update to the helper’s model",
+          "An observation to use when deciding the next coding step"
         ],
-        "answer": 0,
-        "explanation": "Connection and permission are separate. A common protocol does not override the access rules enforced by the app and tool."
+        "answer": 2,
+        "explanation": "The tool returns information about the page. The helper can use that evidence to choose a repair, but inspection itself is not an edit or training operation."
       }
     ],
     "exam": {
-      "prompt": "A recipe tool and an assistant both claim MCP support, but one requires permission you have not granted. What is still needed?",
+      "prompt": "A browser tool for your coding task is not configured. What is a sensible next step?",
       "options": [
-        "Treat a listed tool as available for use before its required access is granted",
-        "The required authorized access before the tool can do that job",
-        "Assume protocol compatibility automatically supplies the required credentials"
+        "Use another available permitted check or set up the needed connection",
+        "Claim the page was checked because the protocol exists",
+        "Assume all tools using MCP are available in every session"
       ],
-      "answer": 1,
-      "explanation": "Compatibility helps the systems communicate, but required access still needs to be authorized. The protocol is not a permission bypass."
+      "answer": 0,
+      "explanation": "A protocol standard does not mean every tool is installed or accessible. Use actual available capabilities and report any required setup honestly."
     },
-    "analogy": "Think of MCP as a common plug shape: compatible apps and tools can connect without a different custom connector for each pair.",
-    "whyItMatters": "It helps compatible AI apps connect to tools in a common way.",
-    "takeaway": "MCP standardizes tool connections; the app still controls access.",
+    "analogy": "A compatible coding helper calls a configured browser-inspection tool through MCP.",
+    "whyItMatters": "Understand configured tool connections and allowed access.",
+    "takeaway": "MCP provides shared rules for connecting compatible AI apps and tools.",
     "terms": [
-      {
-        "term": "MCP",
-        "meaning": "Model Context Protocol: a standard for connecting AI apps to tools and information."
-      },
       {
         "term": "Protocol",
         "meaning": "Agreed rules for exchanging messages."
       },
       {
         "term": "Tool",
-        "meaning": "An operation an app can call, such as searching a recipe book."
+        "meaning": "An operation an app can call."
       },
       {
-        "term": "Server",
-        "meaning": "A program that offers information or tools to other programs."
+        "term": "Permission",
+        "meaning": "A rule deciding which access or actions are allowed."
       }
     ],
     "visualGuide": [
-      "The assistant on the left needs help from a tool, such as recipe book search.",
-      "The middle plug represents the standard connection used to send that tool request.",
-      "The panels on the right represent tools that do the job and return their results."
+      "A tool panel describes inspect_page and its required page address.",
+      "A clearly labelled MCP request travels from helper to permitted browser tool.",
+      "The tool returns Save button missing and a page snapshot to the coding helper."
     ],
-    "oneSentence": "MCP standardizes tool connections; the app still controls access."
+    "oneSentence": "MCP provides shared rules for connecting compatible AI apps and tools.",
+    "aiPrompt": "Inspect the Notes preview with an available permitted browser tool. Explain the tool result and what MCP contributes without assuming every tool is configured.",
+    "aiUse": "Codex and Claude Code support MCP connections. Tool availability and allowed access depend on the configured environment and permissions.",
+    "pictureCaption": "A compatible coding helper calls a configured browser-inspection tool through MCP.",
+    "pictureGuide": [
+      "List the configured inspect-page tool.",
+      "Send the Notes preview address using the shared protocol.",
+      "Return observed page information."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "agents",
     "title": "Agents",
     "chapter": 3,
     "kind": "agent",
-    "tagline": "Let an assistant choose its next step.",
-    "definition": "An AI agent uses a model to choose steps toward a goal. It can use an allowed tool, read the result, then choose whether to continue or finish. The app sets its tools, permissions, and limits.",
+    "tagline": "An agent chooses actions and uses their results to pursue a task.",
+    "definition": "An AI agent combines a model with tools and a work process. It can read files, make a change, inspect the result, and decide whether more work is needed. Allowed tools and limits shape what it can do.",
     "steps": [
-      "The assistant chooses an allowed action: search for a tomato-soup recipe.",
-      "The returned soup page is the result of that action. The assistant reads it to see which ingredients the shopping list needs.",
-      "The assistant drafts the list, tries another allowed step if needed, or stops at its limit. Drafting a list does not mean buying the ingredients."
+      "The helper opens actual project files and the reported error. Read app.js and the failing Save test.",
+      "A before/after diff appears and the app.js file receives the edit. Apply the Save-handler patch.",
+      "Test feedback changes from failing to passing; a finish decision follows the checked result. Run the test and finish or repair."
     ],
-    "example": "You ask for tomato soup and a shopping list. An agent can search for the soup recipe, read its ingredients, then draft the list using only allowed actions.",
-    "misconception": "An agent can choose the wrong action or repeat itself. The app should give it limited tools and a clear rule for when to stop.",
-    "code": "for step in range(max_steps):\n    action = choose_allowed_action(context)\n    if action.is_final: break\n    context += run_tool(action)",
+    "example": "Codex or Claude Code can work through a coding loop: inspect the Notes project, patch Save, run a check, and respond to the observed result.",
+    "misconception": "Choosing an action can still be wrong. A coding helper needs relevant checks, tool limits, and a way to finish rather than repeat actions endlessly.",
+    "code": "Read evidence → choose allowed edit → run check\nUse the result to finish or make another useful repair.",
     "labels": [
-      "Choose a useful action",
-      "Read the result",
-      "Answer or try again"
+      "Inspect the project",
+      "Make a focused change",
+      "Verify and decide"
     ],
     "source": "https://huggingface.co/docs/smolagents/conceptual_guides/intro_agents",
     "questions": [
       {
-        "prompt": "You ask a helper to find tomato soup and draft its shopping list. After searching, what should an agent do?",
+        "prompt": "Codex’s Save test fails after a patch. What should its next step use?",
         "options": [
-          "Repeat the same search without looking at any result",
-          "Read the result and decide which allowed step is useful next",
-          "Buy ingredients automatically even when purchasing was not allowed"
+          "The actual failure details to choose a focused repair",
+          "Only its earlier promise that the patch would work",
+          "Repeatedly rerun the same test without reading the result"
         ],
-        "answer": 1,
-        "explanation": "An agent uses observations from its actions to decide what to do next. Its tools and permissions define whether it can search, draft a list, or perform other actions."
+        "answer": 0,
+        "explanation": "An agent’s actions should be guided by observations. The failure provides information for a repair; repeating actions without using feedback does not make useful progress."
       },
       {
-        "prompt": "The soup search returns no usable recipe. What is a sensible agent behaviour?",
+        "prompt": "Claude Code explains a patch but has not edited a file. Has it completed a request to fix the app?",
         "options": [
-          "Invent a source and claim the search found it",
-          "Continue searching forever until the user closes the page",
-          "Try an allowed alternative or explain the missing information, within its limit"
+          "No, it still needs to apply the authorized change and check it",
+          "Yes, a good explanation necessarily changes the app",
+          "Yes, describing a tool action proves it happened"
         ],
-        "answer": 2,
-        "explanation": "An agent should use results honestly and have a way to finish. It can try another permitted step or report what is missing, rather than inventing evidence or looping endlessly."
+        "answer": 0,
+        "explanation": "A proposed plan or explanation is different from an action in the project. Completion needs the intended file change and evidence that it works."
       }
     ],
     "exam": {
-      "prompt": "The soup helper can search recipes and draft lists. You ask it to place a grocery order. What should its design enforce?",
+      "prompt": "The helper keeps searching without reaching a result. What would improve the agent workflow?",
       "options": [
-        "Treat every new user goal as permission for every possible action",
-        "Stay within those tools and request any separately required purchasing permission",
-        "Assume drafting a list already completes a paid order"
+        "A useful next-step rule, suitable limits, and a clear finishing condition",
+        "Remove all limits and repeat the same search indefinitely",
+        "Treat any longer response as proof the task is finished"
       ],
-      "answer": 1,
-      "explanation": "An agent’s goal does not erase its tool and permission limits. Drafting a list and placing an order are different actions with different requirements."
+      "answer": 0,
+      "explanation": "A good loop uses evidence to select productive steps and knows how to finish or report a genuine limitation. More repetition alone is not progress."
     },
-    "analogy": "Think of a helper following a small plan: do a useful step, check what happened, then decide what to do next.",
-    "whyItMatters": "It can help with a task that needs several steps rather than one reply.",
-    "takeaway": "An agent chooses actions and uses their results, within limits set by the app.",
+    "analogy": "The coding helper reads files, edits the Save handler and uses test feedback to decide what to do next.",
+    "whyItMatters": "Judge coding progress through actions and observed results.",
+    "takeaway": "An agent chooses actions and uses their results to pursue a task.",
     "terms": [
       {
         "term": "Agent",
-        "meaning": "A system that uses a model to choose actions toward a goal."
-      },
-      {
-        "term": "Tool",
-        "meaning": "An allowed action, such as searching recipes or reading a calendar."
+        "meaning": "A system using a model to choose actions toward a task."
       },
       {
         "term": "Observation",
-        "meaning": "The result returned after an action is performed."
+        "meaning": "Information returned by a tool or check."
       },
       {
-        "term": "Step limit",
-        "meaning": "A maximum number of actions before the agent must finish or stop."
+        "term": "Work loop",
+        "meaning": "Repeatedly inspecting, acting, and using results."
       }
     ],
     "visualGuide": [
-      "The assistant chooses Search recipes to find tomato soup.",
-      "It checks the soup page returned by the search and reads the ingredients.",
-      "It finishes the draft shopping list or stops if it cannot complete the task within its limits."
+      "The helper opens actual project files and the reported error.",
+      "A before/after diff appears and the app.js file receives the edit.",
+      "Test feedback changes from failing to passing; a finish decision follows the checked result."
     ],
-    "oneSentence": "An agent chooses actions and uses their results, within limits set by the app."
+    "oneSentence": "An agent chooses actions and uses their results to pursue a task.",
+    "aiPrompt": "Fix Save by reading the relevant files, making a focused change, and running an appropriate check. Use actual results and stop with a clear report.",
+    "aiUse": "Codex or Claude Code can work through a coding loop: inspect the Notes project, patch Save, run a check, and respond to the observed result.",
+    "pictureCaption": "The coding helper reads files, edits the Save handler and uses test feedback to decide what to do next.",
+    "pictureGuide": [
+      "Read app.js and the failing Save test.",
+      "Apply the Save-handler patch.",
+      "Run the test and finish or repair."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "finetuning",
     "title": "Fine-tuning",
     "chapter": 3,
     "kind": "training",
-    "tagline": "Adjust a trained model with new examples.",
-    "definition": "Fine-tuning means giving an already-trained model extra training on selected examples. This changes its learned settings to adapt its behaviour. Separate new examples are then used to check whether the extra training helped.",
+    "tagline": "Fine-tuning uses extra training to adapt an existing model’s learned settings.",
+    "definition": "Fine-tuning is additional training of an already-trained model on selected examples. It changes learned settings to adapt behaviour. A separate code-review experiment might learn a consistent Summary and Tests format.",
     "steps": [
-      "The pages on the left represent reviewed examples of the desired response. Good examples matter more than simply adding many pages.",
-      "The changing bars in the middle represent learned numbers being updated during training. This changes the model’s behaviour across future requests.",
-      "The page on the right represents a new test case, not a training example. It helps check whether the model improved beyond its practice examples."
+      "A training dataset shows a few curated code-review input/output pairs. Pair code changes with reviewed Summary/Tests replies.",
+      "The training job advances and learned-number files change; it is labelled Your experiment. Update a separate model's learned settings.",
+      "A held-out code change produces Summary/Tests output that is evaluated against expectations. Review an unseen change and check quality."
     ],
-    "example": "A developer trains a model on reviewed examples of short, friendly customer replies, then tests it on messages it has not practised.",
-    "misconception": "Giving a model a cookbook page for one answer is not fine-tuning. Fine-tuning changes the model through additional training.",
-    "code": "base model + curated examples\n→ training → adapted weights\n→ held-out evaluation",
+    "example": "Codex or Claude Code can help prepare adaptation code and reviewed examples for a separate model. Ordinary prompts do not fine-tune their own coding model.",
+    "misconception": "Extra training is different from supplying a file for one reply. Strong practice results can hide overfitting, so new evaluation cases matter.",
+    "code": "Reviewed code-review examples → extra training\n→ adapted model → held-out review checks",
     "labels": [
-      "Prepare examples",
-      "Adjust the model",
+      "Prepare reviewed examples",
+      "Run extra training",
       "Test a new case"
     ],
     "source": "https://huggingface.co/docs/peft/index",
     "questions": [
       {
-        "prompt": "A model is given extra reviewed examples of short, friendly replies during training. What can fine-tuning change?",
+        "prompt": "You ask Codex for Summary and Tests headings in one reply. Is that automatically fine-tuning?",
         "options": [
-          "The model’s learned settings and future response behaviour",
-          "Only the extra text available in one current question",
-          "Only the location of the website’s answer card"
+          "No, it is an instruction for the reply rather than a training update",
+          "Yes, every formatting request permanently changes model settings",
+          "Yes, a longer prompt always counts as extra model training"
         ],
         "answer": 0,
-        "explanation": "Fine-tuning is additional training that changes learned settings. Providing extra text for a single reply or changing a screen layout is a different process."
+        "explanation": "A prompt can guide the current response without updating learned settings. Fine-tuning requires a separate additional training process."
       },
       {
-        "prompt": "The adapted model follows every practice reply perfectly. What is the useful next check?",
+        "prompt": "Claude Code prepares a model adaptation experiment. How should it check useful improvement?",
         "options": [
-          "Score only the replies it practised until the score is perfect",
-          "Try new messages kept out of the extra training examples",
-          "Assume perfect practice results guarantee all future behaviour"
+          "Evaluate new review cases kept out of training",
+          "Judge only the examples used during the extra practice",
+          "Assume completing the training job guarantees all future reviews"
         ],
-        "answer": 1,
-        "explanation": "Held-out messages help check whether the adaptation works beyond the familiar examples. Strong practice results alone may hide overfitting."
+        "answer": 0,
+        "explanation": "Held-out cases help establish whether the adapted behaviour generalizes. Familiar examples alone can conceal memorization or degraded performance on new work."
       }
     ],
     "exam": {
-      "prompt": "A friendly customer reply needs today’s opening hours. Which first approach fits this factual need?",
+      "prompt": "You need the current contents of app.js in a review. Which first approach fits that need?",
       "options": [
-        "Fine-tune only so the model guesses today’s hours from old examples",
-        "Retrieve the current hours and supply them with the question",
-        "Reuse an old practice reply because its friendly wording sounds reliable"
+        "Read the actual file and supply its relevant contents",
+        "Fine-tune only so the model guesses today’s file from old examples",
+        "Assume a preferred writing style guarantees knowledge of every file edit"
       ],
-      "answer": 1,
-      "explanation": "Retrieval can supply current facts for a particular customer reply. Fine-tuning adapts learned behaviour and is not a substitute for keeping changing information current."
+      "answer": 0,
+      "explanation": "Retrieval or file inspection supplies current facts. Fine-tuning changes learned behaviour and is not a substitute for reading changing project information."
     },
-    "analogy": "Think of fine-tuning as extra practice for a specific job after the basic training is complete.",
-    "whyItMatters": "It can help adapt a model to a particular response style or task.",
-    "takeaway": "Fine-tuning changes the model through training, rather than adding information to one question.",
+    "analogy": "A coding helper prepares a separate model adaptation experiment for consistent code-review format.",
+    "whyItMatters": "Separate model adaptation from one-request instructions and retrieval.",
+    "takeaway": "Fine-tuning uses extra training to adapt an existing model’s learned settings.",
     "terms": [
       {
         "term": "Fine-tuning",
-        "meaning": "More training of an existing model on selected examples."
+        "meaning": "Additional training of an existing model."
       },
       {
-        "term": "Weights",
-        "meaning": "Learned numbers inside the model that affect its results."
-      },
-      {
-        "term": "Held-out example",
-        "meaning": "A test example kept out of training so you can check a new situation."
+        "term": "Curated example",
+        "meaning": "An example selected and checked for the intended behaviour."
       },
       {
         "term": "Overfitting",
-        "meaning": "Doing well on the practice examples but poorly on new examples."
+        "meaning": "Good practice results that fail to carry over to new cases."
       }
     ],
     "visualGuide": [
-      "The left pages contain reviewed examples used for additional training.",
-      "The changing middle bars represent learned settings being adjusted inside the model.",
-      "The right page is a separate test case that was not used during training."
+      "A training dataset shows a few curated code-review input/output pairs.",
+      "The training job advances and learned-number files change; it is labelled Your experiment.",
+      "A held-out code change produces Summary/Tests output that is evaluated against expectations."
     ],
-    "oneSentence": "Fine-tuning changes the model through training, rather than adding information to one question."
+    "oneSentence": "Fine-tuning uses extra training to adapt an existing model’s learned settings.",
+    "aiPrompt": "Design a separate fine-tuning experiment for concise Summary and Tests code reviews. Explain curated examples, held-out evaluation, and how this differs from prompting.",
+    "aiUse": "Codex or Claude Code can help prepare adaptation code and reviewed examples for a separate model. Ordinary prompts do not fine-tune their own coding model.",
+    "pictureCaption": "A coding helper prepares a separate model adaptation experiment for consistent code-review format.",
+    "pictureGuide": [
+      "Pair code changes with reviewed Summary/Tests replies.",
+      "Update a separate model's learned settings.",
+      "Review an unseen change and check quality."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "git",
     "title": "Git",
     "chapter": 4,
     "kind": "git",
-    "tagline": "Save a useful history of your project.",
-    "definition": "Git records versions of project files, like named save points. A recorded version is called a commit. A branch gives an experiment a separate line of work, so changes can be compared before they are combined.",
+    "tagline": "Git records project history and supports separate lines of work.",
+    "definition": "Git is a version-control tool. A commit records chosen file changes with a message and history. A branch gives a Save-button experiment a separate line of work that can be compared and combined later.",
     "steps": [
-      "The page on the left represents edited files. The developer chooses which changes to include in the next recorded version.",
-      "The dots on the main line represent commits: recorded versions with a description of what changed.",
-      "The purple line represents an experiment branch. It can rejoin the main line when the changes are ready, although conflicting edits may need to be resolved."
+      "A code diff is selected for the next recorded checkpoint. Inspect the changed app.js diff and stage it.",
+      "A new commit card appears on the project's history line. Create a local commit with a useful message.",
+      "The branch gains an experimental commit and a comparison with the main line. Create a separate Save-button experiment branch."
     ],
-    "example": "Save a working website, then try a new button colour on a branch. Compare the result before adding it to the main version.",
-    "misconception": "A Git commit is a local recorded version. It does not automatically upload your files or publish your website.",
-    "code": "git add .\ngit commit -m 'Save the working button'\ngit switch -c button-colour",
+    "example": "Codex or Claude Code can inspect a diff, record an authorized local checkpoint, and use a branch for a focused experiment.",
+    "misconception": "A local commit does not automatically upload or deploy a website. Review which changes belong in the checkpoint before recording them.",
+    "code": "git add app.js\ngit commit -m 'Make Save add a note'\ngit switch -c save-experiment",
     "labels": [
-      "Choose your changes",
-      "Record a version",
-      "Experiment and combine"
+      "Choose changes",
+      "Record a checkpoint",
+      "Try a branch"
     ],
     "source": "https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control",
     "questions": [
       {
-        "prompt": "You want a clear save point before changing a website button. What should you do with Git?",
+        "prompt": "You ask Claude Code for a checkpoint of the Save fix. What should it inspect first?",
         "options": [
-          "Record the chosen file changes in a commit",
-          "Assume editing the files automatically records a commit",
-          "Make a branch but leave the chosen changes unrecorded"
-        ],
-        "answer": 0,
-        "explanation": "A commit records the changes you choose, with a useful description and history. Editing files alone does not automatically create that save point."
-      },
-      {
-        "prompt": "You commit the button change on your laptop. What has definitely happened?",
-        "options": [
-          "The public website has already been updated",
-          "The change is recorded in the local project history",
-          "Every collaborator has automatically downloaded it"
+          "Only the commit message before selecting any files",
+          "The diff and which intended changes belong in the commit",
+          "Assume every unrelated file edit should be included automatically"
         ],
         "answer": 1,
-        "explanation": "A local commit records history on your computer. Sending it to GitHub and publishing the website require additional actions or a configured workflow."
+        "explanation": "A useful checkpoint records the intended work. Inspecting the diff helps separate the requested change from unrelated files before committing."
+      },
+      {
+        "prompt": "Codex makes a local commit. What has definitely happened?",
+        "options": [
+          "The public website has necessarily been updated",
+          "The chosen change is recorded in local project history",
+          "Every collaborator has downloaded the files automatically"
+        ],
+        "answer": 1,
+        "explanation": "Git records a local version. Uploading commits and deploying a site are additional operations or configured workflows."
       }
     ],
     "exam": {
-      "prompt": "You want to compare a new button colour with the working version before combining it. What Git approach fits?",
+      "prompt": "You want to compare a Save experiment with the working app. Which Git approach helps?",
       "options": [
-        "Commit the experiment directly to the main line without separating it",
-        "Try the change on a branch, review it, then combine it when ready",
-        "Assume recording any commit automatically creates a separate experiment branch"
+        "Use a separate branch and review its changes before combining them",
+        "Assume every local edit automatically creates an experiment branch",
+        "Remove history so only the newest experimental file remains"
       ],
-      "answer": 1,
-      "explanation": "A branch is a separate line of work for the experiment. It can be reviewed and merged later; making the branch does not itself publish a website."
+      "answer": 0,
+      "explanation": "A branch keeps the experiment on a separate line of work. Its changes can be compared and merged later without discarding useful history."
     },
-    "analogy": "Think of Git as named save points and a separate practice copy for experiments.",
-    "whyItMatters": "It helps developers try changes and keep a useful history of their work.",
-    "takeaway": "Git records project history and lets you experiment on separate branches.",
+    "analogy": "The helper records a local code checkpoint and tests a Save-button experiment on a branch.",
+    "whyItMatters": "Keep reviewable checkpoints and separate experiments.",
+    "takeaway": "Git records project history and supports separate lines of work.",
     "terms": [
       {
         "term": "Commit",
-        "meaning": "A recorded snapshot of project files, with a message and history."
+        "meaning": "A recorded snapshot of chosen project changes."
       },
       {
         "term": "Branch",
-        "meaning": "A separate line of work in the project’s history."
+        "meaning": "A separate line of work in project history."
       },
       {
-        "term": "Merge",
-        "meaning": "Combining changes from different lines of work."
-      },
-      {
-        "term": "Stage",
-        "meaning": "Choose which file changes to include in the next commit."
+        "term": "Diff",
+        "meaning": "A comparison showing what changed."
       }
     ],
     "visualGuide": [
-      "The left page represents file changes chosen for the next save point.",
-      "Each dot on the main line is a recorded version of the project, called a commit.",
-      "The purple line is an experiment branch. It rejoins the main history when changes are combined."
+      "A code diff is selected for the next recorded checkpoint.",
+      "A new commit card appears on the project's history line.",
+      "The branch gains an experimental commit and a comparison with the main line."
     ],
-    "oneSentence": "Git records project history and lets you experiment on separate branches."
+    "oneSentence": "Git records project history and supports separate lines of work.",
+    "aiPrompt": "Review the Notes app diff, save the intended changes in a Git commit, and explain how an experiment branch differs from publishing the website.",
+    "aiUse": "Codex or Claude Code can inspect a diff, record an authorized local checkpoint, and use a branch for a focused experiment.",
+    "pictureCaption": "The helper records a local code checkpoint and tests a Save-button experiment on a branch.",
+    "pictureGuide": [
+      "Inspect the changed app.js diff and stage it.",
+      "Create a local commit with a useful message.",
+      "Create a separate Save-button experiment branch."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "github",
     "title": "GitHub",
     "chapter": 4,
     "kind": "github",
-    "tagline": "Keep and review project code online.",
-    "definition": "GitHub stores Git projects online and helps people work on them together. Developers can upload saved versions and review proposed changes. A connected hosting service can then publish the accepted website code.",
+    "tagline": "GitHub stores Git projects online and supports reviewing proposed changes.",
+    "definition": "GitHub is an online service for Git repositories and collaboration. Recorded code can be pushed there, and a pull request presents changes for review. Website hosting is a separate connected process.",
     "steps": [
-      "The page on the left represents recorded versions on a computer. A push sends those commits to GitHub.",
-      "The transparent box in the middle represents the online repository. It stores the project’s files and history.",
-      "The panel on the right represents a pull request: a proposal for review. Accepted changes can be combined and sent to a connected website hosting service."
+      "A local commit card reaches the online project history. Push local commits to the authorized repository.",
+      "A proposed-change panel opens with Files changed and test feedback. Create a pull request with the Save diff and test results.",
+      "The reviewed change is combined into the project, distinct from deployment. Inspect the diff and accept the prepared change."
     ],
-    "example": "This course’s code is kept in a private GitHub project. Vercel can read it with permission and publish the course website.",
-    "misconception": "A private code repository can produce a public website. Who can read the source code and who can open the finished site are separate settings.",
-    "code": "git remote add origin <repository-url>\ngit push -u origin main",
+    "example": "Codex or Claude Code can prepare a reviewable Save change, share authorized commits, and show the diff and relevant test evidence.",
+    "misconception": "An online repository is not proof that a finished website is live. Source-code privacy and access to the deployed website are separate settings.",
+    "code": "Local commits → authorized push → online repository\nPull request → review → accepted changes",
     "labels": [
-      "Upload saved versions",
-      "Store the project",
-      "Review the changes"
+      "Upload recorded code",
+      "Open a review",
+      "Review before combining"
     ],
     "source": "https://docs.github.com/en/get-started/start-your-journey/about-github-and-git",
     "questions": [
       {
-        "prompt": "A colleague needs to review your committed button change online. What can GitHub provide?",
+        "prompt": "Claude Code has a new local Save commit, but GitHub shows the old code. What is probably missing?",
         "options": [
-          "An online project and a pull request showing the proposed change",
-          "An uploaded project where all proposed changes are accepted automatically",
-          "Only a finished hosted page without any way to inspect the source change"
+          "An authorized push of the recorded commit",
+          "Another local commit with the same files but no upload",
+          "A claim that local history and online history always match immediately"
         ],
         "answer": 0,
-        "explanation": "GitHub can host the Git project and present proposed changes for review. A pull request supports inspection; it does not automatically mean the change has been approved."
+        "explanation": "A local commit is not automatically sent online. A push transfers the recorded work to the remote repository."
       },
       {
-        "prompt": "Your website source is private on GitHub, but you want visitors to use the finished course. Is that possible?",
+        "prompt": "Codex prepares a pull request. What makes it useful to review?",
         "options": [
-          "No, public website visitors must also have access to private source history",
-          "Yes, an authorized hosting service can publish the finished website publicly",
-          "Yes, but every visitor must first be added to the private GitHub repository"
+          "Only a confident title declaring the change perfect",
+          "Automatic acceptance before anyone inspects the change",
+          "A clear diff, purpose, and actual relevant check results"
         ],
-        "answer": 1,
-        "explanation": "Source access and finished-site access are separate settings. Hosting can build authorized private source and make the resulting website available without exposing your account."
+        "answer": 2,
+        "explanation": "A pull request presents work for assessment. The actual changes and evidence let a reviewer judge it; confidence is not a substitute."
       }
     ],
     "exam": {
-      "prompt": "The laptop has a new commit, but GitHub still shows the old project. What step is probably missing?",
+      "prompt": "The Notes source is private on GitHub. Can authorized hosting still publish a public app?",
       "options": [
-        "Make another local commit but do not send either commit online",
-        "Assume recording the commit locally has already uploaded it",
-        "Push the recorded commit to the online repository"
+        "No, every public visitor must join the private source repository",
+        "Yes, source access and deployed-site access can be separate",
+        "Yes, but only by giving visitors the owner’s credentials"
       ],
-      "answer": 2,
-      "explanation": "Git records the version locally; a push sends it to GitHub. Another local save point alone does not send the existing change to the online project."
+      "answer": 1,
+      "explanation": "An authorized host can build private source into a public website. Visitors can use the result without receiving private repository or account access."
     },
-    "analogy": "Think of GitHub as a shared project room where code is stored and proposed changes can be checked.",
-    "whyItMatters": "It gives a project an online home where changes can be shared and reviewed.",
-    "takeaway": "GitHub hosts the project and supports review; Git records the versions.",
+    "analogy": "A reviewed code change is pushed online and presented as a pull request.",
+    "whyItMatters": "Share and review recorded code with useful evidence.",
+    "takeaway": "GitHub stores Git projects online and supports reviewing proposed changes.",
     "terms": [
       {
         "term": "Repository",
-        "meaning": "The project’s files and their recorded history."
+        "meaning": "Project files and their recorded history."
       },
       {
         "term": "Push",
-        "meaning": "Sending local commits to an online repository."
+        "meaning": "Sending local commits to an online project."
       },
       {
         "term": "Pull request",
-        "meaning": "A proposal to review and combine changes."
-      },
-      {
-        "term": "Merge",
-        "meaning": "Combining the accepted changes into another line of work."
+        "meaning": "A proposed change presented for review and combination."
       }
     ],
     "visualGuide": [
-      "The left page is the project history saved on a computer. It is uploaded to GitHub.",
-      "The middle box represents the online repository holding the files and history.",
-      "The right panel represents a proposed change being reviewed before it is accepted."
+      "A local commit card reaches the online project history.",
+      "A proposed-change panel opens with Files changed and test feedback.",
+      "The reviewed change is combined into the project, distinct from deployment."
     ],
-    "oneSentence": "GitHub hosts the project and supports review; Git records the versions."
+    "oneSentence": "GitHub stores Git projects online and supports reviewing proposed changes.",
+    "aiPrompt": "Prepare a clear pull request for the Notes Save fix with its diff and actual checks. Explain the difference between local commits, pushing, and deployment.",
+    "aiUse": "Codex or Claude Code can prepare a reviewable Save change, share authorized commits, and show the diff and relevant test evidence.",
+    "pictureCaption": "A reviewed code change is pushed online and presented as a pull request.",
+    "pictureGuide": [
+      "Push local commits to the authorized repository.",
+      "Create a pull request with the Save diff and test results.",
+      "Inspect the diff and accept the prepared change."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "npm",
     "title": "npm",
     "chapter": 4,
     "kind": "packages",
-    "tagline": "Add reusable tools to a JavaScript project.",
-    "definition": "npm installs reusable JavaScript code and tools called packages. A project file lists which packages it needs. npm can also run a project’s commands, such as preparing its finished website files.",
+    "tagline": "npm installs JavaScript packages and runs commands defined by the project.",
+    "definition": "npm is a package-management tool for JavaScript projects. It installs reusable code and can run named scripts. package.json lists the project’s packages and commands, while a lockfile records resolved versions.",
     "steps": [
-      "The page on the left represents package.json, the project’s list of tools and commands. It can list Three.js as a required package.",
-      "The rotating boxes represent installed packages. The lock represents a lockfile that records their chosen versions.",
-      "The screen on the right represents the prepared website. The project’s build command creates the files that hosting will serve."
+      "Dependencies and test/build commands are highlighted in package.json. Inspect package.json packages and scripts.",
+      "The terminal installation completes and exact resolved versions are shown. Install packages using the lockfile.",
+      "The command produces dist files and a success or meaningful error result. Execute npm run build."
     ],
-    "example": "This course uses npm to install Three.js. Its build command prepares the files that Vercel publishes.",
-    "misconception": "npm and Node.js are different tools. npm does not publish a site to Vercel unless the project has explicitly set up a command that does that.",
-    "code": "npm install three\nnpm run build\n# package.json defines what the build script does.",
+    "example": "Codex or Claude Code can inspect the project scripts, install required packages, and run the defined test or build command.",
+    "misconception": "Installing a package does not automatically use it correctly or publish the app. npm run build executes the project’s defined command, not a universal magic procedure.",
+    "code": "npm install\nnpm test\nnpm run build\n# package.json defines what these scripts do.",
     "labels": [
-      "List the tools",
-      "Install the packages",
-      "Prepare the website"
+      "Read the project list",
+      "Install chosen versions",
+      "Run a defined command"
     ],
     "source": "https://docs.npmjs.com/about-npm",
     "questions": [
       {
-        "prompt": "The website needs Three.js. What is npm’s relevant job?",
+        "prompt": "You ask Codex to check the project. How should it learn what npm run build does?",
         "options": [
-          "Install the reusable package listed by the project",
-          "Run the package’s graphics automatically without the app using it",
-          "Publish a new website version whenever any package is installed"
+          "Assume every project uses the same universal build steps",
+          "Use the last install command as the build instructions",
+          "Read the build script defined in package.json"
         ],
-        "answer": 0,
-        "explanation": "npm can install reusable packages such as Three.js. The app uses that package to draw graphics, and a separate hosting workflow publishes the website."
+        "answer": 2,
+        "explanation": "npm runs the named command the project defines. Inspecting that script connects the check to the actual project rather than a generic assumption."
       },
       {
-        "prompt": "Two developers should install the same resolved package versions. What helps?",
+        "prompt": "Claude Code installs Three.js. Does installation prove the Notes preview works?",
         "options": [
-          "Let each installation choose whatever newer versions happen to be available",
-          "Keep and use the project’s lockfile",
-          "Copy only the package names and ignore their resolved versions"
+          "No, the app must use it and the preview still needs checking",
+          "Yes, an installed graphics package automatically creates correct animation",
+          "Yes, package installation publishes the preview to every device"
         ],
-        "answer": 1,
-        "explanation": "A lockfile records the exact resolved versions selected for the project. Keeping it supports consistent installations rather than choosing unrelated versions each time."
+        "answer": 0,
+        "explanation": "Installation supplies code. The developer must integrate it, verify behaviour, and separately publish any intended website."
       }
     ],
     "exam": {
-      "prompt": "You type npm run build. How does npm know which preparation job to run?",
+      "prompt": "You want consistent package versions on another computer. What should the helper preserve and use?",
       "options": [
-        "It performs the same universal build procedure for every project",
-        "It uses the last package-install command as the build instructions",
-        "It reads the build command defined in package.json"
+        "Only package names while choosing arbitrary newer versions",
+        "The project’s lockfile and intended installation process",
+        "A build success message without its source configuration"
       ],
-      "answer": 2,
-      "explanation": "The project defines a named build script in package.json. npm runs that script; the command does not independently invent a build process."
+      "answer": 1,
+      "explanation": "A lockfile records the resolved versions used by the project. Keeping it supports consistent setup instead of selecting unrelated versions each time."
     },
-    "analogy": "Think of npm as a tool supplier and checklist: get the tools the project needs, then run the agreed preparation job.",
-    "whyItMatters": "It helps developers get the reusable tools their project needs.",
-    "takeaway": "npm installs packages and runs the commands defined by the project.",
+    "analogy": "The helper installs the Notes app's packages and runs its defined check/build commands.",
+    "whyItMatters": "Run the project’s real setup and verification commands.",
+    "takeaway": "npm installs JavaScript packages and runs commands defined by the project.",
     "terms": [
       {
         "term": "Package",
-        "meaning": "A bundle of reusable code or development tools."
-      },
-      {
-        "term": "package.json",
-        "meaning": "A project file listing packages and named commands."
+        "meaning": "A bundle of reusable code or tools."
       },
       {
         "term": "Lockfile",
-        "meaning": "A record of the exact package versions chosen for installation."
+        "meaning": "A record of exact resolved package versions."
       },
       {
         "term": "Build",
-        "meaning": "Preparing source files into the files used by the finished website."
+        "meaning": "Preparing source into files the finished app can use."
       }
     ],
     "visualGuide": [
-      "The left page lists the packages and commands the project needs.",
-      "The middle boxes are packages. The lock stands for a record of their exact versions.",
-      "The right screen represents the finished files prepared by the project’s build command."
+      "Dependencies and test/build commands are highlighted in package.json.",
+      "The terminal installation completes and exact resolved versions are shown.",
+      "The command produces dist files and a success or meaningful error result."
     ],
-    "oneSentence": "npm installs packages and runs the commands defined by the project."
+    "oneSentence": "npm installs JavaScript packages and runs commands defined by the project.",
+    "aiPrompt": "Inspect package.json and the lockfile. Explain the Notes app’s install, test, and build steps, then run the relevant existing checks.",
+    "aiUse": "Codex or Claude Code can inspect the project scripts, install required packages, and run the defined test or build command.",
+    "pictureCaption": "The helper installs the Notes app's packages and runs its defined check/build commands.",
+    "pictureGuide": [
+      "Inspect package.json packages and scripts.",
+      "Install packages using the lockfile.",
+      "Execute npm run build."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
     "id": "vercel",
     "title": "Vercel",
     "chapter": 4,
     "kind": "github",
-    "tagline": "Make the finished website available online.",
-    "definition": "Vercel hosts websites at an online address. With permission, it can read a GitHub project, prepare the website files, and publish them. Visitors can then open the address on a phone, tablet, or computer.",
+    "tagline": "Vercel publishes website files at an address visitors can open.",
+    "definition": "Vercel is a website hosting service. With the required authorization, it can build a project and publish the finished files. Visitors open the resulting address on a phone, tablet, or computer.",
     "steps": [
-      "The panel on the left represents the course’s GitHub source files. Vercel reads them when an allowed update is published.",
-      "The object in the middle represents the build and publishing job. It prepares the files and makes that website version available online.",
-      "The phone and computer on the right represent visitors opening the address. The public website needs to be checked after publishing."
+      "The project files and permitted hosting connection are shown together. Use the authorized code repository.",
+      "Build status advances to a published deployment with a website address. Prepare and deploy the finished web files.",
+      "A phone loads the public Notes app and verifies a Save interaction. Open the real address and try Save on a phone."
     ],
-    "example": "You open this course’s address on your phone. Vercel sends the website files, and your browser shows the lessons and quizzes.",
-    "misconception": "Publishing this course does not also publish an Ollama model running on your PC. Website hosting and access to a local model are separate jobs.",
-    "code": "Source in GitHub → npm run build → dist/\nVercel serves dist/ at a public HTTPS URL.",
+    "example": "Codex or Claude Code can help prepare deployment settings and verify the actual published Notes app when the necessary account access is available.",
+    "misconception": "A successful local build does not prove deployment succeeded. Hosting the website does not automatically host a model running separately on your laptop.",
+    "code": "Reviewed source → build → published deployment\nOpen the actual address → check the intended behaviour.",
     "labels": [
-      "Get project files",
-      "Prepare and publish",
-      "Open on your device"
+      "Provide the project",
+      "Build and publish",
+      "Check the live app"
     ],
     "source": "https://vercel.com/docs/deployments",
     "questions": [
       {
-        "prompt": "A website works on your laptop, and you want your family to open it elsewhere. What can Vercel supply?",
+        "prompt": "Codex’s local Notes build passes. What is still needed before saying the app is live?",
         "options": [
-          "Hosting and an address for the published website",
-          "A website address that works elsewhere before any files are published",
-          "A public copy of every app running on the developer’s laptop"
-        ],
-        "answer": 0,
-        "explanation": "Vercel hosts the prepared website files at an address visitors can open. It publishes the configured project, not all files or local apps on the developer’s computer."
-      },
-      {
-        "prompt": "The local build succeeds. What should you do before saying the course is live?",
-        "options": [
-          "Assume the local result proves the public address works",
-          "Open the published address and check its actual pages and controls",
-          "Check only that the project folder exists on your laptop"
+          "Assume the build alone proves the public site is reachable",
+          "Verify deployment and open the actual public address",
+          "Check only that the source folder exists"
         ],
         "answer": 1,
-        "explanation": "A successful local build shows the files can be prepared. The real public address must also be checked to verify publishing and usable website behaviour."
+        "explanation": "A local build checks preparation. Deployment and public reachability are separate results that need verification at the real address."
+      },
+      {
+        "prompt": "Claude Code opens the deployed page, but Save fails there. What should it investigate?",
+        "options": [
+          "Only whether the local build previously passed",
+          "Whether a reachable homepage guarantees every feature works",
+          "The actual hosted behaviour and its request or storage requirements"
+        ],
+        "answer": 2,
+        "explanation": "A page loading does not establish that its operations work. Check the deployed Save path and the services or storage it actually uses."
       }
     ],
     "exam": {
-      "prompt": "The course is public on Vercel, but its Ollama model is running only on your laptop. What follows?",
+      "prompt": "The Notes website is hosted, while its optional model runs only on your laptop. What should the helper report?",
       "options": [
-        "Every course visitor now runs your laptop’s model through Vercel",
-        "Hosting the website did not automatically host that local model",
-        "The laptop can be turned off while its local model continues running there"
+        "All visitors now run that laptop model automatically through Vercel",
+        "The local-model feature needs a separately usable connection or hosting setup",
+        "The local service was necessarily included just because the page was published"
       ],
       "answer": 1,
-      "explanation": "Website hosting and running a local model are separate jobs. Publishing website files does not move an Ollama process from your laptop to the hosting service."
+      "explanation": "Website files and a local model process are separate. Explain the real connection requirements rather than implying publishing moved every local service."
     },
-    "analogy": "Think of Vercel as giving your finished website a home and an address where people can visit it.",
-    "whyItMatters": "It makes a website available to visitors on different devices.",
-    "takeaway": "Vercel publishes the website at an address people can open.",
+    "analogy": "The helper prepares a reviewed Notes app deployment and checks its actual public address.",
+    "whyItMatters": "Publish a website and verify its actual usable address.",
+    "takeaway": "Vercel publishes website files at an address visitors can open.",
     "terms": [
       {
         "term": "Hosting",
-        "meaning": "Keeping website files available for visitors to load."
+        "meaning": "Keeping an app’s files and services available for visitors."
       },
       {
         "term": "Deployment",
-        "meaning": "A prepared version of a website published to hosting."
+        "meaning": "A prepared website version published to hosting."
       },
       {
-        "term": "Build",
-        "meaning": "Turning the project’s source into finished website files."
-      },
-      {
-        "term": "URL",
-        "meaning": "The web address used to open a page or website."
+        "term": "Public address",
+        "meaning": "The website URL visitors can try to open."
       }
     ],
     "visualGuide": [
-      "The left panel is the website project stored in GitHub.",
-      "The middle object represents preparing and publishing the finished website files.",
-      "The phone and computer on the right open the published website address."
+      "The project files and permitted hosting connection are shown together.",
+      "Build status advances to a published deployment with a website address.",
+      "A phone loads the public Notes app and verifies a Save interaction."
     ],
-    "oneSentence": "Vercel publishes the website at an address people can open."
-  },
-  {
-    id: 'frontend',
-    title: 'Frontend',
-    chapter: 0,
-    kind: 'frontend',
-    tagline: 'The part you see and use.',
-    definition: 'The frontend is the part of an app you see and interact with: its text, pictures, buttons, and forms. On a website, your browser shows it. It can send requests to the work happening behind the screen.',
-    steps: [
-      'The café counter on the left shows a menu with Soup and Toast. It represents the choices an app presents to you.',
-      'The highlighted Soup choice represents a click or tap. The frontend responds to your action and can send an order request.',
-      'The visible order card shows Soup selected. It represents the screen showing your choice and, later, the result returned by the app.'
+    "oneSentence": "Vercel publishes website files at an address visitors can open.",
+    "aiPrompt": "Prepare the Notes app for Vercel using this authorized project. Run the build, then verify the real public address and Save on a phone-sized screen.",
+    "aiUse": "Codex or Claude Code can help prepare deployment settings and verify the actual published Notes app when the necessary account access is available.",
+    "pictureCaption": "The helper prepares a reviewed Notes app deployment and checks its actual public address.",
+    "pictureGuide": [
+      "Use the authorized code repository.",
+      "Prepare and deploy the finished web files.",
+      "Open the real address and try Save on a phone."
     ],
-    example: 'A café ordering app shows Soup and Toast. You tap Soup and see it in your order. These visible choices and responses belong to the frontend.',
-    misconception: 'A polished screen does not prove that the work behind it succeeded. Showing an order on screen is different from preparing or saving it.',
-    code: 'Menu button → your tap → visible order card\nThe frontend can ask the backend to handle the order.',
-    labels: ['See the choices', 'Choose an item', 'See your order'],
-    source: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Introduction',
-    questions: [
+    "codingSources": [
       {
-        prompt: 'You tap Soup and the order card updates. Which part of the app are you using?',
-        options: ['The frontend that shows choices and responds on screen', 'Only the stored recipe records behind the app', 'Only the kitchen work that prepares the order'],
-        answer: 0,
-        explanation: 'The frontend is what you see and interact with. A changing order card is a visible response; preparing the order or storing it happens through other parts of the app.'
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
       },
       {
-        prompt: 'The Soup button looks good, but tapping it does nothing. What should be checked first?',
-        options: ['Whether merely displaying a button already handles its action', 'Whether the tap is connected to working frontend instructions', 'Whether the selected item is remembered without connecting the tap'],
-        answer: 1,
-        explanation: 'A visible button needs instructions connected to the tap. Its appearance alone does not make an action happen or prove that a request was sent.'
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
       }
-    ],
-    exam: {
-      prompt: 'The screen says Soup selected. Does that alone prove the order was prepared?',
-      options: ['Yes, a visible selection means every step behind it finished', 'Yes, the frontend performs all kitchen and storage work itself', 'No, check the result from the work behind the screen'],
-      answer: 2,
-      explanation: 'The frontend can show your selection before the backend finishes. A completed order needs confirmation from the work that actually handles it.'
-    },
-    analogy: 'Think of the frontend as the café counter and menu: the part customers can see and use.',
-    whyItMatters: 'It makes an app understandable and gives you a way to ask it to do something.',
-    takeaway: 'The frontend is the part of an app you see and use.',
-    terms: [
-      {term: 'Frontend', meaning: 'The visible, interactive part of an app.'},
-      {term: 'Interface', meaning: 'The text, pictures, buttons, and controls you use.'},
-      {term: 'Browser', meaning: 'The app that loads and shows websites on your device.'}
-    ],
-    visualGuide: [
-      'The customer-facing counter shows the available Soup and Toast choices.',
-      'Soup is selected, illustrating your tap on an app control.',
-      'The order card visibly updates to show Soup selected.'
-    ],
-    oneSentence: 'The frontend is the part of an app you see and use.'
+    ]
   },
   {
-    id: 'backend',
-    title: 'Backend',
-    chapter: 1,
-    kind: 'backend',
-    tagline: 'The work behind the screen.',
-    definition: 'The backend is code that does work behind an app’s visible screen. It can check requests, apply rules, read or save information, and return results. For a website, this work often runs on a server rather than in your browser.',
-    steps: [
-      'The Soup order arrives at the kitchen on the left. It represents a request sent from the customer-facing frontend.',
-      'The ingredients and preparation in the middle represent backend work. The code checks the request and performs the needed steps.',
-      'The prepared soup moves toward the counter on the right. It represents a result sent back for the frontend to show.'
+    "id": "frontend",
+    "title": "Frontend",
+    "chapter": 0,
+    "kind": "frontend",
+    "tagline": "The frontend is the visible, interactive part of an app.",
+    "definition": "The frontend is the screen you see and use, including text, inputs, buttons, and results. In a Notes app, it lets you type a title, press Save, and read the returned feedback.",
+    "steps": [
+      "A blank app preview gains clear interactive screen elements. Add input, Save and note list.",
+      "Text enters the input and the pointer activates the button. Type Meeting ideas and press Save.",
+      "The preview presents the actual result without inventing a successful save. Display a saved note or reported error."
     ],
-    example: 'In a café app, the frontend takes your Soup choice. The backend checks the order, looks up needed information, and sends back its result.',
-    misconception: 'The backend does not have to be a separate distant computer. Frontend and backend describe jobs; where those jobs run depends on the app.',
-    code: 'Receive order → check details → do the work → return result\nThe frontend then shows the result.',
-    labels: ['Receive the order', 'Prepare behind the scenes', 'Send the result'],
-    source: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Introduction',
-    questions: [
+    "example": "Codex or Claude Code can build this interface and check whether the controls and result messages match the app’s actual behaviour.",
+    "misconception": "A visible Saved message is not proof that the note was stored. The screen should reflect the actual result from the work behind it.",
+    "code": "Input → Save control → request → actual feedback\nVisible controls are the frontend.",
+    "labels": [
+      "Build the visible screen",
+      "Use the controls",
+      "Show honest feedback"
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Introduction",
+    "questions": [
       {
-        prompt: 'The café app must check that Soup is available before confirming an order. Where does this rule belong?',
-        options: ['Only in the visitor-side button, without checking the actual order', 'In the backend work that checks and handles the order', 'Only in a previously successful order used as the current result'],
-        answer: 1,
-        explanation: 'The backend can check availability and enforce the order rules. The frontend may also guide the visitor, but a visitor-side selection or earlier result is not the final check.'
+        "prompt": "Claude Code shows Saved immediately after every tap, even when storage fails. What should change?",
+        "options": [
+          "Keep the success message because the button responded",
+          "Show feedback based on the actual save result",
+          "Treat the visible title as proof of permanent storage"
+        ],
+        "answer": 1,
+        "explanation": "The frontend should represent what happened honestly. A responding button is different from a confirmed save, so failures need useful feedback too."
       },
       {
-        prompt: 'The backend reports Soup unavailable. What should the frontend do with that result?',
-        options: ['Show the problem and let the customer choose again', 'Ignore it because the selection card already looks successful', 'Save an earlier successful order as this request’s result'],
-        answer: 0,
-        explanation: 'The frontend should reflect the actual backend result. A failed request must not be presented as successful just because the screen already showed a selection.'
+        "prompt": "You ask Codex to verify the Notes screen. Which check is useful?",
+        "options": [
+          "Inspect only a still screenshot with no interactions",
+          "Type a title, use Save, and inspect the actual displayed result",
+          "Assume visually attractive controls are automatically functional"
+        ],
+        "answer": 1,
+        "explanation": "A frontend is interactive. Trying the controls and observing their results checks behaviour that a still image cannot establish."
       }
     ],
-    exam: {
-      prompt: 'The order screen works, but saved orders disappear. Which work should be investigated?',
-      options: ['Only whether the frontend remembers its last selection while open', 'The backend’s saving process and the storage it uses', 'Only whether showing an order card makes it permanently saved'],
-      answer: 1,
-      explanation: 'A working visible selection does not prove that information was saved. Check the backend’s storage operation and the database or other storage behind it.'
+    "exam": {
+      "prompt": "The interface looks correct, but reopening the app loses notes. What should the helper investigate?",
+      "options": [
+        "Only whether the visible cards use the same spacing",
+        "Whether any displayed title automatically creates a permanent record",
+        "The saving and loading process as well as screen state"
+      ],
+      "answer": 2,
+      "explanation": "Temporary display state and persistent storage are different. A complete fix needs to inspect how notes are saved and restored, not only their appearance."
     },
-    analogy: 'Think of the backend as the café kitchen: the preparation happens behind the customer-facing counter.',
-    whyItMatters: 'It handles the app’s rules and useful work behind what you see.',
-    takeaway: 'The backend does the work behind an app’s visible screen.',
-    terms: [
-      {term: 'Backend', meaning: 'Code that handles work behind an app’s screen.'},
-      {term: 'Request', meaning: 'A message asking a program to do a job.'},
-      {term: 'Validation', meaning: 'Checking that information meets the expected rules.'}
+    "analogy": "The helper builds the Notes app's visible input, Save button and note cards.",
+    "whyItMatters": "Build a clear screen with functional controls and honest feedback.",
+    "takeaway": "The frontend is the visible, interactive part of an app.",
+    "terms": [
+      {
+        "term": "Frontend",
+        "meaning": "The visible and interactive app interface."
+      },
+      {
+        "term": "Feedback",
+        "meaning": "Information shown about the result of an action."
+      },
+      {
+        "term": "Accessible control",
+        "meaning": "A control usable through appropriate input methods, including a keyboard."
+      }
     ],
-    visualGuide: [
-      'The Soup order enters the kitchen from the customer-facing counter.',
-      'Preparation happens behind the scenes, representing checks and app rules.',
-      'The prepared soup is returned to the counter, representing the result.'
+    "visualGuide": [
+      "A blank app preview gains clear interactive screen elements.",
+      "Text enters the input and the pointer activates the button.",
+      "The preview presents the actual result without inventing a successful save."
     ],
-    oneSentence: 'The backend does the work behind an app’s visible screen.'
+    "oneSentence": "The frontend is the visible, interactive part of an app.",
+    "aiPrompt": "Build a clear Notes frontend with a title input, Save button, note list, and honest error feedback. Check keyboard use and a phone-sized layout.",
+    "aiUse": "Codex or Claude Code can build this interface and check whether the controls and result messages match the app’s actual behaviour.",
+    "pictureCaption": "The helper builds the Notes app's visible input, Save button and note cards.",
+    "pictureGuide": [
+      "Add input, Save and note list.",
+      "Type Meeting ideas and press Save.",
+      "Display a saved note or reported error."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
-    id: 'server',
-    title: 'Server',
-    chapter: 1,
-    kind: 'server',
-    tagline: 'Receive a request. Send a reply.',
-    definition: 'A server provides information or services to other programs. The word can mean the serving software or the computer running it. A web server receives a browser’s request and returns a page, other information, or an error.',
-    steps: [
-      'The browser on the left requests the menu page. It represents a program asking a server for information.',
-      'The waiter in the middle receives the request. The waiter is a comparison for server software running on a real computer.',
-      'The menu page travels back to the browser on the right. It represents the server’s response, which could also report an error.'
+    "id": "backend",
+    "title": "Backend",
+    "chapter": 1,
+    "kind": "backend",
+    "tagline": "The backend handles rules and work behind an app’s screen.",
+    "definition": "The backend is code that handles work behind the visible interface. It can check a Notes request, save a record, and return a result. For a website, this work often runs on serving software outside the visitor’s browser.",
+    "steps": [
+      "The incoming title request reaches the backend code panel. Accept the app's create-note message.",
+      "A valid title passes a check and a note record is inserted; blank title is rejected. Validate the title and save a record.",
+      "A truthful reply reaches the preview and determines its feedback. Send success or error to the frontend."
     ],
-    example: 'You open a café website’s menu address. A web server receives the request and sends the page files that your browser can show.',
-    misconception: 'A server is a role, not necessarily a special giant machine. A laptop can run server software too. Serving a request and the backend’s detailed work are related but different jobs.',
-    code: 'Browser: Please send /menu\nServer: Here is the menu page\nIf it cannot be found: return an error response.',
-    labels: ['Ask for a page', 'Handle the request', 'Return the page'],
-    source: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_web_server',
-    questions: [
+    "example": "Codex or Claude Code can connect Save to real validation and storage instead of returning a pretend successful message.",
+    "misconception": "Backend describes responsibilities, not a requirement for a distant giant computer. A correctly formatted success reply is not enough if the required storage work never happened.",
+    "code": "Receive title → validate → save record → return actual result",
+    "labels": [
+      "Receive the request",
+      "Check and store",
+      "Return the result"
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Introduction",
+    "questions": [
       {
-        prompt: 'You open the café menu address. What is the web server’s basic role?',
-        options: ['Keep the requested page stored but never send a response', 'Show the page in the visitor’s browser without receiving its request', 'Receive the request and return the requested page or an error'],
-        answer: 2,
-        explanation: 'A web server handles incoming requests and sends responses. Your browser then displays the returned page; storing a page alone does not deliver it to the visitor.'
+        "prompt": "Codex’s backend returns Saved but stores no record. What needs fixing?",
+        "options": [
+          "Only make the success message more detailed",
+          "Perform and verify the storage operation before reporting success",
+          "Assume a valid response format is equivalent to saving"
+        ],
+        "answer": 1,
+        "explanation": "The backend must do the requested work. A reply describing success does not establish that a record was stored or can be retrieved later."
       },
       {
-        prompt: 'Can a laptop be a server if it runs software that receives requests?',
-        options: ['No, only a machine in a large data centre can serve requests', 'Yes, server describes a role the laptop’s software can perform', 'Yes, but only because any laptop automatically serves all its files'],
-        answer: 1,
-        explanation: 'Server software can run on different kinds of computers, including a laptop. The software and its configuration determine what it offers; it does not automatically publish every file.'
+        "prompt": "Claude Code validates titles only in the visitor’s screen. What should a notes service also do?",
+        "options": [
+          "Enforce the required rules when handling its own requests",
+          "Trust every request because the usual screen already checks it",
+          "Treat a earlier valid title as validation for all later requests"
+        ],
+        "answer": 0,
+        "explanation": "A service can receive requests that do not come through the expected screen. Its backend needs to enforce its own rules before performing the work."
       }
     ],
-    exam: {
-      prompt: 'The browser receives a “page not found” reply for /menu. What has happened?',
-      options: ['A server responded, but could not provide the requested page', 'The menu page was successfully returned because any reply means success', 'The server must be entirely unreachable because the reply reports an error'],
-      answer: 0,
-      explanation: 'An error response still shows that a server replied. It does not mean the requested page exists or was returned successfully.'
+    "exam": {
+      "prompt": "The app’s screen responds, but saved records disappear. Which evidence should the helper collect?",
+      "options": [
+        "Only whether the button gained a click animation",
+        "Only whether the response contains a success-shaped message",
+        "The actual save operation, stored data, and retrieval result"
+      ],
+      "answer": 2,
+      "explanation": "Inspect the work and its lasting result. Visible activity or a successful-looking reply alone cannot verify persistence."
     },
-    analogy: 'Think of a server as a waiter receiving a request and bringing back a response. The actual server is software on a computer.',
-    whyItMatters: 'It lets one device or program ask another for pages, information, or useful work.',
-    takeaway: 'A server receives requests and provides replies to other programs.',
-    terms: [
-      {term: 'Server', meaning: 'Software, or its computer, that serves other programs.'},
-      {term: 'Client', meaning: 'A program asking a server for something, such as your browser.'},
-      {term: 'Response', meaning: 'The reply to a request, including a result or error.'}
+    "analogy": "The helper adds the work behind Save: check title, store note, return a result.",
+    "whyItMatters": "Perform the checks and saving work the screen depends on.",
+    "takeaway": "The backend handles rules and work behind an app’s screen.",
+    "terms": [
+      {
+        "term": "Backend",
+        "meaning": "Code performing work behind the interface."
+      },
+      {
+        "term": "Validation",
+        "meaning": "Checking information against required rules."
+      },
+      {
+        "term": "Persistence",
+        "meaning": "Keeping information available after the current session."
+      }
     ],
-    visualGuide: [
-      'The browser sends a request for the menu page.',
-      'The waiter receives it, standing for server software handling a request.',
-      'A menu page returns to the browser as the response.'
+    "visualGuide": [
+      "The incoming title request reaches the backend code panel.",
+      "A valid title passes a check and a note record is inserted; blank title is rejected.",
+      "A truthful reply reaches the preview and determines its feedback."
     ],
-    oneSentence: 'A server receives requests and provides replies to other programs.'
+    "oneSentence": "The backend handles rules and work behind an app’s screen.",
+    "aiPrompt": "Implement the Notes backend so valid titles are saved and blank titles are rejected. Return truthful results and test saving and retrieval.",
+    "aiUse": "Codex or Claude Code can connect Save to real validation and storage instead of returning a pretend successful message.",
+    "pictureCaption": "The helper adds the work behind Save: check title, store note, return a result.",
+    "pictureGuide": [
+      "Accept the app's create-note message.",
+      "Validate the title and save a record.",
+      "Send success or error to the frontend."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
-    id: 'database',
-    title: 'Database',
-    chapter: 1,
-    kind: 'database',
-    tagline: 'Keep information organized and find it again.',
-    definition: 'A database is organized information that software can save, find, and update. Think of recipe cards stored with names and cooking times. A program can ask for one record instead of searching through an unorganized pile.',
-    steps: [
-      'The Tomato soup card on the left is saved in the cabinet. Its title and 20-minute time stand for information kept in a record.',
-      'The title is used to find the saved card in the middle. It represents a query: a request for particular information.',
-      'The Tomato soup card is returned on the right. The program can read its saved details and use them in the app.'
+    "id": "server",
+    "title": "Server",
+    "chapter": 1,
+    "kind": "server",
+    "tagline": "A server receives requests and returns replies to other programs.",
+    "definition": "A server supplies information or services to other programs. The term can describe the serving software or its computer. A web server receives a browser request and returns page files, data, or an error.",
+    "steps": [
+      "A terminal starts the server and shows its listening address. Run the web-server program.",
+      "The address-bar request enters the running server's request list. Browser asks for /notes.",
+      "A response reaches the browser; valid page loads and alternate error remains clearly labelled. Return Notes files or a page-not-found error."
     ],
-    example: 'A recipe app saves Tomato soup with its cooking time. Later, you ask for that recipe, and the database returns the saved record.',
-    misconception: 'A database keeps and retrieves information; it does not make every saved fact true. Someone still needs to check and update the records.',
-    code: 'Save: {title: "Tomato soup", minutes: 20}\nFind a record where title is "Tomato soup"\nRead its saved minutes.',
-    labels: ['Save a recipe', 'Find its record', 'Read the saved recipe'],
-    source: 'https://developer.mozilla.org/en-US/docs/Glossary/Database',
-    questions: [
+    "example": "Codex or Claude Code can start the Notes preview server and inspect whether it actually receives and answers a request.",
+    "misconception": "Starting a process does not prove the intended page is reachable. A server error response is also different from a connection that never reaches the server.",
+    "code": "Start serving software → browser requests /notes\n→ page response or a reported error",
+    "labels": [
+      "Start serving",
+      "Receive the page request",
+      "Send a response"
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_web_server",
+    "questions": [
       {
-        prompt: 'You want the same soup recipe available after closing and reopening the app. What helps?',
-        options: ['Save its information in persistent storage such as a database', 'Keep it only in the words currently shown on the screen', 'Assume displaying the recipe once permanently teaches it to every model'],
-        answer: 0,
-        explanation: 'Saving a record in persistent storage lets the app retrieve it later. A current display or ordinary model reply does not itself provide that storage.'
+        "prompt": "Codex starts a preview command. What should it check before sharing the address?",
+        "options": [
+          "Only that a command was typed into the terminal",
+          "Whether every started process serves the same default address",
+          "The actual listening address and a working page response"
+        ],
+        "answer": 2,
+        "explanation": "A command attempt is not a confirmed running service. Inspect startup output and request the intended page to verify the usable address."
       },
       {
-        prompt: 'The soup record says 20 minutes, but its trusted source has been corrected. What should happen?',
-        options: ['Treat the old record as correct because it was saved successfully', 'Keep both conflicting times without showing which one is current', 'Check the correction and update the saved record appropriately'],
-        answer: 2,
-        explanation: 'A database can store old or mistaken information successfully. Correctness depends on checking sources and keeping the records up to date.'
+        "prompt": "Claude Code gets a page-not-found response for /notes. What does that show?",
+        "options": [
+          "The server is necessarily completely unreachable",
+          "A server replied, but did not provide the requested page",
+          "The Notes page loaded successfully because any reply means success"
+        ],
+        "answer": 1,
+        "explanation": "An error response establishes that a server answered. It does not mean the requested page exists or was served successfully."
       }
     ],
-    exam: {
-      prompt: 'The app needs the stored Tomato soup cooking time. Which job is a database query?',
-      options: ['Invent a plausible cooking time from the recipe title', 'Ask for the saved Tomato soup record and read its time', 'Change the displayed time without consulting the saved record'],
-      answer: 1,
-      explanation: 'A query asks the database for particular stored information. Retrieving the saved record is different from generating a guess or editing only the screen.'
+    "exam": {
+      "prompt": "The preview works on the helper’s computer but not another device. What should be investigated?",
+      "options": [
+        "Assume starting locally automatically exposes the page everywhere",
+        "Treat a different device’s failure as proof the local page cannot work",
+        "The actual serving address and the connection allowed from that device"
+      ],
+      "answer": 2,
+      "explanation": "Local service reachability and access from another device can differ. Check the actual address and connection setup rather than treating them as identical."
     },
-    analogy: 'Think of a database as an organized recipe-card cabinet: save the card, find it by its details, and read it again.',
-    whyItMatters: 'It lets an app keep useful information and retrieve the part it needs.',
-    takeaway: 'A database organizes information so software can save, find, and update it.',
-    terms: [
-      {term: 'Record', meaning: 'One stored item, such as a recipe and its details.'},
-      {term: 'Query', meaning: 'A request to find or work with particular stored information.'},
-      {term: 'Persistent storage', meaning: 'Storage that keeps information beyond the current running session.'}
+    "analogy": "The helper starts serving software that receives a browser's /notes request and returns a page.",
+    "whyItMatters": "Verify that serving software actually answers the browser.",
+    "takeaway": "A server receives requests and returns replies to other programs.",
+    "terms": [
+      {
+        "term": "Server",
+        "meaning": "Software, or its computer, serving other programs."
+      },
+      {
+        "term": "Client",
+        "meaning": "A program asking for a service, such as a browser."
+      },
+      {
+        "term": "Listening address",
+        "meaning": "The network address where a server accepts requests."
+      }
     ],
-    visualGuide: [
-      'The Tomato soup card, with its 20-minute detail, is saved in the cabinet.',
-      'A request using the recipe title selects the saved record.',
-      'The matching card returns with the details that were stored.'
+    "visualGuide": [
+      "A terminal starts the server and shows its listening address.",
+      "The address-bar request enters the running server's request list.",
+      "A response reaches the browser; valid page loads and alternate error remains clearly labelled."
     ],
-    oneSentence: 'A database organizes information so software can save, find, and update it.'
+    "oneSentence": "A server receives requests and returns replies to other programs.",
+    "aiPrompt": "Start this project’s Notes preview server. Report its actual address, open /notes, and explain any response error instead of assuming startup means success.",
+    "aiUse": "Codex or Claude Code can start the Notes preview server and inspect whether it actually receives and answers a request.",
+    "pictureCaption": "The helper starts serving software that receives a browser's /notes request and returns a page.",
+    "pictureGuide": [
+      "Run the web-server program.",
+      "Browser asks for /notes.",
+      "Return Notes files or a page-not-found error."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
-    id: 'cloud',
-    title: 'Cloud',
-    chapter: 4,
-    kind: 'cloud',
-    tagline: 'Use remote computers through a network.',
-    definition: 'Cloud services provide computing or storage through a network, often the internet. They run on real computers managed elsewhere. A photo-album app can store your pictures there so authorized devices can reach the same album.',
-    steps: [
-      'The laptop on the left sends an apple photo to remote storage. The computers in the middle are real machines, not a weather cloud.',
-      'The phone asks for that album through a network. The service checks allowed access and retrieves the saved photo.',
-      'The same apple photo appears on the laptop and phone. Both devices can use the remotely stored album when connected and authorized.'
+    "id": "database",
+    "title": "Database",
+    "chapter": 1,
+    "kind": "database",
+    "tagline": "A database organizes information that software can save, find, and update.",
+    "definition": "A database stores organized information as records a program can work with. The Notes app can save id note-7 and title Meeting ideas, then query that record when it opens again.",
+    "steps": [
+      "A structured records table gains the note row. Insert id note-7 and title Meeting ideas.",
+      "A query selects the stored row while the app's empty screen waits for the result. Query note-7 after reopening.",
+      "The Meeting ideas note returns in the reopened preview with its original id. Return the saved record to the app."
     ],
-    example: 'You save an apple photo in a cloud album on your laptop. Later, your phone uses the network and your allowed account access to open the same photo.',
-    misconception: 'Cloud information still lives on physical computers. Access is not automatic for everyone, and reaching a remote copy needs a connection unless you already have a usable local copy.',
-    code: 'Laptop → network → remote photo storage\nPhone → network → same allowed album',
-    labels: ['Save a photo remotely', 'Request it on another device', 'Open the same album'],
-    source: 'https://www.nist.gov/publications/nist-definition-cloud-computing',
-    questions: [
+    "example": "Codex or Claude Code can implement saving and retrieval, then check that the same record survives reopening instead of remaining only on screen.",
+    "misconception": "Stored information is not automatically true or current. A displayed note also does not prove a database write occurred; check the save and retrieval results.",
+    "code": "Save {id: 'note-7', title: 'Meeting ideas'}\nQuery id 'note-7' → retrieve the saved record",
+    "labels": [
+      "Save a record",
+      "Find it later",
+      "Restore the note"
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Glossary/Database",
+    "questions": [
       {
-        prompt: 'Your laptop and phone open the same cloud album. Where is the shared remote copy stored?',
-        options: ['Nowhere physical, because cloud means the photo has no stored copy', 'On real remote computers reached through a network', 'Only in the screen currently showing it on the laptop'],
-        answer: 1,
-        explanation: 'Cloud services run on physical computers. A network connection lets authorized devices use the remotely stored information rather than only one device’s current screen.'
+        "prompt": "Codex’s note appears until you close the app, then disappears. What should it check?",
+        "options": [
+          "Whether the record is actually saved and retrieved from lasting storage",
+          "Only whether the title stays in a temporary screen variable",
+          "Whether showing the note automatically made every model remember it"
+        ],
+        "answer": 0,
+        "explanation": "Temporary screen state is different from lasting storage. Check the record write and the later retrieval that should restore it."
       },
       {
-        prompt: 'Your phone has no connection and no downloaded photo copy. Can it fetch a new cloud photo now?',
-        options: ['Yes, being in the cloud removes the need for any connection', 'Yes, signing in once puts every future photo on the phone', 'No, it needs a connection to retrieve that remote copy'],
-        answer: 2,
-        explanation: 'Fetching remote information requires a working connection. An already downloaded local copy may be usable offline, but that is a different situation.'
+        "prompt": "Claude Code retrieves note-7 with the wrong title. What should be investigated?",
+        "options": [
+          "The stored record and the query used to identify it",
+          "Only whether the response used a valid text value",
+          "Assume every successfully stored value is factually correct"
+        ],
+        "answer": 0,
+        "explanation": "A value can be stored and returned successfully while representing the wrong item or content. Inspect both the record and how it was selected."
       }
     ],
-    exam: {
-      prompt: 'Someone knows your cloud album’s service name. Does that alone let them read your private photos?',
-      options: ['No, access still depends on the service’s permission rules', 'Yes, every cloud album is public by definition', 'Yes, remote storage automatically grants every device access'],
-      answer: 0,
-      explanation: 'Cloud describes how computing or storage is provided. Privacy and allowed access are separate controls; a remotely stored album can still be private.'
+    "exam": {
+      "prompt": "You want to verify persistence. Which test best matches the request?",
+      "options": [
+        "Count only how many times the Save button was pressed",
+        "Save a known note, reopen, and compare the retrieved id and title",
+        "Judge the visible note before any reload or reopening"
+      ],
+      "answer": 1,
+      "explanation": "Persistence means information remains available beyond the current session. Reopening and retrieving the same identified item checks that useful behaviour."
     },
-    analogy: 'Think of a shared photo album kept on remote computers, with a network path from each allowed device.',
-    whyItMatters: 'It can make information and services available across your authorized devices.',
-    takeaway: 'Cloud services use real remote computers reached through a network.',
-    terms: [
-      {term: 'Cloud', meaning: 'Computing or storage services supplied through a network.'},
-      {term: 'Remote', meaning: 'Running or stored on another computer rather than this device.'},
-      {term: 'Permission', meaning: 'A rule deciding which access or actions are allowed.'}
+    "analogy": "The helper saves a Notes record and retrieves it after the app is reopened.",
+    "whyItMatters": "Keep and retrieve identified notes beyond the current session.",
+    "takeaway": "A database organizes information that software can save, find, and update.",
+    "terms": [
+      {
+        "term": "Record",
+        "meaning": "One stored item with its details."
+      },
+      {
+        "term": "Query",
+        "meaning": "A request for particular stored information."
+      },
+      {
+        "term": "Stable id",
+        "meaning": "An identifier used to find the same item again."
+      }
     ],
-    visualGuide: [
-      'The laptop uploads an apple photo to the remote computer storage.',
-      'The phone requests that photo over the network using allowed access.',
-      'The same stored photo is shown on both devices.'
+    "visualGuide": [
+      "A structured records table gains the note row.",
+      "A query selects the stored row while the app's empty screen waits for the result.",
+      "The Meeting ideas note returns in the reopened preview with its original id."
     ],
-    oneSentence: 'Cloud services use real remote computers reached through a network.'
+    "oneSentence": "A database organizes information that software can save, find, and update.",
+    "aiPrompt": "Add persistent Notes storage with stable ids. Save Meeting ideas, reopen the app, and verify the same record is retrieved.",
+    "aiUse": "Codex or Claude Code can implement saving and retrieval, then check that the same record survives reopening instead of remaining only on screen.",
+    "pictureCaption": "The helper saves a Notes record and retrieves it after the app is reopened.",
+    "pictureGuide": [
+      "Insert id note-7 and title Meeting ideas.",
+      "Query note-7 after reopening.",
+      "Return the saved record to the app."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
-    id: 'frontier-model',
-    title: 'Frontier model',
-    chapter: 2,
-    kind: 'frontier',
-    tagline: 'Near the leading edge of AI capability.',
-    definition: 'A frontier model is near the leading edge of AI capability for its time. Researchers test difficult tasks to assess that capability. The label is relative: as models improve, which ones lead can change.',
-    steps: [
-      'The challenge cards on the left represent difficult tasks, such as planning, explaining, and checking. They are examples, not a real model ranking.',
-      'The result cards in the middle represent tested performance. Capability is judged from what models can do, rather than a name or a decorative badge.',
-      'The marker on the right moves when a newer model performs better on challenging tests. The leading edge can advance over time.'
+    "id": "cloud",
+    "title": "Cloud",
+    "chapter": 4,
+    "kind": "cloud",
+    "tagline": "Cloud services provide computing or storage through a network.",
+    "definition": "Cloud services run on real computers and provide storage or computing over a network. A Notes app can use remote storage so an authorized laptop and phone can retrieve the same saved note.",
+    "steps": [
+      "A laptop saves Meeting ideas through a network path to a labelled remote service. Send a note from laptop to real remote computers.",
+      "The phone's allowed request crosses the network and reads the saved record. An authorized phone asks for the note.",
+      "Laptop and phone display the matching note; an offline request remains waiting or errors honestly. Open the same note on both devices."
     ],
-    example: 'Imagine testing models on difficult planning, explanation, and checking tasks. A later model handles more of these challenges, so the leading edge of capability moves.',
-    misconception: 'Frontier does not mean perfect, best at every task, or permanently leading. It is not a fixed brand or a guarantee that a particular reply is correct.',
-    code: 'Challenging tasks → tested results → compare capability\nRecheck as models and tests improve.',
-    labels: ['Test challenging tasks', 'Compare results', 'Recheck as models improve'],
-    source: 'https://www.nvidia.com/en-us/glossary/frontier-models/',
-    questions: [
+    "example": "Codex or Claude Code can help connect an app to an authorized remote service and check real cross-device access.",
+    "misconception": "Remote storage still lives on physical computers. A remote copy needs a usable connection and allowed access; a local display is not proof of cross-device sync.",
+    "code": "Laptop → allowed network request → remote stored note\nPhone → allowed network request → same saved note",
+    "labels": [
+      "Store remotely",
+      "Request from another device",
+      "Show shared information"
+    ],
+    "source": "https://www.nist.gov/publications/nist-definition-cloud-computing",
+    "questions": [
       {
-        prompt: 'A newer model performs better on relevant difficult tests. What can happen to the capability frontier?',
-        options: ['The old leading model keeps that position forever because it was labelled frontier', 'The leading edge can advance as model capabilities improve', 'The new test results do not matter if both models have familiar names'],
-        answer: 1,
-        explanation: 'Frontier describes a relative leading edge of capability. It can move as stronger models and better evidence arrive; an earlier label is not a permanent position.'
+        "prompt": "Codex saves a note only in the laptop browser. Does that establish phone sync?",
+        "options": [
+          "No, shared remote storage and a usable phone connection still need checking",
+          "Yes, any local saved note is automatically stored in the cloud",
+          "Yes, opening the same app address transfers all browser data"
+        ],
+        "answer": 0,
+        "explanation": "Local browser storage does not automatically become a shared remote record. A cross-device feature needs the intended service and authorized access."
       },
       {
-        prompt: 'A frontier model gives a confident recipe answer. What should you do with important factual details?',
-        options: ['Check them against a reliable source despite the model’s strong capabilities', 'Trust them automatically because frontier models cannot make factual mistakes', 'Treat the frontier label as proof that the model read the recipe'],
-        answer: 0,
-        explanation: 'Advanced capability does not remove factual errors or prove that a source was consulted. Important claims still need appropriate evidence and checking.'
+        "prompt": "Claude Code connects remote storage, but the phone has no connection or local copy. What should the app report?",
+        "options": [
+          "A successful sync because cloud storage removes all network requirements",
+          "That signing in once downloaded every future note permanently",
+          "It cannot fetch that remote note now, rather than claiming a fresh successful sync"
+        ],
+        "answer": 2,
+        "explanation": "Fetching a new remote copy requires a connection. A previously stored local copy is a separate possibility and should not be confused with a fresh sync."
       }
     ],
-    exam: {
-      prompt: 'A model is called frontier, but it struggles with your actual task. How should you assess its suitability?',
-      options: ['Ignore the failures because the frontier label settles the decision', 'Judge only its name or parameter count instead of testing the task', 'Use relevant task results rather than relying on the label alone'],
-      answer: 2,
-      explanation: 'Frontier is a broad capability description. A model can lead in some evaluations and still be unsuitable for a particular job, so relevant results matter.'
+    "exam": {
+      "prompt": "Someone knows the storage service’s address. Does that alone authorize reading private notes?",
+      "options": [
+        "Yes, cloud information is public by definition",
+        "Yes, any compatible network request overrides permissions",
+        "No, the service must still enforce its access rules"
+      ],
+      "answer": 2,
+      "explanation": "Cloud describes the delivery of computing and storage. Access control is a separate requirement that the app and service must enforce."
     },
-    analogy: 'Think of a moving boundary of difficult challenges that today’s leading models can handle. The boundary can move as technology improves.',
-    whyItMatters: 'It helps explain why descriptions of leading AI change over time.',
-    takeaway: 'A frontier model is near the leading edge of current AI capability.',
-    terms: [
-      {term: 'Capability', meaning: 'What a model is able to do.'},
-      {term: 'Evaluation', meaning: 'Testing results to learn how well a model performs.'},
-      {term: 'Frontier', meaning: 'The leading edge of capability, which can move over time.'}
+    "analogy": "The helper connects a Notes app to remote computing/storage that authorized phone and laptop can reach.",
+    "whyItMatters": "Understand shared remote information and cross-device access.",
+    "takeaway": "Cloud services provide computing or storage through a network.",
+    "terms": [
+      {
+        "term": "Cloud",
+        "meaning": "Computing or storage supplied through a network."
+      },
+      {
+        "term": "Remote",
+        "meaning": "Running or stored on another computer."
+      },
+      {
+        "term": "Sync",
+        "meaning": "Keeping intended information consistent across connected devices."
+      }
     ],
-    visualGuide: [
-      'The PLAN, EXPLAIN, and CHECK cards stand for challenging evaluation tasks.',
-      'The model’s result cards show which example challenges it handles.',
-      'A newer result moves the capability marker, illustrating a changing frontier.'
+    "visualGuide": [
+      "A laptop saves Meeting ideas through a network path to a labelled remote service.",
+      "The phone's allowed request crosses the network and reads the saved record.",
+      "Laptop and phone display the matching note; an offline request remains waiting or errors honestly."
     ],
-    oneSentence: 'A frontier model is near the leading edge of current AI capability.'
+    "oneSentence": "Cloud services provide computing or storage through a network.",
+    "aiPrompt": "Design Notes sync between a laptop and phone using authorized remote storage. Explain connection and access requirements, and distinguish local-only saving.",
+    "aiUse": "Codex or Claude Code can help connect an app to an authorized remote service and check real cross-device access.",
+    "pictureCaption": "The helper connects a Notes app to remote computing/storage that authorized phone and laptop can reach.",
+    "pictureGuide": [
+      "Send a note from laptop to real remote computers.",
+      "An authorized phone asks for the note.",
+      "Open the same note on both devices."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
-    id: 'multimodal',
-    title: 'Multimodal',
-    chapter: 2,
-    kind: 'multimodal',
-    tagline: 'Work with more than one kind of information.',
-    definition: 'Multimodal AI works with more than one kind of information, such as text, pictures, or audio. A supported model might combine a written question with an apple photo and a spoken description. Its reply can still contain a mistake.',
-    steps: [
-      'The cards on the left show the text What is this?, an apple photo, and spoken words about the apple. These are different kinds of input.',
-      'The middle model receives the formats it supports. Combining formats can supply useful clues, but a model may not support every type of media.',
-      'The reply on the right identifies an apple. Check whether that reply fits the actual photo and audio rather than assuming it is correct.'
+    "id": "frontier-model",
+    "title": "Frontier model",
+    "chapter": 2,
+    "kind": "frontier",
+    "tagline": "A frontier model is near the leading edge of current AI capability.",
+    "definition": "A frontier model is near the leading edge of AI capability for its time. Relevant evaluations test difficult tasks. The leading edge can move as models improve, and a model can still fail a particular coding job.",
+    "steps": [
+      "Three specific coding-task cards enter a comparison workspace. Test Save bug, data migration and page change cases.",
+      "Task result cards reveal passing/failing checks for each illustrative model. Use actual test results rather than a model name.",
+      "A capability marker advances with the checked results, without implying perfection. A later model performs better on the relevant tests."
     ],
-    example: 'You send “What is this?” with an apple photo and an audio description. A model supporting those inputs combines the clues and replies in text.',
-    misconception: 'Multimodal does not mean perfect understanding or support for every format. A model can misread a picture or audio, and its supported input and output types can differ.',
-    code: 'Written question + apple photo + supported audio\n→ model → reply to check',
-    labels: ['Add different inputs', 'Use supported formats', 'Check the reply'],
-    source: 'https://ai.google.dev/gemini-api/docs/text-generation#multimodal-inputs',
-    questions: [
+    "example": "When using Codex or Claude Code, assess the available model through relevant project results rather than a permanent brand label or a promise of perfect work.",
+    "misconception": "Frontier does not mean best at every task or free of errors. Labels, names, and parameter counts alone are not enough to establish suitability.",
+    "code": "Representative coding tasks → checked outcomes\n→ compare current capability → recheck as systems improve",
+    "labels": [
+      "Give difficult coding tasks",
+      "Compare checked outcomes",
+      "Recheck the leading edge"
+    ],
+    "source": "https://www.nvidia.com/en-us/glossary/frontier-models/",
+    "questions": [
       {
-        prompt: 'A model accepts your question and an apple photo, then replies only in text. Is that multimodal?',
-        options: ['Yes, it works with both text and image input', 'No, every reply must contain both a picture and audio', 'No, text output means the model could not use the picture'],
-        answer: 0,
-        explanation: 'A model can be multimodal through the types of input it handles. It does not have to generate every media type in its reply.'
+        "prompt": "An available coding model is called frontier but fails your Save checks. What should matter most?",
+        "options": [
+          "The label as a guarantee that the observed failures do not count",
+          "Only whether its name is the newest one you recognize",
+          "Its actual performance on the relevant project task"
+        ],
+        "answer": 2,
+        "explanation": "A broad capability label does not override evidence from your task. Models can be advanced and still fail particular work."
       },
       {
-        prompt: 'The app rejects your audio file. What should you check?',
-        options: ['Whether the word multimodal guarantees every audio format will work', 'Which input types and file formats this model and app support', 'Whether changing the written question automatically converts any audio file'],
-        answer: 1,
-        explanation: 'Supported media types and file formats vary. Multimodal is a capability description, not a promise that every app accepts every picture, recording, or file format.'
+        "prompt": "A newer model handles more relevant checked coding cases. What can happen to the frontier?",
+        "options": [
+          "The leading capability boundary can advance",
+          "The earlier frontier label stays permanently decisive",
+          "The new results cannot matter unless a model name changes"
+        ],
+        "answer": 0,
+        "explanation": "Frontier is relative to capability for a time. Better relevant results can change which systems lead; a label is not a permanent certificate."
       }
     ],
-    exam: {
-      prompt: 'The photo shows an apple, but the model’s reply describes a pear. What follows?',
-      options: ['The confident reply proves the photo must really show a pear', 'Multimodal systems cannot make this kind of mistake', 'The model may have misread the input, so check the actual evidence'],
-      answer: 2,
-      explanation: 'Processing a picture does not guarantee correctly identifying it. Compare the reply with the actual input and correct the mismatch rather than trusting confidence alone.'
+    "exam": {
+      "prompt": "Codex or Claude Code uses a strong model and claims Save is fixed. What should still be requested?",
+      "options": [
+        "The actual file change and relevant verification evidence",
+        "No checks because frontier capability guarantees correct code",
+        "A more confident completion message instead of testing"
+      ],
+      "answer": 0,
+      "explanation": "Even strong models can make mistakes. File changes and useful checks establish what happened in this project more reliably than capability labels or confidence."
     },
-    analogy: 'Think of getting clues from a written note, a photo, and a voice recording about the same apple.',
-    whyItMatters: 'It lets supported AI tools use information beyond typed words.',
-    takeaway: 'Multimodal AI works with more than one kind of information.',
-    terms: [
-      {term: 'Modality', meaning: 'A kind of information, such as text, images, or audio.'},
-      {term: 'Input', meaning: 'Information supplied to a model.'},
-      {term: 'Supported format', meaning: 'A type of file or information the particular app can accept.'}
+    "analogy": "Models are compared on relevant code changes and tests; the leading capability boundary can move.",
+    "whyItMatters": "Assess coding model capability through relevant checked tasks.",
+    "takeaway": "A frontier model is near the leading edge of current AI capability.",
+    "terms": [
+      {
+        "term": "Capability",
+        "meaning": "What a model can do."
+      },
+      {
+        "term": "Evaluation",
+        "meaning": "Checking performance on relevant tasks."
+      },
+      {
+        "term": "Frontier",
+        "meaning": "The leading edge of capability, which can change over time."
+      }
     ],
-    visualGuide: [
-      'The left cards show written words, an apple photo, and an audio waveform.',
-      'The model combines the supported inputs as clues about the apple.',
-      'The right card shows an apple reply, which should be checked against those inputs.'
+    "visualGuide": [
+      "Three specific coding-task cards enter a comparison workspace.",
+      "Task result cards reveal passing/failing checks for each illustrative model.",
+      "A capability marker advances with the checked results, without implying perfection."
     ],
-    oneSentence: 'Multimodal AI works with more than one kind of information.'
+    "oneSentence": "A frontier model is near the leading edge of current AI capability.",
+    "aiPrompt": "Compare model suitability using representative Notes coding tasks and actual checks. Explain what frontier capability means without assuming it guarantees every result.",
+    "aiUse": "When using Codex or Claude Code, assess the available model through relevant project results rather than a permanent brand label or a promise of perfect work.",
+    "pictureCaption": "Models are compared on relevant code changes and tests; the leading capability boundary can move.",
+    "pictureGuide": [
+      "Test Save bug, data migration and page change cases.",
+      "Use actual test results rather than a model name.",
+      "A later model performs better on the relevant tests."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
-    id: 'open-weights',
-    title: 'Open weights',
-    chapter: 2,
-    kind: 'openweights',
-    tagline: 'Published learned settings you can obtain.',
-    definition: 'An open-weight model makes its trained numerical settings available to obtain. With suitable software and hardware, you may be able to run it yourself. The release’s licence still matters, and available weights do not automatically include training data or code.',
-    steps: [
-      'The published package on the left contains model-number files. These are learned settings, not necessarily the examples used to train the model.',
-      'The licence card in the middle represents the terms for using the release. Downloadable files do not automatically mean unrestricted use.',
-      'The laptop on the right runs the model with compatible software. It still needs enough resources, and some models require additional setup files.'
+    "id": "multimodal",
+    "title": "Multimodal",
+    "chapter": 2,
+    "kind": "multimodal",
+    "tagline": "Multimodal models work with more than one kind of information.",
+    "definition": "Multimodal AI can work with information types such as text and images. A written bug report and a Notes screenshot can supply different clues. Supported formats vary, and interpretation can still be mistaken.",
+    "steps": [
+      "A typed request and screenshot of the Notes screen appear together. Supply Save is missing with the actual page image.",
+      "The missing button area is highlighted while the code excerpt is checked. Compare the screenshot with the relevant UI code.",
+      "The revised screenshot includes Save, followed by an actual interaction check. Propose a repair and check the updated page."
     ],
-    example: 'A model’s trained-number files are published with a licence. You check the terms, then use compatible software and a capable computer to run that release.',
-    misconception: 'Open weights and open source are not interchangeable promises. Publishing weights alone does not guarantee unrestricted rights or reveal the full training data and code.',
-    code: 'Published model weights + required setup files\n+ compatible software + suitable hardware\n→ run according to the release’s licence',
-    labels: ['Get published model files', 'Read the licence', 'Run with suitable software'],
-    source: 'https://opensource.org/ai/open-source-ai-definition',
-    questions: [
+    "example": "Codex or Claude Code can use supported screenshot inputs alongside a written request to help investigate a visible interface problem.",
+    "misconception": "A model can misread a screenshot. Multimodal does not promise every input or output format, and a screenshot alone does not prove an interaction works.",
+    "code": "Written bug report + supported screenshot\n→ investigate UI code → check the actual repaired screen",
+    "labels": [
+      "Provide words and screenshot",
+      "Inspect supported inputs",
+      "Verify the change"
+    ],
+    "source": "https://code.claude.com/docs/en/common-workflows#work-with-images",
+    "questions": [
       {
-        prompt: 'You can download a model’s weights. What should you check before using the release in a project?',
-        options: ['Assume download access gives unrestricted rights for every use', 'Assume weights include all private examples from training', 'Read its licence and check the required software and resources'],
-        answer: 2,
-        explanation: 'Available weights describe access to learned settings. The release’s terms and practical requirements still determine how you can use and run it.'
+        "prompt": "You give Claude Code words and a screenshot. It returns only text. Can that still be multimodal use?",
+        "options": [
+          "No, its reply must always include an image and audio",
+          "Yes, it used more than one kind of input",
+          "No, a text reply proves it ignored every image"
+        ],
+        "answer": 1,
+        "explanation": "Multimodal capability can concern the input types used. A system does not have to generate every kind of media in its response."
       },
       {
-        prompt: 'The weight files are published, but the training examples are not. Is that possible?',
-        options: ['No, weight files are simply a copy of every training document', 'Yes, weights and training data are different parts of a model release', 'No, open weights always means every training file must be public'],
-        answer: 1,
-        explanation: 'Weights are learned numerical settings, not the training collection itself. Different releases publish different parts; weights alone do not establish a fully open-source system.'
+        "prompt": "Codex says Save is visible, but the screenshot shows it missing. What is a useful next check?",
+        "options": [
+          "Trust the interpretation because image input guarantees perfect recognition",
+          "Assume the screenshot changed merely because the reply disagrees",
+          "Compare the actual image and current UI code, then verify the page"
+        ],
+        "answer": 2,
+        "explanation": "Image interpretation can be mistaken. Inspect the evidence and the current page rather than treating a confident description as proof."
       }
     ],
-    exam: {
-      prompt: 'A large open-weight model will not fit your laptop’s memory. What does this show?',
-      options: ['Access to weights does not remove software and hardware requirements', 'Published weights guarantee that any device can run the model', 'The model must be closed because the laptop cannot run it'],
-      answer: 0,
-      explanation: 'Openness and resource needs are different properties. A downloadable model can still need more memory or suitable software than a particular laptop provides.'
+    "exam": {
+      "prompt": "The screenshot shows Save after a repair. What additional check verifies its function?",
+      "options": [
+        "Assume a still image proves that pressing it saves a note",
+        "Use the actual control and observe the intended result",
+        "Treat accepting an image as evidence the code was already tested"
+      ],
+      "answer": 1,
+      "explanation": "A screenshot establishes visible appearance at a moment. Interaction behaviour requires actually using the control and checking the result."
     },
-    analogy: 'Think of a published package of learned number settings, with terms attached. It still needs the right software and computer to use it.',
-    whyItMatters: 'It helps you distinguish downloadable models from access available only through a hosted service.',
-    takeaway: 'Open-weight models publish learned settings; the licence still defines allowed use.',
-    terms: [
-      {term: 'Weights', meaning: 'Learned numbers that affect a model’s results.'},
-      {term: 'Licence', meaning: 'The terms describing allowed use of a release.'},
-      {term: 'Open source', meaning: 'A broader openness claim involving defined freedoms and more than available weight files.'}
+    "analogy": "The coding helper uses a written bug report and a Notes screenshot to diagnose a missing Save button.",
+    "whyItMatters": "Use screenshot context while still verifying interpretations.",
+    "takeaway": "Multimodal models work with more than one kind of information.",
+    "terms": [
+      {
+        "term": "Modality",
+        "meaning": "A kind of information, such as text or images."
+      },
+      {
+        "term": "Screenshot",
+        "meaning": "A picture showing a screen at one moment."
+      },
+      {
+        "term": "Supported input",
+        "meaning": "A format the particular model and app can accept."
+      }
     ],
-    visualGuide: [
-      'The left package contains published learned-number files, rather than a stack of training examples.',
-      'The licence beside the files reminds you to check the release’s terms.',
-      'The laptop loads the model using compatible software and sufficient resources.'
+    "visualGuide": [
+      "A typed request and screenshot of the Notes screen appear together.",
+      "The missing button area is highlighted while the code excerpt is checked.",
+      "The revised screenshot includes Save, followed by an actual interaction check."
     ],
-    oneSentence: 'Open-weight models publish learned settings; the licence still defines allowed use.'
+    "oneSentence": "Multimodal models work with more than one kind of information.",
+    "aiPrompt": "Use this Notes screenshot and the request Save is missing to inspect the relevant UI code. Explain what you observe, repair the issue, and verify the screen.",
+    "aiUse": "Codex or Claude Code can use supported screenshot inputs alongside a written request to help investigate a visible interface problem.",
+    "pictureCaption": "The coding helper uses a written bug report and a Notes screenshot to diagnose a missing Save button.",
+    "pictureGuide": [
+      "Supply Save is missing with the actual page image.",
+      "Compare the screenshot with the relevant UI code.",
+      "Propose a repair and check the updated page."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
-    id: 'parameters',
-    title: 'Parameters',
-    chapter: 2,
-    kind: 'parameters',
-    tagline: 'The learned numbers inside a model.',
-    definition: 'Model parameters are numbers learned during training, including weights. They affect how a model turns new information into a result. The three controls in this picture are a teaching comparison: real models can contain many more learned numbers.',
-    steps: [
-      'The three number controls around the model represent settings learned during earlier practice. They are simplified examples, not the model’s complete contents.',
-      'The apple photo enters the model in the middle. Its calculations use those existing learned numbers to produce a label.',
-      'The training feedback changes the controls. Ordinary use normally keeps parameters fixed; a separate training process changes learned settings.'
+    "id": "open-weights",
+    "title": "Open weights",
+    "chapter": 2,
+    "kind": "openweights",
+    "tagline": "Open-weight releases make learned model settings available under their terms.",
+    "definition": "An open-weight model makes its learned numerical settings obtainable. Suitable software and hardware can run a release. Its licence still governs use, and weights alone do not reveal all training data or establish full open-source status.",
+    "steps": [
+      "A software download finishes for an identified model release. Get the published learned-number files.",
+      "Licence, compatible software and memory requirements are checked beside the files. Read licence and runtime requirements.",
+      "The user's app sends notes to the separate local model and receives a summary. Use suitable local software to summarize notes."
     ],
-    example: 'A trained picture model uses learned numbers to label a new apple photo. Additional training can adjust those numbers after practice with corrected examples.',
-    misconception: 'Parameter count is not a word limit or a context-window size. More parameters alone do not guarantee a better result; model design, training, and the task also matter.',
-    code: 'Learned numbers + new apple photo → prediction\nTraining can update learned numbers.\nParameter count ≠ context-window size.',
-    labels: ['Start with learned numbers', 'Use them for a prediction', 'Change them through training'],
-    source: 'https://developers.google.com/machine-learning/glossary#parameter',
-    questions: [
+    "example": "Codex or Claude Code can help integrate a separate downloadable model into your Notes app. This does not imply their own underlying models have open weights.",
+    "misconception": "Downloadable weights do not mean unrestricted rights or that every laptop can run the model. Check the release’s terms, setup files, and resources.",
+    "code": "Published weights + allowed use + compatible runtime\n→ separate Notes model feature",
+    "labels": [
+      "Obtain model files",
+      "Check the release",
+      "Run the app feature"
+    ],
+    "source": "https://opensource.org/ai/open-source-ai-definition",
+    "questions": [
       {
-        prompt: 'The model labels a new apple photo without training. What are its parameters doing?',
-        options: ['Counting how many words your question may contain', 'Providing the existing learned numbers used in its calculations', 'Automatically becoming a copy of every new photo it sees'],
-        answer: 1,
-        explanation: 'Inference uses the model’s existing learned parameters to calculate a result. It does not normally store a photo in the weights or count the available context space.'
+        "prompt": "You ask Codex to integrate a downloadable model. What should be checked before using it?",
+        "options": [
+          "Its licence, compatible software, and required resources",
+          "Assume any download grants unrestricted use on every device",
+          "Assume weight files contain every original training document"
+        ],
+        "answer": 0,
+        "explanation": "Available weights are one property of a release. Rights and practical running requirements remain separate and need to be checked."
       },
       {
-        prompt: 'A model has more parameters than another. Does that alone prove it is better for your task?',
-        options: ['Yes, parameter count settles quality for every possible task', 'Yes, it guarantees both a larger context window and correct answers', 'No, relevant performance also depends on design, training, and the task'],
-        answer: 2,
-        explanation: 'Parameter count describes learned numbers, not a complete quality score. Different designs and training can perform differently, so relevant task results still matter.'
+        "prompt": "Claude Code writes integration code for an open-weight model. Does that prove Claude Code’s own model is open-weight?",
+        "options": [
+          "Yes, writing the integration publishes all the helper’s model settings",
+          "No, the app’s integrated model and the coding helper are separate systems",
+          "Yes, every model mentioned in a project shares the same release terms"
+        ],
+        "answer": 1,
+        "explanation": "A helper can write software connecting a separate model without sharing that model’s architecture, release terms, or underlying implementation."
       }
     ],
-    exam: {
-      prompt: 'You want the picture model’s learned numbers to change after corrected practice examples. Which process does that?',
-      options: ['Training that updates the model’s parameters', 'Only increasing the text space for one question', 'Only asking for another prediction with the same fixed model'],
-      answer: 0,
-      explanation: 'Training updates learned parameters using examples and feedback. A larger context window or another ordinary prediction does not by itself change those learned numbers.'
+    "exam": {
+      "prompt": "The model your coding helper integrates publishes weights but not training examples. Is that possible?",
+      "options": [
+        "No, weights are simply the full training collection in another file",
+        "No, available weights alone guarantee every training step is public",
+        "Yes, learned-number files and training data are different parts of a release"
+      ],
+      "answer": 2,
+      "explanation": "Weights are learned settings rather than the original training collection. Available weights alone do not establish a fully open-source release."
     },
-    analogy: 'Think of learned number settings that affect a machine’s calculations. The pictured controls stand for software numbers, not physical knobs inside a laptop.',
-    whyItMatters: 'It helps separate a model’s learned settings from its input and text limits.',
-    takeaway: 'Parameters are learned numbers that shape a model’s calculations.',
-    terms: [
-      {term: 'Parameter', meaning: 'A numerical setting learned during model training.'},
-      {term: 'Weight', meaning: 'A learned number affecting part of a model’s calculation.'},
-      {term: 'Parameter count', meaning: 'How many learned numerical settings a model contains.'}
+    "analogy": "The helper can integrate a separately published model release into the Notes app after checking its terms.",
+    "whyItMatters": "Distinguish downloadable model releases from the coding helper.",
+    "takeaway": "Open-weight releases make learned model settings available under their terms.",
+    "terms": [
+      {
+        "term": "Weights",
+        "meaning": "Learned numerical settings of a model."
+      },
+      {
+        "term": "Licence",
+        "meaning": "The terms defining allowed use of a release."
+      },
+      {
+        "term": "Open source",
+        "meaning": "A broader claim about defined freedoms and accessible parts of a system."
+      }
     ],
-    visualGuide: [
-      'The three controls stand for learned numbers, simplified for teaching.',
-      'The apple photo is processed using those numbers to produce an apple label.',
-      'Training feedback adjusts the controls; a normal prediction does not do that automatically.'
+    "visualGuide": [
+      "A software download finishes for an identified model release.",
+      "Licence, compatible software and memory requirements are checked beside the files.",
+      "The user's app sends notes to the separate local model and receives a summary."
     ],
-    oneSentence: 'Parameters are learned numbers that shape a model’s calculations.'
+    "oneSentence": "Open-weight releases make learned model settings available under their terms.",
+    "aiPrompt": "Explain how a separate open-weight model could summarize Notes. Check its licence and runtime requirements; do not assume the coding assistant itself is open-weight.",
+    "aiUse": "Codex or Claude Code can help integrate a separate downloadable model into your Notes app. This does not imply their own underlying models have open weights.",
+    "pictureCaption": "The helper can integrate a separately published model release into the Notes app after checking its terms.",
+    "pictureGuide": [
+      "Get the published learned-number files.",
+      "Read licence and runtime requirements.",
+      "Use suitable local software to summarize notes."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   },
   {
-    id: 'hallucinations',
-    title: 'Hallucinations',
-    chapter: 3,
-    kind: 'hallucinations',
-    tagline: 'A fluent reply can still be wrong.',
-    definition: 'An AI hallucination is generated information that sounds plausible but is false or unsupported. A model can confidently give a wrong fact or invented source. Fluency is how naturally a reply reads; it is not proof of accuracy.',
-    steps: [
-      'The soup recipe on the left says 20 minutes. This is the example source information available to check.',
-      'The confident reply in the middle says 5 minutes. It sounds definite but disagrees with the source.',
-      'The check on the right compares the reply with the original page and highlights the mismatch. Evidence, rather than confident wording, reveals the error.'
+    "id": "parameters",
+    "title": "Parameters",
+    "chapter": 2,
+    "kind": "parameters",
+    "tagline": "Parameters are learned numbers shaping a model’s calculations.",
+    "definition": "Model parameters are numerical settings learned during training, including weights. A separate note classifier uses them to calculate a Bug or Feature result. The three displayed values are a teaching simplification, not a complete real model.",
+    "steps": [
+      "A model-settings panel displays three illustrative fixed numerical values. Show the classifier's trained numerical settings.",
+      "New note text travels through the model while settings stay fixed and Bug appears. Use Fix Save to produce a Bug label.",
+      "A separate Training action changes selected numbers and then tests a new note. Correct an example and update learned settings."
     ],
-    example: 'In this teaching example, a tomato-soup page says 20 minutes, but the assistant confidently says 5. Reading the page reveals that the reply is unsupported.',
-    misconception: 'A repeated answer, a citation, or a frontier-model label does not guarantee truth. Checking the actual supporting source is different from asking the model to sound more certain.',
-    code: 'Example source: 20 minutes\nGenerated claim: 5 minutes\nCheck the source → detect the mismatch.',
-    labels: ['Read the source', 'Notice a confident claim', 'Check for a mismatch'],
-    source: 'https://openai.com/index/why-language-models-hallucinate/',
-    questions: [
+    "example": "Codex or Claude Code can explain or write a classifier experiment. An ordinary coding request does not automatically change their underlying model’s learned numbers.",
+    "misconception": "Parameter count is not a token budget or context-window size. More parameters alone do not establish better task results; design and training also matter.",
+    "code": "Fixed learned settings + new note → prediction\nTraining feedback → changed learned settings",
+    "labels": [
+      "Load learned numbers",
+      "Classify new note text",
+      "Train with feedback"
+    ],
+    "source": "https://developers.google.com/machine-learning/glossary#parameter",
+    "questions": [
       {
-        prompt: 'The recipe page says 20 minutes, but the confident reply says 5. What should you trust first?',
-        options: ['The confident tone because it shows the model is certain', 'The shorter time because generated replies always improve the source', 'The checked source rather than the unsupported generated claim'],
-        answer: 2,
-        explanation: 'Compare the claim with its evidence. In this example, the reply conflicts with the source; confident wording does not turn the unsupported 5-minute claim into a fact.'
+        "prompt": "Codex’s separate classifier labels Fix Save as Bug without training. What do its parameters do?",
+        "options": [
+          "Count how many words your coding request may contain",
+          "Supply existing learned settings for the calculation",
+          "Automatically become a copy of every new note"
+        ],
+        "answer": 1,
+        "explanation": "Inference uses existing learned numerical settings. Those settings are different from an input-text limit or a database storing each new note."
       },
       {
-        prompt: 'You ask again and receive the same 5-minute claim. Does repetition verify it?',
-        options: ['No, a repeated error is still an error without supporting evidence', 'Yes, giving the same answer twice proves the source agrees', 'Yes, consistency means a model cannot be inventing information'],
-        answer: 0,
-        explanation: 'Consistency is different from accuracy. A model can repeat a plausible mistake, so independent supporting evidence is still needed to check the claim.'
+        "prompt": "One coding model has more parameters. Does that alone prove it will fix your app better?",
+        "options": [
+          "No, relevant results also depend on design, training, and the task",
+          "Yes, parameter count guarantees every generated change is correct",
+          "Yes, more parameters necessarily means a larger usable context window"
+        ],
+        "answer": 0,
+        "explanation": "Parameter count is one model property. It is not a complete quality measure or a context limit; relevant verified performance still matters."
       }
     ],
-    exam: {
-      prompt: 'A soup reply includes a citation. What is the useful next check?',
-      options: ['Assume the citation’s presence guarantees the quoted time is correct', 'Open the source and confirm that it supports the particular claim', 'Ask for a more confident tone instead of looking at the page'],
-      answer: 1,
-      explanation: 'A source link is useful because you can inspect it. The page might be wrong for the question, or the reply might misrepresent it, so check whether it supports the actual claim.'
+    "exam": {
+      "prompt": "Claude Code prepares corrected classifier examples. Which process can change that classifier’s learned numbers?",
+      "options": [
+        "Only a normal prediction with the same fixed model",
+        "A separate training update using the feedback",
+        "Only displaying the corrected note on screen"
+      ],
+      "answer": 1,
+      "explanation": "Training can update parameters using examples and feedback. A normal prediction or interface change does not by itself perform that update."
     },
-    analogy: 'Think of a confident helper misquoting a recipe. The original page lets you compare the claim with the evidence.',
-    whyItMatters: 'It reminds you to check important facts rather than judging a reply by its confidence.',
-    takeaway: 'An AI hallucination is a plausible reply containing false or unsupported information.',
-    terms: [
-      {term: 'Hallucination', meaning: 'False or unsupported information generated as a plausible reply.'},
-      {term: 'Fluency', meaning: 'How natural and readable the words sound.'},
-      {term: 'Evidence', meaning: 'Information that supports or contradicts a particular claim.'}
+    "analogy": "A separate note classifier uses fixed learned numbers for prediction, then training changes them.",
+    "whyItMatters": "Separate learned model settings from inputs and text limits.",
+    "takeaway": "Parameters are learned numbers shaping a model’s calculations.",
+    "terms": [
+      {
+        "term": "Parameter",
+        "meaning": "A numerical setting learned during model training."
+      },
+      {
+        "term": "Prediction",
+        "meaning": "The result calculated for a new input."
+      },
+      {
+        "term": "Parameter count",
+        "meaning": "How many learned numerical settings a model contains."
+      }
     ],
-    visualGuide: [
-      'The original Tomato soup page clearly shows 20 minutes.',
-      'The confident answer shows 5 minutes, conflicting with that page.',
-      'The source check highlights the mismatch so the answer can be corrected.'
+    "visualGuide": [
+      "A model-settings panel displays three illustrative fixed numerical values.",
+      "New note text travels through the model while settings stay fixed and Bug appears.",
+      "A separate Training action changes selected numbers and then tests a new note."
     ],
-    oneSentence: 'An AI hallucination is a plausible reply containing false or unsupported information.'
+    "oneSentence": "Parameters are learned numbers shaping a model’s calculations.",
+    "aiPrompt": "Explain parameters with a separate Bug-or-Feature Notes classifier. Show that ordinary predictions keep learned settings fixed while a training process can update them.",
+    "aiUse": "Codex or Claude Code can explain or write a classifier experiment. An ordinary coding request does not automatically change their underlying model’s learned numbers.",
+    "pictureCaption": "A separate note classifier uses fixed learned numbers for prediction, then training changes them.",
+    "pictureGuide": [
+      "Show the classifier's trained numerical settings.",
+      "Use Fix Save to produce a Bug label.",
+      "Correct an example and update learned settings."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
+  },
+  {
+    "id": "hallucinations",
+    "title": "Hallucinations",
+    "chapter": 3,
+    "kind": "hallucinations",
+    "tagline": "An AI hallucination is plausible generated information that is false or unsupported.",
+    "definition": "An AI hallucination is a generated claim that sounds plausible but is false or unsupported. A coding helper can confidently state that tests passed when the actual output shows a failure. Natural wording is not evidence.",
+    "steps": [
+      "The helper's confident status claim appears without proof. See the generated statement All tests passed.",
+      "The terminal clearly shows Save test FAILED and its error. Open the actual test command output.",
+      "The incorrect claim is flagged; a fresh passing test supplies valid completion evidence. Repair the bug and rerun before reporting success."
+    ],
+    "example": "With Codex or Claude Code, ask for actual changed files and command results, and compare completion claims with that evidence.",
+    "misconception": "A repeated claim, source-looking link, or strong model label does not guarantee correctness. Check the particular evidence supporting the particular statement.",
+    "code": "Claim: All tests passed\nActual output: Save test FAILED\nInspect evidence → repair → rerun → report the checked result",
+    "labels": [
+      "Read the claim",
+      "Inspect the evidence",
+      "Correct the mismatch"
+    ],
+    "source": "https://openai.com/index/why-language-models-hallucinate/",
+    "questions": [
+      {
+        "prompt": "Codex says All tests passed, but the terminal shows Save test FAILED. What should guide the next step?",
+        "options": [
+          "The confident success wording instead of the command result",
+          "The success claim merely because it was repeated twice",
+          "The actual failure evidence, followed by repair and a fresh check"
+        ],
+        "answer": 2,
+        "explanation": "The evidence contradicts the claim. Use the real failure to guide a repair, then rerun the check before reporting a successful result."
+      },
+      {
+        "prompt": "Claude Code repeats that Save works without providing any observed result. Does repetition verify it?",
+        "options": [
+          "Yes, consistent wording proves the program was tested",
+          "No, the claim still needs an actual relevant check",
+          "Yes, repeated generated text permanently fixes the file"
+        ],
+        "answer": 1,
+        "explanation": "Consistency is different from correctness. Repeating an unsupported claim does not execute a check or change the actual program."
+      }
+    ],
+    "exam": {
+      "prompt": "A helper cites a test file as proof of success. What should you inspect?",
+      "options": [
+        "Assume the existence of a test file means its latest run passed",
+        "Whether the test actually ran and its result supports the claim",
+        "Ask for a more confident tone instead of inspecting results"
+      ],
+      "answer": 1,
+      "explanation": "A file can describe a test without establishing its execution or outcome. Verify the actual result and whether it checks the requested behaviour."
+    },
+    "analogy": "A coding helper confidently claims tests passed, but checked output shows a failure.",
+    "whyItMatters": "Check completion claims against actual files and results.",
+    "takeaway": "An AI hallucination is plausible generated information that is false or unsupported.",
+    "terms": [
+      {
+        "term": "Hallucination",
+        "meaning": "False or unsupported generated information presented plausibly."
+      },
+      {
+        "term": "Evidence",
+        "meaning": "Information supporting or contradicting a claim."
+      },
+      {
+        "term": "Verification",
+        "meaning": "Checking whether the result actually meets the request."
+      }
+    ],
+    "visualGuide": [
+      "The helper's confident status claim appears without proof.",
+      "The terminal clearly shows Save test FAILED and its error.",
+      "The incorrect claim is flagged; a fresh passing test supplies valid completion evidence."
+    ],
+    "oneSentence": "An AI hallucination is plausible generated information that is false or unsupported.",
+    "aiPrompt": "Verify the Notes Save fix using actual command output and the working app. Separate confirmed results from assumptions, and correct any unsupported success claim.",
+    "aiUse": "With Codex or Claude Code, ask for actual changed files and command results, and compare completion claims with that evidence.",
+    "pictureCaption": "A coding helper confidently claims tests passed, but checked output shows a failure.",
+    "pictureGuide": [
+      "See the generated statement All tests passed.",
+      "Open the actual test command output.",
+      "Repair the bug and rerun before reporting success."
+    ],
+    "codingSources": [
+      {
+        "title": "Official Codex documentation",
+        "url": "https://learn.chatgpt.com/docs/codex/cli"
+      },
+      {
+        "title": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works"
+      }
+    ]
   }
 ];

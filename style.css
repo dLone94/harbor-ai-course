@@ -613,7 +613,7 @@ dialog p { color:var(--muted); font-size:16px; }
   .lab-badge { font-size:8px; padding:5px 7px; letter-spacing:.5px; margin-top:3px; }
   .scene-intro { margin:11px 17px 0; font-size:14px; line-height:1.8; }
   .scene-viewport { height:315px; min-height:315px; }
-  .scene-overlay { top:14px; left:17px; padding:6px 8px; }
+  .scene-overlay { top:4px; left:12px; padding:6px 8px; }
   .scene-mode { font-size:8px; letter-spacing:.8px; }
   .scene-hint { right:17px; bottom:12px; font-size:10px; }
   .scene-caption { bottom:29px; left:14px; right:14px; font-size:12px; }
@@ -797,6 +797,13 @@ dialog p { color:var(--muted); font-size:16px; }
 .comparison-card dd { font-size:16px; line-height:1.75; color:var(--muted); margin:8px 0 0; }
 .comparison-card a { text-decoration:underline; text-underline-offset:4px; }
 .comparison-takeaway { font-size:15px; color:#d7e6ef; padding-top:18px; border-top:1px solid var(--line-strong); margin:10px 0 0; }
+.ai-prompt-card { display:grid; gap:16px; padding:27px; margin:30px 0; background:linear-gradient(135deg,#172638,#112b34); border:1px solid #a0dff345; border-radius:14px; }
+.ai-prompt-card h2 { font-size:24px; margin:0 0 10px; }
+.ai-prompt-card p { color:var(--muted); margin:0; font-size:15px; }
+.ai-prompt-card .eyebrow { color:var(--cyan); margin-bottom:10px; }
+.ai-prompt-card textarea { width:100%; min-height:116px; resize:vertical; border:1px solid var(--line-strong); border-radius:8px; background:#071421; color:#e4edf5; padding:16px; font:inherit; font-size:16px; line-height:1.7; }
+.ai-prompt-card button { justify-self:start; }
+#prompt-copy-status { color:var(--cyan); font-size:14px; min-height:20px; }
 @media(max-width:1000px){ .comparison-grid { grid-template-columns:1fr; }.path-card { padding:27px; } }
 @media(max-width:700px){
  .path-grid { grid-template-columns:1fr; gap:16px; }.path-section { margin-bottom:45px; }

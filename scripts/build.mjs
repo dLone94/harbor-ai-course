@@ -1,4 +1,4 @@
-import { mkdir, copyFile, cp, stat } from 'node:fs/promises';
+import { mkdir, copyFile, stat } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { lessons } from '../course.js';
 import { illustrations } from '../illustrations.js';
@@ -10,6 +10,11 @@ for (const lesson of lessons) {
 }
 await mkdir('dist', {recursive:true});
 for (const file of ['index.html','style.css','activities.css','icon.svg']) await copyFile(file,`dist/${file}`);
-await cp('assets', 'dist/assets', {recursive:true});
+await mkdir('dist/assets/illustrations', {recursive:true});
+await copyFile('assets/illustration-prompts.json','dist/assets/illustration-prompts.json');
+for (const lesson of lessons) {
+  const source=illustrations[lesson.id].src.replace(/^\.\//,'');
+  await copyFile(source,`dist/${source}`);
+}
 await build({entryPoints:['app.js'],bundle:true,minify:true,format:'esm',target:['es2020'],outfile:'dist/app.js',legalComments:'eof'});
 console.log(`Built ${lessons.length} illustrated lessons with locally bundled Three.js, ${lessons.length*2} practice questions, and ${lessons.length} exam questions.`);

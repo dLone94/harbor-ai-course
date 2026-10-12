@@ -1,11 +1,10 @@
 import test from 'node:test';
-import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {lessons, chapters} from '../course.js';
 import {sceneCatalog} from '../diagrams.js';
-import {freshState, loadState, saveState, score, KEY} from '../state.js';
+import {freshState, loadState, saveState, score, KEY, QUIZ_REVISION} from '../state.js';
 import {conceptKinds,learningPaths,comparisonCards} from '../learning.js';
-import {activityIds,activityMarkup,activityCases} from '../activities.js';
+import {activityIds,activityMarkup,activityCases,compareModelChecks} from '../activities.js';
 
 const requestedConcepts = [
   'javascript', 'nodejs', 'threejs', 'react', 'nextjs', 'typescript', 'python',
@@ -13,6 +12,18 @@ const requestedConcepts = [
   'inference', 'rag', 'embeddings', 'vector-db', 'mcp', 'agents', 'finetuning',
   'git', 'github', 'npm', 'frontend', 'backend', 'server', 'database', 'cloud', 'frontier-model', 'multimodal', 'open-weights', 'parameters', 'hallucinations'
 ];
+
+test('Model comparisons require the same nonempty task set and compare only shared evidence',()=>{
+ for(const tested of [
+  {earlier:{},newer:{}},
+  {earlier:{plan:true},newer:{}},
+  {earlier:{plan:true},newer:{check:true}},
+  {earlier:{plan:true},newer:{plan:true,check:true}}
+ ]){const comparison=compareModelChecks(tested);assert.equal(comparison.ready,false);assert(!comparison.leader.includes('leads'));}
+ const shared=compareModelChecks({earlier:{plan:true,check:false},newer:{plan:true,check:true}});
+ assert.equal(shared.ready,true);assert.deepEqual(shared.counts,{earlier:1,newer:2});assert.equal(shared.leader,'Newer sample leads checked tasks');
+ const tie=compareModelChecks({earlier:{check:true},newer:{check:true}});assert.equal(tie.leader,'No lead on checked tasks');
+});
 
 test('Every requested concept has substantive teaching, practice, and an exam scenario', () => {
   assert.equal(lessons.length, 36); // Original course plus ten requested foundation concepts.
@@ -42,7 +53,7 @@ test('Every requested concept has substantive teaching, practice, and an exam sc
   }
 });
 
-test('Every lesson provides an everyday bridge, explained words, and three specific things to watch', () => {
+test('Every lesson provides an AI coding bridge, explained words, and three specific actions to watch', () => {
   for (const lesson of lessons) {
     for (const field of ['analogy', 'whyItMatters', 'takeaway']) {
       assert.equal(typeof lesson[field], 'string', `${lesson.title} needs ${field}`);
@@ -176,20 +187,65 @@ test('Every lesson offers a scoped activity with a reset and meaningful tested o
 });
 
 
-test('Adding concepts preserves all original question wording and answer positions',()=>{
- const digest=createHash('sha256').update(JSON.stringify(lessons.slice(0,26).map(l=>({id:l.id,questions:l.questions,exam:l.exam})))).digest('hex');
- assert.equal(digest,'84c048eaf1aa82081d0607c72683ff1039e5ebe59794e7f893b7adef4b6cb641');
+test('AI coding quiz revision 3 keeps completion but clears old revision 2 checked answers',()=>{
+ assert.equal(QUIZ_REVISION,3);
+ const old={...freshState(),quizRevision:2,knownLessonCount:26,completed:['javascript','rag'],learningPath:'essentials',lastLesson:'rag',reduced:true,answers:{rag:{0:{choice:1,checked:true}}},exam:{answers:Object.fromEntries(lessons.slice(0,26).map((l,i)=>[i,l.exam.answer])),submitted:true,index:25}};
+ const restored=loadState({getItem:()=>JSON.stringify(old)});
+ assert.equal(restored.knownLessonCount,lessons.length);
+ assert.deepEqual(restored.completed,old.completed);assert.deepEqual(restored.answers,{});
+ assert.deepEqual(restored.exam,{answers:{},submitted:false,index:0});
+ assert.equal(restored.refreshedQuestions,true);assert.equal(restored.reduced,true);assert.equal(restored.learningPath,'essentials');
+ assert.equal(restored.lastLesson,'rag');assert.equal(restored.quizRevision,3);
+ restored.refreshedQuestions=false;restored.answers.rag={0:{choice:lessons.find(l=>l.id==='rag').questions[0].answer,checked:true}};
+ restored.exam.answers=Object.fromEntries(lessons.map((l,i)=>[i,l.exam.answer]));restored.exam.submitted=true;restored.exam.index=lessons.length-1;
+ assert.deepEqual(loadState({getItem:()=>JSON.stringify(restored)}),restored);
 });
 
-test('An expanded exam keeps earlier answers and completion while requiring new questions',()=>{
- const old={...freshState(),knownLessonCount:26,completed:['javascript','rag'],learningPath:'essentials',lastLesson:'rag',reduced:true,answers:{rag:{0:{choice:1,checked:true}}},exam:{answers:Object.fromEntries(lessons.slice(0,26).map((l,i)=>[i,l.exam.answer])),submitted:true,index:25}};
- const restored=loadState({getItem:()=>JSON.stringify(old)});
- assert.equal(restored.expandedCourse,true);assert.equal(restored.knownLessonCount,lessons.length);
- assert.deepEqual(restored.completed,old.completed);assert.deepEqual(restored.answers,old.answers);
- assert.deepEqual(restored.exam.answers,old.exam.answers);assert.equal(restored.exam.submitted,false);assert.equal(restored.exam.index,25);
- assert.equal(restored.refreshedQuestions,false);assert.equal(restored.reduced,true);assert.equal(restored.learningPath,'essentials');
- restored.expandedCourse=false;assert.equal(loadState({getItem:()=>JSON.stringify(restored)}).expandedCourse,false);
- restored.exam.answers=Object.fromEntries(lessons.map((l,i)=>[i,l.exam.answer]));restored.exam.submitted=true;restored.exam.index=lessons.length-1;
- assert.equal(loadState({getItem:()=>JSON.stringify(restored)}).exam.submitted,true);
- assert.equal(loadState({getItem:()=>JSON.stringify(restored)}).exam.index,lessons.length-1);
+test('All 36 lessons teach realistic AI coding tasks with clear model and tool boundaries',()=>{
+ const ids=['javascript','nodejs','threejs','react','nextjs','typescript','python','fastapi','api','sdk','pytorch','ollama','llm','tokens','context','inference','rag','embeddings','vector-db','mcp','agents','finetuning','git','github','npm','vercel','frontend','backend','server','database','cloud','frontier-model','multimodal','open-weights','parameters','hallucinations'];
+ assert.deepEqual(lessons.map(l=>l.id),ids);
+ const obsolete=/\b(?:marine|ships?|pumps?|soup|apples?|cookbooks?|recipes?|caf[eé]|doorbell|bookcase)\b/i;
+ const coding=/Codex|Claude Code|helper|coding|Notes|Save|app|model|project|classifier|SDK|API|record|note|test|file/i;
+ for(const l of lessons){
+  assert(l.aiPrompt.trim().length>35,l.id+' needs a usable example instruction');
+  assert(l.aiPrompt.split(/\s+/).length<=55,l.id+' instruction should stay approachable');
+  assert(/Codex|Claude/.test(l.aiUse),l.id+' needs an explicit realistic coding-helper connection');
+  assert(l.oneSentence.split(/\s+/).length<=14,l.id+' core sentence must be concise');
+  assert.equal(l.pictureGuide.length,3);assert(l.pictureCaption.length>20);
+  assert(l.codingSources.length>=2);assert(l.codingSources.every(s=>new URL(s.url).protocol==='https:'));
+  assert(!obsolete.test(JSON.stringify({...l,source:'',codingSources:[]})),l.id+' retains an obsolete metaphor');
+  for(const question of [...l.questions,l.exam]){assert(coding.test(question.prompt+' '+question.explanation),l.id+' needs a meaningful coding scenario');assert(question.options.every(o=>o.split(/\s+/).length>3),l.id+' has a bare name distractor');}
+ }
+ for(const id of ['pytorch','ollama','finetuning','open-weights','parameters']){
+  const l=lessons.find(item=>item.id===id);assert(/separate|own|underlying/.test(l.aiUse),id+' must distinguish the app or experiment from the coding helper');
+ }
+ const properties=comparisonCards.find(c=>c.id==='model-properties');assert(/own model/.test(properties.takeaway));
+ const text=JSON.stringify({conceptKinds,learningPaths,comparisonCards});assert(!obsolete.test(text));
+});
+
+test('AI coding quizzes have balanced answer positions and useful explanatory feedback',()=>{
+ const count=questions=>questions.reduce((sum,q)=>(sum[q.answer]++,sum),[0,0,0]);
+ assert.deepEqual(count(lessons.flatMap(l=>l.questions)),[24,24,24]);
+ assert.deepEqual(count(lessons.map(l=>l.exam)),[12,12,12]);
+ for(const l of lessons)for(const q of [...l.questions,l.exam]){
+  assert(q.explanation.length>70,l.id+' feedback should explain the decision');
+  assert(q.options.every(o=>o.split(/\s+/).length<=20),l.id+' choices should be readable');
+ }
+});
+
+test('Activity explanations match literal AI coding props and assembled guides have clean punctuation',()=>{
+ for(const lesson of lessons){
+  const markup=activityMarkup(lesson);
+  assert(!/shared plug|screenshot or audio|hands-on-avatar|\b(?:soup|cookbook|doorbell|recipe)\b/i.test(markup),lesson.id+' activity retains an obsolete teaching prop');
+  assert(markup.includes('Nothing is sent to an AI service or account.'));
+  for(const line of [...lesson.steps,...lesson.visualGuide,...lesson.pictureGuide])assert(!/\ba actual\b|\.\./.test(line),lesson.id+' has an assembly grammar error');
+ }
+ const get=id=>activityMarkup(lessons.find(l=>l.id===id));
+ assert(get('threejs').includes('hands-on-note-card'));
+ assert(get('tokens').includes('Add a Save button.'));
+ assert(get('fastapi').includes('Note title'));
+ assert(get('sdk').includes('Add a Notes page and test it'));
+ assert(get('rag').includes('docs/storage.md'));
+ assert(get('parameters').includes('separate Bug-or-Feature'));
+ assert(get('hallucinations').includes('Save test FAILED'));
 });
