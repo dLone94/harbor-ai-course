@@ -1,12 +1,12 @@
 {
   "name": "harbor-ai-course",
-  "version": "7.0.0",
+  "version": "8.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/serve.mjs",
-    "test": "node tests/course.test.mjs"
+    "test": "node --test tests/course.test.mjs tests/project.test.mjs tests/project-state.test.mjs tests/simple-terms.test.mjs"
   },
   "engines": {
     "node": ">=20"
