@@ -18,45 +18,41 @@ const smallNote=(x,y,title,w=134)=>rect(x,y,w,37,'#fff',teal,7)+circle(x+15,y+18
 const footer=value=>text(160,180,value,12,muted);
 
 function request(id,s,p){
- const data={api:['App','Service','Request','Handle it','Reply'],backend:['Screen','Backend','Task title','Check + save','Saved'],server:['Browser','Server','/page','Find page','Page'],fastapi:['App','Python','Task title','Title OK','Saved'],sdk:['Your code','SDK','One call','Add details','Result']}[id];
+ const data={api:['Weather app','Weather data','Weather?','Find today','18°C'],backend:['Your app','Behind it','Save task','Check + save','Saved'],server:['Your screen','Computer','Page?','Find page','Here it is'],fastapi:['Your app','Python','Save task','Check + save','Saved'],sdk:['Your app','Ready tools','Weather?','Do the work','18°C']}[id];
  const [left,right,outgoing,work,incoming]=data;
- return block(12,20,118,left,'Send and receive')+block(190,20,118,right,s===1?work:'Ready',s===1?lime:'#fff')+
+ return block(8,20,135,left,s===2?'Got the answer':'Ask for help')+block(177,20,135,right,s===1?work:'Ready',s===1?lime:'#fff')+
   arrow(38,105,282,'#adc5b8')+arrow(282,148,38,'#adc5b8')+
   (s===0?chip(mix(15,220,p),88,85,outgoing):s===2?chip(mix(220,15,p),131,85,incoming):rect(204,69,90*ease(p),4,teal,teal,2))+
-  footer(id==='sdk'?'A helper library handles the details.':id==='server'?'The server waits, then responds.':'A request goes out. A result returns.');
-}
-function editor(label,lines,s,p){
- const n=s===0?Math.ceil(p*lines.length):lines.length;
- return rect(20,18,280,119)+rect(20,18,280,28,'#e4eee4','#b9cec0',9)+text(35,37,label,13,teal,'start')+lines.slice(0,n).map((value,i)=>text(36,70+i*26,value,16,ink,'start')).join('');
+  footer(id==='sdk'?'Ready-made tools save you work.':id==='server'?'Ask for a page. Get it back.':'Ask → do the work → reply');
 }
 function code(id,s,p){
  if(id==='javascript'){
-  return block(20,17,280,'Task app','Instructions make the button respond')+chip(25,90,90,'Add task',s===0&&p>.6?'#b6d673':lime)+
+  return block(20,17,280,'Your task app','Make a button do something')+chip(25,90,90,'Add task',s===0&&p>.6?'#b6d673':lime)+
    (s===0?path(`M ${mix(165,97,p)} ${mix(134,111,p)} l 0 19 6 -4 4 8 5 -3 -4 -7 7 -2 z`,ink):'')+
-   fade(progress(s,p,1),text(206,110,'Run instructions',14,teal))+
+   fade(progress(s,p,1),text(206,110,'Do what it says',14,teal))+
    fade(progress(s,p,2),smallNote(mix(318,83,progress(s,p,2)),137,'Book dentist',155));
  }
- if(id==='nodejs')return chip(mix(10,38,progress(s,p,0)),23,102,'app.js')+block(176,18,129,'Node.js','Outside browser',s===1?lime:'#fff')+arrow(143,48,172)+
-  (s===1?rect(190,66,100*ease(p),4,teal,teal,1):'')+fade(progress(s,p,2),block(31,mix(180,101,progress(s,p,2)),258,'Terminal result','Task service is running'))+footer('JavaScript can run without a web page.');
- if(id==='typescript')return text(160,25,'Expected: true or false',17)+block(39,48,242,s===2&&p>.35?'done: true':'done: “yes”',s===0?'Check the value':s===1?'Wrong kind of value':p>.35?'Type check passes':'Fix the value',s===1?'#ffe9de':s===2?lime:'#fff')+
-  (s===0?line(53,96,mix(53,265,p),96):s===1?text(mix(290,160,p),141,'✕ needs true / false',18,red):fade(ease(p),text(160,146,'✓ Correct kind',19,teal)))+footer('Catch a type mistake before running it.');
+ if(id==='nodejs')return chip(mix(10,38,progress(s,p,0)),23,102,'Your code')+block(176,18,129,'Node.js','On your computer',s===1?lime:'#fff')+arrow(143,48,172)+
+  (s===1?rect(190,66,100*ease(p),4,teal,teal,1):'')+fade(progress(s,p,2),block(31,mix(180,101,progress(s,p,2)),258,'Ready to work','Your task app is running'))+footer('No web page needs to be open.');
+ if(id==='typescript')return text(160,25,'Age should be a number',17)+block(39,48,242,s===2&&p>.35?'Age: 12':'Age: “twelve”',s===0?'Check this information':s===1?'Words instead of a number':p>.35?'Now it is a number':'Replace the words',s===1?'#ffe9de':s===2?lime:'#fff')+
+  (s===0?line(53,96,mix(53,265,p),96):s===1?text(mix(290,160,p),141,'✕ This needs a number',18,red):fade(ease(p),text(160,146,'✓ This check passes',19,teal)))+footer('Spot a mistake before using the app.');
  if(id==='python'){
   const filtered=progress(s,p,1),written=progress(s,p,2);
-  return text(82,24,'Input rows',16)+text(238,24,'Clean result',16)+fade(progress(s,p,0),smallNote(15,42,'Task A',129)+fade(1-filtered,rect(15,87,129,30,'#fff0e5')+text(79,108,'blank',14,red))+smallNote(15,mix(128,91,filtered),'Task B',129))+arrow(150,93,178)+fade(written,smallNote(mix(310,180,written),42,'Task A',125)+smallNote(mix(310,180,written),91,'Task B',125))+footer(s===0?'Python reads the rows.':s===1?'Skip a blank title.':'Two valid records are written.');
+  return text(82,24,'Your list',16)+text(238,24,'Tidied list',16)+fade(progress(s,p,0),smallNote(15,42,'Buy bread',129)+fade(1-filtered,rect(15,87,129,30,'#fff0e5')+text(79,108,'empty',14,red))+smallNote(15,mix(128,91,filtered),'Call mum',129))+arrow(150,93,178)+fade(written,smallNote(mix(310,180,written),42,'Buy bread',125)+smallNote(mix(310,180,written),91,'Call mum',125))+footer(s===0?'Read the list.':s===1?'Skip the empty line.':'Save the two tasks.');
  }
  const installed=progress(s,p,1),built=progress(s,p,2);
- return block(20,16,280,'package.json','Packages + project commands')+[0,1,2].map(i=>fade(progress(s,p,0),chip(19+i*101,mix(77,92,installed),82,['three','react','tools'][i],installed>i*.25?lime:'#fff'))).join('')+fade(built,chip(mix(323,63,built),141,194,'Build → app files'));
+ return block(20,16,280,'Useful extras for your app','Choose them → get them → use them')+[0,1,2].map(i=>fade(progress(s,p,0),chip(19+i*101,mix(77,92,installed),82,['3D','Buttons','Tools'][i],installed>i*.25?lime:'#fff'))).join('')+fade(built,chip(mix(323,63,built),141,194,'Prepare the website'));
 }
 function screen(id,s,p){
  if(id==='threejs'){
   const rotation=s===2?Math.cos(p*Math.PI*2):1,w=55+30*Math.abs(rotation),x=160-w/2;
-  return text(160,23,['Create a shape','Choose a camera','Draw new frames'][s],17)+
+  return text(160,23,['Make a shape','Choose your view','Turn it around'][s],17)+
    fade(progress(s,p,0),`<path d="M ${x} 65 l 18 -14 h ${w} v 67 l -18 14 h -${w} z" fill="#d8ef80" stroke="#087f70"/><path d="M ${x} 65 h ${w} v 67 h -${w} z" fill="#fff" stroke="#087f70"/>`)+
-   (s===1?rect(mix(18,40,p),89,38,30,'#173b35',teal,5)+`<path d="M ${mix(56,78,p)} 96 l 17 -7 v 29 l -17 -7 z" fill="#087f70"/>`+path(`M 95 91 L ${x-6} 65 M 95 116 L ${x-6} 138`,'#9cbba8'):'')+footer('The picture moves when new frames are drawn.');
+   (s===1?rect(mix(18,40,p),89,38,30,'#173b35',teal,5)+`<path d="M ${mix(56,78,p)} 96 l 17 -7 v 29 l -17 -7 z" fill="#087f70"/>`+path(`M 95 91 L ${x-6} 65 M 95 116 L ${x-6} 138`,'#9cbba8'):'')+footer('See an object from different sides.');
  }
- if(id==='react')return chip(91,15,138,'Reusable card')+line(160,49,160,64)+text(160,82,s===0?'2 notes':`Notes data: ${s===1&&p<.45?2:3}`,16)+fade(progress(s,p,0),smallNote(mix(91,18,progress(s,p,0)),mix(49,98,progress(s,p,0)),'Task A',135)+smallNote(mix(91,168,progress(s,p,0)),mix(49,98,progress(s,p,0)),'Task B',134))+fade(progress(s,p,2),smallNote(84,mix(188,143,progress(s,p,2)),'New task',152));
- if(id==='nextjs')return chip(19,20,125,'/notes',s===0?'#fff':lime)+chip(176,20,125,'/settings',s>0?lime:'#fff')+
-  (s===0?line(31,65,mix(31,288,p),65):s===1?circle(mix(81,238,p),71,6):'')+block(32,92,256,s===2&&p>.25?'Settings':'Notes',s===2&&p>.25?'Appearance / options':'Your note list')+footer('The address selects which page appears.');
+ if(id==='react')return chip(91,15,138,'One card design')+line(160,49,160,64)+text(160,82,s===2&&p>.5?'3 notes':'2 notes',16)+fade(progress(s,p,0),smallNote(mix(91,18,progress(s,p,0)),mix(49,98,progress(s,p,0)),s===0?'Note':s===1?'':'Buy bread',135)+smallNote(mix(91,168,progress(s,p,0)),mix(49,98,progress(s,p,0)),s===0?'Note':s===1?'':'Call mum',134))+(s===1?fade(ease(p*2),text(46,122,'Buy bread',14,ink,'start'))+fade(ease(p*2-1),text(196,122,'Call mum',14,ink,'start')):'')+fade(progress(s,p,2),smallNote(84,mix(188,143,progress(s,p,2)),'New note',152));
+ if(id==='nextjs')return chip(19,20,125,'Notes',s===0?'#fff':lime)+chip(176,20,125,'Settings',s>0?lime:'#fff')+
+  (s===0?line(31,65,mix(31,288,p),65):s===1?circle(mix(81,238,p),71,6):'')+block(32,92,256,s===2&&p>.25?'Settings':'Notes',s===2&&p>.25?'Change colours and size':'Your note list')+footer('Choose a page. That page opens.');
  const controls=progress(s,p,0),added=progress(s,p,2);
  return rect(22,10,276,166)+text(42,36,'My tasks',18,ink,'start')+fade(controls,rect(38,47,244,35,'#f5f8f1')+text(51,70,'Book dentist',15,muted,'start')+chip(38,91,107,'Add task',s===1&&p>.6?'#b6d673':lime))+
   (s===1?path(`M ${mix(238,130,p)} ${mix(140,110,p)} l 0 18 6 -4 5 8 5 -3 -5 -8 7 -1 z`,ink):'')+
@@ -65,75 +61,75 @@ function screen(id,s,p){
 function textScene(id,s,p){
  if(id==='tokens'){
   const separation=progress(s,p,1),words=['Add','a','task','.'],widths=[70,41,89,34];let x=28;
-  return text(160,28,s===0?'Text for the model':'Smaller text pieces',18)+words.map((word,i)=>{const at=x+i*separation*10;x+=widths[i];return fade(s===0?ease(p*4-i*.7):1,rect(at,mix(65,81,separation),widths[i],44,s>0?'#fff':'#f1f5e8',s>0?teal:'#f1f5e8',7)+text(at+widths[i]/2,mix(94,110,separation),word,21))+(s===2?fade(ease(p*4-i*.65),text(at+widths[i]/2,148,101+i,16,teal)):'')}).join('')+footer('Sample pieces and IDs; models differ.');
+  return text(160,28,s===0?'Your words':'Small pieces of text',18)+words.map((word,i)=>{const at=x+i*separation*10;x+=widths[i];return fade(s===0?ease(p*4-i*.7):1,rect(at,mix(65,81,separation),widths[i],44,s>0?'#fff':'#f1f5e8',s>0?teal:'#f1f5e8',7)+text(at+widths[i]/2,mix(94,110,separation),word,21))+(s===2?fade(ease(p*4-i*.65),text(at+widths[i]/2,148,i+1,16,teal)):'')}).join('')+footer(s===2?'Four pieces in this example.':'AI reads text as small pieces.');
  }
  if(id==='multimodal')return fade(progress(s,p,0),block(15,17,136,'Your words','“Save is missing”')+rect(170,17,135,58)+rect(184,29,107,12,'#dce7d8')+rect(184,51,70,12,'#ffe7d8',red))+
-  (s===1?line(mix(183,287,p),24,mix(183,287,p),79,teal,3):'')+fade(progress(s,p,2),block(32,mix(190,106,progress(s,p,2)),256,'Use both inputs','The button is absent'))+footer('The image adds information beyond the words.');
- if(id==='hallucinations')return block(30,13,260,'“All tests passed”','A confident generated claim',s===0?'#fff':'#f6f1e4')+
-  (s===0?line(45,65,mix(45,274,p),65):'')+fade(progress(s,p,1),block(30,80,260,'Actual test: FAIL','The evidence contradicts the claim','#ffece4'))+fade(progress(s,p,2),chip(mix(322,51,progress(s,p,2)),146,218,'Report the failure honestly'));
- if(id==='inference')return chip(mix(-160,53,progress(s,p,0)),13,214,'A new request')+block(30,57,260,'Already-trained model','0.42     −0.17     0.81',s===1?lime:'#fff')+(s===1?circle(mix(48,271,p),106,4):'')+fade(progress(s,p,2),chip(74,mix(188,126,progress(s,p,2)),172,'A new response'))+footer('Learned numbers stay fixed during use.');
- const letters='Here is a proposed change.',typed=s===1?letters.slice(0,Math.floor(p*letters.length)):letters;
- return fade(progress(s,p,0),chip(23,15,274,'“Add a task button”'))+rect(23,65,274,71)+text(40,95,s===0?'Your request gives direction.':typed,16,ink,'start')+
-  fade(progress(s,p,2),chip(63,mix(187,145,progress(s,p,2)),194,'Draft → check it'));
+  (s===1?line(mix(183,287,p),24,mix(183,287,p),79,teal,3):'')+fade(progress(s,p,2),block(32,mix(190,106,progress(s,p,2)),256,'Words + picture','The Save button is missing'))+footer('Use what you write and what you show.');
+ if(id==='hallucinations')return block(30,13,260,'AI says: “It works”','It sounds sure',s===0?'#fff':'#f6f1e4')+
+  (s===0?line(45,65,mix(45,274,p),65):'')+fade(progress(s,p,1),block(30,80,260,'Real check: broken','The AI answer was wrong','#ffece4'))+fade(progress(s,p,2),chip(mix(322,51,progress(s,p,2)),146,218,'Say what really happened'));
+ if(id==='inference')return chip(mix(-160,53,progress(s,p,0)),13,214,'Your new message')+block(30,57,260,'AI uses what it learned','No extra practice this time',s===1?lime:'#fff')+(s===1?circle(mix(48,271,p),106,4):'')+fade(progress(s,p,2),chip(74,mix(188,126,progress(s,p,2)),172,'A suggested reply'))+footer('Answer using what AI already learned.');
+ const letters='Here is code for a button.',typed=s===1?letters.slice(0,Math.floor(p*letters.length)):letters;
+ return fade(progress(s,p,0),chip(23,15,274,'“Add a task button”'))+rect(23,65,274,71)+text(40,95,s===0?'Ask for what you need.':typed,16,ink,'start')+
+  fade(progress(s,p,2),chip(63,mix(187,145,progress(s,p,2)),194,'Read it and check it'));
 }
 function contextScene(s,p){
- return text(160,23,'Limited working space',18)+rect(20,36,280,138,'#fff',teal)+fade(progress(s,p,0),chip(mix(-145,31,progress(s,p,0)),47,258,'Your task','#e4eee1'))+
-  fade(progress(s,p,1),chip(mix(322,31,progress(s,p,1)),89,123,'Relevant file')+chip(mix(322,165,progress(s,p,1)),89,124,'Test result'))+
-  rect(31,131,258,32,s===2?lime:'#f2f5df','#a6bd84',7)+text(160,153,s===2?'Reply uses this space':'Leave room for the reply',15)+
+ return text(160,23,'Only so much room',18)+rect(20,36,280,138,'#fff',teal)+fade(progress(s,p,0),chip(mix(-145,31,progress(s,p,0)),47,258,'What you want','#e4eee1'))+
+  fade(progress(s,p,1),chip(mix(322,31,progress(s,p,1)),89,123,'Useful file')+chip(mix(322,165,progress(s,p,1)),89,124,'The problem'))+
+  rect(31,131,258,32,s===2?lime:'#f2f5df','#a6bd84',7)+text(160,153,s===2?'The answer goes here':'Leave room for the answer',15)+
   (s===2?rect(32,165,255*ease(p),5,teal,teal,2):'');
 }
 function retrieve(id,s,p){
- if(id==='rag')return chip(32,8,256,'“How are tasks saved?”')+
-  [0,1,2].map(i=>rect(22+i*101,57,75,49,i===1&&s>0?lime:'#fff')+text(59+i*101,85,['UI','Storage','Tests'][i],14)).join('')+
+ if(id==='rag')return chip(32,8,256,'“Where are tasks saved?”')+
+  [0,1,2].map(i=>rect(22+i*101,57,75,49,i===1&&s>0?lime:'#fff')+text(59+i*101,85,['Screen','Saving','Checks'][i],14)).join('')+
   (s===0?line(mix(27,289,p),50,mix(27,289,p),110,teal,3):'')+
-  fade(progress(s,p,1),chip(21,mix(65,120,progress(s,p,1)),278,'Relevant source passage','#e3efdf'))+
-  fade(progress(s,p,2),text(160,179,'Answer + source',18,teal));
- if(id==='database')return text(160,23,'A record stays saved',18)+rect(20,36,280,60)+text(38,59,'ID',12,muted,'start')+text(103,59,'TITLE',12,muted,'start')+
-  fade(progress(s,p,0),text(38,83,'task-1',15,ink,'start')+text(mix(323,103,progress(s,p,0)),83,'Book dentist',17,ink,'start'))+
-  fade(progress(s,p,1),chip(55,mix(177,110,progress(s,p,1)),210,'Reopen → find task-1'))+fade(progress(s,p,2),smallNote(mix(322,55,progress(s,p,2)),151,'Book dentist',210));
+  fade(progress(s,p,1),chip(21,mix(65,120,progress(s,p,1)),278,'Read the useful instructions','#e3efdf'))+
+  fade(progress(s,p,2),text(160,179,'Answer using what was found',18,teal));
+ if(id==='database')return text(160,23,'Your task stays saved',18)+rect(20,36,280,60)+text(38,59,'SAVED TASK',12,muted,'start')+
+  fade(progress(s,p,0),text(mix(132,38,progress(s,p,0)),83,'Book dentist',17,ink,'start'))+
+  fade(progress(s,p,1),chip(55,mix(177,110,progress(s,p,1)),210,'Open the app again'))+fade(progress(s,p,2),smallNote(mix(322,55,progress(s,p,2)),151,'Book dentist',210));
  const filtered=progress(s,p,1),found=progress(s,p,2);
- return fade(progress(s,p,0),smallNote(19,15,'Task A · Bug',282)+fade(1-filtered*.83,smallNote(19,61,'Task B · Feature',282)))+
-  fade(filtered,chip(mix(322,19,filtered),109,282,'Search meaning + filter Bug'))+
-  fade(found,text(mix(320,160,found),174,'Task A + its source ID',17,teal));
+ return fade(progress(s,p,0),smallNote(19,15,'Save is broken',282)+fade(1-filtered*.83,smallNote(19,61,'New colour',282)))+
+  fade(filtered,chip(mix(322,19,filtered),109,282,'“Save does not work”'))+
+  fade(found,text(mix(320,160,found),174,'Found: Save is broken',17,teal));
 }
 function cluster(s,p){
  const represented=progress(s,p,1),match=progress(s,p,2),qx=mix(275,117,match),qy=mix(135,105,match);
- return text(160,22,s===0?'Text can become numbers':'A sketch of related meaning',17)+
+ return text(160,22,s===0?'Different words':'Similar meaning',17)+
   fade(progress(s,p,0),text(74,55,'Login problem',15)+text(256,55,'New layout',15,muted))+
   fade(represented,circle(74,mix(143,81,represented),8)+circle(256,mix(143,81,represented),8,muted)+text(74,113,'.42 −.17 .81',12,teal))+
-  (s===2?circle(qx,qy,8,lime)+text(qx,qy+29,'cannot sign in',15,teal)+line(82,86,qx-8,qy,'#adbe90'):'')+footer('Nearby means related; distances are illustrative.');
+  (s===2?circle(qx,qy,8,lime)+text(qx,qy+29,'cannot sign in',15,teal)+line(82,86,qx-8,qy,'#adbe90'):'')+footer('Numbers help match similar ideas.');
 }
 function weights(id,s,p){
- if(id==='frontier-model')return text(160,22,'Same tasks. Checked results.',17)+text(189,48,'A',15)+text(268,48,'B',15)+['Save bug','Migration','Page fix'].map((t,i)=>text(24,76+i*34,t,14,ink,'start')+fade(progress(s,p,1),text(189,76+i*34,i===0?'✓':'✕',19,i===0?teal:red))+fade(progress(s,p,2),text(268,76+i*34,i<2?'✓':'✕',19,i<2?teal:red))).join('')+(s===0?line(mix(20,299,p),53,mix(20,299,p),154,'#a0baaa'):'')+footer('Invented results; leading ability can change.');
- if(id==='ollama'||id==='open-weights')return block(20,13,280,id==='ollama'?'A supported model':'Published model files',s===0?'Download the model':s===1?(id==='ollama'?'Run it on your computer':'Check licence + requirements'):'A separate usable model')+
-  (s===0?rect(36,60,246*ease(p),5,teal,teal,2):s===1?fade(ease(p),text(160,103,'✓ Ready for suitable software',15,teal)):'')+
-  fade(progress(s,p,2),block(29,mix(190,115,progress(s,p,2)),262,'Local request → reply','The coding assistant is separate'));
- if(id==='pytorch')return fade(progress(s,p,0),block(20,13,280,'Prediction: Feature','Input: “Fix Save”'))+fade(progress(s,p,1),chip(34,85,252,'Correct answer: Bug','#ffe9de'))+
-  fade(progress(s,p,2),block(20,mix(190,128,progress(s,p,2)),280,'Training: 0.42 → 0.48','Learn from the measured mistake',lime));
- if(id==='finetuning')return fade(progress(s,p,0),block(20,10,280,'Reviewed examples','Input → desired response'))+fade(progress(s,p,1),chip(48,83,224,s===1?`Training: ${mix(.42,.48,p).toFixed(2)}`:'Updated model numbers'))+fade(progress(s,p,2),block(20,mix(190,133,progress(s,p,2)),280,'Try an unseen example','Check whether it generalises'));
- return text(160,23,'Learned numerical settings',17)+['0.42','−0.17','0.81'].map((n,i)=>fade(s===0?ease(p*3-i*.6):1,chip(17+i*102,47,82,s===2?mix([.42,-.17,.81][i],[.48,-.12,.86][i],p).toFixed(2):n,s===2?lime:'#fff'))).join('')+
-  (s===1?circle(mix(27,289,p),99,5):'')+text(160,133,s===0?'Numbers learned during training':s===1?'Prediction uses the fixed numbers':'Training changes the numbers',16,teal)+footer('A separate small model, with sample values.');
+ if(id==='frontier-model')return text(160,22,'Try the same three jobs',17)+text(189,48,'AI A',15)+text(268,48,'AI B',15)+['Fix Save','Move tasks','Fix a page'].map((t,i)=>text(24,76+i*34,t,14,ink,'start')+fade(progress(s,p,1),text(189,76+i*34,i===0?'✓':'✕',19,i===0?teal:red))+fade(progress(s,p,2),text(268,76+i*34,i<2?'✓':'✕',19,i<2?teal:red))).join('')+(s===0?line(mix(20,299,p),53,mix(20,299,p),154,'#a0baaa'):'')+footer('Made-up results. Even the best can fail.');
+ if(id==='ollama'||id==='open-weights')return block(20,13,280,id==='ollama'?'Get AI for your computer':'Download the AI files',s===0?'Download the files':s===1?(id==='ollama'?'Start it with Ollama':'Check how you may use them'):'Ready on your computer')+
+  (s===0?rect(36,60,246*ease(p),5,teal,teal,2):s===1?fade(ease(p),text(160,103,id==='ollama'?'✓ Running here':'✓ Check your computer can run it',15,teal)):'')+
+  fade(progress(s,p,2),block(29,mix(190,115,progress(s,p,2)),262,'Ask here → answer here','AI runs on this computer'));
+ if(id==='pytorch')return fade(progress(s,p,0),block(20,13,280,'Guess: a new idea','Note: “Save is broken”'))+fade(progress(s,p,1),chip(34,85,252,'Correct: a problem','#ffe9de'))+
+  fade(progress(s,p,2),block(20,mix(190,128,progress(s,p,2)),280,'Learn from the correction','The AI is adjusted after its mistake',lime));
+ if(id==='finetuning')return fade(progress(s,p,0),block(20,10,280,'Show good replies','Message → the reply you want'))+fade(progress(s,p,1),chip(48,83,224,s===1?'Practise with examples':'AI has practised'))+(s===1?rect(49,121,222,5,'#dce6ce','#dce6ce',2)+rect(49,121,222*ease(p),5,teal,teal,2):'')+fade(progress(s,p,2),block(20,mix(190,133,progress(s,p,2)),280,'Try a new message','Does it reply in the right style?'));
+ return text(160,23,'Numbers inside the AI',17)+['0.42','−0.17','0.81'].map((n,i)=>fade(s===0?ease(p*3-i*.6):1,chip(17+i*102,47,82,s===2?mix([.42,-.17,.81][i],[.48,-.12,.86][i],p).toFixed(2):n,s===2?lime:'#fff'))).join('')+
+  (s===1?circle(mix(27,289,p),99,5):'')+text(160,133,s===0?'They help shape the answers':s===1?'Answering keeps them the same':'Learning can change them',16,teal)+footer('These are example numbers.');
 }
 function history(id,s,p){
- if(id==='git')return fade(progress(s,p,0),block(20,10,280,'Review the change','− old handler     + fixed handler'))+line(36,111,280,111,'#a4bcad')+circle(36,111,8)+fade(progress(s,p,1),circle(mix(36,154,progress(s,p,1)),111,9)+text(154,139,'Checkpoint',14,teal))+
-  fade(progress(s,p,2),path(`M 154 111 Q 183 111 208 80 H ${mix(208,282,progress(s,p,2))}`)+circle(mix(154,282,progress(s,p,2)),mix(111,80,progress(s,p,2)),9,lime)+text(268,59,'Branch',14,teal))+footer('Save history before trying a new direction.');
- return block(17,17,127,'Local code','A saved commit')+block(179,17,127,'GitHub','Online repository')+
-  (s===0?circle(mix(39,120,p),69,4):s===1?chip(mix(23,209,p),93,86,'Commit'):'')+
-  fade(progress(s,p,2),block(33,mix(185,119,progress(s,p,2)),254,'Review the proposed change','Diff + tests + discussion'));
+ if(id==='git')return fade(progress(s,p,0),block(20,10,280,'See what changed','Old button → new button'))+line(36,111,280,111,'#a4bcad')+circle(36,111,8)+fade(progress(s,p,1),circle(mix(36,154,progress(s,p,1)),111,9)+text(154,139,'Save a copy',14,teal))+
+  fade(progress(s,p,2),path(`M 154 111 Q 183 111 208 80 H ${mix(208,282,progress(s,p,2))}`)+circle(mix(154,282,progress(s,p,2)),mix(111,80,progress(s,p,2)),9,lime)+text(261,59,'Try an idea',14,teal))+footer('Keep the old version while you try a change.');
+ return block(17,17,127,'My computer','Saved work')+block(179,17,127,'GitHub','Project online')+
+  (s===0?circle(mix(39,120,p),69,4):s===1?chip(mix(23,209,p),93,86,'My work'):'')+
+  fade(progress(s,p,2),block(33,mix(185,119,progress(s,p,2)),254,'Look at what changed','Check it and discuss it'));
 }
 function hostScene(id,s,p){
- if(id==='vercel')return fade(progress(s,p,0),chip(14,mix(82,20,progress(s,p,0)),104,'App files'))+block(164,13,143,'Vercel','Build + host',s===1?lime:'#fff')+
-  (s===1?rect(179,68,112*ease(p),4,teal,teal,2):'')+fade(progress(s,p,2),block(27,mix(190,102,progress(s,p,2)),266,'A public web page','Open its address and test it'))+footer('Files become a site people can open.');
- return block(12,13,113,'Laptop','Save a task')+block(190,13,118,'Remote','Computers')+
-  (s===0?chip(mix(23,209,p),86,86,'Task'):s===1?fade(ease(p),chip(191,86,117,'Stored')):'')+
-  fade(progress(s,p,2),rect(18,85,101,87,'#fff',teal,12)+text(69,108,'Phone',15)+smallNote(mix(214,25,progress(s,p,2)),122,'Same task',133))+footer('Allowed devices can reach the remote data.');
+ if(id==='vercel')return fade(progress(s,p,0),chip(14,mix(82,20,progress(s,p,0)),104,'Your app'))+block(164,13,143,'Vercel','Put it online',s===1?lime:'#fff')+
+  (s===1?rect(179,68,112*ease(p),4,teal,teal,2):'')+fade(progress(s,p,2),block(27,mix(190,102,progress(s,p,2)),266,'Your website is online','Open the link and try it'))+footer('People can open it on a phone or computer.');
+ return block(12,13,113,'Laptop','Save a task')+block(190,13,118,'Online','Another computer')+
+  (s===0?chip(mix(23,209,p),86,86,'Task'):s===1?fade(ease(p),chip(191,86,117,'Saved')):'')+
+  fade(progress(s,p,2),rect(18,85,101,87,'#fff',teal,12)+text(69,108,'Phone',15)+smallNote(mix(214,25,progress(s,p,2)),122,'Same task',133))+footer('Sign in on your phone to find the same task.');
 }
 function tool(id,s,p){
- if(id==='mcp')return block(13,13,130,'AI helper','Configured client')+block(178,13,130,'Tool server','Shared protocol')+
-  chip(s===0?mix(183,18,p):s===1?mix(18,177,p):mix(177,18,p),92,s===2?178:130,s===0?'Available tool':s===1?'Call the tool':'Observed result')+footer('Tool access is configured, not automatic.');
- return block(18,8,284,s===0?'Read the failing test':s===1?'Edit the handler':'Run the test again',s===0?'Find what went wrong':s===1?(p>.5?'Save calls addTask':'Save has no handler'):p>.6?'PASS → finish':'Checking the repair…',s===2&&p>.6?lime:'#fff')+
-  (s===0?line(33,61,mix(33,285,p),61):s===1?fade(ease(p),chip(38,86,244,'A real code change')):chip(39,86,242,p>.6?'Use the passing evidence':'Wait for the test result',p>.6?lime:'#f2f5df'))+
-  path('M 39 112 H 20 V 150 H 294 V 41 H 305','#9fb9ab')+footer('Read → act → use the result to decide.');
+ if(id==='mcp')return block(13,13,130,'AI helper','You connect it')+block(178,13,130,'A useful tool','Can read a page')+
+  chip(s===0?mix(183,18,p):s===1?mix(18,177,p):mix(177,18,p),92,s===2?178:130,s===0?'I can read pages':s===1?'Read this page':'Here is what it says')+footer('You choose which tools AI may use.');
+ return block(18,8,284,s===0?'Find the problem':s===1?'Fix the button':'Try the button again',s===0?'Save does not work':s===1?(p>.5?'The fix is in place':'Change the broken code'):p>.6?'It works → finish':'Checking the repair…',s===2&&p>.6?lime:'#fff')+
+  (s===0?line(33,61,mix(33,285,p),61):s===1?fade(ease(p),chip(38,86,244,'Make the change')):chip(39,86,242,p>.6?'The check passed':'Wait for the check',p>.6?lime:'#f2f5df'))+
+  path('M 39 112 H 20 V 150 H 294 V 41 H 305','#9fb9ab')+footer('Look → do something → check it');
 }
 function draw(id,s,p){
  const kind=simpleTerms[id]?.kind;
@@ -151,9 +147,15 @@ function draw(id,s,p){
  return text(160,96,titles[id]||'A simple explanation',19);
 }
 
+const questionTitle=id=>{
+ if(['tokens','context','embeddings','vector-db','agents','open-weights','parameters','hallucinations'].includes(id))return `What are ${titles[id].toLowerCase()}?`;
+ if(id==='multimodal')return 'What does multimodal mean?';
+ const name={api:'an API',sdk:'an SDK',llm:'an LLM',frontend:'a frontend',backend:'a backend',server:'a server',database:'a database',cloud:'the cloud','frontier-model':'a frontier model',inference:'inference',finetuning:'fine-tuning'}[id]||titles[id];
+ return `What is ${name}?`;
+};
 export function simpleTermMarkup(id){
  const term=simpleTerms[id];if(!term)return '';
- return `<aside class="simple-term-card" data-simple-term="${esc(id)}" aria-label="${esc(titles[id])} explained simply"><p class="simple-term-kicker">In simple words</p><h3>What is ${esc(titles[id])}?</h3><p class="simple-term-meaning">${esc(term.meaning)}</p><p class="simple-term-example"><strong>For example</strong>${esc(term.example)}</p><div class="simple-term-window"><div class="simple-window-top"><span>Prepared illustration</span><span class="simple-step-count">1 / 3</span></div><svg viewBox="0 0 320 195" role="img" aria-label="${esc(term.example)}"><g class="simple-term-drawing" aria-hidden="true">${draw(id,0,1)}</g></svg><p class="simple-term-caption" aria-live="off">${esc(term.steps[0])}</p></div><div class="simple-term-actions"><button type="button" data-simple-action="play" aria-pressed="false">Play</button><button type="button" data-simple-action="replay">Replay</button><button type="button" data-simple-action="next">Next step</button></div><span class="simple-term-announcement" role="status" aria-live="polite"></span></aside>`;
+ return `<aside class="simple-term-card" data-simple-term="${esc(id)}" aria-label="${esc(titles[id])} explained simply"><p class="simple-term-kicker">In simple words</p><h3>${esc(questionTitle(id))}</h3><p class="simple-term-meaning">${esc(term.meaning)}</p><p class="simple-term-example"><strong>For example</strong>${esc(term.example)}</p><div class="simple-term-window"><div class="simple-window-top"><span>Simple example</span><span class="simple-step-count">1 / 3</span></div><svg viewBox="0 0 320 195" role="img" aria-label="${esc(term.example)}"><g class="simple-term-drawing" aria-hidden="true">${draw(id,0,1)}</g></svg><p class="simple-term-caption" aria-live="off">${esc(term.steps[0])}</p></div><div class="simple-term-actions"><button type="button" data-simple-action="play" aria-pressed="false">Play</button><button type="button" data-simple-action="replay">Replay</button><button type="button" data-simple-action="next">Next step</button></div><span class="simple-term-announcement" role="status" aria-live="polite"></span></aside>`;
 }
 
 export function mountSimpleTerm(container,id,{reduced=()=>false}={}){

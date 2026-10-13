@@ -1,220 +1,220 @@
-// The small companion explanation is deliberately simpler than the full lesson.
-// Every motion is an illustration, not live code, model training, or a service call.
+// Start with one familiar idea. The full lesson explains the technical details.
+// Each small animation is a prepared example, not a live AI or service call.
 export const simpleTerms = {
   javascript: {
-    meaning: 'A programming language that gives websites instructions for responding to what you do.',
-    example: 'Press Add in a task app. JavaScript runs the instructions that put your new task on the screen.',
-    kind: 'code', labels: ['Button', 'Code', 'Screen'],
-    steps: ['Press the Add button.', 'Its instructions run.', 'The new task appears.']
+    meaning: 'A language for giving websites instructions, such as what happens when you press a button.',
+    example: 'Type Book dentist and press Add. JavaScript tells the app to put that task on the screen.',
+    kind: 'code', labels: ['Button', 'Instructions', 'Screen'],
+    steps: ['Press the Add button.', 'The app follows its instructions.', 'Your new task appears.']
   },
   nodejs: {
-    meaning: 'Software that lets JavaScript run outside a web browser.',
-    example: 'Run a small task service with Node.js. It starts on your computer and reports that the service is running.',
-    kind: 'code', labels: ['Script', 'Node.js', 'Terminal'],
-    steps: ['Start with a JavaScript program file.', 'Node.js runs it outside the browser.', 'The terminal reports that the task service is running.']
+    meaning: 'A program that runs JavaScript on a computer, without opening a web browser.',
+    example: 'Start a task app on your computer. Node.js runs the work behind the screen.',
+    kind: 'code', labels: ['Instructions', 'Node.js', 'Running'],
+    steps: ['Start with a file of instructions.', 'Node.js runs them on your computer.', 'The program says it is running.']
   },
   threejs: {
-    meaning: 'Ready-made JavaScript tools for drawing and animating three-dimensional objects in a webpage.',
-    example: 'A product preview turns a 3D model so you can see its front, side, and back.',
-    kind: 'screen', labels: ['Shape', 'Camera', 'Frames'],
-    steps: ['Place a shape in a scene.', 'Choose the camera’s view.', 'Change its angle and draw new frames.']
+    meaning: 'Tools for adding moving 3D objects to a website.',
+    example: 'Turn a product around on a shopping website. You can see its front, side, and back.',
+    kind: 'screen', labels: ['Object', 'View', 'Turn'],
+    steps: ['Add a 3D object.', 'Choose where to look from.', 'Turn it to see another side.']
   },
   react: {
-    meaning: 'A toolkit for building a screen from reusable pieces.',
-    example: 'One TaskCard layout displays many different tasks. Add another task, and React updates the list.',
-    kind: 'screen', labels: ['Component', 'Tasks', 'Screen'],
-    steps: ['Start with one reusable task-card layout.', 'Give it different task information.', 'New information updates the displayed list.']
+    meaning: 'Tools for building app screens from pieces you can use again.',
+    example: 'A notes app uses the same card design for every note. Add a note, and another card appears.',
+    kind: 'screen', labels: ['Card', 'Notes', 'Screen'],
+    steps: ['Make one card design.', 'Use it for different notes.', 'Add a note; another card appears.']
   },
   nextjs: {
-    meaning: 'Tools for organizing React websites and preparing the pages visitors receive.',
-    example: 'Open /settings in a React website. Next.js connects that address to the Settings page.',
-    kind: 'screen', labels: ['/notes', '/settings', 'Page'],
-    steps: ['The website has two page addresses.', 'Choose the Settings address.', 'The matching page opens.']
+    meaning: 'Tools for building websites with pages and work behind the scenes.',
+    example: 'Your website has Notes and Settings pages. Choose Settings, and Next.js helps open the right page.',
+    kind: 'screen', labels: ['Notes', 'Settings', 'Page'],
+    steps: ['Start with two website pages.', 'Choose the Settings page.', 'The Settings page opens.']
   },
   typescript: {
-    meaning: 'JavaScript with checks that catch some wrong kinds of values before the code runs.',
-    example: 'A task expects done to be true or false. TypeScript flags the text yes as the wrong kind of value.',
-    kind: 'code', labels: ['Value', 'Check', 'Fix'],
-    steps: ['The task expects true or false.', 'The checker flags the text yes.', 'A true-or-false value passes this type check.']
+    meaning: 'A version of JavaScript that spots certain mistakes before your program runs.',
+    example: 'Your code needs an age as a number. TypeScript spots the word twelve where it should be 12.',
+    kind: 'code', labels: ['Age', 'Check', 'Fix'],
+    steps: ['Age should be a number.', 'The word twelve gets flagged.', 'The number 12 passes this check.']
   },
   python: {
-    meaning: 'A programming language for writing instructions that do many kinds of computer work.',
-    example: 'A Python script reads a list of tasks, reports empty titles, and saves the usable entries.',
-    kind: 'code', labels: ['File', 'Script', 'Result'],
-    steps: ['Read the task list.', 'Follow the rules for checking each title.', 'Save valid tasks and report empty ones.']
+    meaning: 'A language for telling a computer what to do, step by step.',
+    example: 'A task list contains a blank line. Python follows your instructions to remove it and keep the two tasks.',
+    kind: 'code', labels: ['List', 'Check', 'Result'],
+    steps: ['Read the task list.', 'Skip the empty line.', 'Keep the two tasks.']
   },
   fastapi: {
-    meaning: 'Tools for building a Python service that receives requests and returns results.',
-    example: 'A task app sends a title. A FastAPI service checks it, calls the saving code, and returns the result.',
-    kind: 'request', labels: ['Request', 'Python', 'Result'],
-    steps: ['A task request arrives.', 'Python code checks the title and performs the work.', 'The service returns a result or error.']
+    meaning: 'Tools that help a Python program answer requests from other apps.',
+    example: 'Your app asks to save a task. FastAPI helps a Python program receive the request and send back Saved.',
+    kind: 'request', labels: ['App', 'Python', 'Reply'],
+    steps: ['The app asks to save a task.', 'The program checks and saves it.', 'A Saved reply comes back.']
   },
   api: {
-    meaning: 'A software bridge: agreed rules let programs request information or actions from each other.',
-    example: 'A weather app asks a weather service for today’s forecast. The service sends back information the app can display.',
-    kind: 'request', labels: ['App', 'Service', 'Reply'],
-    steps: ['The app sends an agreed request.', 'The service handles the request.', 'Its reply returns to the app.']
+    meaning: 'A bridge that lets two computer programs talk to each other.',
+    example: 'A weather app asks for today’s forecast. Another program sends back the weather to show on your screen.',
+    kind: 'request', labels: ['Weather app', 'Weather data', 'Reply'],
+    steps: ['The app asks for today’s weather.', 'The other program finds the forecast.', 'The weather comes back to the app.']
   },
   sdk: {
-    meaning: 'A toolkit of ready-made code that helps developers use a platform.',
-    example: 'Instead of writing every connection detail, your app uses a weather service’s toolkit to request and read the forecast.',
-    kind: 'request', labels: ['App', 'Toolkit', 'Service'],
-    steps: ['The app calls a toolkit helper.', 'The helper prepares a supported request.', 'The app receives the service’s result.']
+    meaning: 'Ready-made tools that help you add things like weather forecasts to an app.',
+    example: 'You want weather in your app. A ready-made helper handles the connection and brings back the forecast.',
+    kind: 'request', labels: ['App', 'Helper', 'Weather'],
+    steps: ['Ask the helper for the weather.', 'The helper handles the connection.', 'Your app gets the forecast.']
   },
   pytorch: {
-    meaning: 'Tools for building AI models, teaching them with examples, and using them.',
-    example: 'A small model labels Fix Save as Feature. Training compares it with the correct Bug label and adjusts learned numbers.',
-    kind: 'weights', labels: ['Example', 'Prediction', 'Update'],
-    steps: ['The model makes a wrong prediction.', 'Compare it with the example’s correct label.', 'Training adjusts learned numbers to reduce the error.']
+    meaning: 'Tools for building AI and teaching it to spot patterns from examples.',
+    example: 'Teach AI to sort messages. It calls Save is broken a new idea, so you show the right answer: a problem.',
+    kind: 'weights', labels: ['Message', 'Guess', 'Practise'],
+    steps: ['The AI guesses: a new idea.', 'The right answer is: a problem.', 'Training adjusts the AI after the mistake.']
   },
   ollama: {
-    meaning: 'Software for running supported AI models on your own computer.',
-    example: 'After you obtain a suitable model, your computer uses Ollama to produce a short summary of your notes.',
-    kind: 'weights', labels: ['Model files', 'Computer', 'Reply'],
-    steps: ['Obtain a supported model for your computer.', 'Start its compatible local model service.', 'The running local model produces a reply.']
+    meaning: 'A program that lets you run AI on your own computer.',
+    example: 'Download an AI through Ollama. Ask it to shorten your notes, and your own computer writes the reply.',
+    kind: 'weights', labels: ['Download', 'Computer', 'Reply'],
+    steps: ['Download an AI to your computer.', 'Ollama starts it.', 'Your computer produces the reply.']
   },
   llm: {
-    meaning: 'An AI model that uses learned language patterns to generate text, including code.',
-    example: 'Ask for an Add button. The model produces a code draft; a coding assistant needs tools to apply and check it.',
-    kind: 'text', labels: ['Request', 'Model', 'Draft'],
-    steps: ['Give the model a request.', 'It generates the reply one text piece at a time.', 'The resulting draft still needs checking.']
+    meaning: 'An AI program that writes replies using patterns it picked up from text.',
+    example: 'Ask an AI assistant for an Add button. The LLM writes the suggested code; the assistant’s other tools can put it in place.',
+    kind: 'text', labels: ['Request', 'AI', 'Reply'],
+    steps: ['Ask for an Add button.', 'The AI writes a suggested change.', 'Read the suggestion before using it.']
   },
   tokens: {
-    meaning: 'The small pieces a model uses to read and produce text.',
-    example: 'A request such as Add a task is split into pieces. A piece may be a word, part of one, or punctuation.',
-    kind: 'text', labels: ['Text', 'Pieces', 'IDs'],
-    steps: ['Start with a short request.', 'Its text separates into illustrative pieces.', 'Sample IDs appear; real splits and IDs depend on the model.']
+    meaning: 'The small chunks of text an AI program reads and writes.',
+    example: '“Add a task.” becomes smaller pieces. A piece can be a whole word, part of a word, or a punctuation mark.',
+    kind: 'text', labels: ['Text', 'Pieces', 'Count'],
+    steps: ['Start with “Add a task.”', 'Split it into smaller pieces.', 'Count the four pieces shown here.']
   },
   context: {
-    meaning: 'The limited amount of information a model can use for one request.',
-    example: 'To fix a button, give the assistant your goal, the relevant code, and the error, leaving room for its reply.',
-    kind: 'context', labels: ['Task', 'Files', 'Reply'],
-    steps: ['Put the task in the working space.', 'Add the relevant files and error.', 'Leave room for the reply; this is not permanent memory.']
+    meaning: 'The amount of information AI can work with at one time.',
+    example: 'Ask AI to fix a button. Include your request, the button’s code, and the error so it has enough to work with.',
+    kind: 'context', labels: ['Request', 'Files', 'Reply'],
+    steps: ['Add your request.', 'Add the files and error.', 'Keep some space for the reply.']
   },
   inference: {
-    meaning: 'Using a trained model to produce a result from new input.',
-    example: 'A trained model reads a new message and suggests a reply. Producing that reply does not itself retrain the model.',
-    kind: 'text', labels: ['Input', 'Model', 'Result'],
-    steps: ['A new request arrives.', 'The model uses its existing learned numbers.', 'A new result appears without a training update.']
+    meaning: 'When AI uses what it has already learned to produce an answer.',
+    example: 'Ask AI to suggest a reply to a message. It uses its existing training to write one.',
+    kind: 'text', labels: ['Message', 'AI', 'Reply'],
+    steps: ['Give the AI a new message.', 'It uses what it already learned.', 'A suggested reply appears.']
   },
   rag: {
-    meaning: 'Finding useful information and giving it to a model before it answers.',
-    example: 'Before explaining how an app saves tasks, the assistant finds its actual storage instructions and uses that passage in the answer.',
-    kind: 'retrieve', labels: ['Question', 'Evidence', 'Answer'],
-    steps: ['Ask a question about the app.', 'Find and supply the relevant source.', 'Generate an answer using that evidence; the model was not retrained.']
+    meaning: 'Looking up useful information for AI before it writes an answer.',
+    example: 'Ask where an app saves tasks. The AI finds the app’s instructions, then explains the answer using them.',
+    kind: 'retrieve', labels: ['Question', 'Find', 'Answer'],
+    steps: ['Ask where the app saves tasks.', 'Find the app’s written instructions.', 'Use them to explain the answer.']
   },
   embeddings: {
-    meaning: 'Lists of numbers representing content so software can compare related meanings.',
-    example: 'A search for cannot sign in can find a note titled Login problem, even though the words differ.',
-    kind: 'cluster', labels: ['Note', 'Query', 'Match'],
-    steps: ['Start with a note and a search phrase.', 'Represent their content with compatible number lists.', 'Related meanings suggest a match; this map uses invented distances.']
+    meaning: 'Lists of numbers that help a computer find things with similar meanings.',
+    example: 'Search for cannot sign in. The app finds a note called Login problem, even though you used different words.',
+    kind: 'cluster', labels: ['Note', 'Search', 'Match'],
+    steps: ['Start with two saved notes.', 'Give each note a number list.', 'Similar search words appear nearby.']
   },
   'vector-db': {
-    meaning: 'Storage that finds related items by comparing the lists of numbers representing them.',
-    example: 'A support search compares your question with saved reports and returns related reports with their original text.',
-    kind: 'retrieve', labels: ['Records', 'Query', 'Matches'],
-    steps: ['Store number lists with their source records.', 'Compare the question’s numbers and apply the chosen filter.', 'Return matching records for inspection.']
+    meaning: 'A place to store information and find items with similar meanings.',
+    example: 'Search for Save does not work. The message Save is broken is a closer match than New colour.',
+    kind: 'retrieve', labels: ['Messages', 'Search', 'Match'],
+    steps: ['Keep the messages ready to search.', 'Search for Save does not work.', 'Find the message: Save is broken.']
   },
   mcp: {
-    meaning: 'Shared message rules that help compatible AI apps connect to tools and information.',
-    example: 'An assistant uses a configured, permitted page-inspection tool. The tool returns what it finds so the assistant can decide what to do.',
-    kind: 'tool', labels: ['Tools', 'Call', 'Result'],
-    steps: ['Discover a configured tool.', 'Make a call using allowed access.', 'Use the returned observation to decide what comes next.']
+    meaning: 'Like a common plug that connects an AI helper to other tools.',
+    example: 'An AI assistant asks a tool to look at a page. The tool sends back what it finds.',
+    kind: 'tool', labels: ['Tools', 'Ask', 'Result'],
+    steps: ['See which tools are available.', 'Ask a tool to do something.', 'Read what the tool found.']
   },
   agents: {
-    meaning: 'An AI system that uses tools and results to choose steps toward a goal.',
-    example: 'A coding agent reads a broken button’s code, edits it, runs a check, and uses the result to choose its next step.',
-    kind: 'tool', labels: ['Read', 'Edit', 'Check'],
-    steps: ['Inspect the code and the problem.', 'Apply an allowed change.', 'Check the result, then finish or repair again.']
+    meaning: 'AI helpers that use tools to work through a task.',
+    example: 'Ask an AI helper to fix Save. It reads the code, makes a change, and checks whether the button now works.',
+    kind: 'tool', labels: ['Read', 'Change', 'Check'],
+    steps: ['Find why the button does not work.', 'Make a change to the code.', 'Check whether the button works now.']
   },
   finetuning: {
-    meaning: 'Extra training that changes an existing model’s learned numbers to adapt its behaviour.',
-    example: 'A separate model practises example support replies, then a new message checks whether it learned the desired writing style.',
-    kind: 'weights', labels: ['Examples', 'Training', 'New case'],
-    steps: ['Prepare reviewed examples for an existing model.', 'Additional training changes its learned numbers.', 'Check a new case that was not in training.']
+    meaning: 'Extra training that changes an existing AI for a particular job.',
+    example: 'Give an AI examples of short, friendly replies. Train it with those examples, then try a new message.',
+    kind: 'weights', labels: ['Examples', 'Practise', 'Try again'],
+    steps: ['Collect examples of the replies you want.', 'Train the AI with those examples.', 'Try a message it has not practised.']
   },
   git: {
-    meaning: 'A tool that records versions of project files so changes can be compared or restored.',
-    example: 'Record the working task app, try a different button layout, and compare the new files with the recorded version.',
-    kind: 'history', labels: ['Change', 'Commit', 'Branch'],
-    steps: ['Inspect the changed files.', 'Record chosen changes in a local commit.', 'Try a change on a separate branch of history.']
+    meaning: 'A tool that saves a project’s history so you can compare or undo changes.',
+    example: 'Save the working version of your app. Try a new button design, knowing you can get the old version back.',
+    kind: 'history', labels: ['Change', 'Save', 'Try an idea'],
+    steps: ['Look at what changed.', 'Save this version of the project.', 'Try an idea without losing that version.']
   },
   github: {
-    meaning: 'An online place to keep Git projects and review changes with other people.',
-    example: 'Upload your recorded button fix to GitHub. A reviewer can inspect what changed before it is combined with the main project.',
-    kind: 'history', labels: ['Local', 'Upload', 'Review'],
-    steps: ['Start with a recorded local change.', 'Push it to the online repository.', 'Review the changes; website deployment is a separate step.']
+    meaning: 'A website for storing code and reviewing changes with other people.',
+    example: 'Put your button fix on GitHub. A teammate can see what changed and suggest improvements.',
+    kind: 'history', labels: ['Your work', 'Upload', 'Review'],
+    steps: ['Save your change on your computer.', 'Upload it to GitHub.', 'Let someone review the change.']
   },
   npm: {
-    meaning: 'A tool for getting reusable JavaScript packages and running a project’s named commands.',
-    example: 'Install a 3D drawing package, then run the project’s build command to prepare the website files.',
-    kind: 'code', labels: ['Package', 'Install', 'Build'],
-    steps: ['The project lists a package it needs.', 'Install the recorded package version.', 'Run the project’s own build command.']
+    meaning: 'A tool for adding ready-made code to JavaScript projects.',
+    example: 'Your website needs a moving 3D object. Use npm to add drawing tools, then prepare the website to run.',
+    kind: 'code', labels: ['Tools', 'Add them', 'Build'],
+    steps: ['Choose the tools your project needs.', 'Add them with npm.', 'Prepare the website to run.']
   },
   vercel: {
-    meaning: 'A hosting service that builds and publishes websites at addresses people can open.',
-    example: 'Vercel builds your task app and publishes it. Open its public address on a phone to check the actual result.',
-    kind: 'host', labels: ['Project', 'Build', 'Website'],
-    steps: ['Send the authorized project to the host.', 'The host builds and publishes its website.', 'Open the public address and check the result.']
+    meaning: 'A service that puts your website online so other people can open it.',
+    example: 'Send your task website to Vercel. It gives you a web address you can open on your phone.',
+    kind: 'host', labels: ['Your files', 'Prepare', 'Website'],
+    steps: ['Send your website files.', 'Vercel prepares the website.', 'Open its address on your phone.']
   },
   frontend: {
-    meaning: 'The screens, buttons, and other parts of an app that you see and use.',
-    example: 'Type a task, press Add, and see a new card. These visible controls and results belong to the frontend.',
-    kind: 'screen', labels: ['Input', 'Button', 'List'],
-    steps: ['The screen shows an input and a button.', 'Type a task and press Add.', 'The screen displays the resulting task card.']
+    meaning: 'The part of an app you see and use.',
+    example: 'Type Book dentist, press Add, and see your new task. The box, button, and list are the frontend.',
+    kind: 'screen', labels: ['Type', 'Press Add', 'See task'],
+    steps: ['See a box and an Add button.', 'Type your task and press Add.', 'Your task appears on the screen.']
   },
   backend: {
-    meaning: 'The code behind an app that checks requests, applies rules, and handles information.',
-    example: 'When you save a task, the backend checks its title, stores an accepted task, and returns the actual result.',
-    kind: 'request', labels: ['Request', 'Check', 'Reply'],
-    steps: ['A request arrives from the screen.', 'Check its title and perform the saving work.', 'Return the actual success or error.']
+    meaning: 'The part of an app that works behind the screen.',
+    example: 'Press Save on a task. Behind the screen, the app checks the title, saves the task, and sends back Saved.',
+    kind: 'request', labels: ['Request', 'Save', 'Reply'],
+    steps: ['The screen asks to save a task.', 'Check the title and save the task.', 'Send back a Saved reply.']
   },
   server: {
-    meaning: 'A program, or its computer, that receives requests and sends back information or results.',
-    example: 'Your browser asks for the task page. A server returns the page files, or an error if it cannot provide them.',
-    kind: 'request', labels: ['Browser', 'Server', 'Reply'],
-    steps: ['A browser asks for a page.', 'The server handles that request.', 'Page files or an error travel back.']
+    meaning: 'A computer or program that sends information when another program asks.',
+    example: 'Open a task website. Its server sends your browser the page to show.',
+    kind: 'request', labels: ['Browser', 'Server', 'Page'],
+    steps: ['Your browser asks for a page.', 'The server gets the page ready.', 'The page comes back to your browser.']
   },
   database: {
-    meaning: 'Organized storage where an app can save, find, and update information.',
-    example: 'Save Book dentist as a task. After reopening the app, it retrieves that same task from the database.',
-    kind: 'retrieve', labels: ['Save', 'Stored', 'Read'],
-    steps: ['Save a task with its identifier.', 'Reopen the app and ask for that task.', 'Retrieve the same saved record.']
+    meaning: 'An organised place where an app keeps information for later.',
+    example: 'Save Book dentist in your task app. Close the app and open it again: your saved task is still there.',
+    kind: 'retrieve', labels: ['Save', 'Keep', 'Find'],
+    steps: ['Save the task: Book dentist.', 'Open the app again.', 'Find the same saved task.']
   },
   cloud: {
-    meaning: 'Computing or storage provided over a network by computers somewhere else.',
-    example: 'Your laptop saves a task to an allowed remote service. Your phone connects to the same service and retrieves that task.',
-    kind: 'host', labels: ['Laptop', 'Cloud', 'Phone'],
-    steps: ['The laptop sends a task to remote storage.', 'The service keeps the record and enforces access rules.', 'An allowed phone connection retrieves the same task.']
+    meaning: 'Using computers somewhere else through the internet.',
+    example: 'Save a task online from your laptop. Open the same app on your phone, and the task is there too.',
+    kind: 'host', labels: ['Laptop', 'Online', 'Phone'],
+    steps: ['Your laptop sends the task online.', 'Another computer keeps it for you.', 'Your phone gets the same task.']
   },
   'frontier-model': {
-    meaning: 'A model near the current leading edge of AI capability, which can still make mistakes.',
-    example: 'Compare two model samples on the same coding challenges. Better checked results can show progress; a leading label does not guarantee success.',
-    kind: 'weights', labels: ['Earlier', 'Newer', 'Same tests'],
-    steps: ['Choose the same tasks for both samples.', 'The earlier sample passes one invented check.', 'The newer sample passes two; these invented results illustrate progress.']
+    meaning: 'One of today’s most capable AI programs.',
+    example: 'Try the same three tasks with two AI programs. The stronger one solves more here, but still gets one wrong.',
+    kind: 'weights', labels: ['AI A', 'AI B', 'Same tasks'],
+    steps: ['Give both the same three tasks.', 'The first AI gets one right.', 'The second gets two right.']
   },
   multimodal: {
-    meaning: 'AI that can work with more than one kind of information, such as text and images.',
-    example: 'Give an assistant a screenshot and a written problem report. When those inputs are supported, both can help explain the broken screen.',
-    kind: 'text', labels: ['Text + image', 'Model', 'Answer'],
-    steps: ['Supply words and a screenshot.', 'The model uses both supported input types.', 'Its reply uses clues from the image and text.']
+    meaning: 'AI that can use different kinds of information, such as words and pictures.',
+    example: 'Send a screenshot and write The Save button is missing. The AI uses your words and the picture to help.',
+    kind: 'text', labels: ['Words + pic', 'AI', 'Reply'],
+    steps: ['Send your words and a screenshot.', 'The AI looks at both.', 'Its reply uses the picture too.']
   },
   'open-weights': {
-    meaning: 'A model whose learned numbers are available to download, with rules about how you can use them.',
-    example: 'Obtain a model’s weight files, check its licence and computer needs, then use compatible software to run that separate model.',
-    kind: 'weights', labels: ['Files', 'Terms', 'Computer'],
-    steps: ['The release makes its weight files obtainable.', 'Check usage terms and running requirements.', 'Compatible software can run the model on suitable hardware.']
+    meaning: 'AI whose internal settings are shared as files you can download.',
+    example: 'Download the AI’s files. After checking its usage rules, a suitable app can use them to answer questions on your computer.',
+    kind: 'weights', labels: ['Download', 'Rules', 'Run it'],
+    steps: ['Download the shared AI files.', 'Check how you may use them.', 'Run the AI on your computer.']
   },
   parameters: {
-    meaning: 'Numbers learned during training that shape a model’s calculations.',
-    example: 'A trained classifier uses learned numbers to label a new message. Training can update those numbers; an ordinary prediction keeps them fixed.',
-    kind: 'weights', labels: ['Numbers', 'Prediction', 'Training'],
-    steps: ['The model has learned numerical values.', 'A prediction uses them without changing them.', 'A separate training update can adjust the values.']
+    meaning: 'The numbers inside AI that help shape the answers it gives.',
+    example: 'AI uses its internal numbers when it answers a question. Training with more examples can change those numbers.',
+    kind: 'weights', labels: ['Numbers', 'Answer', 'Practise'],
+    steps: ['These numbers are inside the AI.', 'It uses them to make an answer.', 'Training can change the numbers.']
   },
   hallucinations: {
-    meaning: 'AI answers that sound convincing but include false or unsupported information.',
-    example: 'The assistant says a check passed, but the actual result says failed. Follow the evidence and repair the problem.',
-    kind: 'text', labels: ['Claim', 'Evidence', 'Check'],
-    steps: ['The assistant claims the check passed.', 'The real output shows a failure.', 'Correct the claim to match the actual evidence.']
+    meaning: 'An AI answer that sounds believable but includes made-up information.',
+    example: 'The AI says the button passed its check. You open the result and see it failed: the success report was made up.',
+    kind: 'text', labels: ['AI says', 'Real result', 'Correct it'],
+    steps: ['The AI says: the check passed.', 'The real result says: it failed.', 'Correct the answer using the real result.']
   }
 };
