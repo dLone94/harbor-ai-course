@@ -6,18 +6,32 @@ import {simpleTerms} from '../simple-terms.js';
 const wordCount=text=>text.trim().split(/\s+/).length;
 const families=new Set(['request','code','screen','text','context','retrieve','cluster','weights','history','host','tool']);
 
-test('Every course concept has a short meaning and concrete example for the companion window',()=>{
+test('Every course concept has a readable analogy and concrete example for the companion window',()=>{
  assert.deepEqual(Object.keys(simpleTerms).sort(),lessons.map(lesson=>lesson.id).sort());
  const meanings=new Set(),examples=new Set();
  for(const [id,term] of Object.entries(simpleTerms)){
   assert.equal(typeof term.meaning,'string',`${id} needs a meaning`);
   assert.equal(typeof term.example,'string',`${id} needs an example`);
-  assert(wordCount(term.meaning)>=5&&wordCount(term.meaning)<=18,`${id} meaning must stay within18words`);
+  assert(wordCount(term.meaning)>=25&&wordCount(term.meaning)<=75,`${id} analogy needs a familiar comparison and a clear link to the term within75words`);
   assert(wordCount(term.example)>=8&&wordCount(term.example)<=30,`${id} example must stay within30words`);
   meanings.add(term.meaning);examples.add(term.example);
  }
  assert.equal(meanings.size,lessons.length,'Each concept needs its own explanation');
  assert.equal(examples.size,lessons.length,'Each concept needs its own example');
+});
+
+test('Every term distinguishes related concepts and links to existing lessons',()=>{
+ const ids=new Set(lessons.map(lesson=>lesson.id));
+ for(const [id,term] of Object.entries(simpleTerms)){
+  assert(Array.isArray(term.comparisons)&&term.comparisons.length>=1&&term.comparisons.length<=3,`${id} needs one to three useful comparisons`);
+  assert.equal(new Set(term.comparisons.map(item=>item.id)).size,term.comparisons.length,`${id} repeats a comparison`);
+  for(const item of term.comparisons){
+   assert(ids.has(item.id)&&item.id!==id,`${id} must compare with another existing lesson`);
+   assert(typeof item.difference==='string'&&wordCount(item.difference)>=10&&wordCount(item.difference)<=50,`${id}/${item.id} needs a concise explanation of the difference`);
+  }
+ }
+ assert(simpleTerms.api.comparisons.some(item=>item.id==='mcp'),'API must explain its relationship to MCP');
+ assert(simpleTerms.mcp.comparisons.some(item=>item.id==='api'),'MCP must explain its relationship to API');
 });
 
 test('Every companion explanation matches the supported motion and caption contract',()=>{

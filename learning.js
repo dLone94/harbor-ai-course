@@ -75,12 +75,13 @@ export const comparisonCards = [
   },
   {
     id: 'api-sdk',
-    title: 'API or SDK?',
+    title: 'API, MCP, or SDK?',
     items: [
-      {name: 'API', description: 'An agreement between programs: the Notes app sends a supported request and handles its actual reply.', lessonId: 'api'},
-      {name: 'SDK', description: 'Ready-made helper code for a platform, such as starting a coding-agent task from a script.', lessonId: 'sdk'}
+      {name: 'API', description: 'Like a menu: it tells a program what it can ask for and how to ask.', lessonId: 'api'},
+      {name: 'MCP', description: 'Like a shared plug: compatible AI apps can discover and use connected tools in the same way.', lessonId: 'mcp'},
+      {name: 'SDK', description: 'Like a ready-made toolkit: it supplies code that helps a developer make those connections.', lessonId: 'sdk'}
     ],
-    takeaway: 'The API defines the conversation. The SDK supplies tools for carrying it out.'
+    takeaway: 'These can work together. An MCP tool can call an API, and an SDK can help a developer build either connection.'
   },
   {
     id: 'training-inference-rag',

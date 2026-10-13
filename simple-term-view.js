@@ -153,15 +153,20 @@ const questionTitle=id=>{
  const name={api:'an API',sdk:'an SDK',llm:'an LLM',frontend:'a frontend',backend:'a backend',server:'a server',database:'a database',cloud:'the cloud','frontier-model':'a frontier model',inference:'inference',finetuning:'fine-tuning'}[id]||titles[id];
  return `What is ${name}?`;
 };
-export function simpleTermMarkup(id){
+const defaultLessonHref=id=>`#lesson/${id}`;
+function comparisonMarkup(id,comparisons,lessonHref){
+ if(!comparisons?.length)return '';
+ return `<section class="simple-term-comparisons" aria-label="${esc(titles[id])} and similar terms"><h4>Easy to mix up</h4><ul>${comparisons.map(item=>`<li><a href="${esc(lessonHref(item.id))}" data-simple-compare="${esc(item.id)}" aria-label="${esc(titles[id])} versus ${esc(titles[item.id])}: open the ${esc(titles[item.id])} lesson"><span>${esc(titles[id])} <span class="simple-comparison-vs">vs</span> ${esc(titles[item.id])}</span><span aria-hidden="true">↗</span></a><p>${esc(item.difference)}</p></li>`).join('')}</ul></section>`;
+}
+export function simpleTermMarkup(id,{lessonHref=defaultLessonHref}={}){
  const term=simpleTerms[id];if(!term)return '';
- return `<aside class="simple-term-card" data-simple-term="${esc(id)}" aria-label="${esc(titles[id])} explained simply"><p class="simple-term-kicker">In simple words</p><h3>${esc(questionTitle(id))}</h3><p class="simple-term-meaning">${esc(term.meaning)}</p><p class="simple-term-example"><strong>For example</strong>${esc(term.example)}</p><div class="simple-term-window"><div class="simple-window-top"><span>Simple example</span><span class="simple-step-count">1 / 3</span></div><svg viewBox="0 0 320 195" role="img" aria-label="${esc(term.example)}"><g class="simple-term-drawing" aria-hidden="true">${draw(id,0,1)}</g></svg><p class="simple-term-caption" aria-live="off">${esc(term.steps[0])}</p></div><div class="simple-term-actions"><button type="button" data-simple-action="play" aria-pressed="false">Play</button><button type="button" data-simple-action="replay">Replay</button><button type="button" data-simple-action="next">Next step</button></div><span class="simple-term-announcement" role="status" aria-live="polite"></span></aside>`;
+ return `<aside class="simple-term-card" data-simple-term="${esc(id)}" aria-label="${esc(titles[id])} explained simply"><p class="simple-term-kicker">In simple words</p><h3>${esc(questionTitle(id))}</h3><p class="simple-term-meaning">${esc(term.meaning)}</p>${comparisonMarkup(id,term.comparisons,lessonHref)}<p class="simple-term-example"><strong>In an app</strong>${esc(term.example)}</p><div class="simple-term-window"><div class="simple-window-top"><span>Watch it happen</span><span class="simple-step-count">1 / 3</span></div><svg viewBox="0 0 320 195" role="img" aria-label="${esc(term.example)}"><g class="simple-term-drawing" aria-hidden="true">${draw(id,0,1)}</g></svg><p class="simple-term-caption" aria-live="off">${esc(term.steps[0])}</p></div><div class="simple-term-actions"><button type="button" data-simple-action="play" aria-pressed="false">Play</button><button type="button" data-simple-action="replay">Replay</button><button type="button" data-simple-action="next">Next step</button></div><span class="simple-term-announcement" role="status" aria-live="polite"></span></aside>`;
 }
 
-export function mountSimpleTerm(container,id,{reduced=()=>false}={}){
+export function mountSimpleTerm(container,id,{reduced=()=>false,lessonHref=defaultLessonHref}={}){
  if(!simpleTerms[id]||!container)return {dispose(){},setReduced(){}};
  const term=simpleTerms[id];let disposed=false,motionReduced=Boolean(reduced()),playing=!motionReduced,userPaused=false,completeFrame=motionReduced,visible=true,raf=0,last=0,lastPaint=0,t=0,stage=-1;
- const content=document.createElement('div');content.innerHTML=simpleTermMarkup(id);container.classList.add('simple-term-card');container.dataset.simpleTerm=id;container.replaceChildren(...content.firstElementChild.childNodes);
+ const content=document.createElement('div');content.innerHTML=simpleTermMarkup(id,{lessonHref});container.classList.add('simple-term-card');container.dataset.simpleTerm=id;container.replaceChildren(...content.firstElementChild.childNodes);
  const drawing=container.querySelector('.simple-term-drawing'),caption=container.querySelector('.simple-term-caption'),count=container.querySelector('.simple-step-count'),play=container.querySelector('[data-simple-action="play"]'),announcement=container.querySelector('.simple-term-announcement');
  const paint=()=>{
   if(disposed)return;const current=Math.min(2,Math.floor(t*3)),p=completeFrame?1:t*3-current;

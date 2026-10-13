@@ -2707,6 +2707,11 @@ dialog .actions {
     font-size: 14px;
   }
 }
+@media (max-width: 600px) {
+  .meaning-grid > .simple-term-card {
+    order: -1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *:before,

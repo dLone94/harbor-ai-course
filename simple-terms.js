@@ -1,218 +1,392 @@
-// Start with one familiar idea. The full lesson explains the technical details.
+// Connect a familiar everyday idea to the term, then distinguish its nearest neighbours.
 // Each small animation is a prepared example, not a live AI or service call.
 export const simpleTerms = {
   javascript: {
-    meaning: 'A language for giving websites instructions, such as what happens when you press a button.',
+    meaning: 'Just as a recipe tells a cook what to do, JavaScript gives a computer instructions to follow. On a website, those instructions can say what happens when you press a button, add a task, or open a menu. JavaScript can also run outside websites with the right software.',
+    comparisons: [
+      { id: 'typescript', difference: 'JavaScript gives the computer instructions. TypeScript adds checks to those instructions, then becomes JavaScript before it runs.' },
+      { id: 'nodejs', difference: 'JavaScript is the language you write. Node.js is a program that runs that language on a computer, outside a browser.' },
+      { id: 'python', difference: 'JavaScript and Python are different programming languages. Both can do many jobs; JavaScript is built into web browsers, while Python needs its own runner.' }
+    ],
     example: 'Type Book dentist and press Add. JavaScript tells the app to put that task on the screen.',
     kind: 'code', labels: ['Button', 'Instructions', 'Screen'],
     steps: ['Press the Add button.', 'The app follows its instructions.', 'Your new task appears.']
   },
   nodejs: {
-    meaning: 'A program that runs JavaScript on a computer, without opening a web browser.',
+    meaning: 'A recipe cannot cook dinner by itself; it needs a kitchen where the steps can happen. Node.js gives JavaScript instructions a place to run on a computer without a web browser. It can do behind-the-scenes jobs, such as checking a request and saving a task.',
+    comparisons: [
+      { id: 'javascript', difference: 'JavaScript is a language for writing instructions. Node.js runs those instructions; it is not another programming language.' },
+      { id: 'nextjs', difference: 'Node.js runs JavaScript. Next.js helps you build a website and can use Node.js to run its behind-the-scenes work.' },
+      { id: 'npm', difference: 'Node.js runs the code. npm helps you add ready-made code and run project commands; it often comes installed alongside Node.js.' }
+    ],
     example: 'Start a task app on your computer. Node.js runs the work behind the screen.',
     kind: 'code', labels: ['Instructions', 'Node.js', 'Running'],
     steps: ['Start with a file of instructions.', 'Node.js runs them on your computer.', 'The program says it is running.']
   },
   threejs: {
-    meaning: 'Tools for adding moving 3D objects to a website.',
+    meaning: 'Think of a miniature theatre where you arrange objects, lights, and a camera. Three.js gives a website tools for building that kind of 3D scene. You can make a product turn, move a character, or change the viewpoint, then show the result inside a web page.',
+    comparisons: [
+      { id: 'react', difference: 'Three.js builds 3D scenes. React builds app screens from reusable pieces. A React screen can contain a Three.js scene.' },
+      { id: 'npm', difference: 'Three.js supplies the 3D drawing tools. npm is one way to add those tools to your project.' }
+    ],
     example: 'Turn a product around on a shopping website. You can see its front, side, and back.',
     kind: 'screen', labels: ['Object', 'View', 'Turn'],
     steps: ['Add a 3D object.', 'Choose where to look from.', 'Turn it to see another side.']
   },
   react: {
-    meaning: 'Tools for building app screens from pieces you can use again.',
+    meaning: 'Just as building blocks let you reuse the same shapes in different creations, React lets you build screens from reusable pieces. You might make one task-card design and use it for every task. When the task changes, React helps update the right part of the screen.',
+    comparisons: [
+      { id: 'nextjs', difference: 'React helps build the pieces of a screen. Next.js builds on React and adds ways to organise pages and run work behind the scenes.' },
+      { id: 'threejs', difference: 'React handles reusable screen pieces, such as buttons and cards. Three.js handles 3D scenes; the two can work together.' },
+      { id: 'frontend', difference: 'The frontend is the part of an app people see and use. React is one set of tools for building it.' }
+    ],
     example: 'A notes app uses the same card design for every note. Add a note, and another card appears.',
     kind: 'screen', labels: ['Card', 'Notes', 'Screen'],
     steps: ['Make one card design.', 'Use it for different notes.', 'Add a note; another card appears.']
   },
   nextjs: {
-    meaning: 'Tools for building websites with pages and work behind the scenes.',
+    meaning: 'Imagine a house-building kit that includes room plans and ways to connect the plumbing, rather than just a pile of bricks. Next.js gives React websites that extra organisation. It helps arrange pages, load information, and run work behind the scenes so the pieces form a complete website.',
+    comparisons: [
+      { id: 'react', difference: 'React provides reusable screen pieces. Next.js uses React and adds website features, including page organisation and work that runs on a server.' },
+      { id: 'nodejs', difference: 'Next.js helps structure and build a website. Node.js runs JavaScript and can power the behind-the-scenes parts of that website.' },
+      { id: 'frontend', difference: 'The frontend is the visible part of the app. Next.js can help build that part and some of the work behind it.' }
+    ],
     example: 'Your website has Notes and Settings pages. Choose Settings, and Next.js helps open the right page.',
     kind: 'screen', labels: ['Notes', 'Settings', 'Page'],
     steps: ['Start with two website pages.', 'Choose the Settings page.', 'The Settings page opens.']
   },
   typescript: {
-    meaning: 'A version of JavaScript that spots certain mistakes before your program runs.',
+    meaning: 'Imagine a form that warns you when you write your name in the box for your age. TypeScript adds similar checks to JavaScript, pointing out certain mix-ups while you write code. It helps catch mistakes before the app runs, although it cannot catch every bug.',
+    comparisons: [
+      { id: 'javascript', difference: 'TypeScript adds checks to JavaScript code. The checks help while you build; the result still runs as JavaScript.' },
+      { id: 'python', difference: 'TypeScript builds on JavaScript and checks how values are used. Python is a separate language, with its own way of writing and running instructions.' }
+    ],
     example: 'Your code needs an age as a number. TypeScript spots the word twelve where it should be 12.',
     kind: 'code', labels: ['Age', 'Check', 'Fix'],
     steps: ['Age should be a number.', 'The word twelve gets flagged.', 'The number 12 passes this check.']
   },
   python: {
-    meaning: 'A language for telling a computer what to do, step by step.',
+    meaning: 'Just as you could write the same recipe in English or Spanish, you can give a computer instructions in different programming languages. Python is one of those languages. People use it for jobs such as organising files, building apps, and teaching AI from examples.',
+    comparisons: [
+      { id: 'javascript', difference: 'Python and JavaScript are different languages for giving computers instructions. Both have many uses; JavaScript also runs directly inside web browsers.' },
+      { id: 'typescript', difference: 'Python is a separate programming language. TypeScript is built on JavaScript and adds checks before the code runs.' },
+      { id: 'fastapi', difference: 'Python is the language. FastAPI is a set of tools you use with Python to build a program that answers other apps.' }
+    ],
     example: 'A task list contains a blank line. Python follows your instructions to remove it and keep the two tasks.',
     kind: 'code', labels: ['List', 'Check', 'Result'],
     steps: ['Read the task list.', 'Skip the empty line.', 'Keep the two tasks.']
   },
   fastapi: {
-    meaning: 'Tools that help a Python program answer requests from other apps.',
+    meaning: 'Think of setting up a reception desk with request forms and a place to send replies. FastAPI helps you build that desk for a Python program. Another app can ask it to save a task or fetch information, and your Python code decides what happens next.',
+    comparisons: [
+      { id: 'api', difference: 'An API describes what another program can ask for and how. FastAPI is one set of tools for building an API in Python.' },
+      { id: 'python', difference: 'Python is the language used to write the program. FastAPI supplies ready-made pieces for receiving requests and sending replies.' },
+      { id: 'backend', difference: 'The backend does work behind an app’s screen. FastAPI can help build that backend; it does not build the visible screen itself.' }
+    ],
     example: 'Your app asks to save a task. FastAPI helps a Python program receive the request and send back Saved.',
     kind: 'request', labels: ['App', 'Python', 'Reply'],
     steps: ['The app asks to save a task.', 'The program checks and saves it.', 'A Saved reply comes back.']
   },
   api: {
-    meaning: 'A bridge that lets two computer programs talk to each other.',
+    meaning: 'Just as a restaurant menu tells you what you can order and how to ask for it, an API tells one program what it can ask another program to do. Your weather app uses a weather API to request a forecast and receive the answer.',
+    comparisons: [
+      { id: 'mcp', difference: 'An API describes how to use a program. MCP gives AI assistants a shared way to find and use connected tools; those tools may call APIs underneath.' },
+      { id: 'sdk', difference: 'An API is the way you ask another program for something. An SDK is a toolkit of ready-made code that can make those requests easier.' },
+      { id: 'fastapi', difference: 'API is the general idea of a program offering actions or information. FastAPI is a particular tool for building one using Python.' }
+    ],
     example: 'A weather app asks for today’s forecast. Another program sends back the weather to show on your screen.',
     kind: 'request', labels: ['Weather app', 'Weather data', 'Reply'],
     steps: ['The app asks for today’s weather.', 'The other program finds the forecast.', 'The weather comes back to the app.']
   },
   sdk: {
-    meaning: 'Ready-made tools that help you add things like weather forecasts to an app.',
+    meaning: 'Imagine a flat-pack furniture kit that includes fitted parts, screws, and instructions, so you do not have to make everything yourself. An SDK is a developer’s kit of ready-made code and guidance. It can help your app use another service, such as fetching a weather forecast.',
+    comparisons: [
+      { id: 'api', difference: 'The API defines how to ask a service for something. An SDK provides ready-made code to help you ask and handle the reply.' },
+      { id: 'mcp', difference: 'MCP is a shared connection standard for AI tools. An SDK is a developer’s toolkit; an MCP SDK helps developers build connections that follow that standard.' },
+      { id: 'npm', difference: 'An SDK is a toolkit you use in your code. npm is a tool that can download and add JavaScript toolkits to your project.' }
+    ],
     example: 'You want weather in your app. A ready-made helper handles the connection and brings back the forecast.',
     kind: 'request', labels: ['App', 'Helper', 'Weather'],
     steps: ['Ask the helper for the weather.', 'The helper handles the connection.', 'Your app gets the forecast.']
   },
   pytorch: {
-    meaning: 'Tools for building AI and teaching it to spot patterns from examples.',
+    meaning: 'Just as a coach uses practice exercises and feedback to train an athlete, developers use PyTorch to train AI with examples and check its answers. It supplies tools for building the AI, changing its internal settings during training, and running it after it has learned.',
+    comparisons: [
+      { id: 'ollama', difference: 'PyTorch gives developers tools to build, train, and run AI. Ollama focuses on making compatible, already-trained AI easier to run on your computer.' },
+      { id: 'finetuning', difference: 'Fine-tuning is extra training for an existing AI. PyTorch is one set of tools developers can use to carry out that training.' },
+      { id: 'parameters', difference: 'Parameters are the AI’s learned internal numbers. PyTorch is software developers can use to build the AI and adjust those numbers during training.' }
+    ],
     example: 'Teach AI to sort messages. It calls Save is broken a new idea, so you show the right answer: a problem.',
     kind: 'weights', labels: ['Message', 'Guess', 'Practise'],
     steps: ['The AI guesses: a new idea.', 'The right answer is: a problem.', 'Training adjusts the AI after the mistake.']
   },
   ollama: {
-    meaning: 'A program that lets you run AI on your own computer.',
+    meaning: 'Think of a music player that opens an album saved on your computer. Ollama is a runner for compatible AI models: it can download and start them so you can ask questions on your own computer. The AI model provides the learned abilities; Ollama helps you use it.',
+    comparisons: [
+      { id: 'pytorch', difference: 'Ollama helps you run compatible AI that is already trained. PyTorch gives developers more tools for building and training AI as well as running it.' },
+      { id: 'open-weights', difference: 'Open weights are the AI’s shared learned settings. Ollama is software that can run supported models using those settings.' },
+      { id: 'cloud', difference: 'Ollama can run AI on your own computer. Cloud AI runs on someone else’s computers over the internet; Ollama also offers some cloud options.' }
+    ],
     example: 'Download an AI through Ollama. Ask it to shorten your notes, and your own computer writes the reply.',
     kind: 'weights', labels: ['Download', 'Computer', 'Reply'],
     steps: ['Download an AI to your computer.', 'Ollama starts it.', 'Your computer produces the reply.']
   },
   llm: {
-    meaning: 'An AI program that writes replies using patterns it picked up from text.',
+    meaning: 'Just as your phone suggests the next word in a message, an LLM predicts pieces of text to build a reply. It has learned patterns from a very large amount of text, letting it write explanations, summaries, and code. Its fluent writing can still contain mistakes.',
+    comparisons: [
+      { id: 'agents', difference: 'An LLM generates language. An agent uses a model, tools, and a working process to do a task, such as changing code and checking it.' },
+      { id: 'frontier-model', difference: 'LLM describes a kind of AI that works with language. Frontier describes leading capability; some LLMs are frontier models, while many are not.' },
+      { id: 'multimodal', difference: 'LLM points to language abilities. Multimodal means working with more than one kind of information; the same model may handle both text and pictures.' }
+    ],
     example: 'Ask an AI assistant for an Add button. The LLM writes the suggested code; the assistant’s other tools can put it in place.',
     kind: 'text', labels: ['Request', 'AI', 'Reply'],
     steps: ['Ask for an Add button.', 'The AI writes a suggested change.', 'Read the suggestion before using it.']
   },
   tokens: {
-    meaning: 'The small chunks of text an AI program reads and writes.',
+    meaning: 'Imagine cutting a sentence into small puzzle pieces before working with it. Tokens are the pieces an AI uses for text: a piece might be a word, part of a word, or punctuation. Counting tokens helps measure how much text goes into an AI and comes back out.',
+    comparisons: [
+      { id: 'context', difference: 'Tokens are the pieces of information being counted. The context window is the limit on how many pieces the AI can work with at once.' },
+      { id: 'parameters', difference: 'Tokens are pieces of the information an AI reads or writes. Parameters are learned numbers inside the AI that help it produce its answers.' }
+    ],
     example: '“Add a task.” becomes smaller pieces. A piece can be a whole word, part of a word, or a punctuation mark.',
     kind: 'text', labels: ['Text', 'Pieces', 'Count'],
     steps: ['Start with “Add a task.”', 'Split it into smaller pieces.', 'Count the four pieces shown here.']
   },
   context: {
-    meaning: 'The amount of information AI can work with at one time.',
+    meaning: 'Just as a desk has only so much room for papers, an AI’s context window has a limit on what it can work with at once. Your question, conversation, files, and reply take up space. Information outside that working space may need to be supplied again.',
+    comparisons: [
+      { id: 'tokens', difference: 'The context window is the available working space. Tokens are the small pieces used to measure how much of that space is being used.' },
+      { id: 'parameters', difference: 'Context is information supplied for the current task. Parameters hold patterns learned during training; adding a document to context does not retrain those numbers.' },
+      { id: 'rag', difference: 'The context window is where current information fits. RAG looks up useful material and puts it into that working space before the AI answers.' }
+    ],
     example: 'Ask AI to fix a button. Include your request, the button’s code, and the error so it has enough to work with.',
     kind: 'context', labels: ['Request', 'Files', 'Reply'],
     steps: ['Add your request.', 'Add the files and error.', 'Keep some space for the reply.']
   },
   inference: {
-    meaning: 'When AI uses what it has already learned to produce an answer.',
+    meaning: 'Think of a chef making dinner using cooking skills already learned. Inference is the AI version of doing the job after training: it uses its existing learned settings and the information you give it to produce an answer. Answering a question does not, by itself, mean the AI is being retrained.',
+    comparisons: [
+      { id: 'finetuning', difference: 'Inference uses existing learned settings to produce an answer. Fine-tuning changes learned settings through extra training.' },
+      { id: 'rag', difference: 'RAG finds useful information first. Inference is the step where the AI uses available information to produce the answer; a RAG system includes inference.' },
+      { id: 'llm', difference: 'An LLM is the trained language model. Inference is what happens when you run that model to get a reply.' }
+    ],
     example: 'Ask AI to suggest a reply to a message. It uses its existing training to write one.',
     kind: 'text', labels: ['Message', 'AI', 'Reply'],
     steps: ['Give the AI a new message.', 'It uses what it already learned.', 'A suggested reply appears.']
   },
   rag: {
-    meaning: 'Looking up useful information for AI before it writes an answer.',
+    meaning: 'Just as you might check a cookbook before answering a cooking question, a RAG system looks up useful information before the AI replies. It supplies the relevant pages or notes alongside your question. The AI can use that material without learning it permanently, and you should still check important answers.',
+    comparisons: [
+      { id: 'finetuning', difference: 'RAG supplies information to read for the current answer. Fine-tuning changes the AI through training; looking up a page does not do that.' },
+      { id: 'vector-db', difference: 'RAG is the process of finding information and using it in an answer. A vector database can help with the finding part, but RAG does not require one.' },
+      { id: 'inference', difference: 'RAG adds a lookup step before answering. Inference is producing the answer with the model, whether or not a lookup happened.' }
+    ],
     example: 'Ask where an app saves tasks. The AI finds the app’s instructions, then explains the answer using them.',
     kind: 'retrieve', labels: ['Question', 'Find', 'Answer'],
     steps: ['Ask where the app saves tasks.', 'Find the app’s written instructions.', 'Use them to explain the answer.']
   },
   embeddings: {
-    meaning: 'Lists of numbers that help a computer find things with similar meanings.',
+    meaning: 'Imagine putting similar books close together on a shelf, even when their titles use different words. Embeddings turn information into lists of numbers so a computer can compare meaning. That helps a search for “cannot sign in” find a note called “login problem”.',
+    comparisons: [
+      { id: 'vector-db', difference: 'An embedding is a number list representing a piece of information. A vector database stores and searches those lists to find similar items.' },
+      { id: 'tokens', difference: 'Tokens divide text into pieces to read or write. Embeddings turn information into number lists so a computer can compare things such as meaning.' },
+      { id: 'parameters', difference: 'Embeddings represent particular information, such as a note. Parameters are learned numbers inside the AI that help it process information.' }
+    ],
     example: 'Search for cannot sign in. The app finds a note called Login problem, even though you used different words.',
     kind: 'cluster', labels: ['Note', 'Search', 'Match'],
     steps: ['Start with two saved notes.', 'Give each note a number list.', 'Similar search words appear nearby.']
   },
   'vector-db': {
-    meaning: 'A place to store information and find items with similar meanings.',
+    meaning: 'Imagine a librarian who can find books about the same idea even when you do not know their titles. A vector database stores number lists that represent things such as notes, then quickly finds similar ones. This helps an app search by meaning, rather than only by exact words.',
+    comparisons: [
+      { id: 'database', difference: 'Database is the broad term for organised information storage. A vector database is designed to search number lists for similarity; some databases can do both.' },
+      { id: 'embeddings', difference: 'Embeddings are the number lists that represent information. The vector database is where you keep and search those lists.' },
+      { id: 'rag', difference: 'A vector database finds similar information. RAG uses retrieved information to help AI answer a question; it may use a vector database for its search.' }
+    ],
     example: 'Search for Save does not work. The message Save is broken is a closer match than New colour.',
     kind: 'retrieve', labels: ['Messages', 'Search', 'Match'],
     steps: ['Keep the messages ready to search.', 'Search for Save does not work.', 'Find the message: Save is broken.']
   },
   mcp: {
-    meaning: 'Like a common plug that connects an AI helper to other tools.',
+    meaning: 'Just as a USB-C connection lets compatible laptops and devices use the same kind of plug, MCP lets compatible AI assistants connect to tools, databases, and files through a shared standard. Developers can support that standard instead of inventing a different connection for every assistant. The assistant still needs permission to use what is connected.',
+    comparisons: [
+      { id: 'api', difference: 'An API is how a program offers actions or information. MCP gives AI assistants a common way to find and use tools, which may call APIs underneath.' },
+      { id: 'sdk', difference: 'MCP is a connection standard. An SDK is a toolkit for developers; an MCP SDK helps them build software that follows that standard.' },
+      { id: 'agents', difference: 'MCP connects an assistant to available tools. An agent decides how to use tools for a task; agents can use MCP, but do not have to.' }
+    ],
     example: 'An AI assistant asks a tool to look at a page. The tool sends back what it finds.',
     kind: 'tool', labels: ['Tools', 'Ask', 'Result'],
     steps: ['See which tools are available.', 'Ask a tool to do something.', 'Read what the tool found.']
   },
   agents: {
-    meaning: 'AI helpers that use tools to work through a task.',
+    meaning: 'Just as a handy helper can read instructions, pick up tools, and check a repair, an AI agent uses an AI model and tools to work through a task. In a coding app, it might read files, change code, and run checks, within the access you give it.',
+    comparisons: [
+      { id: 'llm', difference: 'An LLM writes or reasons about language. An agent wraps a model in a process that can use tools, act on results, and continue the task.' },
+      { id: 'mcp', difference: 'An agent does the task. MCP is one way to connect that agent to tools and information; it does not decide the task itself.' },
+      { id: 'hallucinations', difference: 'An agent can take actions, but its reports can still contain hallucinations. A claim that a check passed needs the actual result to support it.' }
+    ],
     example: 'Ask an AI helper to fix Save. It reads the code, makes a change, and checks whether the button now works.',
     kind: 'tool', labels: ['Read', 'Change', 'Check'],
     steps: ['Find why the button does not work.', 'Make a change to the code.', 'Check whether the button works now.']
   },
   finetuning: {
-    meaning: 'Extra training that changes an existing AI for a particular job.',
+    meaning: 'Think of an experienced barista practising a café’s special recipes. They already know how to make coffee, but extra practice changes how they do that particular job. Fine-tuning gives an already-trained AI more examples and adjusts its learned settings, often to improve a task or a style of reply.',
+    comparisons: [
+      { id: 'rag', difference: 'Fine-tuning changes learned settings through training. RAG gives the AI useful information to read for an answer without changing those settings.' },
+      { id: 'inference', difference: 'Fine-tuning is extra training. Inference is using a trained AI to produce an answer, without a training step.' },
+      { id: 'parameters', difference: 'Parameters are the AI’s learned internal numbers. Fine-tuning is a process that changes some or all of them using more examples.' }
+    ],
     example: 'Give an AI examples of short, friendly replies. Train it with those examples, then try a new message.',
     kind: 'weights', labels: ['Examples', 'Practise', 'Try again'],
     steps: ['Collect examples of the replies you want.', 'Train the AI with those examples.', 'Try a message it has not practised.']
   },
   git: {
-    meaning: 'A tool that saves a project’s history so you can compare or undo changes.',
+    meaning: 'Imagine keeping labelled snapshots of a drawing as you improve it, so you can compare versions or return to an earlier one. Git does this for a project’s files. You choose when to save a checkpoint, and Git records what changed while helping you try different ideas.',
+    comparisons: [
+      { id: 'github', difference: 'Git keeps the project’s change history and works on your computer. GitHub is an online service where you can store and share projects that use Git.' }
+    ],
     example: 'Save the working version of your app. Try a new button design, knowing you can get the old version back.',
     kind: 'history', labels: ['Change', 'Save', 'Try an idea'],
     steps: ['Look at what changed.', 'Save this version of the project.', 'Try an idea without losing that version.']
   },
   github: {
-    meaning: 'A website for storing code and reviewing changes with other people.',
+    meaning: 'Think of a shared online project folder with a noticeboard for discussing proposed changes. GitHub stores code and its Git history so other people can see, review, and contribute to the work. It also offers tools for tracking problems and checking changes before the team accepts them.',
+    comparisons: [
+      { id: 'git', difference: 'Git is the tool that tracks changes. GitHub is a website and service for sharing Git projects and working on them with other people.' },
+      { id: 'vercel', difference: 'GitHub stores and reviews your project’s code. Vercel can take that code and run the website online; GitHub also offers basic website hosting through Pages.' }
+    ],
     example: 'Put your button fix on GitHub. A teammate can see what changed and suggest improvements.',
     kind: 'history', labels: ['Your work', 'Upload', 'Review'],
     steps: ['Save your change on your computer.', 'Upload it to GitHub.', 'Let someone review the change.']
   },
   npm: {
-    meaning: 'A tool for adding ready-made code to JavaScript projects.',
+    meaning: 'Imagine a hardware shop where you collect ready-made parts instead of making every screw and hinge yourself. npm helps you find and add packages of ready-made code to a JavaScript project. It can also run the project’s saved commands, such as building the website or checking the code.',
+    comparisons: [
+      { id: 'nodejs', difference: 'npm adds ready-made code and runs project commands. Node.js is the program that runs JavaScript; the two often come installed together.' },
+      { id: 'sdk', difference: 'An SDK is a toolkit of code and guidance. npm can add a JavaScript SDK to your project, just as it adds other code packages.' },
+      { id: 'threejs', difference: 'npm is a way to get code packages. Three.js is one package you can add when your website needs 3D scenes.' }
+    ],
     example: 'Your website needs a moving 3D object. Use npm to add drawing tools, then prepare the website to run.',
     kind: 'code', labels: ['Tools', 'Add them', 'Build'],
     steps: ['Choose the tools your project needs.', 'Add them with npm.', 'Prepare the website to run.']
   },
   vercel: {
-    meaning: 'A service that puts your website online so other people can open it.',
+    meaning: 'Just as a shop needs a place where customers can visit, a website needs somewhere to run and a public address. Vercel helps prepare your website and put it online. You send it the project, and it provides an address people can open from a phone or computer.',
+    comparisons: [
+      { id: 'github', difference: 'GitHub mainly holds and reviews your project’s code. Vercel can build that code into a website and serve it to visitors.' },
+      { id: 'cloud', difference: 'Cloud is the broad idea of using computers over the internet. Vercel is one service that uses those computers to run websites.' },
+      { id: 'server', difference: 'A server sends pages or information to other programs. Vercel manages hosting infrastructure so you can publish a website without managing each server yourself.' }
+    ],
     example: 'Send your task website to Vercel. It gives you a web address you can open on your phone.',
     kind: 'host', labels: ['Your files', 'Prepare', 'Website'],
     steps: ['Send your website files.', 'Vercel prepares the website.', 'Open its address on your phone.']
   },
   frontend: {
-    meaning: 'The part of an app you see and use.',
+    meaning: 'Think of a café’s counter, menu board, and ordering screen: they are the parts a customer can see and use. The frontend is that customer-facing part of an app. It includes the words, buttons, pictures, and forms you interact with on your phone or computer.',
+    comparisons: [
+      { id: 'backend', difference: 'The frontend shows the screen and handles your interactions. The backend handles work behind it, such as checking your account or saving shared information.' },
+      { id: 'react', difference: 'The frontend is the part of the app you use. React is one set of tools developers can choose to build that part.' },
+      { id: 'nextjs', difference: 'Frontend names a part of the app. Next.js is a website-building toolkit that can help with both the visible screen and work behind it.' }
+    ],
     example: 'Type Book dentist, press Add, and see your new task. The box, button, and list are the frontend.',
     kind: 'screen', labels: ['Type', 'Press Add', 'See task'],
     steps: ['See a box and an Add button.', 'Type your task and press Add.', 'Your task appears on the screen.']
   },
   backend: {
-    meaning: 'The part of an app that works behind the screen.',
+    meaning: 'Think of a café’s kitchen, where the order is checked and the food is prepared out of sight. The backend does the behind-the-scenes work for an app. When you press Save, it might check your request, store the information, and send back a message saying the job is done.',
+    comparisons: [
+      { id: 'frontend', difference: 'The frontend is what you see and use. The backend performs work behind that screen; many apps pass requests and replies between the two.' },
+      { id: 'server', difference: 'The backend is the app’s behind-the-scenes code and work. A server is a computer or program that can run that work and answer requests.' },
+      { id: 'fastapi', difference: 'Backend names the work behind the app. FastAPI is one toolkit for building a backend using the Python language.' }
+    ],
     example: 'Press Save on a task. Behind the screen, the app checks the title, saves the task, and sends back Saved.',
     kind: 'request', labels: ['Request', 'Save', 'Reply'],
     steps: ['The screen asks to save a task.', 'Check the title and save the task.', 'Send back a Saved reply.']
   },
   server: {
-    meaning: 'A computer or program that sends information when another program asks.',
+    meaning: 'Imagine a library desk: you ask for a book, and the desk gets it ready for you. A server is a computer or program that answers requests from other programs. When your browser asks for a website page, a server sends back the information needed to show it.',
+    comparisons: [
+      { id: 'backend', difference: 'The backend is an app’s behind-the-scenes work. A server is a computer or program that answers requests and may run that backend.' },
+      { id: 'cloud', difference: 'A server can run on your own computer or elsewhere. Cloud means using computing resources provided over the internet, often involving many servers.' },
+      { id: 'vercel', difference: 'A server handles requests. Vercel is a hosting service that manages the systems needed to put websites online.' }
+    ],
     example: 'Open a task website. Its server sends your browser the page to show.',
     kind: 'request', labels: ['Browser', 'Server', 'Page'],
     steps: ['Your browser asks for a page.', 'The server gets the page ready.', 'The page comes back to your browser.']
   },
   database: {
-    meaning: 'An organised place where an app keeps information for later.',
+    meaning: 'Just as a well-organised filing cabinet keeps records ready to find later, a database keeps an app’s information in an organised form. It can store things such as accounts, notes, or tasks. Closing the app does not normally erase the information that was saved there.',
+    comparisons: [
+      { id: 'vector-db', difference: 'A database stores organised information. A vector database adds a focus on finding similar number lists, useful for searching by meaning; some databases support both jobs.' },
+      { id: 'cloud', difference: 'A database is where organised information is kept. Cloud describes using computers over the internet; a database can be local or hosted in the cloud.' },
+      { id: 'server', difference: 'A database stores and retrieves information. A server answers other programs’ requests; database software often runs as a server.' }
+    ],
     example: 'Save Book dentist in your task app. Close the app and open it again: your saved task is still there.',
     kind: 'retrieve', labels: ['Save', 'Keep', 'Find'],
     steps: ['Save the task: Book dentist.', 'Open the app again.', 'Find the same saved task.']
   },
   cloud: {
-    meaning: 'Using computers somewhere else through the internet.',
+    meaning: 'Think of renting space in a shared warehouse instead of fitting everything into your home. Cloud services let you use storage and computing on machines reached through the internet. For example, your laptop can save a task there, and your phone can later fetch the same task.',
+    comparisons: [
+      { id: 'server', difference: 'A server answers requests and can run locally or remotely. Cloud describes computing offered over the internet, often using many servers.' },
+      { id: 'database', difference: 'Cloud describes where computing is provided. A database describes how information is stored and found; you can have a database in the cloud or on your computer.' },
+      { id: 'vercel', difference: 'Cloud is a broad category of online computing services. Vercel is one particular service for building and hosting websites.' }
+    ],
     example: 'Save a task online from your laptop. Open the same app on your phone, and the task is there too.',
     kind: 'host', labels: ['Laptop', 'Online', 'Phone'],
     steps: ['Your laptop sends the task online.', 'Another computer keeps it for you.', 'Your phone gets the same task.']
   },
   'frontier-model': {
-    meaning: 'One of today’s most capable AI programs.',
+    meaning: 'Just as “top-level athlete” describes someone near the leading edge of their sport today, “frontier model” describes AI near today’s leading edge of capability. It describes how capable a model is compared with others at that time. Even a leading model can still make mistakes.',
+    comparisons: [
+      { id: 'llm', difference: 'LLM describes a model’s language abilities. Frontier describes leading capability at a particular time; a language model may or may not be at that frontier.' },
+      { id: 'multimodal', difference: 'Frontier describes capability. Multimodal describes the kinds of information a model can use. A model can be both, either, or neither.' },
+      { id: 'open-weights', difference: 'Frontier describes capability. Open weights describes whether the learned settings are shared for download. These labels answer different questions and can apply to the same model.' }
+    ],
     example: 'Try the same three tasks with two AI programs. The stronger one solves more here, but still gets one wrong.',
     kind: 'weights', labels: ['AI A', 'AI B', 'Same tasks'],
     steps: ['Give both the same three tasks.', 'The first AI gets one right.', 'The second gets two right.']
   },
   multimodal: {
-    meaning: 'AI that can use different kinds of information, such as words and pictures.',
+    meaning: 'Just as showing a mechanic a photo and describing a strange noise gives more clues than words alone, multimodal AI can work with different kinds of information. Depending on the model, these may include text, pictures, sound, or video. Some can also create more than one kind of output.',
+    comparisons: [
+      { id: 'llm', difference: 'LLM refers to language abilities. Multimodal means handling different kinds of information; an AI can have language abilities and also work with images or sound.' },
+      { id: 'frontier-model', difference: 'Multimodal describes which kinds of information an AI handles. Frontier describes leading capability; accepting pictures does not automatically make a model frontier.' },
+      { id: 'open-weights', difference: 'Multimodal describes abilities such as handling text and pictures. Open weights describes whether the learned settings can be downloaded. A model can be both.' }
+    ],
     example: 'Send a screenshot and write The Save button is missing. The AI uses your words and the picture to help.',
     kind: 'text', labels: ['Words + pic', 'AI', 'Reply'],
     steps: ['Send your words and a screenshot.', 'The AI looks at both.', 'Its reply uses the picture too.']
   },
   'open-weights': {
-    meaning: 'AI whose internal settings are shared as files you can download.',
+    meaning: 'Imagine downloading a finished song so you can play it on a suitable music player, rather than listening only through a website. Open-weight AI shares the model’s learned settings as downloadable files. Suitable software can use those files to run the AI, but its usage rules and your computer’s limits still matter.',
+    comparisons: [
+      { id: 'ollama', difference: 'Open weights means the model’s learned settings are shared. Ollama is a program that can run supported models using those settings.' },
+      { id: 'frontier-model', difference: 'Open weights describes access to the learned settings. Frontier describes leading capability; downloadable settings alone do not tell you how capable a model is.' },
+      { id: 'multimodal', difference: 'Open weights describes what files are shared. Multimodal describes handling different kinds of information. These are separate properties a model can have together.' }
+    ],
     example: 'Download the AI’s files. After checking its usage rules, a suitable app can use them to answer questions on your computer.',
     kind: 'weights', labels: ['Download', 'Rules', 'Run it'],
     steps: ['Download the shared AI files.', 'Check how you may use them.', 'Run the AI on your computer.']
   },
   parameters: {
-    meaning: 'The numbers inside AI that help shape the answers it gives.',
+    meaning: 'Imagine a huge sound mixer with many tiny dials. AI’s parameters are internal numbers a little like those dial settings; together, they affect how it responds. Training adjusts these numbers using examples. They are usually learned by the computer, rather than individually set by you.',
+    comparisons: [
+      { id: 'tokens', difference: 'Parameters are learned numbers inside the AI. Tokens are pieces of the information it reads or writes; a token count is not a parameter count.' },
+      { id: 'context', difference: 'Parameters contain patterns learned during training. Context is the question, files, and other information available for the current task.' },
+      { id: 'finetuning', difference: 'Parameters are internal learned numbers. Fine-tuning is extra training that changes some or all of those numbers for a particular task or style.' }
+    ],
     example: 'AI uses its internal numbers when it answers a question. Training with more examples can change those numbers.',
     kind: 'weights', labels: ['Numbers', 'Answer', 'Practise'],
     steps: ['These numbers are inside the AI.', 'It uses them to make an answer.', 'Training can change the numbers.']
   },
   hallucinations: {
-    meaning: 'An AI answer that sounds believable but includes made-up information.',
+    meaning: 'Just as someone might confidently give you directions to a shop that does not exist, AI can produce a believable answer containing made-up details. This is called a hallucination. The answer can sound polished even when a name, fact, quotation, or test result is wrong.',
+    comparisons: [
+      { id: 'agents', difference: 'An agent may use tools to do real work. A hallucination is an unsupported or made-up claim, including an agent reporting success without a matching result.' },
+      { id: 'rag', difference: 'RAG supplies reference material to help an answer stay grounded. Hallucinations are invented or unsupported details; using RAG can reduce them but does not guarantee accuracy.' },
+      { id: 'frontier-model', difference: 'Frontier describes leading capability. Hallucination describes a kind of error; even a frontier model can confidently produce information that is wrong.' }
+    ],
     example: 'The AI says the button passed its check. You open the result and see it failed: the success report was made up.',
     kind: 'text', labels: ['AI says', 'Real result', 'Correct it'],
     steps: ['The AI says: the check passed.', 'The real result says: it failed.', 'Correct the answer using the real result.']
