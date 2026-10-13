@@ -1,6 +1,14 @@
 # Harbor Learning Studio
 
-A responsive, browser-only course for people without a technical background. Version 8 contains a five-mission guided project, 36 lessons with small animated plain-language companions, 72 lesson practice questions, a five-question project review, and a separate 36-question course exam. Prepared examples introduce software and AI concepts through practical coding-assistant tasks.
+A responsive, browser-only course for people without a technical background. Version 8.2 contains a five-mission guided project, 36 concept lessons, 72 lesson practice questions, a five-question project review, and separate 14-question basics, 22-question app-building, and 36-question full-course reviews. Prepared examples introduce software and AI concepts through practical coding-assistant tasks.
+
+## Version 8.2: focused learning pilot
+
+MCP now uses one continuous lesson: a USB-C analogy, a matching moving SVG explanation, inline API/MCP/SDK comparisons, and two practical questions. The same positions and colors connect the everyday objects with their AI equivalents. Phone layouts switch to a vertical diagram. Play/pause, replay, manual steps, reduced motion, keyboard controls, text alternatives, offscreen suspension, and cleanup are supported. Other lessons retain their existing layout while the pilot is evaluated with learners. Automated browser checks are not a substitute for beginner feedback.
+
+The Reviews navigation opens a chooser. End-of-path links lead to the matching scoped review; the full course review is recommended after both paths and remains directly accessible at `#exam`. Each review saves and resets independently. The full review retains its original question order to preserve saved indices. MCP has a separate question revision: only old MCP practice and exam answers are cleared; other answers and completed lessons are retained.
+
+`mcp-content.js` owns the pilot copy and revised questions; `mcp-lesson.js` and `mcp-lesson.css` own its presentation and animation. `review-view.js` renders reviews using scope helpers in `learning.js` and validated progress in `state.js`. This release does not yet roll the pilot layout out to all 36 lessons or add cross-device sync.
 
 ## Run and build
 

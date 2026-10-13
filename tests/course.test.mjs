@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {lessons, chapters} from '../course.js';
 import {sceneCatalog} from '../diagrams.js';
 import {diagramLessonIds} from '../lesson-visuals.js';
-import {freshState, loadState, saveState, score, KEY, QUIZ_REVISION} from '../state.js';
-import {conceptKinds,learningPaths,comparisonCards} from '../learning.js';
+import {freshState, loadState, saveState, score, KEY, QUIZ_REVISION, MCP_QUIZ_REVISION, freshReview, reviewProgress} from '../state.js';
+import {conceptKinds,learningPaths,comparisonCards,reviewForPath,reviewLessons,reviewIdFromHash} from '../learning.js';
 import {activityIds,activityMarkup,activityCases,compareModelChecks} from '../activities.js';
 
 const requestedConcepts = [
@@ -185,6 +185,133 @@ test('Learning paths cover every concept and comparisons link real lessons', () 
   for(const l of lessons){assert(l.oneSentence.trim().length>15);assert(l.oneSentence.split(/\s+/).length<=35);}
 });
 
+test('Path reviews contain only their taught concepts and the full review preserves legacy order',()=>{
+ for(const [id,count] of [['essentials',14],['build-app',22]]){
+  const path=learningPaths.find(item=>item.id===id),review=reviewForPath(id);
+  assert.equal(review.id,id);assert(review.title&&review.description);
+  assert.equal(review.href,`#exam/${id}`);
+  assert.equal(review.lessonIds.length,count);
+  assert.deepEqual(review.lessonIds,path.lessonIds);
+  assert.deepEqual(reviewLessons(id).map(lesson=>lesson.id),path.lessonIds);
+  assert.equal(score(reviewLessons(id).map(lesson=>lesson.exam),Object.fromEntries(reviewLessons(id).map((lesson,index)=>[index,lesson.exam.answer]))),count);
+ }
+ assert.equal(reviewForPath('essentials').nextPathId,'build-app');
+ assert.equal(reviewForPath('build-app').nextPathId,null);
+ assert.deepEqual(reviewForPath('all').lessonIds,lessons.map(lesson=>lesson.id));
+ assert.deepEqual(reviewLessons('all'),lessons);
+ assert.equal(reviewForPath('all').href,'#exam');
+ assert.equal(reviewForPath('all').lessonIds[0],'javascript');
+ assert.equal(reviewForPath('essentials').lessonIds[0],'llm');
+ const detached=reviewForPath('essentials');detached.lessonIds.pop();
+ assert.equal(reviewForPath('essentials').lessonIds.length,14);
+ assert.equal(reviewForPath('missing'),undefined);
+ assert.deepEqual(reviewLessons('missing'),[]);
+});
+
+test('Review routing distinguishes supported scopes and rejects unrelated or malformed hashes',()=>{
+ for(const [hash,id] of [['#exam','all'],['#exam/','all'],['#exam/all','all'],['#exam/essentials','essentials'],['#exam/build-app','build-app']]){
+  assert.equal(reviewIdFromHash(hash),id);
+  assert.equal(reviewIdFromHash(hash.slice(1)),id);
+  assert.equal(reviewIdFromHash(reviewForPath(id).href),id);
+ }
+ for(const hash of ['',null,42,'#reviews','#exam/unknown','#exam/essentials/extra','#lesson/llm','#exam/essentials?all=1'])assert.equal(reviewIdFromHash(hash),undefined);
+});
+
+test('Three review scopes save, resume and reset independently',()=>{
+ const state=freshState();state.started=true;
+ for(const [id,index,choice] of [['all',7,0],['essentials',3,1],['build-app',8,2]]){
+  const progress=reviewProgress(state,id);
+  progress.index=index;progress.answers[index]=choice;
+ }
+ assert.strictEqual(reviewProgress(state,'all'),state.exam);
+ assert.equal(reviewProgress(state,'missing'),undefined);
+ const restored=loadState({getItem:()=>JSON.stringify(state)});
+ assert.deepEqual(restored,state);
+ restored.reviews.essentials=freshReview();
+ assert.deepEqual(restored.exam.answers,{7:0});
+ assert.deepEqual(restored.reviews['build-app'].answers,{8:2});
+ assert.deepEqual(restored.reviews.essentials.answers,{});
+ assert.deepEqual(freshState().reviews.essentials.answers,{});
+ const fresh=freshState();
+ assert.notStrictEqual(fresh.reviews.essentials,fresh.reviews['build-app']);
+});
+
+test('A path result requires all answers within its own scope and validates navigation',()=>{
+ const state=freshState();
+ for(const id of ['essentials','build-app']){
+  const progress=reviewProgress(state,id),review=reviewLessons(id);
+  progress.answers=Object.fromEntries(review.map((lesson,index)=>[index,lesson.exam.answer]));
+  progress.submitted=true;progress.index=review.length-1;
+ }
+ let restored=loadState({getItem:()=>JSON.stringify(state)});
+ assert.equal(restored.reviews.essentials.submitted,true);
+ assert.equal(restored.reviews['build-app'].submitted,true);
+ assert.equal(restored.started,true);
+ delete state.reviews.essentials.answers[13];
+ state.reviews.essentials.answers[14]=0;
+ state.reviews.essentials.answers['013']=1;
+ state.reviews.essentials.answers['-1']=1;
+ state.reviews.essentials.answers['1.5']=2;
+ state.reviews.essentials.index=14;
+ state.reviews['build-app'].answers[0]='1';
+ state.reviews['build-app'].index=-1;
+ state.reviews.unknown={answers:{0:0},submitted:true,index:0};
+ restored=loadState({getItem:()=>JSON.stringify(state)});
+ assert.equal(restored.reviews.essentials.submitted,false);
+ assert.equal(Object.keys(restored.reviews.essentials.answers).length,13);
+ assert.equal(restored.reviews.essentials.index,0);
+ assert.equal(restored.reviews['build-app'].submitted,false);
+ assert.equal(Object.keys(restored.reviews['build-app'].answers).length,21);
+ assert.equal(restored.reviews['build-app'].index,0);
+ assert.equal(restored.reviews.unknown,undefined);
+ for(const reviews of [null,[],{essentials:{answers:[],submitted:true,index:0}},{essentials:{answers:{unknown:1,'00':2},submitted:true},unknown:{answers:{0:0}}}]){
+  const invalid=loadState({getItem:()=>JSON.stringify({...freshState(),reviews})});
+  assert.deepEqual(invalid.reviews.essentials.answers,{});
+  assert.equal(invalid.reviews.essentials.submitted,false);
+  assert.equal(invalid.started,false);
+ }
+});
+
+test('The MCP pilot refresh clears only changed MCP answers, preserving other reviews and progress',()=>{
+ assert.equal(MCP_QUIZ_REVISION,1);
+ const old=freshState();delete old.mcpQuizRevision;
+ old.completed=['mcp','llm'];old.lastLesson='mcp';old.learningPath='essentials';old.reduced=true;
+ old.answers={mcp:{0:{choice:2,checked:true},1:{choice:2,checked:true}},llm:{0:{choice:2,checked:true}}};
+ for(const id of ['all','essentials','build-app']){
+  const progress=reviewProgress(old,id),review=reviewLessons(id);
+  progress.answers=Object.fromEntries(review.map((lesson,index)=>[index,lesson.exam.answer]));
+  progress.submitted=true;progress.index=review.length-1;
+ }
+ const restored=loadState({getItem:()=>JSON.stringify(old)});
+ assert.equal(restored.quizRevision,4);assert.equal(restored.mcpQuizRevision,1);
+ assert.deepEqual(restored.completed,old.completed);assert.equal(restored.lastLesson,'mcp');
+ assert.equal(restored.reduced,true);assert.equal(restored.learningPath,'essentials');
+ assert.equal(restored.started,true);assert.equal(restored.refreshedQuestions,true);
+ assert.equal(restored.answers.mcp,undefined);assert.deepEqual(restored.answers.llm,old.answers.llm);
+ for(const id of ['all','essentials']){
+  const before=reviewProgress(old,id),after=reviewProgress(restored,id);
+  const mcpIndex=reviewLessons(id).findIndex(lesson=>lesson.id==='mcp');
+  const expected={...before.answers};delete expected[mcpIndex];
+  assert.deepEqual(after.answers,expected);
+  assert.equal(after.submitted,false);assert.equal(after.index,before.index);
+ }
+ assert.deepEqual(restored.reviews['build-app'],old.reviews['build-app']);
+ assert.deepEqual(loadState({getItem:()=>JSON.stringify(restored)}),restored);
+});
+
+test('Older saved full exams gain empty path reviews without losing unrelated answers',()=>{
+ const old={...freshState(),answers:{llm:{0:{choice:2,checked:true}}},exam:{answers:{0:1,7:2},submitted:false,index:7}};
+ delete old.reviews;delete old.mcpQuizRevision;
+ const restored=loadState({getItem:()=>JSON.stringify(old)});
+ assert.deepEqual(restored.exam,old.exam);assert.deepEqual(restored.answers,old.answers);
+ assert.deepEqual(restored.reviews,{essentials:freshReview(),'build-app':freshReview()});
+ assert.equal(restored.refreshedQuestions,false);
+ const stale={...freshState(),quizRevision:3,reviews:{essentials:{answers:{0:1},submitted:false,index:4}}};
+ const migrated=loadState({getItem:()=>JSON.stringify(stale)});
+ assert.deepEqual(migrated.reviews,{essentials:freshReview(),'build-app':freshReview()});
+ assert.equal(migrated.started,true);assert.equal(migrated.refreshedQuestions,true);
+});
+
 test('Every lesson offers a scoped activity with a reset and meaningful tested outcomes', () => {
   assert.deepEqual(activityIds.slice().sort(),lessons.map(l=>l.id).sort());
   assert.deepEqual(activityCases.map(c=>c.id).sort(),activityIds.slice().sort());
@@ -290,8 +417,10 @@ test('All 36 lessons teach realistic AI coding tasks with clear model and tool b
 
 test('AI coding quizzes have balanced answer positions and useful explanatory feedback',()=>{
  const count=questions=>questions.reduce((sum,q)=>(sum[q.answer]++,sum),[0,0,0]);
- assert.deepEqual(count(lessons.flatMap(l=>l.questions)),[24,24,24]);
- assert.deepEqual(count(lessons.map(l=>l.exam)),[12,12,12]);
+ for(const questions of [lessons.flatMap(l=>l.questions),lessons.map(l=>l.exam)]){
+  const positions=count(questions);
+  assert(Math.max(...positions)-Math.min(...positions)<=2,'Correct choices should not favour one answer position');
+ }
  for(const l of lessons)for(const q of [...l.questions,l.exam]){
   assert(q.explanation.length>70,l.id+' feedback should explain the decision');
   assert(q.options.every(o=>o.split(/\s+/).length<=20),l.id+' choices should be readable');

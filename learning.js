@@ -1,4 +1,5 @@
 // Start with the ideas, then choose the tools. Paths change navigation, not saved lesson IDs.
+import {lessons} from './course.js';
 export const conceptKinds = {
   javascript: {label: 'Programming language', description: 'A way to write instructions a computer follows.'},
   nodejs: {label: 'JavaScript runtime', description: 'Software that runs JavaScript outside a web browser.'},
@@ -61,6 +62,40 @@ export const learningPaths = [
     lessonIds: [...essentials, ...building]
   }
 ];
+
+// The full review keeps its original order: saved exam answers use these indices.
+// Path reviews follow their own teaching order and keep separate answer records.
+export function reviewForPath(pathId = 'all') {
+  const path = learningPaths.find(item => item.id === pathId);
+  if (!path) return undefined;
+  const titles = {essentials: 'AI basics review', 'build-app': 'App-building review', all: 'Full course review'};
+  const descriptions = {
+    essentials: 'Review the 14 concepts from the AI basics path.',
+    'build-app': 'Review the 22 concepts from the app-building path.',
+    all: 'An optional review of all 36 concepts from both learning paths.'
+  };
+  return {
+    id: path.id,
+    title: titles[path.id],
+    description: descriptions[path.id],
+    lessonIds: path.id === 'all' ? lessons.map(lesson => lesson.id) : [...path.lessonIds],
+    href: path.id === 'all' ? '#exam' : `#exam/${path.id}`,
+    nextPathId: path.id === 'essentials' ? 'build-app' : null
+  };
+}
+
+export function reviewLessons(pathId = 'all') {
+  const review = reviewForPath(pathId);
+  if (!review) return [];
+  const byId = new Map(lessons.map(lesson => [lesson.id, lesson]));
+  return review.lessonIds.map(id => byId.get(id));
+}
+
+export function reviewIdFromHash(hash) {
+  if (typeof hash !== 'string') return undefined;
+  const match = /^#?exam(?:\/(essentials|build-app|all))?\/?$/.exec(hash);
+  return match ? match[1] || 'all' : undefined;
+}
 
 export const comparisonCards = [
   {

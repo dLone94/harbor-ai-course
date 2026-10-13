@@ -22,6 +22,14 @@
   font-size: 16px;
   line-height: 1.65;
 }
+.review-choices { display: grid; gap: 20px; margin-bottom: 26px; }
+.review-choice { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(20px, 4vw, 32px); }
+.review-choice h2 { font-size: clamp(25px, 3vw, 32px); }
+.review-choice .primary, .review-choice .quiet { display: inline-flex; min-height: 44px; align-items: center; }
+.mcp-jumps { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 20px; }
+.mcp-jumps a { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal); text-decoration: underline; text-underline-offset: 4px; font-size: 14px; }
+.mcp-pilot .mcp-practice { margin-top: 32px; }
+.mcp-pilot [id^="mcp-"] { scroll-margin-top: 95px; }
 * {
   box-sizing: border-box;
 }

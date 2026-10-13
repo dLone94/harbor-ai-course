@@ -1,3 +1,4 @@
+import { mcpQuestions, mcpExam } from "./mcp-content.js";
 // Beginner explanations and practical AI coding scenarios. Quiz revision 4.
 export const chapters = [
   {
@@ -4061,3 +4062,6 @@ export const lessons = [
     "aiExample": "If a coding helper suggests a library function, ask it to check that function in the relevant documentation and verify the call."
   }
 ];
+
+// The MCP pilot tests the difference between the connection, the service API, and a developer toolkit.
+Object.assign(lessons.find(lesson => lesson.id === "mcp"), {questions: mcpQuestions, exam: mcpExam});
