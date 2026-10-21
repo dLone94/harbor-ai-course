@@ -392,3 +392,76 @@ export const simpleTerms = {
     steps: ['The AI says: the check passed.', 'The real result says: it failed.', 'Correct the answer using the real result.']
   }
 };
+
+Object.assign(simpleTerms, {
+  prompt: {
+    meaning: 'Imagine handing a helper a note that says what to do, which material to use, and what a useful result looks like. A prompt gives that direction to AI. Clear requests reduce guesswork, but you still need to check the answer against the information you supplied.',
+    comparisons: [
+      {id: 'system-prompts', difference: 'A prompt asks for the current task. System instructions set shared behaviour for the assistant across tasks, such as explaining unfamiliar words plainly.'},
+      {id: 'context', difference: 'A prompt is part of what you send. The context window limits how much instruction, supplied material, and generated reply can fit at once.'}
+    ],
+    example: 'Ask for the task, owner, and date in Alex’s meeting note, then check each field against the note.',
+    kind: 'text', labels: ['Task', 'Details', 'Check'],
+    steps: ['Start with a vague request.', 'Specify the fields and supplied note.', 'Check each field against the note.']
+  },
+  'system-prompts': {
+    meaning: 'Like house rules given to everyone working at a reception desk, system instructions set how an assistant should behave. They can ask it to explain terms plainly or use supplied evidence. Those words guide responses; trusted software must still enforce which private records or actions are allowed.',
+    comparisons: [
+      {id: 'prompt', difference: 'System instructions set the assistant’s shared role and behaviour. A user prompt supplies the particular task or question to answer now.'},
+      {id: 'api-keys', difference: 'System instructions guide generated responses. An API key identifies a caller to a service; it is a credential, not a writing instruction.'}
+    ],
+    example: 'A helper follows the rule “explain unfamiliar terms plainly” when a visitor asks what an API does.',
+    kind: 'text', labels: ['House rules', 'Question', 'Reply'],
+    steps: ['Supply the shared plain-language rule.', 'Ask what an API does.', 'Read a reply following the rule.']
+  },
+  'api-keys': {
+    meaning: 'Like an access badge shown at a service desk, an API key helps a service recognise the program making a request. The service can check access and count usage. In a public website, the real secret belongs on a trusted server, so visitors cannot copy it from downloaded page code.',
+    comparisons: [
+      {id: 'api', difference: 'An API defines how programs exchange requests. A key is a credential some APIs require before allowing protected requests to proceed.'},
+      {id: 'system-prompts', difference: 'A key is checked by the service for access. A system prompt guides the assistant’s behaviour and should never contain a private key.'}
+    ],
+    example: 'A protected request without an accepted key receives an access error before the example service processes its job.',
+    kind: 'request', labels: ['Request', 'Key check', 'Result'],
+    steps: ['Send a request with an example badge.', 'Check the key and allowed action.', 'Read the response or access error.']
+  },
+  attention: {
+    meaning: 'When a sentence mentions a crane, nearby words such as wings or steel help you tell which meaning fits. Self-attention is a model calculation that weights relationships between allowed positions in the text. It can combine information across a passage, but it is not conscious reading or proof of correct reasoning.',
+    comparisons: [
+      {id: 'context', difference: 'The context is the information currently available to the model. Self-attention is one calculation used to combine relationships within that information.'},
+      {id: 'parameters', difference: 'Parameters are learned numerical settings. Attention calculations use learned settings to decide how information from different positions is combined for this input.'}
+    ],
+    example: 'The crane spread wings suggests a bird; the crane lifted steel suggests a machine, because the surrounding words differ.',
+    kind: 'context', labels: ['Crane', 'Related text', 'Meaning'],
+    steps: ['Read the word crane in context.', 'Connect it to wings or steel.', 'Compare the two possible meanings.']
+  },
+  pretraining: {
+    meaning: 'Think of a musician practising many pieces before performing a new request. Pre-training is an AI model’s broad learning period, where examples guide changes to internal numbers. Inference uses the learned settings to produce an answer now; an ordinary answer does not itself perform another training update.',
+    comparisons: [
+      {id: 'inference', difference: 'Pre-training changes learned settings using examples. Inference uses existing settings and the current input to generate a new result without an automatic training update.'},
+      {id: 'finetuning', difference: 'Pre-training builds broad patterns initially. Fine-tuning adds further training to an existing model, often using more focused examples for a task or style.'}
+    ],
+    example: 'A toy training example changes a number from 0.42 to 0.48; a later prediction uses 0.48 without changing it.',
+    kind: 'weights', labels: ['Predict', 'Adjust', 'Use'],
+    steps: ['Make a prediction during training.', 'Use the example to adjust a setting.', 'Later inference uses the saved setting.']
+  },
+  temperature: {
+    meaning: 'Like a variety dial for a brainstorming session, temperature can make wording more focused or more adventurous. It changes how generation chooses possible next pieces of text. It does not measure truth, intelligence, or confidence, and even a focused reply can contain an invented fact that needs checking.',
+    comparisons: [
+      {id: 'parameters', difference: 'Model parameters are numbers learned during training. Temperature is a generation setting that changes sampling choices while using an already-trained model.'},
+      {id: 'hallucinations', difference: 'Temperature changes variety in possible wording. A hallucination is unsupported generated information; changing temperature does not remove the need to verify claims.'}
+    ],
+    example: 'One task-app naming prompt produces Task Helper in a focused sample and Pocket Comet in a more varied sample.',
+    kind: 'text', labels: ['Prompt', 'Variety', 'Names'],
+    steps: ['Keep the naming prompt the same.', 'Adjust the variety setting.', 'Compare the prepared sample names.']
+  },
+  json: {
+    meaning: 'Imagine a labelled lunchbox that keeps each item in its own compartment. JSON gives information named fields, such as a task’s title and completion status. An app can check that the fields have expected types, but properly packed information can still be false, so content needs its own checks.',
+    comparisons: [
+      {id: 'api', difference: 'An API defines a program-to-program exchange. JSON is one format often used for the information carried in the request or reply.'},
+      {id: 'agents', difference: 'An agent chooses actions toward a goal. Structured fields can describe a tool request, but permissions and validation are still needed before the action runs.'}
+    ],
+    example: 'The reply contains title: Send draft and done: false, so the app can inspect each field before adding the task.',
+    kind: 'code', labels: ['Reply', 'Fields', 'Check'],
+    steps: ['Start with an informal task reply.', 'Put values into named JSON fields.', 'Check the shape and the source.']
+  }
+});

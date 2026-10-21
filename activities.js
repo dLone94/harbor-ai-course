@@ -512,6 +512,99 @@ Object.assign(instructions,{
  }
 });
 
+// Deliberately small examples: each experiment changes one concept at a time.
+export function checkStructuredTask(value) {
+  let task;
+  try { task=JSON.parse(value); } catch { return {ok:false,reason:'Invalid JSON: use double quotes and complete the braces.'}; }
+  if(!task||typeof task!=='object'||Array.isArray(task)||typeof task.title!=='string'||!task.title.trim()||typeof task.done!=='boolean') {
+    return {ok:false,reason:'Wrong shape: title must be non-empty text and done must be true or false.'};
+  }
+  return {ok:true,reason:'Shape passes: title is text and done is a true/false value.'};
+}
+Object.assign(instructions,{
+ prompt:{
+  title:'Make your request easier to follow',
+  instruction:'Compare two requests for the same meeting note. Notice which one tells the model what to produce.',
+  initial:()=>({specific:false}),
+  controls:()=>button('vague','Use a vague request')+button('specific','Add the goal and format'),
+  act:(s,a)=>{if(a==='vague')s.specific=false;if(a==='specific')s.specific=true;},
+  sync:(r,s)=>{press(r,'vague',!s.specific);press(r,'specific',s.specific);},
+  view:s=>({
+   stage:flow(card('Meeting note','Alex will send the draft on Friday.'),card('Your request',s.specific?'Extract the task, owner, and due day.':'Help with this.'),card('Prepared reply',s.specific?'Task: Send draft · Owner: Alex · Due: Friday':'What would you like help with?','','hands-on-card-accent')),
+   ...result(s.specific?'A clear request supplies a checkable target.':'The goal is missing.', 'A prompt is the request and information you give the model. Naming the task and output format reduces guesswork; you still need to check the answer against the note.')
+  })
+ },
+ 'system-prompts':{
+  title:'Set the helper’s standing instructions',
+  instruction:'Keep the user request fixed, then add a standing instruction for a customer-support assistant.',
+  initial:()=>({included:false}),
+  controls:()=>check('included','Include: explain unfamiliar terms in plain English'),
+  act:(s,a,c)=>{if(a==='change')s.included=c.included;},
+  view:s=>({
+   stage:flow(card('Standing instruction',s.included?'Explain unfamiliar terms simply.':'No extra teaching instruction'),card('User request','What does API mean?'),card('Prepared reply',s.included?'An API is an agreed way for one program to ask another for help.':'API stands for Application Programming Interface.','','hands-on-card-accent')),
+   ...result(s.included?'The same request gets a more helpful explanation.':'Try adding a standing instruction.', 'System instructions guide a model’s role and behaviour across requests. This example is prepared, not guaranteed model behaviour. Instructions do not replace permissions, validation, or other security checks.')
+  })
+ },
+ 'api-keys':{
+  title:'Separate identity from permission',
+  instruction:'Use a pretend key to request a private report. A recognized key still needs permission for this action.',
+  initial:()=>({valid:true,allowed:false,attempted:false}),
+  controls:()=>check('valid','Pretend key is valid',true)+check('allowed','Key may read reports')+button('send','Request the report'),
+  act:(s,a,c)=>{if(a==='change'){s.valid=c.valid;s.allowed=c.allowed;s.attempted=false;}if(a==='send'){s.valid=c.valid;s.allowed=c.allowed;s.attempted=true;}},
+  view:s=>({
+   stage:flow(card('Identity',s.valid?'Recognized sample key':'Missing or invalid sample key'),card('Permission',s.allowed?'Report access allowed':'No report permission'),card('Prepared server reply',!s.attempted?'Not requested':!s.valid?'401 · Identify the caller':!s.allowed?'403 · Permission missing':'200 · Report returned','','hands-on-card-accent')),
+   ...result(!s.attempted?'Try the identity and permission checks.':!s.valid?'The server could not recognize the caller.':!s.allowed?'A valid key does not allow every action.':'Both checks passed in this example.', 'Keys identify a caller or project; access rules decide what that caller can do. Keep real provider secrets on your server, never in public browser code. This page uses only a switch, not a real key.')
+  })
+ },
+ attention:{
+  title:'Use the surrounding words',
+  instruction:'The word crane can mean different things. Switch the sentence, then inspect which words help interpret it.',
+  initial:()=>({sentence:'machine',inspected:false}),
+  controls:()=>select('sentence','Sentence',[['machine','The crane lifted steel.'],['bird','The crane spread its wings.']])+button('inspect','Show useful word links'),
+  act:(s,a,c)=>{if(a==='change'){s.sentence=c.sentence;s.inspected=false;}if(a==='inspect'){s.sentence=c.sentence;s.inspected=true;}},
+  view:s=>({
+   stage:flow(card('Input',s.sentence==='machine'?'The crane lifted steel.':'The crane spread its wings.'),card('Useful context',!s.inspected?'Choose Show useful word links':s.sentence==='machine'?'crane ↔ lifted ↔ steel':'crane ↔ spread ↔ wings'),card('Supported reading',!s.inspected?'Not inspected':s.sentence==='machine'?'A lifting machine':'A bird','','hands-on-card-accent')),
+   ...result(s.inspected?'The surrounding words change the useful reading.':'Read the whole sentence.', 'Self-attention lets a model calculate how text pieces relate to one another in context. These highlighted links are a teaching example, not measured attention scores or proof of human-like understanding.')
+  })
+ },
+ pretraining:{
+  title:'Compare learning with answering',
+  instruction:'Train a tiny pretend model on one example, then use its learned setting without updating it.',
+  initial:()=>({trained:0,used:false}),
+  controls:()=>button('train','Practice on the training example')+button('use','Answer a new request'),
+  act:(s,a)=>{if(a==='train'){s.trained=Math.min(3,s.trained+1);s.used=false;}if(a==='use')s.used=true;},
+  view:s=>({
+   stage:flow(card('Training example','The sun rises in the → east'),card('One invented setting',(0.42+s.trained*.06).toFixed(2),s.trained?'Changed during training':'Before extra practice'),card('Current action',s.used?'Inference: use the setting':s.trained?'Training: update the setting':'Choose a training or answering step','','hands-on-card-accent')),
+   ...result(s.used?'Answering kept the learned setting unchanged.':s.trained?'Training changed the learned setting.':'Watch when the number changes.', 'Pre-training learns broad patterns from many examples. This tiny numerical example only shows the distinction: training adjusts learned settings; ordinary inference uses them. One answer does not automatically retrain the model.')
+  })
+ },
+ temperature:{
+  title:'Compare the variety of prepared answers',
+  instruction:'Give the same request—Name a friendly task app—two different creativity settings.',
+  initial:()=>({creative:false,index:0}),
+  controls:()=>check('creative','Broaden the word choices')+button('next','Show another prepared answer'),
+  act:(s,a,c)=>{if(a==='change'){s.creative=c.creative;s.index=0;}if(a==='next')s.index=(s.index+1)%3;},
+  view:s=>({
+   stage:flow(card('Same request','Name a friendly task app.'),card('Setting',s.creative?'Higher temperature':'Lower temperature'),card('Prepared answer',s.creative?['Task Garden','Tomorrow Sprout','Pocket Comet'][s.index]:'Task Helper','','hands-on-card-accent')),
+   ...result(s.creative?'Broader choices can produce more variety.':'Favoured choices produce a steadier sample.', 'Temperature changes how strongly likely next pieces of text are favoured. These hand-written examples illustrate variety, not a real model’s probabilities. Lower temperature does not ensure accuracy or perfectly identical output.')
+  })
+ },
+ json:{
+  title:'Check the shape before using the answer',
+  instruction:'An app needs a task title and a true/false completion flag. Compare three possible replies.',
+  initial:()=>({sample:'valid',checked:false}),
+  controls:()=>select('sample','Prepared reply',[['valid','JSON with a text title and boolean done'],['wrong','JSON with done written as text'],['prose','An ordinary sentence']])+button('validate','Check the reply'),
+  act:(s,a,c)=>{if(a==='change'){s.sample=c.sample;s.checked=false;}if(a==='validate'){s.sample=c.sample;s.checked=true;}},
+  view:s=>{
+   const value={valid:'{"title":"Send draft","done":false}',wrong:'{"title":"Send draft","done":"no"}',prose:'The task is to send the draft; it is not done.'}[s.sample],checked=checkStructuredTask(value);
+   return {
+    stage:flow(card('App expects','title: text · done: true/false'),card('Prepared reply',value),card('Validation',!s.checked?'Not checked':checked.ok?'Shape passes':'Cannot use this shape','','hands-on-card-accent')),
+    ...result(s.checked?checked.reason:'Select a reply and check it.', 'JSON gives information a predictable structure. Parsing checks its notation; a shape check verifies required fields and their types. A reply can pass both checks and still contain a false claim, so check the facts too.')
+   };
+  }
+ }
+});
+
 export const activityIds = Object.freeze(Object.keys(instructions));
 
 export function activityMarkup(lesson) {
@@ -569,6 +662,13 @@ const clickCase=(action,expect)=>({action:'click',selector:'[data-activity-actio
 const selectCase=(name,value,expect)=>({action:'select',selector:'[data-activity-control="'+name+'"]',value,expect});
 const checkCase=(name,checked,expect)=>({action:checked?'check':'uncheck',selector:'[data-activity-control="'+name+'"]',expect});
 export const activityCases = Object.freeze([
+  {id:'prompt',steps:[clickCase('specific','Task: Send draft'),clickCase('vague','The goal is missing')]},
+  {id:'system-prompts',steps:[checkCase('included',true,'An API is an agreed way')]},
+  {id:'api-keys',steps:[clickCase('send','403 · Permission missing'),checkCase('allowed',true,'Not requested'),clickCase('send','200 · Report returned'),checkCase('valid',false,'Not requested'),clickCase('send','401 · Identify the caller')]},
+  {id:'attention',steps:[clickCase('inspect','A lifting machine'),selectCase('sentence','bird','Not inspected'),clickCase('inspect','A bird')]},
+  {id:'pretraining',steps:[clickCase('train','0.48'),clickCase('use','Answering kept the learned setting unchanged.')]},
+  {id:'temperature',steps:[clickCase('next','Task Helper'),checkCase('creative',true,'Task Garden'),clickCase('next','Tomorrow Sprout')]},
+  {id:'json',steps:[clickCase('validate','Shape passes'),selectCase('sample','wrong','Not checked'),clickCase('validate','Wrong shape'),selectCase('sample','prose','Not checked'),clickCase('validate','Invalid JSON')]},
   {id:'javascript',steps:[clickCase('ring','Note created')]},
   {id:'nodejs',steps:[clickCase('read','Waiting for the notes file'),clickCase('other','1 requests handled'),clickCase('ready','Notes file received')]},
   {id:'threejs',steps:[{action:'range',selector:'[data-activity-control="angle"]',value:'45',expect:'Viewpoint 45°'},checkCase('light',false,'light off')]},

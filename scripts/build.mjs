@@ -1,4 +1,4 @@
-import { mkdir, copyFile, stat, rm } from 'node:fs/promises';
+import { mkdir, copyFile, stat, rm, cp } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname, basename } from 'node:path';
 import { build } from 'esbuild';
@@ -8,6 +8,10 @@ if (!lessons.length || new Set(lessons.map(l=>l.id)).size !== lessons.length) th
 for (const lesson of lessons) {
   const illustration = illustrations[lesson.id];
   if (!illustration?.alt || illustration.notes?.length !== 3) throw Error(`Missing illustrated explanation: ${lesson.id}`);
+  if (illustration.type === 'comparison') {
+    if (!lesson.learning?.comparison) throw Error(`Missing comparison: ${lesson.id}`);
+    continue;
+  }
   if (!(await stat(illustration.src)).isFile()) throw Error(`Missing artwork: ${lesson.id}`);
 }
 const projectRoot=fileURLToPath(new URL('../',import.meta.url));
@@ -15,10 +19,12 @@ const outputRoot=resolve(projectRoot,'dist');
 if(dirname(outputRoot)!==resolve(projectRoot)||basename(outputRoot)!=='dist')throw Error('Unexpected build output directory');
 await rm(outputRoot,{recursive:true,force:true});
 await mkdir('dist', {recursive:true});
-for (const file of ['index.html','style.css','activities.css','lesson-visuals.css','project.css','project-lab.css','simple-term-view.css','mcp-lesson.css','icon.svg']) await copyFile(file,`dist/${file}`);
+for (const file of ['index.html','style.css','activities.css','lesson-visuals.css','project.css','project-lab.css','simple-term-view.css','mcp-lesson.css','learning-framework.css','micro-sandboxes.css','fonts.css','studio.css','home-studio.css','signal-atlas.css','icon.svg']) await copyFile(file,`dist/${file}`);
 await mkdir('dist/assets/illustrations', {recursive:true});
+await cp('assets/fonts','dist/assets/fonts',{recursive:true});
 await copyFile('assets/illustration-prompts.json','dist/assets/illustration-prompts.json');
 for (const lesson of lessons) {
+  if (illustrations[lesson.id].type === 'comparison') continue;
   const source=illustrations[lesson.id].src.replace(/^\.\//,'');
   await copyFile(source,`dist/${source}`);
 }

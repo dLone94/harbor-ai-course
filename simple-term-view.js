@@ -1,3 +1,4 @@
+import {arrowUpRight} from './ui-icons.js';
 import {simpleTerms} from './simple-terms.js';
 import {lessons} from './course.js';
 const titles=Object.fromEntries(lessons.map(lesson=>[lesson.id,lesson.title]));
@@ -156,7 +157,7 @@ const questionTitle=id=>{
 const defaultLessonHref=id=>`#lesson/${id}`;
 function comparisonMarkup(id,comparisons,lessonHref){
  if(!comparisons?.length)return '';
- return `<section class="simple-term-comparisons" aria-label="${esc(titles[id])} and similar terms"><h4>Easy to mix up</h4><ul>${comparisons.map(item=>`<li><a href="${esc(lessonHref(item.id))}" data-simple-compare="${esc(item.id)}" aria-label="${esc(titles[id])} versus ${esc(titles[item.id])}: open the ${esc(titles[item.id])} lesson"><span>${esc(titles[id])} <span class="simple-comparison-vs">vs</span> ${esc(titles[item.id])}</span><span aria-hidden="true">↗</span></a><p>${esc(item.difference)}</p></li>`).join('')}</ul></section>`;
+ return `<section class="simple-term-comparisons" aria-label="${esc(titles[id])} and similar terms"><h4>Easy to mix up</h4><ul>${comparisons.map(item=>`<li><a href="${esc(lessonHref(item.id))}" data-simple-compare="${esc(item.id)}" aria-label="${esc(titles[id])} versus ${esc(titles[item.id])}: open the ${esc(titles[item.id])} lesson"><span>${esc(titles[id])} <span class="simple-comparison-vs">vs</span> ${esc(titles[item.id])}</span><span aria-hidden="true">${arrowUpRight}</span></a><p>${esc(item.difference)}</p></li>`).join('')}</ul></section>`;
 }
 export function simpleTermMarkup(id,{lessonHref=defaultLessonHref}={}){
  const term=simpleTerms[id];if(!term)return '';

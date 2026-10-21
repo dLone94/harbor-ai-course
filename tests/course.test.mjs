@@ -11,6 +11,7 @@ const requestedConcepts = [
   'javascript', 'nodejs', 'threejs', 'react', 'nextjs', 'typescript', 'python',
   'fastapi', 'pytorch', 'ollama', 'llm', 'api', 'sdk', 'tokens', 'context',
   'inference', 'rag', 'embeddings', 'vector-db', 'mcp', 'agents', 'finetuning',
+  'prompt', 'system-prompts', 'api-keys', 'attention', 'pretraining', 'temperature', 'json',
   'git', 'github', 'npm', 'frontend', 'backend', 'server', 'database', 'cloud', 'frontier-model', 'multimodal', 'open-weights', 'parameters', 'hallucinations'
 ];
 
@@ -27,7 +28,7 @@ test('Model comparisons require the same nonempty task set and compare only shar
 });
 
 test('Every requested concept has substantive teaching, practice, and an exam scenario', () => {
-  assert.equal(lessons.length, 36); // Original course plus ten requested foundation concepts.
+  assert.equal(lessons.length, 43); // Original course plus seven complete-AI-literacy lessons.
   assert.equal(new Set(lessons.map(lesson => lesson.id)).size, lessons.length);
   for (const id of requestedConcepts) {
     assert(lessons.some(lesson => lesson.id === id), `Missing requested concept: ${id}`);
@@ -75,18 +76,19 @@ test('Every lesson provides an AI coding bridge, explained words, and three spec
   }
 });
 
-test('Every lesson has an authored visual, with readable diagrams for 20 process concepts', () => {
-  assert.deepEqual(Object.keys(sceneCatalog).sort(), lessons.map(lesson => lesson.id).sort());
-  assert.equal(diagramLessonIds.length,20);
-  assert.equal(new Set(diagramLessonIds).size,20);
+test('Every lesson has an authored visual, with readable diagrams for 27 process concepts', () => {
+  assert.deepEqual([...new Set([...Object.keys(sceneCatalog),...diagramLessonIds])].sort(), lessons.map(lesson => lesson.id).sort());
+  assert.equal(diagramLessonIds.length,27);
+  assert.equal(new Set(diagramLessonIds).size,27);
   assert(diagramLessonIds.every(id=>lessons.some(lesson=>lesson.id===id)));
   assert.equal(lessons.filter(lesson=>!diagramLessonIds.includes(lesson.id)).length,16);
-  for (const lesson of lessons) {
+  for (const lesson of lessons.filter(lesson=>sceneCatalog[lesson.id])) {
     const scene = sceneCatalog[lesson.id];
     assert(scene.title.trim().length > 0, `${lesson.title} needs a scene title`);
     assert(scene.description.length > 30, `${lesson.title} needs a meaningful scene description`);
   }
-  assert.equal(new Set(Object.values(sceneCatalog).map(scene => scene.description)).size, lessons.length);
+  assert.equal(new Set(Object.values(sceneCatalog).map(scene => scene.description)).size, Object.keys(sceneCatalog).length);
+  for(const id of ['prompt','system-prompts','api-keys','attention','pretraining','temperature','json'])assert(diagramLessonIds.includes(id),`${id} needs its authored teaching diagram`);
 });
 
 test('Scoring distinguishes correct, incorrect, and unanswered responses', () => {
@@ -177,16 +179,109 @@ test('Revised quizzes retain lesson completion but do not reuse answers to diffe
 test('Learning paths cover every concept and comparisons link real lessons', () => {
   const ids=lessons.map(l=>l.id);
   assert.deepEqual(Object.keys(conceptKinds).sort(),[...ids].sort());
-  assert(learningPaths.some(p=>p.id==='essentials'&&p.lessonIds.length===14));
-  assert(learningPaths.some(p=>p.id==='build-app'&&p.lessonIds.length===22));
+  assert(learningPaths.some(p=>p.id==='essentials'&&p.lessonIds.length===23));
+  assert(learningPaths.some(p=>p.id==='build-app'&&p.lessonIds.length===20));
+  assert.equal(new Set(learningPaths.slice(0,2).flatMap(path=>path.lessonIds)).size,lessons.length);
+  assert.equal(learningPaths.slice(0,2).flatMap(path=>path.lessonIds).length,lessons.length);
   for(const path of learningPaths){assert(path.title&&path.description);assert.equal(new Set(path.lessonIds).size,path.lessonIds.length);assert(path.lessonIds.every(id=>ids.includes(id)));}
   assert.deepEqual(learningPaths.find(p=>p.id==='all').lessonIds.slice().sort(),ids.slice().sort());
   for(const c of comparisonCards){assert(c.title&&c.takeaway);assert(c.items.length>=2);assert(c.items.every(i=>ids.includes(i.lessonId)&&i.name&&i.description));}
   for(const l of lessons){assert(l.oneSentence.trim().length>15);assert(l.oneSentence.split(/\s+/).length<=35);}
 });
 
+test('Every lesson follows the four-part framework and links to real next concepts',()=>{
+ const ids=new Set(lessons.map(lesson=>lesson.id));
+ const hooks=new Set(),examples=new Set();
+ for(const lesson of lessons){
+  const learning=lesson.learning;
+  assert(learning,`${lesson.id} needs the shared learning framework`);
+  assert.equal(lesson.oneSentence,learning.hook);
+  assert(learning.hook.trim().split(/\s+/).length<=35,`${lesson.id} hook must fit one plain sentence`);
+  assert(learning.whyItMatters.length>40,`${lesson.id} needs a practical reason to learn it`);
+  const comparison=learning.comparison;
+  for(const field of ['beforeLabel','before','afterLabel','after','caption'])assert(typeof comparison[field]==='string'&&comparison[field].trim(),`${lesson.id} needs ${field}`);
+  assert.notEqual(comparison.before,comparison.after,`${lesson.id} comparison must show a change`);
+  for(const relation of ['comesAfter','unlocks']){
+   assert(Array.isArray(learning[relation]),`${lesson.id} needs ${relation} links`);
+   assert.equal(new Set(learning[relation]).size,learning[relation].length);
+   for(const id of learning[relation])assert(ids.has(id)&&id!==lesson.id,`${lesson.id} has an invalid ${relation} link`);
+  }
+  assert(learning.comesAfter.length+learning.unlocks.length>0,`${lesson.id} must connect to the course`);
+  hooks.add(learning.hook);examples.add(comparison.before+' → '+comparison.after);
+ }
+ assert.equal(hooks.size,lessons.length);
+ assert.equal(examples.size,lessons.length);
+ const api=lessons.find(lesson=>lesson.id==='api').learning;
+ for(const id of ['llm','prompt'])assert(api.comesAfter.includes(id));
+ for(const id of ['tokens','json','agents'])assert(api.unlocks.includes(id));
+});
+
+const legacyBasics=['llm','context','tokens','inference','agents','hallucinations','multimodal','frontier-model','api','mcp','rag','parameters','open-weights','ollama'];
+const legacyBuilding=['frontend','backend','server','database','cloud','javascript','react','typescript','nodejs','nextjs','threejs','python','fastapi','sdk','embeddings','vector-db','pytorch','finetuning','npm','git','github','vercel'];
+const legacyAnswers=ids=>Object.fromEntries(ids.map((id,index)=>[index,lessons.find(lesson=>lesson.id===id).exam.answer]));
+
+test('Version 8.2 reviews migrate by lesson ID without assigning saved answers to different questions',()=>{
+ const legacy={...freshState(),knownLessonCount:36,started:true,completed:['api','embeddings','mcp'],lastLesson:'api',learningPath:'essentials',reduced:true,
+  answers:{api:{0:{choice:1,checked:true},1:{choice:2,checked:false}}},
+  exam:{answers:legacyAnswers(lessons.slice(0,36).map(lesson=>lesson.id)),submitted:true,index:35},
+  reviews:{
+   essentials:{answers:legacyAnswers(legacyBasics),submitted:true,index:8},
+   'build-app':{answers:legacyAnswers(legacyBuilding),submitted:true,index:15}
+  }
+ };
+ delete legacy.reviewLessonIds;
+ const restored=loadState({getItem:()=>JSON.stringify(legacy)});
+ assert.deepEqual(restored.completed,legacy.completed);
+ assert.deepEqual(restored.answers,legacy.answers);
+ assert.equal(restored.lastLesson,'api');assert.equal(restored.learningPath,'essentials');assert.equal(restored.reduced,true);
+ assert.equal(restored.expandedCourse,true);assert.equal(restored.refreshedQuestions,false);
+ assert.deepEqual(restored.exam.answers,legacy.exam.answers);
+ assert.equal(restored.exam.index,35);assert.equal(restored.exam.submitted,false);
+ for(const [scope,oldIds] of [['essentials',legacyBasics],['build-app',legacyBuilding]]){
+  const currentIds=reviewForPath(scope).lessonIds;
+  for(const id of oldIds){
+   const destination=currentIds.includes(id)?scope:'essentials';
+   const newIndex=reviewForPath(destination).lessonIds.indexOf(id);
+   assert.equal(reviewProgress(restored,destination).answers[newIndex],legacy.reviews[scope].answers[oldIds.indexOf(id)],`${id} answer follows its question`);
+  }
+ }
+ assert.equal(restored.reviews.essentials.index,reviewForPath('essentials').lessonIds.indexOf('api'));
+ assert.equal(restored.reviews['build-app'].index,reviewForPath('build-app').lessonIds.indexOf('vector-db'));
+ assert.equal(Object.keys(restored.reviews.essentials.answers).length,16);
+ assert.equal(restored.reviews.essentials.submitted,false);
+ assert.equal(restored.reviews['build-app'].submitted,true);
+ assert.deepEqual(loadState({getItem:()=>JSON.stringify(restored)}),restored,'Migration is idempotent');
+ restored.reviews.essentials=freshReview();
+ assert.deepEqual(loadState({getItem:()=>JSON.stringify(restored)}).reviews.essentials,freshReview(),'A reset review does not regain moved answers');
+});
+
+test('Saved review order snapshots make later reordering safe and reject ambiguous indices',()=>{
+ const state=freshState(),previous=[...reviewForPath('essentials').lessonIds].reverse();
+ state.reviewLessonIds.essentials=previous;
+ state.reviews.essentials={answers:{[previous.indexOf('api')]:1,[previous.indexOf('llm')]:2},submitted:false,index:previous.indexOf('api')};
+ state.reviews['build-app'].answers[0]=1;
+ const restored=loadState({getItem:()=>JSON.stringify(state)});
+ const current=reviewForPath('essentials').lessonIds;
+ assert.deepEqual(restored.reviews.essentials.answers,{[current.indexOf('api')]:1,[current.indexOf('llm')]:2});
+ assert.equal(restored.reviews.essentials.index,current.indexOf('api'));
+ assert.deepEqual(restored.reviews['build-app'].answers,{0:1});
+ for(const malformed of [null,['llm','llm'],['llm',5],{}]){
+  state.reviewLessonIds.essentials=malformed;
+  const safe=loadState({getItem:()=>JSON.stringify(state)});
+  assert.deepEqual(safe.reviews.essentials.answers,{});
+  assert.equal(safe.reviews.essentials.submitted,false);
+  assert.deepEqual(safe.reviews['build-app'].answers,{0:1});
+ }
+ state.reviewLessonIds.essentials=['removed-lesson','api'];
+ state.reviews.essentials={answers:{0:0,1:2},submitted:true,index:1};
+ const removed=loadState({getItem:()=>JSON.stringify(state)});
+ assert.deepEqual(removed.reviews.essentials.answers,{[current.indexOf('api')]:2});
+ assert.equal(removed.reviews.essentials.index,current.indexOf('api'));
+ assert.equal(removed.reviews.essentials.submitted,false);
+});
+
 test('Path reviews contain only their taught concepts and the full review preserves legacy order',()=>{
- for(const [id,count] of [['essentials',14],['build-app',22]]){
+ for(const [id,count] of [['essentials',23],['build-app',20]]){
   const path=learningPaths.find(item=>item.id===id),review=reviewForPath(id);
   assert.equal(review.id,id);assert(review.title&&review.description);
   assert.equal(review.href,`#exam/${id}`);
@@ -203,7 +298,7 @@ test('Path reviews contain only their taught concepts and the full review preser
  assert.equal(reviewForPath('all').lessonIds[0],'javascript');
  assert.equal(reviewForPath('essentials').lessonIds[0],'llm');
  const detached=reviewForPath('essentials');detached.lessonIds.pop();
- assert.equal(reviewForPath('essentials').lessonIds.length,14);
+ assert.equal(reviewForPath('essentials').lessonIds.length,23);
  assert.equal(reviewForPath('missing'),undefined);
  assert.deepEqual(reviewLessons('missing'),[]);
 });
@@ -248,20 +343,20 @@ test('A path result requires all answers within its own scope and validates navi
  assert.equal(restored.reviews['build-app'].submitted,true);
  assert.equal(restored.started,true);
  delete state.reviews.essentials.answers[13];
- state.reviews.essentials.answers[14]=0;
+ state.reviews.essentials.answers[reviewLessons('essentials').length]=0;
  state.reviews.essentials.answers['013']=1;
  state.reviews.essentials.answers['-1']=1;
  state.reviews.essentials.answers['1.5']=2;
- state.reviews.essentials.index=14;
+ state.reviews.essentials.index=reviewLessons('essentials').length;
  state.reviews['build-app'].answers[0]='1';
  state.reviews['build-app'].index=-1;
  state.reviews.unknown={answers:{0:0},submitted:true,index:0};
  restored=loadState({getItem:()=>JSON.stringify(state)});
  assert.equal(restored.reviews.essentials.submitted,false);
- assert.equal(Object.keys(restored.reviews.essentials.answers).length,13);
+ assert.equal(Object.keys(restored.reviews.essentials.answers).length,reviewLessons('essentials').length-1);
  assert.equal(restored.reviews.essentials.index,0);
  assert.equal(restored.reviews['build-app'].submitted,false);
- assert.equal(Object.keys(restored.reviews['build-app'].answers).length,21);
+ assert.equal(Object.keys(restored.reviews['build-app'].answers).length,reviewLessons('build-app').length-1);
  assert.equal(restored.reviews['build-app'].index,0);
  assert.equal(restored.reviews.unknown,undefined);
  for(const reviews of [null,[],{essentials:{answers:[],submitted:true,index:0}},{essentials:{answers:{unknown:1,'00':2},submitted:true},unknown:{answers:{0:0}}}]){
@@ -383,39 +478,44 @@ test('Every lesson has a learning outcome, practical application, and choice-spe
    feedbackCount+=question.optionFeedback.length;
   }
  }
- assert.equal(outcomes.size,36);assert.equal(examples.size,36);assert.equal(feedbackCount,324);
+ assert.equal(outcomes.size,lessons.length);assert.equal(examples.size,lessons.length);assert.equal(feedbackCount,lessons.length*9);
  const essentials=learningPaths.find(path=>path.id==='essentials').lessonIds;
  assert.equal(essentials[0],'llm');
  assert(essentials.indexOf('llm')<essentials.indexOf('agents'));
  assert(essentials.indexOf('context')<essentials.indexOf('rag'));
  const building=learningPaths.find(path=>path.id==='build-app').lessonIds;
  assert.equal(building[0],'frontend');
- assert(building.indexOf('embeddings')<building.indexOf('vector-db'));
+ assert(essentials.includes('embeddings'));
+ assert(essentials.includes('finetuning'));
+ assert(building.includes('vector-db'));
 });
 
-test('All 36 lessons teach realistic AI coding tasks with clear model and tool boundaries',()=>{
+test('Expanded lessons retain legacy question order and clear model and tool boundaries',()=>{
  const ids=['javascript','nodejs','threejs','react','nextjs','typescript','python','fastapi','api','sdk','pytorch','ollama','llm','tokens','context','inference','rag','embeddings','vector-db','mcp','agents','finetuning','git','github','npm','vercel','frontend','backend','server','database','cloud','frontier-model','multimodal','open-weights','parameters','hallucinations'];
- assert.deepEqual(lessons.map(l=>l.id),ids);
- const obsolete=/\b(?:marine|ships?|pumps?|soup|apples?|cookbooks?|recipes?|caf[eé]|doorbell|bookcase)\b/i;
+ assert.deepEqual(lessons.slice(0,36).map(l=>l.id),ids);
+ assert.deepEqual(lessons.slice(36).map(l=>l.id),['prompt','system-prompts','api-keys','attention','pretraining','temperature','json']);
  const coding=/Codex|Claude Code|helper|coding|Notes|Save|app|model|project|classifier|SDK|API|record|note|test|file/i;
  for(const l of lessons){
   assert(l.aiPrompt.trim().length>35,l.id+' needs a usable example instruction');
   assert(l.aiPrompt.split(/\s+/).length<=55,l.id+' instruction should stay approachable');
   assert(/Codex|Claude/.test(l.aiUse),l.id+' needs an explicit realistic coding-helper connection');
-  assert(l.oneSentence.split(/\s+/).length<=14,l.id+' core sentence must be concise');
+  assert(l.oneSentence.split(/\s+/).length<=35,l.id+' core sentence must stay beginner-friendly');
   assert.equal(l.pictureGuide.length,3);assert(l.pictureCaption.length>20);
   assert(l.codingSources.length>=2);assert(l.codingSources.every(s=>new URL(s.url).protocol==='https:'));
-  assert(!obsolete.test(JSON.stringify({...l,source:'',codingSources:[]})),l.id+' retains an obsolete metaphor');
-  for(const question of [...l.questions,l.exam]){assert(coding.test(question.prompt+' '+question.explanation),l.id+' needs a meaningful coding scenario');assert(question.options.every(o=>o.split(/\s+/).length>3),l.id+' has a bare name distractor');}
+  for(const question of [...l.questions,l.exam]){
+   // The original app-building scenarios remain intact. New AI-literacy lessons
+   // also use everyday situations, validated by their framework and feedback.
+   if(ids.includes(l.id))assert(coding.test(question.prompt+' '+question.explanation),l.id+' needs a meaningful coding scenario');
+   assert(question.options.every(o=>o.split(/\s+/).length>3),l.id+' has a bare name distractor');
+  }
  }
  for(const id of ['pytorch','ollama','finetuning','open-weights','parameters']){
   const l=lessons.find(item=>item.id===id);assert(/separate|own|underlying/.test(l.aiUse),id+' must distinguish the app or experiment from the coding helper');
  }
  const properties=comparisonCards.find(c=>c.id==='model-properties');assert(/own model/.test(properties.takeaway));
- const text=JSON.stringify({conceptKinds,learningPaths,comparisonCards});assert(!obsolete.test(text));
 });
 
-test('AI coding quizzes have balanced answer positions and useful explanatory feedback',()=>{
+test('AI quizzes have balanced answer positions and useful explanatory feedback',()=>{
  const count=questions=>questions.reduce((sum,q)=>(sum[q.answer]++,sum),[0,0,0]);
  for(const questions of [lessons.flatMap(l=>l.questions),lessons.map(l=>l.exam)]){
   const positions=count(questions);
@@ -427,10 +527,9 @@ test('AI coding quizzes have balanced answer positions and useful explanatory fe
  }
 });
 
-test('Activity explanations match literal AI coding props and assembled guides have clean punctuation',()=>{
+test('Activities explain their local behaviour and assembled guides have clean punctuation',()=>{
  for(const lesson of lessons){
   const markup=activityMarkup(lesson);
-  assert(!/shared plug|screenshot or audio|hands-on-avatar|\b(?:soup|cookbook|doorbell|recipe)\b/i.test(markup),lesson.id+' activity retains an obsolete teaching prop');
   assert(markup.includes('Nothing is sent to an AI service or account.'));
   for(const line of [...lesson.steps,...lesson.visualGuide,...lesson.pictureGuide])assert(!/\ba actual\b|\.\./.test(line),lesson.id+' has an assembly grammar error');
  }

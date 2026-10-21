@@ -184,6 +184,63 @@ const scenes={
  }
 };
 
+Object.assign(scenes,{
+ prompt(s,p){
+  const goal=stageProgress(s,p,0),detail=stageProgress(s,p,1),reply=stageProgress(s,p,2);
+  return text(27,33,'A request with a clear destination',21)+
+   fade(goal,card(27,54,366,60,'Meeting note','Alex will send the draft on Friday.'))+
+   arrow(210,116,210,132)+fade(detail,card(27,138,366,64,'Ask: task + owner + due day','Use only the note above.','#e6f2eb'))+
+   arrow(210,206,210,222)+fade(reply,card(27,mix(308,228,reply),366,64,'Send draft · Alex · Friday','Compare the reply with the note.',lime))+
+   foot('A clear target makes the answer easier to check.');
+ },
+ 'system-prompts'(s,p){
+  const rule=stageProgress(s,p,0),question=stageProgress(s,p,1),reply=stageProgress(s,p,2);
+  return text(27,33,'Standing guidance + this request',21)+
+   fade(rule,card(27,53,366,65,'Standing instruction','Explain unfamiliar terms simply.','#e6f2eb'))+
+   fade(question,card(27,131,366,58,'User: What does API mean?',''))+
+   arrow(210,192,210,211)+fade(reply,card(27,mix(310,217,reply),366,77,'One program asks another','The reply uses everyday words.',lime))+
+   foot('Guidance is not a security boundary.');
+ },
+ 'api-keys'(s,p){
+  const sent=stageProgress(s,p,0),checked=stageProgress(s,p,1),reply=stageProgress(s,p,2);
+  return text(27,35,'A pretend key accompanies a request',20)+
+   fade(sent,packet(mix(-310,44,sent),60,'Request + sample credential',332))+
+   arrow(210,99,210,119)+card(44,125,332,71,'Server checks the key',checked>.5?'Recognized + allowed':'Check identity and permission',checked>.5?'#e6f2eb':paper)+
+   arrow(210,199,210,218)+fade(reply,card(44,mix(307,224,reply),332,65,'200 · Return the report','Only after both checks pass.',lime))+
+   foot('Real provider keys stay on your server.');
+ },
+ attention(s,p){
+  const words=stageProgress(s,p,0),links=stageProgress(s,p,1),meaning=stageProgress(s,p,2);
+  return text(27,36,'Use words together, in context',22)+
+   fade(words,pill(24,63,70,'The','#e6eee7')+pill(99,63,90,'crane',lime)+pill(194,63,91,'lifted','#e6eee7')+pill(290,63,103,'steel.','#e6eee7'))+
+   fade(links,path('M 144 100 Q 144 151 239 101',teal)+path('M 144 100 Q 245 189 341 101',teal)+text(210,188,'Relationships between text pieces',18,teal,'middle'))+
+   fade(meaning,card(32,mix(309,220,meaning),356,72,'Crane: a lifting machine','Context supports this reading.',lime))+
+   foot('Illustrative links, not measured attention scores.');
+ },
+ pretraining(s,p){
+  const examples=stageProgress(s,p,0),update=stageProgress(s,p,1),use=stageProgress(s,p,2);
+  return text(27,34,'Learn patterns, then use them',22)+
+   fade(examples,card(27,54,366,67,'Training: predict the next piece','The sun rises in the → east'))+
+   arrow(210,124,210,138)+fade(update,card(27,144,366,62,'Compare, then adjust settings','Example setting: 0.42 → 0.48','#e6f2eb'))+
+   arrow(210,209,210,222)+fade(use,card(27,mix(307,228,use),366,63,'Inference: answer a new request','Use 0.48; do not update it.',lime))+
+   foot('Invented numbers illustrate the difference.');
+ },
+ temperature(s,p){
+  const prompt=stageProgress(s,p,0),focused=stageProgress(s,p,1),varied=stageProgress(s,p,2);
+  return fade(prompt,card(27,25,366,61,'Same request each time','Name a friendly task app.'))+
+   fade(focused,card(27,105,366,73,'Lower: favour likely choices','Task Helper → Task Helper','#e6f2eb'))+
+   fade(varied,card(27,mix(310,197,varied),366,88,'Higher: broaden the choices','Task Garden → Pocket Comet',lime))+
+   foot('Prepared names. Variety does not prove accuracy.');
+ },
+ json(s,p){
+  const need=stageProgress(s,p,0),formatted=stageProgress(s,p,1),checked=stageProgress(s,p,2);
+  return fade(need,card(27,24,366,62,'App expects named fields','title: text · done: true/false'))+
+   arrow(210,89,210,106)+fade(formatted,rect(27,112,366,82,paper)+text(44,144,'{"title": "Send draft",',19,teal)+text(44,174,' "done": false}',19,teal))+
+   arrow(210,197,210,214)+fade(checked,card(27,mix(310,220,checked),366,69,'Parse + check the field types','Shape accepted; facts still need checking.',lime))+
+   foot('Structured output is data an app can inspect.');
+ }
+});
+
 export const diagramLessonIds=Object.freeze(Object.keys(scenes));
 export const hasTeachingDiagram=id=>Object.prototype.hasOwnProperty.call(scenes,id);
 

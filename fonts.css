@@ -1,0 +1,15 @@
+/* Self-hosted type: no third-party font requests or tracking. Licences in assets/fonts. */
+@font-face {
+  font-family: 'Harbor Sans';
+  src: url('./assets/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Harbor Mono';
+  src: url('./assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

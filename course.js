@@ -1,3 +1,5 @@
+import {coreLessons} from "./core-lessons.js";
+import {lessonFramework} from "./lesson-framework.js";
 import { mcpQuestions, mcpExam } from "./mcp-content.js";
 // Beginner explanations and practical AI coding scenarios. Quiz revision 4.
 export const chapters = [
@@ -4065,3 +4067,42 @@ export const lessons = [
 
 // The MCP pilot tests the difference between the connection, the service API, and a developer toolkit.
 Object.assign(lessons.find(lesson => lesson.id === "mcp"), {questions: mcpQuestions, exam: mcpExam});
+
+// Preserve the original lesson order and quiz records; new full-review items append.
+lessons.push(...coreLessons);
+for (const lesson of lessons) {
+  const learning = lessonFramework[lesson.id];
+  if (!learning) throw new Error(`Missing four-part learning framework: ${lesson.id}`);
+  Object.assign(lesson, {learning, oneSentence: learning.hook, tagline: learning.hook, whyItMatters: learning.whyItMatters});
+}
+Object.assign(lessons.find(lesson => lesson.id === 'api'), {
+  definition: 'An API is an agreed way for one program to ask another for information or an action. An AI app sends a request containing your instructions and receives a response from the AI service. Many protected services require an API key to check who is calling. Keep real secret keys on a trusted server, never in public browser code.',
+  misconception: 'An API describes how programs exchange requests and replies; it is not the AI model itself. A valid API key permits access within its limits but does not guarantee a correct answer or a successful request.'
+});
+
+// Familiar search aliases keep the compact lesson titles easy to discover.
+const searchAliases = {
+  llm: ['large language model', 'model', 'chatbot', 'text generation'],
+  prompt: ['prompting', 'prompt engineering', 'instructions'],
+  'system-prompts': ['system prompt', 'system instructions', 'developer instructions', 'house rules'],
+  api: ['application programming interface', 'API key', 'request', 'response', 'HTTP'],
+  'api-keys': ['API key', 'authentication', 'access token', 'credential', '401', '403'],
+  tokens: ['tokenization', 'tokenisation', 'tokenizer', 'tokeniser', 'text splitting'],
+  context: ['context window', 'context length', 'memory', 'working space'],
+  embeddings: ['meaning maps', 'semantic search', 'vectors', 'similarity'],
+  parameters: ['weights', 'model weights', 'learned settings'],
+  attention: ['self-attention', 'self attention', 'transformers', 'transformer', 'attention heads'],
+  pretraining: ['pre-training', 'pretraining', 'training', 'training versus inference'],
+  inference: ['prediction', 'generation', 'pre-training vs inference'],
+  finetuning: ['fine-tuning', 'fine tuning', 'finetuning', 'additional training'],
+  temperature: ['creativity dial', 'sampling', 'variety', 'randomness'],
+  hallucinations: ['hallucination', 'made-up facts', 'unsupported claims'],
+  rag: ['retrieval-augmented generation', 'retrieval augmented generation', 'open-book AI', 'grounding'],
+  agents: ['AI agents', 'tool calling', 'tool use', 'tools', 'function calling'],
+  json: ['JSON', 'structured output', 'schema', 'fields', 'JavaScript Object Notation'],
+  'vector-db': ['vector database', 'similarity search', 'retrieval'],
+  mcp: ['Model Context Protocol', 'tool connection'],
+  'open-weights': ['open weights', 'downloadable models'],
+  multimodal: ['images', 'audio', 'vision', 'multiple modalities']
+};
+for (const lesson of lessons) lesson.searchTerms = searchAliases[lesson.id] || [];

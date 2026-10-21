@@ -1,3 +1,4 @@
+import {coreLessons} from "./core-lessons.js";
 // Conceptual AI coding illustrations explain the same task as each lesson.
 // These teaching screens simplify software; they are not exact product interfaces.
 export const illustrations = {
@@ -398,3 +399,15 @@ export const illustrations = {
     ]
   }
 };
+
+// New lessons use their own authored input/output diagrams instead of unrelated photography.
+// These entries are rendered as accessible HTML; they have no external image request.
+for (const lesson of coreLessons) {
+  illustrations[lesson.id] = {
+    type: 'comparison',
+    alt: lesson.learning.comparison.caption,
+    caption: lesson.visualCaption,
+    explanation: lesson.definition,
+    notes: [...lesson.steps]
+  };
+}

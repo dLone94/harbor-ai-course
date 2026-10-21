@@ -1,53 +1,80 @@
-# Harbor Learning Studio
+# Harbor — AI, explained
 
-A responsive, browser-only course for people without a technical background. Version 8.2 contains a five-mission guided project, 36 concept lessons, 72 lesson practice questions, a five-question project review, and separate 14-question basics, 22-question app-building, and 36-question full-course reviews. Prepared examples introduce software and AI concepts through practical coding-assistant tasks.
+A browser-only course for beginners: **43 lessons, 86 practice questions, and a five-mission guided project**. No account, no paid AI calls. Progress stays on this browser.
 
-## Version 8.2: focused learning pilot
+## Develop and verify
 
-MCP now uses one continuous lesson: a USB-C analogy, a matching moving SVG explanation, inline API/MCP/SDK comparisons, and two practical questions. The same positions and colors connect the everyday objects with their AI equivalents. Phone layouts switch to a vertical diagram. Play/pause, replay, manual steps, reduced motion, keyboard controls, text alternatives, offscreen suspension, and cleanup are supported. Other lessons retain their existing layout while the pilot is evaluated with learners. Automated browser checks are not a substitute for beginner feedback.
+Use Node.js 20 or newer:
 
-The Reviews navigation opens a chooser. End-of-path links lead to the matching scoped review; the full course review is recommended after both paths and remains directly accessible at `#exam`. Each review saves and resets independently. The full review retains its original question order to preserve saved indices. MCP has a separate question revision: only old MCP practice and exam answers are cleared; other answers and completed lessons are retained.
+```sh
+npm ci
+npm test
+npm run build
+npm run dev
+```
 
-`mcp-content.js` owns the pilot copy and revised questions; `mcp-lesson.js` and `mcp-lesson.css` own its presentation and animation. `review-view.js` renders reviews using scope helpers in `learning.js` and validated progress in `state.js`. This release does not yet roll the pilot layout out to all 36 lessons or add cross-device sync.
+The development server serves `dist` on port 4173 by default (`PORT` can override it). Build after source changes. Serve the complete output directory, including `assets` and `chunks`. esbuild loads Three.js on demand when a lesson needs it.
 
-## Run and build
+For the optional full browser regression, install Playwright outside the repository and point the runner at its module:
 
-Use Node.js 20 or newer. Run `npm ci`, `npm test`, and `npm run build`. Run `npm run dev` to preview http://127.0.0.1:4173. esbuild bundles the application as ES modules with code splitting; the Three.js renderer is loaded when a lesson needs it. The build copies the lesson styles and the 36 referenced illustrations into `dist`. Serve the entire output directory, including `dist/chunks`.
+```sh
+HARBOR_PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node tests/curriculum.browser.mjs
+```
+
+The runner uses `/usr/bin/chromium` by default and starts/stops its own local server. It checks all lesson frameworks, map links, simulations, saved progress migration, quizzes, reviews, mobile layouts, reduced motion, and absence of external service requests. Unit tests cover data contracts, scoring, state validation, migration, simulations, and the guided project.
+
+Run `tests/design.browser.mjs` with the same `HARBOR_PLAYWRIGHT_MODULE` setting for the visual interface checks. It captures desktop and phone screenshots, checks the interactive Signal Atlas, and exercises layout and text contrast across learning, projects, reviews, and dialogs.
+
+## Visual design
+
+Harbor uses a graphite, ivory, and amber field-guide design across every route. The homepage pairs an original interactive SVG Signal Atlas with two learning paths, featured concepts, a project workspace, and a searchable concept index. The atlas connects four stages of an AI request to their lessons, supports keyboard navigation, and respects reduced-motion preferences. It uses no external images or services.
+
+Manrope and IBM Plex Mono are self-hosted in `assets/fonts`; their SIL Open Font Licenses are included there. `studio.css` owns the shared interface, `home-view.js` and `home-studio.css` own the homepage, and `signal-atlas.js` and its stylesheet own the original artwork. The existing navigation, illustrations, simulations, quizzes, and browser-local progress remain available.
+
+## Learning design
+
+Every lesson follows the same four-part framework:
+
+1. One plain-English sentence connects the concept to an everyday metaphor.
+2. A short **Why it matters** callout describes where the learner encounters it.
+3. An input/output comparison makes the concept concrete.
+4. **Comes after** and **Unlocks / Next up** pills link related lessons.
+
+The Understand, Watch it work, and Try & check views keep prepared activities, animations, and two-question checks available. A native disclosure keeps deeper explanations, pictures, glossary terms, and source links one click away while the core framework and sandbox stay visible. The continuous MCP lesson retains its dedicated accessible SVG explanation within the same shared framework. The original 36 local WebP illustrations remain; seven new concepts use authored comparison cards and SVG explanations. The new lessons are prompts, system prompts, API keys, self-attention, pre-training, temperature, and structured output (JSON).
+
+The **23-lesson AI basics** path covers model foundations, behavior and training, grounding, and tool use. The **20-lesson app-building** path covers the screen, services, storage, languages, and publishing tools. Each has a separate scoped review; the full review has 43 questions.
+
+**How it fits** groups every concept into four clickable stages: Input & Packaging, The Brain, Grounding & Memory, and Real-World Action. Completion checkmarks come from saved lesson results. This is a conceptual map, not a claim that training happens during every request.
+
+## Local micro-sandboxes
+
+- **API / API keys:** choose a prepared prompt, toggle a pretend key, and send an animated request. Inspect a 200 reply with estimated token usage or a friendly 401 response.
+- **Tokens:** type text and inspect colored pieces and character/token counts. This lossless teaching splitter is approximate, not a provider tokenizer or billing estimator.
+- **Temperature:** move a 0–1 slider between fixed focused and creative completions for the same prompt. Temperature changes variation, not truthfulness.
+- **RAG / Hallucinations:** attach a fictional company fact sheet, highlight the exact retrieved sentence, and compare the grounded answer with an explicitly false prepared example. Retrieval does not guarantee accuracy.
+
+These examples make no network requests and never need a real API key. Text is rendered safely, controls support keyboards, motion preferences are respected, and route changes cancel pending work.
+
+## Progress and compatibility
+
+`harbor-course-v1` in localStorage stores lesson answers, completed lessons, review answers, path selection, and motion preferences. `harbor-build-v1` stores guided-project missions, experiments, and its review separately. Storage failure is reported without blocking the lesson.
+
+Original lesson IDs, quiz answers, and the first 36 full-review positions remain unchanged. The question revision remains 4. Review-order snapshots now associate numeric answer positions with stable lesson IDs. Existing 8.2 path answers migrate from their original 14/22 order; answers for embeddings and fine-tuning follow those lessons into the basics path. Expanded reviews require answers to their new questions before submission. Review resets remain independent; a confirmed global reset clears both course and project progress.
+
+Older question revisions retain valid completed lessons and preferences while clearing obsolete answers. MCP retains its separate question revision. Unknown IDs and malformed saved values cannot create valid completion or submitted reviews.
+
+## Source guide
+
+- `course.js` retains the original lessons and quizzes; `core-lessons.js` adds seven core concepts.
+- `lesson-framework.js` authors the four learning parts for every lesson. See `docs/curriculum-audit.md` for the content inventory.
+- `learning.js` owns paths, concept labels, and scoped reviews; `learning-view.js` renders comparisons, connections, and the complete pipeline.
+- `micro-sandboxes.js` and its stylesheet own the new local simulations.
+- `activities.js` implements the 43 prepared practice activities. `lesson-visuals.js` supplies 27 SVG explanations; `diagrams.js` provides the remaining Three.js views.
+- `illustrations.js` describes local pictures and comparison illustrations. `simple-terms.js` supplies brief companion explanations; `simple-term-view.js` displays the existing animated companions and project term popups.
+- `app.js` owns routing and lesson controls; `state.js` validates, migrates, and saves course progress. The `project-*` modules own the guided project and its separate persistence.
 
 ## Deployment
 
-GitHub stores versioned source. Vercel builds with `npm run build` and serves `dist`, configured in `vercel.json`. No environment variables, learner accounts, AI API keys, paid APIs, database, analytics, or backend are required. The learning site is public while its source repository can remain private.
+Vercel uses `npm run build` and serves `dist` as configured in `vercel.json`. The learning app needs no backend, AI credentials, database, or analytics. Deployment authentication is separate from the learner experience. A passing local build does not establish publication; verify the returned deployment URL separately.
 
-## Learning features
-
-- The homepage starts with **Build with AI**, a guided Task organiser project: describe an idea, create its screen, make Save work, fix a duplicate-task bug, and record/publish/verify. Each mission separates the goal, a controlled animated walkthrough, an experiment, and a question with choice-specific feedback. A walkthrough, completed experiment, and correct checked answer earn completion. The project review unlocks after all five missions. Mission navigation, tab selection, experiment state, and review answers save separately under `harbor-build-v1`; resetting the project does not reset concept lessons or the course exam.
-- Every concept has an **In simple words** companion beside its explanation (below on phones): a short definition, a concrete example, and an animated three-step demonstration. The same companion appears in project term pop-ups, with a full-lesson link and a return-to-mission link. Pause, replay, manual steps, device/user reduced motion, offscreen suspension, and teardown are supported. The existing larger Watch examples remain available.
-- A 14-lesson AI essentials path starts with the language model and its working context, before introducing tools and connections. A 22-lesson app-building path starts with frontend, backend, server, and storage before introducing code tools. Searchable lessons, direct links, a system map, and five comparisons support later reference. Selected paths and progress persist in this browser.
-- Each lesson separates understanding, watching, and practice into three tabs. A clear learning outcome, plain definition, illustrated explanation, and an additional practical example introduce the concept before the learner uses an animation or checks their understanding. Glossary terms and technical details remain available without dominating the lesson.
-- Each lesson has a distinct generated 960×640 WebP illustration, alternative text, and three HTML points explaining the picture. AI coding screens are conceptual teaching illustrations, not replicas of a product UI. Images were generated during authoring with the built-in image tool; visiting the course never calls an image service.
-- Twenty concepts use readable SVG diagrams to show cause and effect such as token splitting, context packing, request and reply travel, document retrieval, branch history, and training updates. Sixteen concepts retain Three.js scenes where a spatial presentation supports the lesson. Both renderers use three named steps with synchronized descriptions, pause, replay, and manual inspection. Reduced-motion preferences are respected; learners can explicitly start playback.
-- Larger lesson animations run in the Watch view; the small companion animates while its Understand view is visible. Three.js is loaded on demand, and leaving the scene releases its renderer. Offscreen or background scenes suspend their animation work. SVG explanations do not require WebGL; text and quizzes also remain available if a Three.js scene cannot initialize. The 3D views provide keyboard-operable camera controls.
-- Each lesson includes a tailored activity using prepared sample data, a practical prompt to copy into Codex or Claude Code, a glossary, optional code, primary-source reading, and an essential limitation. The activities send nothing to an AI account.
-- All 72 practice questions and 36 exam scenarios concern AI coding tasks: building components, checking requests, supplying relevant context, reading evidence, testing generated changes, and reviewing project history. The 324 choice-specific explanations address why each particular action fits or misses the question. Practice supports retry and reset; the exam requires all answers, scores them, explains every result, and supports retaking.
-- The quiz revision remains 4. Migration from older questions preserves valid completed lessons, selected path, last lesson, and motion preference while clearing obsolete practice/exam answers. A dismissible notice explains that refresh. Version 8 keeps revision-4 answers intact. The AI concept path begins at LLM; the homepage also offers the guided project. Unknown lesson IDs and malformed answer indices are discarded. Storage is per browser/device; unavailable storage is reported without blocking use.
-- Responsive phone/tablet/desktop layouts, semantic inputs, visible focus, text explanations, pause/reduced-motion controls, and a confirmation before resetting all progress.
-
-## Accuracy and scope
-
-Codex and Claude Code are coding assistants that can help inspect files, implement changes, and run available checks with appropriate access. They can help build apps using the technologies taught here; this does not imply either product uses every technology internally.
-
-PyTorch, fine-tuning, Ollama, parameters, and open-weight lessons describe separate model experiments or local-model apps. Asking a coding assistant to write code is not fine-tuning that assistant. Frontier-model comparisons use invented illustrative results and do not rank real providers. Token splits, number lists, and scores are explicitly illustrative. Multimodal support depends on the model and surface. Tool access does not by itself grant permission for every action.
-
-The course itself is an educational static app. It does not run real AI inference, training, account actions, code execution, repository changes, or deployment on a learner’s behalf.
-
-## Maintain
-
-`course.js` owns outcomes, explanations, prompts, questions, choice-specific feedback, and primary reading links. `learning.js` owns paths, kinds, and comparisons. `illustrations.js` owns picture descriptions and local asset references; the public prompt set is `assets/illustration-prompts.json`. `lesson-visuals.js` and `lesson-visuals.css` implement the 20 SVG explanations. `diagrams.js` supplies Three.js scenes and playback for the remaining lesson views. `activities.js` and `activities.css` implement teaching activities. `app.js` owns routing, tabs, and controls; `state.js` owns persistence/scoring; `style.css` owns layout. GitHub Actions installs locked dependencies, tests, and builds.
-
-Unit checks cover course and feedback completeness, question scoring, restoration and migration of progress, invalid saved values, path coverage, and activity contracts. Browser verification must additionally inspect the actual visible animation, tabs, controls, quiz feedback, exam, and phone layout before a release. A successful local build is not proof that a new version has been deployed; verify the public result separately.
-
-`project-data.js` owns the five missions and review questions. `project.js`/`project.css` implement their navigation, walkthroughs, dialogs, and feedback; `project-lab.js`/`project-lab.css` implement the experiments; `project-state.js` validates and persists their results. `simple-terms.js` owns all 36 short explanations; `simple-term-view.js`/`simple-term-view.css` render their small animated companions. Unit checks also cover their semantic data contracts, forged/invalid saved state, earned experiment completion, storage failures, and separation from existing lesson progress.
-
-The small companions are written for someone with no coding background. Version 8.1.0 introduces an everyday analogy for all 36 terms, explicitly connecting the familiar situation to what the software does. Each card also explains one to three commonly confused neighbors in an always-visible “Easy to mix up” section. Related lesson links keep the return-to-mission route when opened from a guided project. The “In an app” example and three-stage animation show the software action after the analogy. Keep analogies understandable without claiming their real-world details apply literally to computers. Describe overlap where categories can coexist, especially frontier, multimodal, and open-weight models. Quiz revision and saved progress stay unchanged.
-
-Comparison fact checks include the [MCP introduction](https://modelcontextprotocol.io/docs/getting-started/intro), [MCP architecture](https://modelcontextprotocol.io/docs/learn/architecture), [MDN API glossary](https://developer.mozilla.org/en-US/docs/Glossary/API), [GitHub and Git](https://docs.github.com/en/get-started/start-your-journey/about-github-and-git), [fine-tuning](https://huggingface.co/docs/transformers/training), and [RAG](https://developers.llamaindex.ai/python/framework/understanding/rag/). The ordinary lesson source links provide the remaining official references.
+Codex and Claude Code examples concern apps or experiments the learner controls. They do not imply that either assistant internally uses every technology taught here. The course itself does not perform real inference, training, repository changes, or deployment for learners.
