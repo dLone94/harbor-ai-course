@@ -14,6 +14,7 @@ import { frameworkMarkup, connectionsMarkup, pipelineMarkup, pipelineDetail } fr
 import { sandboxMarkup, mountSandbox } from "./micro-sandboxes.js";
 import { homeMarkup } from "./home-view.js";
 import { mountSignalAtlas } from "./signal-atlas.js";
+import { setLanguage, preferredLanguage, isLanguage, currentLanguage, t } from "./i18n.js";
 const app = document.querySelector("#app");
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const byId = (id) => lessons.find((l) => l.id === id), pathById = (id) => learningPaths.find((p) => p.id === id) || learningPaths[0];
@@ -125,7 +126,11 @@ function home() {
   return homeMarkup({notice: notice(), state, projectState, search, topic, catalog: catalogCards()});
 }
 function catalogCards() {
-  const found = lessons.filter((l) => (topic < 0 || l.chapter === topic) && [l.title, l.oneSentence, l.kind, conceptKinds[l.id].label, l.definition, ...(l.searchTerms || []), ...l.terms.map(term => term.term)].join(" ").toLowerCase().includes(search.toLowerCase().trim()));
+  const found = lessons.filter((l) => {
+    const fields = [l.title, l.oneSentence, conceptKinds[l.id].label, conceptKinds[l.id].description, l.definition, ...l.terms.map(term => term.term)];
+    const words = [l.kind, ...fields, ...(l.searchTerms || []), ...(currentLanguage() === "en" ? [] : fields.map(t))];
+    return (topic < 0 || l.chapter === topic) && words.join(" ").toLowerCase().includes(search.toLowerCase().trim());
+  });
   return found.length ? found.map((l) => `<a class="lesson-link" href="#lesson/${l.id}" data-path="all"><span class="catalog-number" aria-hidden="true">${String(lessons.indexOf(l)+1).padStart(2,"0")}</span><div><span class="concept-kind">${esc(conceptKinds[l.id].label)}</span><h3>${esc(l.title)}</h3><p>${esc(conceptKinds[l.id].description)}</p></div><span class="catalog-open" aria-hidden="true">${completed(l.id) ? "✓" : "+"}</span>${completed(l.id) ? '<span class="sr-only">Completed</span>' : ""}</a>`).join("") : '<p class="empty-state">No matching concept yet. Try another word or choose All concepts.</p>';
 }
 function updateCatalog() {
@@ -280,7 +285,10 @@ function showStep(l, step) {
   label.textContent = `Step ${step + 1} of 3`;
   document.querySelector("#step-kicker").textContent = `Step ${step + 1} \xB7 ${l.labels[step]}`;
   const text = document.querySelector("#step-text");
-  if (text.textContent !== l.steps[step]) text.textContent = l.steps[step];
+  if (text.dataset.step !== String(step)) {
+    text.dataset.step = String(step);
+    text.textContent = l.steps[step];
+  }
   document.querySelectorAll("[data-step]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.step) === step)));
 }
 async function startVisual() {
@@ -524,14 +532,31 @@ async function startField() {
     host.dataset.field = "unavailable";
   }
 }
+function languageUI() {
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === currentLanguage())));
+}
+document.querySelectorAll("[data-lang]").forEach((b) => b.onclick = async () => {
+  if (b.dataset.lang === currentLanguage()) return;
+  state.language = b.dataset.lang;
+  save();
+  await setLanguage(b.dataset.lang);
+  languageUI();
+});
 document.querySelector(".skip").onclick = (e) => {
   e.preventDefault();
   document.querySelector("#main").focus();
 };
 window.addEventListener("hashchange", () => render());
-render(false);
-// Paint the text first, then bring in the 3D layer.
-requestAnimationFrame(() => setTimeout(startField, 0));
+function start() {
+  languageUI();
+  render(false);
+  // Paint the text first, then bring in the 3D layer.
+  requestAnimationFrame(() => setTimeout(startField, 0));
+}
+// A saved choice wins; otherwise follow the browser. Load the dictionary before the first paint.
+const startLanguage = isLanguage(state.language) ? state.language : preferredLanguage();
+if (startLanguage === "en") start();
+else setLanguage(startLanguage).catch(() => setLanguage("en")).finally(start);
 
 
 

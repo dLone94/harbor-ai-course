@@ -146,7 +146,7 @@ const instructions = {
     title:'Train a tiny issue classifier',
     instruction:'The AI coding assistant could write a PyTorch training script. Here, correct the sample issue classifier, then test a new bug report.',
     initial:()=>({bugScore:35,tries:0,tested:false}),
-    controls:()=>button('feedback','Practise: correct label is bug')+button('test','Try a new bug report'),
+    controls:()=>button('feedback','Practice: correct label is bug')+button('test','Try a new bug report'),
     act:(s,a)=>{if(a==='feedback'){s.bugScore=Math.min(95,s.bugScore+15);s.tries++;s.tested=false;}if(a==='test')s.tested=true;},
     view:s=>({
       stage:flow(card('Known example','Bug report','Correct label: bug'),card('Sample model',s.bugScore<=50?'Guess: feature':'Guess: bug','Practice examples: '+s.tries),card('New test report',!s.tested?'Not tested yet':s.bugScore<=50?'Guessed feature — incorrect':'Guessed bug — correct','','hands-on-card-accent'))+'<div class="hands-on-meter"><span>Illustrative bug score: '+s.bugScore+'/100</span><meter min="0" max="100" value="'+s.bugScore+'">'+s.bugScore+'</meter></div>',
@@ -241,7 +241,7 @@ const instructions = {
     act:(s,a,c)=>{if(a==='change')s.query=c.query;},
     view:s=>{
       const vectors={dinner:[0.9,0.1,0.1],garden:[0.1,0.9,0.1],travel:[0.1,0.1,0.9]}, q=vectors[s.query];
-      const subjects=[['Save-button bug',[0.88,0.12,0.1]],['Interface colours',[0.1,0.9,0.1]],['Publishing the website',[0.1,0.1,0.9]]];
+      const subjects=[['Save-button bug',[0.88,0.12,0.1]],['Interface colors',[0.1,0.9,0.1]],['Publishing the website',[0.1,0.1,0.9]]];
       const similarity=v=>Math.round(100*q.reduce((n,x,i)=>n+x*v[i],0)/(Math.hypot(...q)*Math.hypot(...v)));
       return {
         stage:'<div class="hands-on-similarity">'+subjects.map(([label,v])=>'<div><strong>'+escape(label)+'</strong><span>'+similarity(v)+'/100</span><meter min="0" max="100" value="'+similarity(v)+'">'+similarity(v)+'</meter></div>').join('')+'</div>'+code('Illustrative query numbers: ['+q.join(', ')+']'),
@@ -294,14 +294,14 @@ const instructions = {
     })
   },
   finetuning:{
-    title:'Practise a reply style, then test a new case',
-    instruction:'Choose a style and train the sample model on examples. Then test a question it did not practise.',
+    title:'Practice a reply style, then test a new case',
+    instruction:'Choose a style and train the sample model on examples. Then test a question it did not practice.',
     initial:()=>({style:'original',trained:false,tested:false}),
     controls:()=>select('style','Desired reply style',[['short','Short and clear'],['friendly','Warm and friendly']])+button('train','Train on the examples')+button('test','Test a new question'),
     act:(s,a,c)=>{if(a==='train'){s.style=c.style;s.trained=true;s.tested=false;}if(a==='test')s.tested=true;},
     view:s=>({
       stage:flow(card('Practice example','How does this click handler work?','Sample reply: It runs after a click.'),card('Learned style',s.trained?s.style==='short'?'Short and clear':'Warm and friendly':'Original style'),card('New test question','How does this search handler work?',s.tested?(s.style==='short'?'It filters the notes.':s.style==='friendly'?'Happy to explain: it filters matching notes.':'The function updates the displayed notes by comparing their text with your search input.'):'Not tested yet','hands-on-card-accent')),
-      ...result(s.tested?'Compare the reply on a new case.':s.trained?'The sample response style changed.':'Extra practice can adapt behaviour.',
+      ...result(s.tested?'Compare the reply on a new case.':s.trained?'The sample response style changed.':'Extra practice can adapt behavior.',
         'These are prepared examples from a separate AI explanation model. Fine-tuning changes learned settings through additional training. Testing a new question checks more than memorizing a practice answer.')
     })
   },
@@ -468,29 +468,29 @@ Object.assign(instructions,{
   }
  },
  'open-weights':{
-  title:'Use published model numbers under a licence',
-  instruction:'Get the sample model files, read their licence, and check whether your planned use is allowed.',
+  title:'Use published model numbers under a license',
+  instruction:'Get the sample model files, read their license, and check whether your planned use is allowed.',
   initial:()=>({downloaded:false,read:false,ran:false,error:null}),
-  controls:()=>select('purpose','Your planned use',[['personal','Personal learning'],['commercial','Commercial product']])+check('computer','Suitable computer and model software available',true)+button('download','Get the published files')+button('licence','Read the sample licence')+button('run','Try running the sample'),
-  act:(s,a,c)=>{if(a==='change')return;s.error=null;if(a==='download')s.downloaded=true;if(a==='licence')s.read=true;if(a==='run'){
+  controls:()=>select('purpose','Your planned use',[['personal','Personal learning'],['commercial','Commercial product']])+check('computer','Suitable computer and model software available',true)+button('download','Get the published files')+button('license','Read the sample license')+button('run','Try running the sample'),
+  act:(s,a,c)=>{if(a==='change')return;s.error=null;if(a==='download')s.downloaded=true;if(a==='license')s.read=true;if(a==='run'){
    s.ran=false;
    if(!s.downloaded)s.error='Get the model files first';
-   else if(!s.read)s.error='Read the licence first';
-   else if(c.purpose==='commercial')s.error='Sample licence does not allow commercial use';
+   else if(!s.read)s.error='Read the license first';
+   else if(c.purpose==='commercial')s.error='Sample license does not allow commercial use';
    else if(!c.computer)s.error='A suitable computer and model software are needed';
    else s.ran=true;
   }},
   view:s=>({
-   stage:flow(card('Model files',s.downloaded?'Learned numbers downloaded':'Not downloaded','Example numbers: 0.8, 0.2, −0.1'),card('Sample licence',s.read?'Personal learning allowed; commercial use not allowed':'Not read'),card('Your computer',s.ran?'Prepared model reply: The handler saves a note':s.error||'Not running','','hands-on-card-accent')),
-   ...result(s.error|| (s.ran?'The permitted sample use can run locally.':s.read?'The licence has conditions.':'Published weights are learned model numbers.'),
-    'Open weights means the trained number files are available. It does not automatically supply training data or source code, grant every use, or make a model easy to run. Real licences and computing requirements vary; this licence is an invented example.')
+   stage:flow(card('Model files',s.downloaded?'Learned numbers downloaded':'Not downloaded','Example numbers: 0.8, 0.2, −0.1'),card('Sample license',s.read?'Personal learning allowed; commercial use not allowed':'Not read'),card('Your computer',s.ran?'Prepared model reply: The handler saves a note':s.error||'Not running','','hands-on-card-accent')),
+   ...result(s.error|| (s.ran?'The permitted sample use can run locally.':s.read?'The license has conditions.':'Published weights are learned model numbers.'),
+    'Open weights means the trained number files are available. It does not automatically supply training data or source code, grant every use, or make a model easy to run. Real licenses and computing requirements vary; this license is an invented example.')
   })
  },
  parameters:{
   title:'Separate using numbers from changing them',
-  instruction:'Use a separate Bug-or-Feature note classifier on Fix Save. Then try a labelled training example and compare its learned numbers.',
+  instruction:'Use a separate Bug-or-Feature note classifier on Fix Save. Then try a labeled training example and compare its learned numbers.',
   initial:()=>({numbers:[0.4,0.7,-0.2],predictions:0,trains:0,last:null}),
-  controls:()=>button('predict','Classify Fix Save')+button('train','Train on a labelled issue example'),
+  controls:()=>button('predict','Classify Fix Save')+button('train','Train on a labeled issue example'),
   act:(s,a)=>{if(a==='predict'){s.predictions++;s.last='prediction';}if(a==='train'){s.trains++;s.numbers=s.numbers.map((n,i)=>Number((n+[.1,-.05,.02][i]).toFixed(2)));s.last='training';}},
   view:s=>({
    stage:'<div class="hands-on-parameter-row">'+s.numbers.map((n,i)=>card('Illustrative parameter '+(i+1),n.toFixed(2))).join('')+'</div>'+flow(card('New note text','Fix Save'),card('Use of separate model',s.predictions+' predictions made'),card('Learning',s.trains+' training updates','','hands-on-card-accent')),
@@ -542,7 +542,7 @@ Object.assign(instructions,{
   act:(s,a,c)=>{if(a==='change')s.included=c.included;},
   view:s=>({
    stage:flow(card('Standing instruction',s.included?'Explain unfamiliar terms simply.':'No extra teaching instruction'),card('User request','What does API mean?'),card('Prepared reply',s.included?'An API is an agreed way for one program to ask another for help.':'API stands for Application Programming Interface.','','hands-on-card-accent')),
-   ...result(s.included?'The same request gets a more helpful explanation.':'Try adding a standing instruction.', 'System instructions guide a model’s role and behaviour across requests. This example is prepared, not guaranteed model behaviour. Instructions do not replace permissions, validation, or other security checks.')
+   ...result(s.included?'The same request gets a more helpful explanation.':'Try adding a standing instruction.', 'System instructions guide a model’s role and behavior across requests. This example is prepared, not guaranteed model behavior. Instructions do not replace permissions, validation, or other security checks.')
   })
  },
  'api-keys':{
@@ -586,7 +586,7 @@ Object.assign(instructions,{
   act:(s,a,c)=>{if(a==='change'){s.creative=c.creative;s.index=0;}if(a==='next')s.index=(s.index+1)%3;},
   view:s=>({
    stage:flow(card('Same request','Name a friendly task app.'),card('Setting',s.creative?'Higher temperature':'Lower temperature'),card('Prepared answer',s.creative?['Task Garden','Tomorrow Sprout','Pocket Comet'][s.index]:'Task Helper','','hands-on-card-accent')),
-   ...result(s.creative?'Broader choices can produce more variety.':'Favoured choices produce a steadier sample.', 'Temperature changes how strongly likely next pieces of text are favoured. These hand-written examples illustrate variety, not a real model’s probabilities. Lower temperature does not ensure accuracy or perfectly identical output.')
+   ...result(s.creative?'Broader choices can produce more variety.':'Favored choices produce a steadier sample.', 'Temperature changes how strongly likely next pieces of text are favored. These hand-written examples illustrate variety, not a real model’s probabilities. Lower temperature does not ensure accuracy or perfectly identical output.')
   })
  },
  json:{
@@ -702,7 +702,7 @@ export const activityCases = Object.freeze([
   {id:'cloud',steps:[clickCase('open','Save the note remotely first'),clickCase('upload','remote computers hold the saved note'),clickCase('open','Both devices'),checkCase('network',false,'Both devices'),clickCase('open','No network connection')]},
   {id:'frontier-model',steps:[clickCase('test','Run the same challenges'),selectCase('model','newer','Run the same challenges'),selectCase('task','check','Run the same challenges'),clickCase('test','Run the same challenges'),selectCase('task','plan','Run the same challenges'),clickCase('test','Run the same challenges'),selectCase('model','earlier','Run the same challenges'),selectCase('task','check','Run the same challenges'),clickCase('test','Newer sample leads'),clickCase('newcase','new case is not verified')]},
   {id:'multimodal',steps:[clickCase('inspect','Need a screenshot'),checkCase('photo',true,'Need a screenshot'),clickCase('inspect','Save appears missing — check'),selectCase('model','text','Save appears missing — check'),clickCase('inspect','Unsupported input format')]},
-  {id:'open-weights',steps:[clickCase('run','Get the model files first'),clickCase('download','Learned numbers downloaded'),clickCase('run','Read the licence first'),clickCase('licence','Personal learning allowed'),selectCase('purpose','commercial','Personal learning allowed'),clickCase('run','does not allow commercial'),selectCase('purpose','personal','does not allow commercial'),clickCase('run','Prepared model reply: The handler saves a note')]},
+  {id:'open-weights',steps:[clickCase('run','Get the model files first'),clickCase('download','Learned numbers downloaded'),clickCase('run','Read the license first'),clickCase('license','Personal learning allowed'),selectCase('purpose','commercial','Personal learning allowed'),clickCase('run','does not allow commercial'),selectCase('purpose','personal','does not allow commercial'),clickCase('run','Prepared model reply: The handler saves a note')]},
   {id:'parameters',steps:[clickCase('predict','numbers stayed the same'),clickCase('train','Training changed'),clickCase('predict','0.50')]},
   {id:'hallucinations',steps:[clickCase('verify','Mismatch: the test failed'),selectCase('answer','twenty','Not checked'),clickCase('verify','Matches the actual failure')]}
 ]);

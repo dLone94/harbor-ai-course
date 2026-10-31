@@ -57,6 +57,12 @@ The **23-lesson AI basics** path covers model foundations, behavior and training
 
 These examples make no network requests and never need a real API key. Text is rendered safely, controls support keyboards, motion preferences are respected, and route changes cancel pending work.
 
+## Languages
+
+The interface is available in **English (US)** and **Bulgarian** (EN / БГ in the top bar). English is the source text in every module. `i18n.js` loads `locales/bg.js` only when Bulgarian is chosen and translates what is rendered: each text node and readable attribute (`aria-label`, `placeholder`, `title`, `alt`) is looked up in the dictionary, and `locales/bg-patterns.js` handles text the app assembles from parts, such as “Lesson 02 / 23” or “What are tokens?”. Originals are kept, so switching back to English restores the page without a reload. Code samples, user input and the decorative canvas keep their own text.
+
+The choice is saved with progress; without a saved choice the app follows the browser language. Manrope and IBM Plex Mono include Cyrillic subsets in `assets/fonts`, used only for Cyrillic characters. When you add or change English text, add its Bulgarian entry to `locales/bg.js` (the unit tests check that lessons, quizzes and explanations are covered).
+
 ## Progress and compatibility
 
 `harbor-course-v1` in localStorage stores lesson answers, completed lessons, review answers, path selection, and motion preferences. `harbor-build-v1` stores guided-project missions, experiments, and its review separately. Storage failure is reported without blocking the lesson.

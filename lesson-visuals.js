@@ -228,7 +228,7 @@ Object.assign(scenes,{
  temperature(s,p){
   const prompt=stageProgress(s,p,0),focused=stageProgress(s,p,1),varied=stageProgress(s,p,2);
   return fade(prompt,card(27,25,366,61,'Same request each time','Name a friendly task app.'))+
-   fade(focused,card(27,105,366,73,'Lower: favour likely choices','Task Helper → Task Helper','#e6f2eb'))+
+   fade(focused,card(27,105,366,73,'Lower: favor likely choices','Task Helper → Task Helper','#e6f2eb'))+
    fade(varied,card(27,mix(310,197,varied),366,88,'Higher: broaden the choices','Task Garden → Pocket Comet',lime))+
    foot('Prepared names. Variety does not prove accuracy.');
  },

@@ -1,4 +1,4 @@
-// Connect a familiar everyday idea to the term, then distinguish its nearest neighbours.
+// Connect a familiar everyday idea to the term, then distinguish its nearest neighbors.
 // Each small animation is a prepared example, not a live AI or service call.
 export const simpleTerms = {
   javascript: {
@@ -24,7 +24,7 @@ export const simpleTerms = {
     steps: ['Start with a file of instructions.', 'Node.js runs them on your computer.', 'The program says it is running.']
   },
   threejs: {
-    meaning: 'Think of a miniature theatre where you arrange objects, lights, and a camera. Three.js gives a website tools for building that kind of 3D scene. You can make a product turn, move a character, or change the viewpoint, then show the result inside a web page.',
+    meaning: 'Think of a miniature theater where you arrange objects, lights, and a camera. Three.js gives a website tools for building that kind of 3D scene. You can make a product turn, move a character, or change the viewpoint, then show the result inside a web page.',
     comparisons: [
       { id: 'react', difference: 'Three.js builds 3D scenes. React builds app screens from reusable pieces. A React screen can contain a Three.js scene.' },
       { id: 'npm', difference: 'Three.js supplies the 3D drawing tools. npm is one way to add those tools to your project.' }
@@ -36,7 +36,7 @@ export const simpleTerms = {
   react: {
     meaning: 'Just as building blocks let you reuse the same shapes in different creations, React lets you build screens from reusable pieces. You might make one task-card design and use it for every task. When the task changes, React helps update the right part of the screen.',
     comparisons: [
-      { id: 'nextjs', difference: 'React helps build the pieces of a screen. Next.js builds on React and adds ways to organise pages and run work behind the scenes.' },
+      { id: 'nextjs', difference: 'React helps build the pieces of a screen. Next.js builds on React and adds ways to organize pages and run work behind the scenes.' },
       { id: 'threejs', difference: 'React handles reusable screen pieces, such as buttons and cards. Three.js handles 3D scenes; the two can work together.' },
       { id: 'frontend', difference: 'The frontend is the part of an app people see and use. React is one set of tools for building it.' }
     ],
@@ -45,9 +45,9 @@ export const simpleTerms = {
     steps: ['Make one card design.', 'Use it for different notes.', 'Add a note; another card appears.']
   },
   nextjs: {
-    meaning: 'Imagine a house-building kit that includes room plans and ways to connect the plumbing, rather than just a pile of bricks. Next.js gives React websites that extra organisation. It helps arrange pages, load information, and run work behind the scenes so the pieces form a complete website.',
+    meaning: 'Imagine a house-building kit that includes room plans and ways to connect the plumbing, rather than just a pile of bricks. Next.js gives React websites that extra organization. It helps arrange pages, load information, and run work behind the scenes so the pieces form a complete website.',
     comparisons: [
-      { id: 'react', difference: 'React provides reusable screen pieces. Next.js uses React and adds website features, including page organisation and work that runs on a server.' },
+      { id: 'react', difference: 'React provides reusable screen pieces. Next.js uses React and adds website features, including page organization and work that runs on a server.' },
       { id: 'nodejs', difference: 'Next.js helps structure and build a website. Node.js runs JavaScript and can power the behind-the-scenes parts of that website.' },
       { id: 'frontend', difference: 'The frontend is the visible part of the app. Next.js can help build that part and some of the work behind it.' }
     ],
@@ -66,7 +66,7 @@ export const simpleTerms = {
     steps: ['Age should be a number.', 'The word twelve gets flagged.', 'The number 12 passes this check.']
   },
   python: {
-    meaning: 'Just as you could write the same recipe in English or Spanish, you can give a computer instructions in different programming languages. Python is one of those languages. People use it for jobs such as organising files, building apps, and teaching AI from examples.',
+    meaning: 'Just as you could write the same recipe in English or Spanish, you can give a computer instructions in different programming languages. Python is one of those languages. People use it for jobs such as organizing files, building apps, and teaching AI from examples.',
     comparisons: [
       { id: 'javascript', difference: 'Python and JavaScript are different languages for giving computers instructions. Both have many uses; JavaScript also runs directly inside web browsers.' },
       { id: 'typescript', difference: 'Python is a separate programming language. TypeScript is built on JavaScript and adds checks before the code runs.' },
@@ -99,7 +99,7 @@ export const simpleTerms = {
     steps: ['The app asks for today’s weather.', 'The other program finds the forecast.', 'The weather comes back to the app.']
   },
   sdk: {
-    meaning: 'Imagine a flat-pack furniture kit that includes fitted parts, screws, and instructions, so you do not have to make everything yourself. An SDK is a developer’s kit of ready-made code and guidance. It can help your app use another service, such as fetching a weather forecast.',
+    meaning: 'Imagine a ready-to-assemble furniture kit that includes fitted parts, screws, and instructions, so you do not have to make everything yourself. An SDK is a developer’s kit of ready-made code and guidance. It can help your app use another service, such as fetching a weather forecast.',
     comparisons: [
       { id: 'api', difference: 'The API defines how to ask a service for something. An SDK provides ready-made code to help you ask and handle the reply.' },
       { id: 'mcp', difference: 'MCP is a shared connection standard for AI tools. An SDK is a developer’s toolkit; an MCP SDK helps developers build connections that follow that standard.' },
@@ -117,7 +117,7 @@ export const simpleTerms = {
       { id: 'parameters', difference: 'Parameters are the AI’s learned internal numbers. PyTorch is software developers can use to build the AI and adjust those numbers during training.' }
     ],
     example: 'Teach AI to sort messages. It calls Save is broken a new idea, so you show the right answer: a problem.',
-    kind: 'weights', labels: ['Message', 'Guess', 'Practise'],
+    kind: 'weights', labels: ['Message', 'Guess', 'Practice'],
     steps: ['The AI guesses: a new idea.', 'The right answer is: a problem.', 'Training adjusts the AI after the mistake.']
   },
   ollama: {
@@ -199,11 +199,11 @@ export const simpleTerms = {
   'vector-db': {
     meaning: 'Imagine a librarian who can find books about the same idea even when you do not know their titles. A vector database stores number lists that represent things such as notes, then quickly finds similar ones. This helps an app search by meaning, rather than only by exact words.',
     comparisons: [
-      { id: 'database', difference: 'Database is the broad term for organised information storage. A vector database is designed to search number lists for similarity; some databases can do both.' },
+      { id: 'database', difference: 'Database is the broad term for organized information storage. A vector database is designed to search number lists for similarity; some databases can do both.' },
       { id: 'embeddings', difference: 'Embeddings are the number lists that represent information. The vector database is where you keep and search those lists.' },
       { id: 'rag', difference: 'A vector database finds similar information. RAG uses retrieved information to help AI answer a question; it may use a vector database for its search.' }
     ],
-    example: 'Search for Save does not work. The message Save is broken is a closer match than New colour.',
+    example: 'Search for Save does not work. The message Save is broken is a closer match than New color.',
     kind: 'retrieve', labels: ['Messages', 'Search', 'Match'],
     steps: ['Keep the messages ready to search.', 'Search for Save does not work.', 'Find the message: Save is broken.']
   },
@@ -230,18 +230,18 @@ export const simpleTerms = {
     steps: ['Find why the button does not work.', 'Make a change to the code.', 'Check whether the button works now.']
   },
   finetuning: {
-    meaning: 'Think of an experienced barista practising a café’s special recipes. They already know how to make coffee, but extra practice changes how they do that particular job. Fine-tuning gives an already-trained AI more examples and adjusts its learned settings, often to improve a task or a style of reply.',
+    meaning: 'Think of an experienced barista practicing a café’s special recipes. They already know how to make coffee, but extra practice changes how they do that particular job. Fine-tuning gives an already-trained AI more examples and adjusts its learned settings, often to improve a task or a style of reply.',
     comparisons: [
       { id: 'rag', difference: 'Fine-tuning changes learned settings through training. RAG gives the AI useful information to read for an answer without changing those settings.' },
       { id: 'inference', difference: 'Fine-tuning is extra training. Inference is using a trained AI to produce an answer, without a training step.' },
       { id: 'parameters', difference: 'Parameters are the AI’s learned internal numbers. Fine-tuning is a process that changes some or all of them using more examples.' }
     ],
     example: 'Give an AI examples of short, friendly replies. Train it with those examples, then try a new message.',
-    kind: 'weights', labels: ['Examples', 'Practise', 'Try again'],
-    steps: ['Collect examples of the replies you want.', 'Train the AI with those examples.', 'Try a message it has not practised.']
+    kind: 'weights', labels: ['Examples', 'Practice', 'Try again'],
+    steps: ['Collect examples of the replies you want.', 'Train the AI with those examples.', 'Try a message it has not practiced.']
   },
   git: {
-    meaning: 'Imagine keeping labelled snapshots of a drawing as you improve it, so you can compare versions or return to an earlier one. Git does this for a project’s files. You choose when to save a checkpoint, and Git records what changed while helping you try different ideas.',
+    meaning: 'Imagine keeping labeled snapshots of a drawing as you improve it, so you can compare versions or return to an earlier one. Git does this for a project’s files. You choose when to save a checkpoint, and Git records what changed while helping you try different ideas.',
     comparisons: [
       { id: 'github', difference: 'Git keeps the project’s change history and works on your computer. GitHub is an online service where you can store and share projects that use Git.' }
     ],
@@ -315,10 +315,10 @@ export const simpleTerms = {
     steps: ['Your browser asks for a page.', 'The server gets the page ready.', 'The page comes back to your browser.']
   },
   database: {
-    meaning: 'Just as a well-organised filing cabinet keeps records ready to find later, a database keeps an app’s information in an organised form. It can store things such as accounts, notes, or tasks. Closing the app does not normally erase the information that was saved there.',
+    meaning: 'Just as a well-organised filing cabinet keeps records ready to find later, a database keeps an app’s information in an organized form. It can store things such as accounts, notes, or tasks. Closing the app does not normally erase the information that was saved there.',
     comparisons: [
-      { id: 'vector-db', difference: 'A database stores organised information. A vector database adds a focus on finding similar number lists, useful for searching by meaning; some databases support both jobs.' },
-      { id: 'cloud', difference: 'A database is where organised information is kept. Cloud describes using computers over the internet; a database can be local or hosted in the cloud.' },
+      { id: 'vector-db', difference: 'A database stores organized information. A vector database adds a focus on finding similar number lists, useful for searching by meaning; some databases support both jobs.' },
+      { id: 'cloud', difference: 'A database is where organized information is kept. Cloud describes using computers over the internet; a database can be local or hosted in the cloud.' },
       { id: 'server', difference: 'A database stores and retrieves information. A server answers other programs’ requests; database software often runs as a server.' }
     ],
     example: 'Save Book dentist in your task app. Close the app and open it again: your saved task is still there.',
@@ -377,7 +377,7 @@ export const simpleTerms = {
       { id: 'finetuning', difference: 'Parameters are internal learned numbers. Fine-tuning is extra training that changes some or all of those numbers for a particular task or style.' }
     ],
     example: 'AI uses its internal numbers when it answers a question. Training with more examples can change those numbers.',
-    kind: 'weights', labels: ['Numbers', 'Answer', 'Practise'],
+    kind: 'weights', labels: ['Numbers', 'Answer', 'Practice'],
     steps: ['These numbers are inside the AI.', 'It uses them to make an answer.', 'Training can change the numbers.']
   },
   hallucinations: {
@@ -397,7 +397,7 @@ Object.assign(simpleTerms, {
   prompt: {
     meaning: 'Imagine handing a helper a note that says what to do, which material to use, and what a useful result looks like. A prompt gives that direction to AI. Clear requests reduce guesswork, but you still need to check the answer against the information you supplied.',
     comparisons: [
-      {id: 'system-prompts', difference: 'A prompt asks for the current task. System instructions set shared behaviour for the assistant across tasks, such as explaining unfamiliar words plainly.'},
+      {id: 'system-prompts', difference: 'A prompt asks for the current task. System instructions set shared behavior for the assistant across tasks, such as explaining unfamiliar words plainly.'},
       {id: 'context', difference: 'A prompt is part of what you send. The context window limits how much instruction, supplied material, and generated reply can fit at once.'}
     ],
     example: 'Ask for the task, owner, and date in Alex’s meeting note, then check each field against the note.',
@@ -407,7 +407,7 @@ Object.assign(simpleTerms, {
   'system-prompts': {
     meaning: 'Like house rules given to everyone working at a reception desk, system instructions set how an assistant should behave. They can ask it to explain terms plainly or use supplied evidence. Those words guide responses; trusted software must still enforce which private records or actions are allowed.',
     comparisons: [
-      {id: 'prompt', difference: 'System instructions set the assistant’s shared role and behaviour. A user prompt supplies the particular task or question to answer now.'},
+      {id: 'prompt', difference: 'System instructions set the assistant’s shared role and behavior. A user prompt supplies the particular task or question to answer now.'},
       {id: 'api-keys', difference: 'System instructions guide generated responses. An API key identifies a caller to a service; it is a credential, not a writing instruction.'}
     ],
     example: 'A helper follows the rule “explain unfamiliar terms plainly” when a visitor asks what an API does.',
@@ -415,10 +415,10 @@ Object.assign(simpleTerms, {
     steps: ['The app gives the AI a hidden rule.', 'You ask your question as usual.', 'The reply follows the app’s rule.']
   },
   'api-keys': {
-    meaning: 'Like an access badge shown at a service desk, an API key helps a service recognise the program making a request. The service can check access and count usage. In a public website, the real secret belongs on a trusted server, so visitors cannot copy it from downloaded page code.',
+    meaning: 'Like an access badge shown at a service desk, an API key helps a service recognize the program making a request. The service can check access and count usage. In a public website, the real secret belongs on a trusted server, so visitors cannot copy it from downloaded page code.',
     comparisons: [
       {id: 'api', difference: 'An API defines how programs exchange requests. A key is a credential some APIs require before allowing protected requests to proceed.'},
-      {id: 'system-prompts', difference: 'A key is checked by the service for access. A system prompt guides the assistant’s behaviour and should never contain a private key.'}
+      {id: 'system-prompts', difference: 'A key is checked by the service for access. A system prompt guides the assistant’s behavior and should never contain a private key.'}
     ],
     example: 'A protected request without an accepted key receives an access error before the example service processes its job.',
     kind: 'request', labels: ['Request', 'Key check', 'Result'],
@@ -435,7 +435,7 @@ Object.assign(simpleTerms, {
     steps: ['The word crane can mean two things.', 'The AI looks at the words next to it.', 'Now it knows: a bird or a machine.']
   },
   pretraining: {
-    meaning: 'Think of a musician practising many pieces before performing a new request. Pre-training is an AI model’s broad learning period, where examples guide changes to internal numbers. Inference uses the learned settings to produce an answer now; an ordinary answer does not itself perform another training update.',
+    meaning: 'Think of a musician practicing many pieces before performing a new request. Pre-training is an AI model’s broad learning period, where examples guide changes to internal numbers. Inference uses the learned settings to produce an answer now; an ordinary answer does not itself perform another training update.',
     comparisons: [
       {id: 'inference', difference: 'Pre-training changes learned settings using examples. Inference uses existing settings and the current input to generate a new result without an automatic training update.'},
       {id: 'finetuning', difference: 'Pre-training builds broad patterns initially. Fine-tuning adds further training to an existing model, often using more focused examples for a task or style.'}
@@ -455,7 +455,7 @@ Object.assign(simpleTerms, {
     steps: ['Ask the same question each time.', 'Move the setting from focused to creative.', 'Compare the names you get back.']
   },
   json: {
-    meaning: 'Imagine a labelled lunchbox that keeps each item in its own compartment. JSON gives information named fields, such as a task’s title and completion status. An app can check that the fields have expected types, but properly packed information can still be false, so content needs its own checks.',
+    meaning: 'Imagine a labeled lunchbox that keeps each item in its own compartment. JSON gives information named fields, such as a task’s title and completion status. An app can check that the fields have expected types, but properly packed information can still be false, so content needs its own checks.',
     comparisons: [
       {id: 'api', difference: 'An API defines a program-to-program exchange. JSON is one format often used for the information carried in the request or reply.'},
       {id: 'agents', difference: 'An agent chooses actions toward a goal. Structured fields can describe a tool request, but permissions and validation are still needed before the action runs.'}

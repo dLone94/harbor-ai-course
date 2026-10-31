@@ -19,7 +19,7 @@ const isRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(valu
 const hasOwn=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
 export const freshReview=()=>({answers:{},submitted:false,index:0});
 const freshPathReviews=()=>Object.fromEntries(reviewIds.map(id=>[id,freshReview()]));
-export const freshState=()=>({version:1,quizRevision:QUIZ_REVISION,mcpQuizRevision:MCP_QUIZ_REVISION,knownLessonCount:lessons.length,reviewLessonIds:currentReviewOrder(),expandedCourse:false,refreshedQuestions:false,started:false,learningPath:'',answers:{},completed:[],exam:freshReview(),reviews:freshPathReviews(),lastLesson:'llm',reduced:false,explainLevel:defaultExplainLevel});
+export const freshState=()=>({version:1,quizRevision:QUIZ_REVISION,mcpQuizRevision:MCP_QUIZ_REVISION,knownLessonCount:lessons.length,reviewLessonIds:currentReviewOrder(),expandedCourse:false,refreshedQuestions:false,started:false,learningPath:'',answers:{},completed:[],exam:freshReview(),reviews:freshPathReviews(),lastLesson:'llm',reduced:false,explainLevel:defaultExplainLevel,language:''});
 export function reviewProgress(state,reviewId='all'){
  if(!reviewForPath(reviewId))return undefined;
  return reviewId==='all'?state?.exam:state?.reviews?.[reviewId];
@@ -60,6 +60,7 @@ export function loadState(storage){
   result.lastLesson=lessonIds.has(s.lastLesson)?s.lastLesson:result.lastLesson;
   result.reduced=s.reduced===true;
   result.explainLevel=explainLevels.some(level=>level.id===s.explainLevel)?s.explainLevel:defaultExplainLevel;
+  result.language=['en','bg'].includes(s.language)?s.language:'';
   result.learningPath=pathIds.has(s.learningPath)?s.learningPath:'';
   result.refreshedQuestions=s.refreshedQuestions===true;
   // Validate even older answers before deciding whether the learner has progress.

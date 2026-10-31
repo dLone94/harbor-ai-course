@@ -92,9 +92,9 @@
 .hands-on-budget-track .reply { background:#ff8d71aa; }
 .hands-on-colour-comparison { display:flex; justify-content:center; flex-wrap:wrap; gap:14px; padding-top:18px; }
 .hands-on-sample-button { padding:13px 20px; min-height:46px; border-radius:8px; font-size:14px; font-weight:700; color:#172130; }
-.hands-on .colour-coral { background:var(--coral,#ff8d71); }
-.hands-on .colour-mint { background:var(--mint,#a9e7c9); }
-.hands-on .colour-lilac { background:var(--lilac,#c0b3f4); }
+.hands-on .color-coral { background:var(--coral,#ff8d71); }
+.hands-on .color-mint { background:var(--mint,#a9e7c9); }
+.hands-on .color-lilac { background:var(--lilac,#c0b3f4); }
 .hands-on-note-stage { min-height:260px; display:flex; flex-direction:column; align-items:center; justify-content:center; perspective:650px; background:radial-gradient(ellipse at center,#9ebcdd08,transparent 65%); }
 .hands-on-note-stage.is-lit { background:radial-gradient(ellipse at 43% 38%,#a0dff321,transparent 65%); }
 .hands-on-note-card { width:185px; min-height:185px; max-width:85%; padding:22px 18px; border:1px solid #d6eaed; border-radius:12px; background:linear-gradient(135deg,#f5faf8,#cfe6e6); color:#13374b; box-shadow:7px 6px 0 #7192a3,0 15px 22px #0003; transform-style:preserve-3d; transform-origin:center; filter:brightness(.6); transition:transform .25s ease,filter .25s ease; }

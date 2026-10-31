@@ -477,3 +477,10 @@ body.reduced .neural-live i { animation: none; }
 .mission-browser .mission-card-title { color: #f0eee6; }
 .mission-browser .mission-card-short { color: #f0eee6; }
 .mission-detail .mission-outcome { background: none; border: 0; padding: 0; border-radius: 0; color: var(--n-success); }
+
+/* Language switch: two compact pills in the topbar. */
+.lang-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(240,238,230,.12); background: rgba(12,16,16,.6); }
+.lang-switch button { min-width: 36px; min-height: 30px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: #c3c8c1; font: 600 11px/1 'Harbor Mono', monospace; letter-spacing: .06em; cursor: pointer; }
+.lang-switch button:hover { color: #f0eee6; }
+.lang-switch button[aria-pressed=true] { background: #f4b860; color: #141716; }
+.lang-switch button:focus-visible { outline: 2px solid #f4c17b; outline-offset: 2px; }
