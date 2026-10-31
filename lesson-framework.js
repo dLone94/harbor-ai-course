@@ -255,13 +255,15 @@ export const lessonFramework = {
     'Checked policy says:\n“Staff may work remotely two days per week.”\nCorrect the unsupported claim.',
     'A confident tone is not evidence. Supplying sources can help, but you still need to verify they support the answer.',
     ['llm'], ['rag', 'agents']),
-  prompt: frame(
-    'A prompt is the note you hand a helper to explain the job.',
-    'You write a prompt whenever you ask AI to draft, explain, or transform something. A clear task, relevant information, and the desired result make it easier to judge whether the answer meets your need.',
-    '“Help with this.”',
-    '“Summarize this meeting note in three bullets.\nUse only the supplied note and flag missing details.”',
-    'Clear instructions improve direction, but they do not guarantee a correct answer or give the model information you did not supply.',
-    ['llm'], ['system-prompts', 'tokens', 'api']),
+  prompt: {...frame(
+    'A prompt is a work order for a model: name the job, hand over the material, and say what “done” looks like.',
+    'Chat boxes, coding assistants, support bots — all run on a request. A clear one is the difference between a vague paragraph and fields you can actually check.',
+    'Help with this.\n\nNote: Alex will send\nthe draft Friday.\n\n→ “What would you like\n  help with?”',
+    'Extract task, owner, due day.\nUse only the note.\nMark missing fields unknown.\n\n→ Task:  Send draft\n→ Owner: Alex\n→ Due:   Friday',
+    'Named fields make the reply checkable against the note. The model can still misread — the check is yours.',
+    ['llm'], ['system-prompts', 'tokens', 'api'], 'Vague request', 'Clear request'),
+    // Lesson-specific headlines; other lessons use the shared ones.
+    whyTitle: 'Every AI feature starts here.', comparisonTitle: 'Same note. Two requests.'},
   'system-prompts': frame(
     'A system prompt is the house rules given to an AI before each visitor’s request.',
     'Builders use system instructions to set a helper’s role, tone, and boundaries across requests. They are instructions for the model, while reliable access controls must also be enforced by the surrounding software.',

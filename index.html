@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101313">
-  <meta name="description" content="Learn what AI and app-building words mean, in plain language. Short lessons, small examples and quick quizzes. No technical background needed.">
+  <meta name="theme-color" content="#0b0e0e">
+  <meta name="description" content="Watch a model think in public. Learn how AI and app-building ideas work through moving examples, small experiments, and a guided build — all in your browser.">
   <title>Harbor — AI, explained.</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -21,19 +21,21 @@
   <link rel="stylesheet" href="./studio.css">
   <link rel="stylesheet" href="./home-studio.css">
   <link rel="stylesheet" href="./signal-atlas.css">
+  <link rel="stylesheet" href="./neural.css">
 </head>
 <body>
+  <div id="neural-field" aria-hidden="true"><div class="neural-veil"></div><div class="neural-fade"></div><p class="neural-hud"><span class="neural-live"><i></i>Live field</span><span data-neural-stats>Tokens in flight —</span></p></div>
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar">
-    <a class="brand" href="#home" aria-label="Harbor learning studio home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 5v22M25 5v22M7 16c6-5 12-5 18 0" stroke="currentColor" stroke-width="2.5"/><path d="M7 22c6-5 12-5 18 0" stroke="currentColor" stroke-width="1" opacity=".5"/></svg></span> harbor<span class="brand-sub">AI, EXPLAINED.</span></a>
-    <nav aria-label="Main navigation"><a href="#home">Learn</a><a href="#build">Practice project</a><a href="#map">Big picture</a><a href="#reviews">Quizzes</a></nav>
-    <button id="motion" class="quiet" aria-pressed="false">Reduce motion</button>
+    <a class="brand" href="#home" aria-label="Harbor learning studio home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 5v22M25 5v22M7 16c6-5 12-5 18 0" stroke="currentColor" stroke-width="2.5"/><path d="M7 22c6-5 12-5 18 0" stroke="currentColor" stroke-width="1" opacity=".5"/></svg></span> harbor<span class="brand-sub">AI, DECODED.</span></a>
+    <nav aria-label="Main navigation"><a href="#home"><span class="nav-number" aria-hidden="true">01</span> Learn</a><a href="#build"><span class="nav-number" aria-hidden="true">02</span> Build with AI</a><a href="#map"><span class="nav-number" aria-hidden="true">03</span> How it fits</a><a href="#reviews"><span class="nav-number" aria-hidden="true">04</span> Reviews</a></nav>
+    <div class="topbar-tools"><span class="local-pill" title="Everything runs in this browser. No AI service is called.">● LOCAL · 0 CALLS</span><button id="motion" class="quiet" aria-pressed="false">Reduce motion</button></div>
   </header>
   <div id="app"></div>
-  <footer><a href="#home">harbor<span aria-hidden="true"> / </span><small>AI, EXPLAINED.</small></a><span>Made for curious minds. No account, no paid AI calls. Progress stays on this browser.</span><button id="reset-all" class="text-button">Reset all progress</button></footer>
+  <footer><a href="#home">harbor<span aria-hidden="true"> / </span><small>AI, DECODED.</small></a><span>Made for curious minds. No account, no paid AI calls. Progress stays on this browser.</span><button id="reset-all" class="text-button">Reset all progress</button></footer>
   <dialog id="reset-dialog" aria-labelledby="reset-title">
     <h2 id="reset-title">Start fresh?</h2>
-    <p id="reset-description">This clears finished lessons, quiz answers, and practice project progress on this browser only.</p>
+    <p id="reset-description">This clears lesson results, exam answers, and guided project progress on this browser only.</p>
     <div class="actions"><button id="cancel-reset" class="quiet">Keep progress</button><button id="confirm-reset" class="primary">Reset progress</button></div>
   </dialog>
   <script type="module" src="./app.js"></script>

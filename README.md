@@ -27,9 +27,9 @@ Run `tests/design.browser.mjs` with the same `HARBOR_PLAYWRIGHT_MODULE` setting 
 
 ## Visual design
 
-Harbor uses a graphite, ivory, and amber field-guide design across every route. The homepage pairs an original interactive SVG Signal Atlas with two learning paths, featured concepts, a project workspace, and a searchable concept index. The atlas connects four stages of an AI request to their lessons, supports keyboard navigation, and respects reduced-motion preferences. It uses no external images or services.
+Harbor Neural keeps the graphite, ivory and amber identity and adds a fixed, full-page three.js **neural field** (`neural-field.js`): seven layers of glowing nodes, links with flowing light, comet-trail tokens, word tokens drifting into the first layer, a cursor spotlight and shockwave bursts. It is symbolic art, not a trace of real model internals. Each route has its own camera framing; Signal Console and map stages light up their layers; lesson steps, quiz checks and route changes fire a burst. It loads after the first paint, pauses while the tab is hidden, slows to 12% with reduced motion (from the `#motion` button or the device setting) and hides itself if WebGL is unavailable.
 
-Manrope and IBM Plex Mono are self-hosted in `assets/fonts`; their SIL Open Font Licenses are included there. `studio.css` owns the shared interface, `home-view.js` and `home-studio.css` own the homepage, and `signal-atlas.js` and its stylesheet own the original artwork. The existing navigation, illustrations, simulations, quizzes, and browser-local progress remain available.
+`neural.css` (loaded last) holds the glass surfaces, pill navigation, amber glows and per-screen layouts, including phone breakpoints. The homepage pairs the field with a glass **Signal Console**; the lesson Watch tab is a step player with Back / Next and step tabs; the build overview shows a mission list beside a mission brief with a copyable prompt; reviews show a jump grid and a score ring. Manrope and IBM Plex Mono are self-hosted in `assets/fonts`; their SIL Open Font Licenses are included there.
 
 ## Learning design
 
@@ -40,7 +40,7 @@ Every lesson follows the same four-part framework:
 3. An input/output comparison makes the concept concrete.
 4. **Comes after** and **Unlocks / Next up** pills link related lessons.
 
-Each lesson opens with an explanation card. A **How simple?** switch offers three levels: *Like I’m 5* (`eli5.js`, short sentences with everyday objects), *Simple* (`simple-terms.js`), and *More detail* (the lesson definition). The choice is saved with progress and applies to every lesson. The easiest level hides the comparisons and app example.
+Each lesson opens with an explanation card. A **How simple?** switch offers three levels from `explanations.js`: *Like I’m 5* (short sentences and everyday objects), *Simple* (plain adult words with one example) and *More detail* (how it works, with every technical word explained). The choice is saved with progress and applies to every lesson. The easiest level hides the comparisons and app example.
 
 The Understand, Watch it work, and Try & check views keep prepared activities, animations, and two-question checks available. A native disclosure keeps deeper explanations, pictures, glossary terms, and source links one click away while the core framework and sandbox stay visible. The continuous MCP lesson retains its dedicated accessible SVG explanation within the same shared framework. The original 36 local WebP illustrations remain; seven new concepts use authored comparison cards and SVG explanations. The new lessons are prompts, system prompts, API keys, self-attention, pre-training, temperature, and structured output (JSON).
 

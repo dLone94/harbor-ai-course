@@ -17,6 +17,15 @@ test('Every lesson has a short “Like I’m 5” explanation in short sentences
   }
 });
 
+test('Simple and detailed explanations stay within their reading lengths', () => {
+  for (const lesson of lessons) {
+    const simple = words(explanationFor(lesson.id, 'simple')), detail = words(explanationFor(lesson.id, 'detail'));
+    assert(simple >= 25 && simple <= 70, `${lesson.id} simple text has ${simple} words`);
+    assert(detail >= 50 && detail <= 120, `${lesson.id} detailed text has ${detail} words`);
+    assert(detail > simple, `${lesson.id} detail should say more than simple`);
+  }
+});
+
 test('The three explanation levels give different text and only the easiest hides comparisons', () => {
   assert.deepEqual(explainLevels.map(level => level.id), ['five', 'simple', 'detail']);
   for (const lesson of lessons) {

@@ -2,48 +2,48 @@
 import {lessons} from './course.js';
 export const conceptKinds = {
   javascript: {label: 'Programming language', description: 'A way to write instructions a computer follows.'},
-  nodejs: {label: 'Runs JavaScript on a computer', description: 'Software that runs JavaScript outside a web browser.'},
-  threejs: {label: '3D pictures on a web page', description: 'Reusable JavaScript tools for drawing objects and movement.'},
-  react: {label: 'Building blocks for app screens', description: 'Reusable tools for building and updating pieces of a screen.'},
-  nextjs: {label: 'A kit for building websites', description: 'Tools and structure for organizing a React website.'},
-  typescript: {label: 'JavaScript with extra checks', description: 'JavaScript with checks for the kinds of information code expects.'},
+  nodejs: {label: 'JavaScript runtime', description: 'Software that runs JavaScript outside a web browser.'},
+  threejs: {label: '3D drawing library', description: 'Reusable JavaScript tools for drawing objects and movement.'},
+  react: {label: 'Screen-building library', description: 'Reusable tools for building and updating pieces of a screen.'},
+  nextjs: {label: 'Website framework', description: 'Tools and structure for organizing a React website.'},
+  typescript: {label: 'Code-checking language', description: 'JavaScript with checks for the kinds of information code expects.'},
   python: {label: 'Programming language', description: 'A way to write instructions for jobs such as handling files or using AI.'},
-  fastapi: {label: 'Python tool for building APIs', description: 'Tools for letting other apps send requests to Python code.'},
-  api: {label: 'How programs talk to each other', description: 'Rules for what one program can ask another and how to ask.'},
-  sdk: {label: 'Ready-made code toolkit', description: 'Ready-made code and guidance for working with a service or platform.'},
-  pytorch: {label: 'Toolkit for training AI', description: 'Tools for training models and using trained models.'},
-  ollama: {label: 'Runs AI on your own computer', description: 'Installed software that runs supported models on your computer.'},
-  llm: {label: 'AI that writes text', description: 'AI software that uses learned text patterns to produce replies.'},
-  tokens: {label: 'Small pieces of text', description: 'The smaller units a model uses to handle and count text.'},
-  context: {label: 'How much the AI can read at once', description: 'The limited space for instructions, evidence, and a model response.'},
-  inference: {label: 'The AI answering you', description: 'Producing a new result with skills the model already learned.'},
-  rag: {label: 'Look it up, then answer', description: 'Finding information, then giving it to a model for a reply.'},
-  embeddings: {label: 'Meaning turned into numbers', description: 'Number lists that software compares to find related content.'},
-  'vector-db': {label: 'Finds things with similar meaning', description: 'Storage that finds saved number lists similar to a question’s list.'},
-  mcp: {label: 'A plug that connects AI to tools', description: 'Common message rules connecting compatible AI apps and tools.'},
-  agents: {label: 'AI that takes steps for you', description: 'A model-guided system that chooses allowed actions toward a goal.'},
-  finetuning: {label: 'Extra training for a model', description: 'More practice that changes an existing model’s learned settings.'},
-  git: {label: 'Saves the history of your code', description: 'A tool that records project history and separate lines of work.'},
-  github: {label: 'Online home for code projects', description: 'A place to store Git projects and review proposed code changes.'},
-  npm: {label: 'Installs ready-made code', description: 'A tool for installing reusable code and running project commands.'},
-  vercel: {label: 'Puts your website online', description: 'A service that publishes a website at an address visitors can open.'},
-  frontend: {label: 'The part of an app you see', description: 'The screen, choices, and controls you see and interact with.'},
-  backend: {label: 'The hidden part of an app', description: 'Code that checks requests, applies rules, and handles information.'},
-  server: {label: 'A computer that answers requests', description: 'Software, or its computer, that receives requests and provides replies.'},
-  database: {label: 'Where an app keeps its data', description: 'Information software can save, find, and update as records.'},
-  cloud: {label: 'Computers you rent online', description: 'Real computers provide computing or storage through a network.'},
-  'frontier-model': {label: 'The most advanced AI models', description: 'A model near the leading edge of AI capability for its time.'},
-  multimodal: {label: 'Text, pictures, sound and more', description: 'A capability to work with supported text, images, audio, or other media.'},
-  'open-weights': {label: 'An AI model you can download', description: 'A release makes learned-number files obtainable under its terms.'},
-  parameters: {label: 'The numbers a model learned', description: 'Numbers learned during training that affect a model’s calculations.'},
-  hallucinations: {label: 'Confident but wrong answers', description: 'Generated information can sound convincing while being false or unsupported.'},
+  fastapi: {label: 'Python API framework', description: 'Tools for letting other apps send requests to Python code.'},
+  api: {label: 'Communication agreement', description: 'Rules for what one program can ask another and how to ask.'},
+  sdk: {label: 'Developer toolkit', description: 'Ready-made code and guidance for working with a service or platform.'},
+  pytorch: {label: 'AI development framework', description: 'Tools for training models and using trained models.'},
+  ollama: {label: 'Local model app', description: 'Installed software that runs supported models on your computer.'},
+  llm: {label: 'Text-generating model', description: 'AI software that uses learned text patterns to produce replies.'},
+  tokens: {label: 'Text pieces', description: 'The smaller units a model uses to handle and count text.'},
+  context: {label: 'Working-space limit', description: 'The limited space for instructions, evidence, and a model response.'},
+  inference: {label: 'Using a trained model', description: 'Producing a new result with skills the model already learned.'},
+  rag: {label: 'Look-up-and-answer method', description: 'Finding information, then giving it to a model for a reply.'},
+  embeddings: {label: 'Meaning represented by numbers', description: 'Number lists that software compares to find related content.'},
+  'vector-db': {label: 'Similarity-search storage', description: 'Storage that finds saved number lists similar to a question’s list.'},
+  mcp: {label: 'Shared tool protocol', description: 'Common message rules connecting compatible AI apps and tools.'},
+  agents: {label: 'AI system that takes steps', description: 'A model-guided system that chooses allowed actions toward a goal.'},
+  finetuning: {label: 'Additional model training', description: 'More practice that changes an existing model’s learned settings.'},
+  git: {label: 'Version-control tool', description: 'A tool that records project history and separate lines of work.'},
+  github: {label: 'Online project service', description: 'A place to store Git projects and review proposed code changes.'},
+  npm: {label: 'Package manager', description: 'A tool for installing reusable code and running project commands.'},
+  vercel: {label: 'Website hosting service', description: 'A service that publishes a website at an address visitors can open.'},
+  frontend: {label: 'Visible part of an app', description: 'The screen, choices, and controls you see and interact with.'},
+  backend: {label: 'Work behind the screen', description: 'Code that checks requests, applies rules, and handles information.'},
+  server: {label: 'Request-serving role', description: 'Software, or its computer, that receives requests and provides replies.'},
+  database: {label: 'Organized information storage', description: 'Information software can save, find, and update as records.'},
+  cloud: {label: 'Remote computing services', description: 'Real computers provide computing or storage through a network.'},
+  'frontier-model': {label: 'Leading capability level', description: 'A model near the leading edge of AI capability for its time.'},
+  multimodal: {label: 'More than one information type', description: 'A capability to work with supported text, images, audio, or other media.'},
+  'open-weights': {label: 'Available learned model settings', description: 'A release makes learned-number files obtainable under its terms.'},
+  parameters: {label: 'Learned numerical settings', description: 'Numbers learned during training that affect a model’s calculations.'},
+  hallucinations: {label: 'Plausible but unsupported replies', description: 'Generated information can sound convincing while being false or unsupported.'},
   prompt: {label: 'Your request to AI', description: 'The instructions and useful information you give a model for a task.'},
-  'system-prompts': {label: 'Hidden instructions from the app', description: 'Instructions supplied by the app to guide the model’s role and behaviour.'},
-  'api-keys': {label: 'A secret password for a service', description: 'Secret credentials a service uses to identify a caller and check access.'},
-  attention: {label: 'How the AI links words together', description: 'A model calculation that weighs how pieces of the available text relate to one another.'},
-  pretraining: {label: 'How a model first learns', description: 'Initial training that adjusts a model’s settings using many examples.'},
-  temperature: {label: 'Focused or creative replies', description: 'A setting that changes how strongly generation favours more likely next pieces of text.'},
-  json: {label: 'Neatly labelled data', description: 'A text format with named fields that software can read and check.'}
+  'system-prompts': {label: 'App-wide instructions', description: 'Instructions supplied by the app to guide the model’s role and behaviour.'},
+  'api-keys': {label: 'Service access credentials', description: 'Secret credentials a service uses to identify a caller and check access.'},
+  attention: {label: 'Connections within a message', description: 'A model calculation that weighs how pieces of the available text relate to one another.'},
+  pretraining: {label: 'Learning before use', description: 'Initial training that adjusts a model’s settings using many examples.'},
+  temperature: {label: 'Response variety setting', description: 'A setting that changes how strongly generation favours more likely next pieces of text.'},
+  json: {label: 'Structured information format', description: 'A text format with named fields that software can read and check.'}
 };
 
 const essentials = ['llm', 'prompt', 'system-prompts', 'tokens', 'context', 'embeddings', 'attention', 'parameters', 'pretraining', 'inference', 'temperature', 'hallucinations', 'rag', 'finetuning', 'api', 'api-keys', 'json', 'agents', 'mcp', 'multimodal', 'frontier-model', 'open-weights', 'ollama'];
@@ -75,11 +75,11 @@ export const learningPaths = [
 export function reviewForPath(pathId = 'all') {
   const path = learningPaths.find(item => item.id === pathId);
   if (!path) return undefined;
-  const titles = {essentials: 'AI basics quiz', 'build-app': 'App-building quiz', all: 'Full course quiz'};
+  const titles = {essentials: 'AI basics review', 'build-app': 'App-building review', all: 'Full course review'};
   const descriptions = {
-    essentials: `One question for each of the ${essentials.length} AI basics lessons.`,
-    'build-app': `One question for each of the ${building.length} app-building lessons.`,
-    all: `One question for each of all ${lessons.length} lessons, from both paths.`
+    essentials: `Review the ${essentials.length} concepts from the AI basics path.`,
+    'build-app': `Review the ${building.length} concepts from the app-building path.`,
+    all: `An optional review of all ${lessons.length} concepts from both learning paths.`
   };
   return {
     id: path.id,
@@ -109,11 +109,11 @@ export const comparisonCards = [
     id: 'javascript-node-three',
     title: 'JavaScript, Node.js, or Three.js?',
     items: [
-      {name: 'JavaScript', description: 'The language that tells a web page what to do, like showing your note after you press Save.', lessonId: 'javascript'},
-      {name: 'Node.js', description: 'A program that runs JavaScript on a computer or server instead of inside the browser.', lessonId: 'nodejs'},
-      {name: 'Three.js', description: 'A ready-made JavaScript toolbox for drawing moving 3D pictures on a web page.', lessonId: 'threejs'}
+      {name: 'JavaScript', description: 'The language the helper can use to make Save respond and update the note list.', lessonId: 'javascript'},
+      {name: 'Node.js', description: 'Software that runs JavaScript outside the browser, such as a service reading notes.json.', lessonId: 'nodejs'},
+      {name: 'Three.js', description: 'JavaScript tools the helper can use to draw and animate a 3D note-card preview.', lessonId: 'threejs'}
     ],
-    takeaway: 'One is a language, one runs that language, and one is a toolbox written in it.'
+    takeaway: 'One is a language, one runs that language, and one is a toolkit written for that language.'
   },
   {
     id: 'api-sdk',
@@ -129,29 +129,29 @@ export const comparisonCards = [
     id: 'training-inference-rag',
     title: 'Training, inference, or RAG?',
     items: [
-      {name: 'Training', description: 'Teaching a model with lots of examples. This changes what it knows and happens before anyone uses it.', lessonId: 'pretraining'},
-      {name: 'Inference', description: 'Using the finished model to answer a question. Asking does not teach it anything new.', lessonId: 'inference'},
-      {name: 'RAG', description: 'Looking up the right document first, then giving it to the model together with the question.', lessonId: 'rag'}
+      {name: 'Training', description: 'Reviewed Bug/Feature examples change a separate classifier’s learned settings.', lessonId: 'pytorch'},
+      {name: 'Inference', description: 'Use an already-trained model to generate a new Save proposal without changing its learned settings.', lessonId: 'inference'},
+      {name: 'RAG', description: 'Find the actual storage documentation and supply it before generating an explanation of Save.', lessonId: 'rag'}
     ],
-    takeaway: 'Training is learning. Inference is answering. RAG is answering with the book open.'
+    takeaway: 'Training changes learned settings. Inference uses them. RAG supplies looked-up information for an inference request.'
   },
   {
     id: 'frontend-backend',
     title: 'Frontend or backend?',
     items: [
-      {name: 'Frontend', description: 'Everything you see and click: the text box, the Save button, and the list of notes.', lessonId: 'frontend'},
-      {name: 'Backend', description: 'The hidden part that checks your note, saves it, and sends back the result.', lessonId: 'backend'}
+      {name: 'Frontend', description: 'The Notes input, Save button, note cards, and result feedback you see and use.', lessonId: 'frontend'},
+      {name: 'Backend', description: 'The code checking the title, saving the record, and returning the actual result.', lessonId: 'backend'}
     ],
-    takeaway: 'A button can look like it works while nothing is saved. Check both parts.'
+    takeaway: 'A coding helper can build both. A responsive screen and a genuinely saved record need separate checks.'
   },
   {
     id: 'model-properties',
     title: 'Frontier, multimodal, or open weights?',
     items: [
-      {name: 'Frontier model', description: 'One of the newest and most capable AI models available right now.', lessonId: 'frontier-model'},
-      {name: 'Multimodal', description: 'An AI that can handle more than text, for example a photo plus a question about it.', lessonId: 'multimodal'},
-      {name: 'Open weights', description: 'A model whose files you can download and run yourself, if you follow its licence.', lessonId: 'open-weights'}
+      {name: 'Frontier model', description: 'A capability level near the leading edge. Relevant coding checks still matter.', lessonId: 'frontier-model'},
+      {name: 'Multimodal', description: 'Supported information types, such as a written bug report plus a screenshot.', lessonId: 'multimodal'},
+      {name: 'Open weights', description: 'Obtainable learned-number files for a model release, with terms and runtime needs.', lessonId: 'open-weights'}
     ],
-    takeaway: 'Three separate labels. A model can have all three, some, or none, so check each one on its own model page.'
+    takeaway: 'These describe different properties and can overlap. Writing an open-weight integration does not make the coding helper’s own model open-weight.'
   }
 ];

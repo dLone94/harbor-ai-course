@@ -1,12 +1,12 @@
 import {arrowUpRight} from './ui-icons.js';
 import {simpleTerms} from './simple-terms.js';
 import {lessons} from './course.js';
-import {eli5,explainLevels} from './eli5.js';
+import {explainLevels} from './eli5.js';
+import {explanations} from './explanations.js';
 const titles=Object.fromEntries(lessons.map(lesson=>[lesson.id,lesson.title]));
-const definitions=Object.fromEntries(lessons.map(lesson=>[lesson.id,lesson.definition]));
 const levelById=Object.fromEntries(explainLevels.map(level=>[level.id,level]));
-// The learner chooses how simple the explanation is; without a choice the card keeps its simple wording.
-export const explanationFor=(id,level)=>level==='five'?eli5[id]:level==='detail'?definitions[id]:simpleTerms[id]?.meaning;
+// The learner chooses how simple the explanation is; without a choice the card uses the simple level.
+export const explanationFor=(id,level)=>explanations[id]?.[levelById[level]?level:'simple'];
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ink='#173b35',teal='#087f70',lime='#d8ef80',muted='#547169',red='#a43e32';
 const clamp=n=>Math.max(0,Math.min(1,n)),ease=n=>{n=clamp(n);return n*n*(3-2*n)},mix=(a,b,p)=>a+(b-a)*ease(p);

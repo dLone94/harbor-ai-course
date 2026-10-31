@@ -25,7 +25,7 @@ try{
  page.on('pageerror',error=>errors.push(`${page.url()}: ${error.stack||error.message}`));page.on('response',response=>{if(response.status()>=400)errors.push(`HTTP ${response.status()} ${response.url()}`)});
  const go=async hash=>{
   await page.goto(`${origin}/${hash}`);
-  const id=hash.split('/')[1],title=hash.startsWith('#lesson/')?lessons.find(lesson=>lesson.id===id)?.title:hash.startsWith('#build/')?missions.find(mission=>mission.id===id)?.title:hash==='#reviews'?'See what you remember.':hash.startsWith('#exam/')?reviewForPath(id).title:null;
+  const id=hash.split('/')[1],title=hash.startsWith('#lesson/')?lessons.find(lesson=>lesson.id===id)?.title:hash.startsWith('#build/')?missions.find(mission=>mission.id===id)?.title:hash==='#reviews'?'See what stuck.':hash.startsWith('#exam/')?reviewForPath(id).title:null;
   const selector=hash==='#home'?'.home':hash==='#map'?'.map-page':hash==='#build'?'.project-page':hash.startsWith('#build/')?'.project-shell':hash==='#reviews'||hash.startsWith('#exam/')?'.exam-page':'.lesson-shell';
   await page.waitForFunction(({hash,selector,title})=>location.hash===hash&&document.querySelector(`#main${selector}`)&&(!title||document.querySelector('#main h1')?.textContent.trim()===title),{hash,selector,title});
   await page.evaluate(()=>document.fonts.ready);

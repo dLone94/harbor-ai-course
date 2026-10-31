@@ -18,8 +18,8 @@ test('The four-stage map covers every concept exactly once and reflects completi
 test('Every framework and prerequisite renders readable, escaped content and valid links', () => {
   for (const lesson of lessons) {
     const markup = frameworkMarkup(lesson);
-    assert(markup.includes('Why it matters'), lesson.id);
-    assert(markup.includes('See the difference'), lesson.id);
+    assert(markup.includes('02 / Why it matters'), lesson.id);
+    assert(markup.includes('03 / See the difference'), lesson.id);
     assert(markup.includes('class="comparison-input"') && markup.includes('class="comparison-output"'));
     const connections = connectionsMarkup(lesson, lessons);
     for (const id of [...lesson.learning.comesAfter, ...lesson.learning.unlocks]) {

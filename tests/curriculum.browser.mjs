@@ -104,7 +104,7 @@ try {
     await page.reload();
     assert.equal(JSON.stringify(await stored('harbor-course-v1')),afterMigration,'A second load must not remigrate answers');
     await go('#build');
-    assert.match(await page.locator('.project-progress').innerText(),/5 of 5/);
+    assert.match(await page.locator('.project-progress').innerText(),/5 \/ 5 missions/i);
     await go('#build/review');
     assert.match(await page.locator('.project-score').innerText(),/5\s*\/\s*5/);
     assert.deepEqual(await stored('harbor-build-v1'),normalizedProject);
@@ -124,7 +124,8 @@ try {
         await page.locator('.lesson-more > summary').focus();
         await page.keyboard.press('Space');
         assert.notEqual(await page.locator('.lesson-more').getAttribute('open'),null,`${lesson.id}: keyboard opens deeper material`);
-        assert.equal(await page.locator('.lesson-more .useful-words').isVisible(),true);
+        assert.equal(await page.locator('.lesson-more .lesson-more-content').isVisible(),true);
+        assert.equal(await page.locator('#panel-understand > .useful-words').isVisible(),true,`${lesson.id}: useful words stay in view`);
         if(lesson.id==='api') {
           await page.locator('[data-simple-action="replay"]').click();
           await page.locator('[data-simple-action="next"]').click();
@@ -158,7 +159,7 @@ try {
     await stage.focus();
     await page.keyboard.press('Space');
     assert.equal(await stage.getAttribute('aria-pressed'),'true');
-    assert.equal(await page.locator('#pipeline-detail h2').innerText(),'3. Checking the facts');
+    assert.equal(await page.locator('#pipeline-detail h2').innerText(),'Grounding & Memory');
     const api = page.locator('.pipeline-node[href="#lesson/api"]');
     await api.focus();
     await page.keyboard.press('Enter');
@@ -280,7 +281,6 @@ try {
       await go(id==='all'?'#exam':'#exam/essentials');
       const ids=id==='all'?lessons.map(lesson=>lesson.id):pathIds(id);
       for(let index=0;index<ids.length;index++) {
-        if((await page.locator('.exam-index').getAttribute('open'))===null) await page.locator('.exam-index summary').click();
         await page.locator(`[data-exam-jump="${index}"]`).click();
         await page.locator(`[name="exam-answer"][value="${byId(ids[index]).exam.answer}"]`).check();
       }
