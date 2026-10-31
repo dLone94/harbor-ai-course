@@ -70,7 +70,7 @@ try{
    const href=await hero.locator('[data-atlas-lesson]').getAttribute('href');assert(lessons.some(lesson=>href===`#lesson/${lesson.id}`),href);
   }
   assert.equal(new Set(titles).size,4);
-  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.querySelector('.signal-atlas')?.dataset.reduced==='true');assert.equal(await hero.getAttribute('data-reduced'),'true');
+  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.querySelector('.signal-atlas')?.dataset.reduced==='true',null,{timeout:30000});assert.equal(await hero.getAttribute('data-reduced'),'true');
   await hero.locator('[data-atlas-stage="1"]').click();assert.equal(await hero.getAttribute('data-active-stage'),'1');
   const href=await hero.locator('[data-atlas-lesson]').getAttribute('href');await hero.locator('[data-atlas-lesson]').click();await page.waitForURL('**/'+href);
   await go('#home');await page.evaluate(()=>{window.__oldAtlas=document.querySelector('.signal-atlas');location.hash='map'});await page.locator('.pipeline-stage').first().waitFor();
@@ -131,7 +131,7 @@ try{
   }finally{await page.evaluate(()=>{const clock=window.__watchClock;window.requestAnimationFrame=clock.request;window.cancelAnimationFrame=clock.cancel;delete window.__watchClock})}
  });
  const preview=await context.newPage();await preview.goto(`${origin}/#home`);await preview.evaluate(()=>localStorage.clear());await preview.reload();await preview.locator('.signal-atlas').waitFor();await preview.evaluate(()=>document.fonts.ready);
- await preview.emulateMedia({reducedMotion:'reduce'});await preview.waitForFunction(()=>document.querySelector('.signal-atlas')?.dataset.reduced==='true');
+ await preview.emulateMedia({reducedMotion:'reduce'});await preview.waitForFunction(()=>document.querySelector('.signal-atlas')?.dataset.reduced==='true',null,{timeout:30000});
  for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,1250]]){await preview.setViewportSize({width,height});await preview.screenshot({path:`${screenshots}/preview-${name}.png`})}await preview.close();
  await writeFile(`${screenshots}/contrast-report.json`,JSON.stringify(contrastReport,null,2));
  await writeFile(`${screenshots}/runtime-report.json`,JSON.stringify({errors,externalRequests},null,2));

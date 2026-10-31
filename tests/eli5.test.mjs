@@ -17,6 +17,18 @@ test('Every lesson has a short “Like I’m 5” explanation in short sentences
   }
 });
 
+// "Explain unfamiliar terms in plain language": one short sentence that says what the term is.
+test('Plain-words explanations are one short sentence that names the term', () => {
+  for (const lesson of lessons) {
+    const text = explanationFor(lesson.id, 'plain');
+    assert(words(text) <= 22, `${lesson.id} plain text has ${words(text)} words`);
+    assert.equal(text.split(/(?<=[.!?])\s+(?=[A-Z“])/).length, 1, `${lesson.id} plain text should be one sentence`);
+    assert.doesNotMatch(text, /\b(like a|just as|imagine|think of)\b/i, `${lesson.id} plain text should explain, not compare`);
+    assert(words(text) < words(explanationFor(lesson.id, 'simple')), `${lesson.id} plain should be shorter than simple`);
+  }
+  assert.equal(explanationFor('api', 'plain'), 'An API is a way for programs to ask each other for things.');
+});
+
 test('Simple and detailed explanations stay within their reading lengths', () => {
   for (const lesson of lessons) {
     const simple = words(explanationFor(lesson.id, 'simple')), detail = words(explanationFor(lesson.id, 'detail'));
@@ -27,11 +39,11 @@ test('Simple and detailed explanations stay within their reading lengths', () =>
 });
 
 test('The three explanation levels give different text and only the easiest hides comparisons', () => {
-  assert.deepEqual(explainLevels.map(level => level.id), ['five', 'simple', 'detail']);
+  assert.deepEqual(explainLevels.map(level => level.id), ['five', 'plain', 'simple', 'detail']);
   for (const lesson of lessons) {
     const texts = explainLevels.map(level => explanationFor(lesson.id, level.id));
     assert(texts.every(Boolean), lesson.id);
-    assert.equal(new Set(texts).size, 3, `${lesson.id} levels should differ`);
+    assert.equal(new Set(texts).size, explainLevels.length, `${lesson.id} levels should differ`);
   }
   const easiest = simpleTermMarkup('api', {level: 'five'});
   assert.match(easiest, /How simple\?/);

@@ -40,7 +40,7 @@ Every lesson follows the same four-part framework:
 3. An input/output comparison makes the concept concrete.
 4. **Comes after** and **Unlocks / Next up** pills link related lessons.
 
-Each lesson opens with an explanation card. A **How simple?** switch offers three levels from `explanations.js`: *Like I’m 5* (short sentences and everyday objects), *Simple* (plain adult words with one example) and *More detail* (how it works, with every technical word explained). The choice is saved with progress and applies to every lesson. The easiest level hides the comparisons and app example.
+Each lesson opens with an explanation card. A **How simple?** switch offers four levels from `explanations.js`: *Like I’m 5* (short sentences and everyday objects), *Plain words* (one sentence that explains the term in plain language, following the rule “Explain unfamiliar terms in plain language”), *Simple* (plain adult words with one example) and *More detail* (how it works, with every technical word explained). The choice is saved with progress and applies to every lesson. The easiest level hides the comparisons and app example.
 
 The Understand, Watch it work, and Try & check views keep prepared activities, animations, and two-question checks available. A native disclosure keeps deeper explanations, pictures, glossary terms, and source links one click away while the core framework and sandbox stay visible. The continuous MCP lesson retains its dedicated accessible SVG explanation within the same shared framework. The original 36 local WebP illustrations remain; seven new concepts use authored comparison cards and SVG explanations. The new lessons are prompts, system prompts, API keys, self-attention, pre-training, temperature, and structured output (JSON).
 
