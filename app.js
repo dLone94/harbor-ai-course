@@ -61,6 +61,8 @@ function syncPlay() {
     b.textContent = unavailable ? "3D unavailable" : diagram?.playing ? "Pause animation" : "Play animation";
     b.setAttribute("aria-pressed", String(!!diagram?.playing));
     if (unavailable) document.querySelector("#camera-controls").hidden = true;
+    const focus = document.querySelector("#view-focus");
+    if (focus) focus.textContent = diagram?.focused ? "Show whole scene" : "Focus on this step";
   }
 }
 function stopVisual() {
@@ -178,7 +180,7 @@ function bindMcp(l) {
   document.querySelector("[data-reset-lesson]").onclick = () => {
     delete state.answers[l.id]; state.completed = state.completed.filter(id => id !== l.id); save();
     document.querySelector("#practice-container").innerHTML = practiceMarkup(l);
-    document.querySelector("#mastery").innerHTML = masteryMarkup(l); bindPractice(l);
+    document.querySelector("#mastery").innerHTML = masteryMarkup(l); updateSidebar(l); bindPractice(l);
   };
 }
 function practiceMarkup(l) {
@@ -190,6 +192,13 @@ function practiceMarkup(l) {
 function masteryMarkup(l) {
   const done = l.questions.every((q, i) => state.answers[l.id]?.[i]?.checked && state.answers[l.id][i].choice === q.answer);
   return done ? '<div class="mastery-badge">\u2713 <strong>Quick check complete.</strong> You\u2019ve completed this lesson.</div>' : completed(l.id) ? '<p class="small">\u2713 Previous lesson completion kept. Try the refreshed questions whenever you like.</p>' : '<p class="small">Answer both questions correctly to mark this lesson complete. Retrying is part of learning.</p>';
+}
+function updateSidebar(l) {
+  const p = coursePath(l), done = p.lessonIds.filter(completed).length;
+  const progress = document.querySelector(".sidebar-progress");
+  if (progress) progress.innerHTML = `<span>${done} of ${p.lessonIds.length} completed</span><progress value="${done}" max="${p.lessonIds.length}" aria-label="Path completion"></progress>`;
+  const number = document.querySelector('.lesson-sidebar [aria-current="page"] .lesson-number');
+  if (number) number.textContent = completed(l.id) ? "\u2713" : String(p.lessonIds.indexOf(l.id) + 1).padStart(2, "0");
 }
 function bindPractice(l) {
   const box = document.querySelector("#practice-container");
@@ -207,6 +216,7 @@ function bindPractice(l) {
     save();
     box.innerHTML = practiceMarkup(l);
     document.querySelector("#mastery").innerHTML = masteryMarkup(l);
+    updateSidebar(l);
     bindPractice(l);
     const target = box.querySelector(`[data-question="${i}"] .feedback`);
     target.tabIndex = -1;
@@ -222,6 +232,11 @@ function bindPractice(l) {
   });
 }
 async function openTab(id, focus = false) {
+  // Re-selecting the open tab keeps its paused animation and chosen step.
+  if (id === activeTab) {
+    if (focus) document.querySelector(`#tab-${id}`).focus({ preventScroll: true });
+    return;
+  }
   activeTab = id;
   simpleView?.dispose();
   simpleView = null;
@@ -315,10 +330,13 @@ function bindLesson(l) {
   };
   document.querySelector("#view-left").onclick = () => diagram?.rotate?.(-1);
   document.querySelector("#view-right").onclick = () => diagram?.rotate?.(1);
-  document.querySelector("#view-reset").onclick = () => diagram?.resetView?.();
+  document.querySelector("#view-reset").onclick = () => {
+    diagram?.resetView?.();
+    syncPlay();
+  };
   document.querySelector("#view-focus").onclick = () => {
     diagram?.focusView?.(!diagram.focused);
-    document.querySelector("#view-focus").textContent = diagram?.focused ? "Show whole scene" : "Focus on this step";
+    syncPlay();
   };
   bindPractice(l);
   document.querySelector("[data-reset-lesson]").onclick = () => {
@@ -327,6 +345,7 @@ function bindLesson(l) {
     save();
     document.querySelector("#practice-container").innerHTML = practiceMarkup(l);
     document.querySelector("#mastery").innerHTML = masteryMarkup(l);
+    updateSidebar(l);
     bindPractice(l);
   };
   document.querySelector("#copy-ai-prompt").onclick = async () => {

@@ -40,7 +40,7 @@ const instructions = {
     act:(s,a)=>{if(a==='read'){s.reading=true;s.done=false;}if(a==='other')s.other++;if(a==='ready'&&s.reading){s.reading=false;s.done=true;}},
     sync:(root,s)=>disable(root,'ready',!s.reading),
     view:s=>({
-      stage:flow(card('File task',s.reading?'Waiting for the notes file':s.done?'Notes file received':'Not started'),card('Other ready work',s.other+' requests handled'),card('Reply',s.done?'Send the notes file':'Wait for the file result','','hands-on-card-accent')),
+      stage:flow(card('File task',s.reading?'Waiting for the notes file':s.done?'Notes file received':'Not started'),card('Other ready work',s.other+(s.other===1?' request handled':' requests handled')),card('Reply',s.done?'Send the notes file':'Wait for the file result','','hands-on-card-accent')),
       ...result(s.reading ? 'The file can wait while other work continues.':s.done?'The waiting result is ready.':'Try two jobs.',
         s.reading ? 'Node.js can handle other ready work while a file operation waits. Press Handle another request to see that separate job finish.':s.done?'Now the file task can continue and send its reply. Waiting for an operation does not have to block every other task.':'The service can handle ready requests while another operation waits for its result.')
     })
@@ -87,7 +87,7 @@ const instructions = {
     instruction:'The AI wrote code expecting a numeric note limit. Check 12, “twelve”, and “12” before accepting the change.',
     initial:()=>({checked:false,value:'number'}),
     controls:()=>select('value','Value in the code',[['number','12 — a number'],['word','“twelve” — text'],['quoted','“12” — text']])+button('check','Check the value'),
-    act:(s,a,c)=>{if(a==='check'){s.checked=true;s.value=c.value;}},
+    act:(s,a,c)=>{if(a==='change'){s.value=c.value;s.checked=false;}if(a==='check'){s.checked=true;s.value=c.value;}},
     view:s=>({
       stage:flow(card('Expected kind','Number'),card('Chosen code value',s.value==='number'?'12':s.value==='word'?'“twelve”':'“12”'),card('Check',!s.checked?'Not checked':s.value==='number'?'Kinds match':'Wrong kind of value','','hands-on-card-accent')),
       ...result(!s.checked?'Choose a value to check.':s.value==='number'?'12 is a number.':'The quotes make this text.',
@@ -159,7 +159,7 @@ const instructions = {
     instruction:'The coding assistant can help you set up an app that calls Ollama. Install its supported sample model, then ask about a code change.',
     initial:()=>({installed:false,asked:false}),
     controls:()=>button('install','Install the sample model')+button('ask','Ask on this laptop'),
-    act:(s,a)=>{if(a==='install')s.installed=true;if(a==='ask')s.asked=true;},
+    act:(s,a)=>{if(a==='install'){s.installed=true;s.asked=false;}if(a==='ask')s.asked=true;},
     view:s=>({
       stage:flow(card('Laptop','Your computer'),card('Model software',s.installed?'Downloaded and ready':'Not installed'),card('Chat',!s.asked?'No question sent':s.installed?'Prepared example reply':'Model needs installing','','hands-on-card-accent')),
       ...result(!s.asked?(s.installed?'The sample model is ready.':'A model must be set up first.'):s.installed?'The laptop can use its installed model.':'There is no installed model to answer.',
@@ -257,7 +257,7 @@ const instructions = {
     controls:()=>check('vegetarian','Current-release notes only')+button('search','Search project notes'),
     act:(s,a,c)=>{if(a==='search'){s.searched=true;s.vegetarian=c.vegetarian;}},
     view:s=>({
-      stage:flow(card('Query','Save-button bug'),card('Filter',s.vegetarian?'Current release only':'All project releases'),card('Matches',!s.searched?'Not searched':s.vegetarian?'1 matching note':'2 matching notes','','hands-on-card-accent'))+(s.searched?'<div class="hands-on-results">'+card('Project-note match','Search result limit','Current release · Save-button issue')+(!s.vegetarian?card('Project-note match','Old Save-button issue','Old release · Archived issue'):'')+'</div>':''),
+      stage:flow(card('Query','Save-button bug'),card('Filter',s.vegetarian?'Current release only':'All project releases'),card('Matches',!s.searched?'Not searched':s.vegetarian?'1 matching note':'2 matching notes','','hands-on-card-accent'))+(s.searched?'<div class="hands-on-results">'+card('Project-note match','Current Save-button issue','Current release · Open issue')+(!s.vegetarian?card('Project-note match','Old Save-button issue','Old release · Archived issue'):'')+'</div>':''),
       ...result(s.searched?(s.vegetarian?'The filter narrowed the collection.':'Both related project notes were returned.'):'Choose which records can match.',
         'A vector database finds similar stored number lists and returns their notes with useful details. A category filter narrows the eligible records; it does not write the final answer.')
     })
@@ -330,7 +330,7 @@ const instructions = {
     act:(s,a,c)=>{if(a==='push'){s.proposal=c.change;s.approved=false;s.merged=false;}if(a==='approve'&&s.proposal)s.approved=true;if(a==='merge'&&s.approved){s.main=s.proposal;s.merged=true;}},
     sync:(r,s)=>{disable(r,'approve',!s.proposal||s.approved);disable(r,'merge',!s.approved||s.merged);},
     view:s=>({
-      stage:flow(card('Online proposal',s.proposal?({save:'Save-handler patch',validate:'Title-check patch'}[s.proposal]):'Nothing uploaded'),card('Review',s.approved?'Approved after review':'Not approved'),card('Online main',({original:'Original handler',save:'Save handler added',validate:'Title check added'}[s.main]),s.merged?'Accepted change combined':'Original version','hands-on-card-accent'))+(s.proposal?code('Prepared diff:\n+ '+(s.proposal==='save'?'onSave(() => addNote(title))':'onSave(() => validateAndSave(title))')+'\nReview the intended change before combining it.'):'') ,
+      stage:flow(card('Online proposal',s.proposal?({save:'Save-handler patch',validate:'Title-check patch'}[s.proposal]):'Nothing uploaded'),card('Review',s.approved?'Approved after review':'Not approved'),card('Online main',({original:'Original handler',save:'Save handler added',validate:'Title check added'}[s.main]),s.main!=='original'?'Accepted change combined':'Original version','hands-on-card-accent'))+(s.proposal?code('Prepared diff:\n+ '+(s.proposal==='save'?'onSave(() => addNote(title))':'onSave(() => validateAndSave(title))')+'\nReview the intended change before combining it.'):'') ,
       ...result(s.merged?'The reviewed change is now in the project.':s.proposal?'Uploading and approving are separate steps.':'Start with a proposed change.',
         'GitHub can store uploaded Git versions and support pull-request reviews. Merging updates the project; a connected hosting workflow can then publish a website separately.')
     })

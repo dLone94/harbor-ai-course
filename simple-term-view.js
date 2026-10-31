@@ -181,7 +181,9 @@ function draw(id,s,p){
 }
 
 const questionTitle=id=>{
- if(['tokens','context','embeddings','vector-db','agents','open-weights','parameters','hallucinations'].includes(id))return `What are ${titles[id].toLowerCase()}?`;
+ if(['tokens','context','embeddings','vector-db','agents','open-weights','parameters','hallucinations','prompt','system-prompts'].includes(id))return `What are ${titles[id].toLowerCase()}?`;
+ if(id==='api-keys')return 'What are API keys?';
+ if(id==='pretraining')return 'What are pre-training and inference?';
  if(id==='multimodal')return 'What does multimodal mean?';
  const name={api:'an API',sdk:'an SDK',llm:'an LLM',frontend:'a frontend',backend:'a backend',server:'a server',database:'a database',cloud:'the cloud','frontier-model':'a frontier model',inference:'inference',finetuning:'fine-tuning'}[id]||titles[id];
  return `What is ${name}?`;
