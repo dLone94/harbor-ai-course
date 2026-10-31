@@ -40,6 +40,8 @@ Every lesson follows the same four-part framework:
 3. An input/output comparison makes the concept concrete.
 4. **Comes after** and **Unlocks / Next up** pills link related lessons.
 
+Each lesson opens with an explanation card. A **How simple?** switch offers three levels: *Like I’m 5* (`eli5.js`, short sentences with everyday objects), *Simple* (`simple-terms.js`), and *More detail* (the lesson definition). The choice is saved with progress and applies to every lesson. The easiest level hides the comparisons and app example.
+
 The Understand, Watch it work, and Try & check views keep prepared activities, animations, and two-question checks available. A native disclosure keeps deeper explanations, pictures, glossary terms, and source links one click away while the core framework and sandbox stay visible. The continuous MCP lesson retains its dedicated accessible SVG explanation within the same shared framework. The original 36 local WebP illustrations remain; seven new concepts use authored comparison cards and SVG explanations. The new lessons are prompts, system prompts, API keys, self-attention, pre-training, temperature, and structured output (JSON).
 
 The **23-lesson AI basics** path covers model foundations, behavior and training, grounding, and tool use. The **20-lesson app-building** path covers the screen, services, storage, languages, and publishing tools. Each has a separate scoped review; the full review has 43 questions.

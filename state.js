@@ -1,5 +1,6 @@
 import {lessons} from './course.js';
 import {learningPaths,reviewForPath} from './learning.js';
+import {explainLevels,defaultExplainLevel} from './eli5.js';
 export const KEY='harbor-course-v1';
 export const QUIZ_REVISION=4;
 export const MCP_QUIZ_REVISION=1;
@@ -18,7 +19,7 @@ const isRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(valu
 const hasOwn=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
 export const freshReview=()=>({answers:{},submitted:false,index:0});
 const freshPathReviews=()=>Object.fromEntries(reviewIds.map(id=>[id,freshReview()]));
-export const freshState=()=>({version:1,quizRevision:QUIZ_REVISION,mcpQuizRevision:MCP_QUIZ_REVISION,knownLessonCount:lessons.length,reviewLessonIds:currentReviewOrder(),expandedCourse:false,refreshedQuestions:false,started:false,learningPath:'',answers:{},completed:[],exam:freshReview(),reviews:freshPathReviews(),lastLesson:'llm',reduced:false});
+export const freshState=()=>({version:1,quizRevision:QUIZ_REVISION,mcpQuizRevision:MCP_QUIZ_REVISION,knownLessonCount:lessons.length,reviewLessonIds:currentReviewOrder(),expandedCourse:false,refreshedQuestions:false,started:false,learningPath:'',answers:{},completed:[],exam:freshReview(),reviews:freshPathReviews(),lastLesson:'llm',reduced:false,explainLevel:defaultExplainLevel});
 export function reviewProgress(state,reviewId='all'){
  if(!reviewForPath(reviewId))return undefined;
  return reviewId==='all'?state?.exam:state?.reviews?.[reviewId];
@@ -58,6 +59,7 @@ export function loadState(storage){
   result.completed=Array.isArray(s.completed)?[...new Set(s.completed.filter(x=>lessonIds.has(x)))]:[];
   result.lastLesson=lessonIds.has(s.lastLesson)?s.lastLesson:result.lastLesson;
   result.reduced=s.reduced===true;
+  result.explainLevel=explainLevels.some(level=>level.id===s.explainLevel)?s.explainLevel:defaultExplainLevel;
   result.learningPath=pathIds.has(s.learningPath)?s.learningPath:'';
   result.refreshedQuestions=s.refreshedQuestions===true;
   // Validate even older answers before deciding whether the learner has progress.
