@@ -109,7 +109,17 @@ document.querySelector("#motion").onclick = () => {
     syncPlay();
   }
 };
-media.addEventListener("change", () => {
+// Chrome can drop this change event while a busy page is still loading,
+// so a once-a-second check backs it up; the work runs only when the setting changed.
+let deviceReduced = media.matches;
+const deviceMotionChanged = () => {
+  if (media.matches === deviceReduced) return;
+  deviceReduced = media.matches;
+  applyDeviceMotion();
+};
+media.addEventListener("change", deviceMotionChanged);
+setInterval(deviceMotionChanged, 1000);
+function applyDeviceMotion() {
   motionUI();
   projectView?.setReduced(isReduced());
   simpleView?.setReduced(isReduced());
@@ -121,7 +131,7 @@ media.addEventListener("change", () => {
     isReduced() ? diagram.pause() : diagram.play();
     syncPlay();
   }
-});
+}
 function home() {
   return homeMarkup({notice: notice(), state, projectState, search, topic, catalog: catalogCards()});
 }

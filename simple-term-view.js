@@ -3,6 +3,7 @@ import {simpleTerms} from './simple-terms.js';
 import {lessons} from './course.js';
 import {explainLevels} from './eli5.js';
 import {explanations} from './explanations.js';
+import {currentLanguage} from './i18n.js';
 const titles=Object.fromEntries(lessons.map(lesson=>[lesson.id,lesson.title]));
 const levelById=Object.fromEntries(explainLevels.map(level=>[level.id,level]));
 // The learner chooses how simple the explanation is; without a choice the card uses the simple level.
@@ -66,7 +67,8 @@ function screen(id,s,p){
 }
 function textScene(id,s,p){
  if(id==='tokens'){
-  const separation=progress(s,p,1),words=['Add','a','task','.'],widths=[70,41,89,34];let x=28;
+  // The pieces follow the caption's sentence in the current language.
+  const bg=currentLanguage()==='bg',separation=progress(s,p,1),words=bg?['Добави','една','задача','.']:['Add','a','task','.'],widths=bg?[82,58,84,30]:[70,41,89,34];let x=bg?20:28;
   return text(160,28,s===0?'Your words':'Small pieces of text',18)+words.map((word,i)=>{const at=x+i*separation*10;x+=widths[i];return fade(s===0?ease(p*4-i*.7):1,rect(at,mix(65,81,separation),widths[i],44,s>0?'#fff':'#f1f5e8',s>0?teal:'#f1f5e8',7)+text(at+widths[i]/2,mix(94,110,separation),word,21))+(s===2?fade(ease(p*4-i*.65),text(at+widths[i]/2,148,i+1,16,teal)):'')}).join('')+footer(s===2?'Four pieces in this example.':'AI reads text as small pieces.');
  }
  if(id==='multimodal')return fade(progress(s,p,0),block(15,17,136,'Your words','“Save is missing”')+rect(170,17,135,58)+rect(184,29,107,12,'#dce7d8')+rect(184,51,70,12,'#ffe7d8',red))+

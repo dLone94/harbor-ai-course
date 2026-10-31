@@ -178,7 +178,7 @@ export const projectReview = [
   },
   {
     missionId: 'save',
-    prompt: 'In the shared-organiser example, which part checks the title and calls the saving operation?',
+    prompt: 'In the shared-organizer example, which part checks the title and calls the saving operation?',
     options: [
       'The frontend, simply by showing the Add button.',
       'The backend, after it receives the task request.',

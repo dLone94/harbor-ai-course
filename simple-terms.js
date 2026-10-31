@@ -315,7 +315,7 @@ export const simpleTerms = {
     steps: ['Your browser asks for a page.', 'The server gets the page ready.', 'The page comes back to your browser.']
   },
   database: {
-    meaning: 'Just as a well-organised filing cabinet keeps records ready to find later, a database keeps an app’s information in an organized form. It can store things such as accounts, notes, or tasks. Closing the app does not normally erase the information that was saved there.',
+    meaning: 'Just as a well-organized filing cabinet keeps records ready to find later, a database keeps an app’s information in an organized form. It can store things such as accounts, notes, or tasks. Closing the app does not normally erase the information that was saved there.',
     comparisons: [
       { id: 'vector-db', difference: 'A database stores organized information. A vector database adds a focus on finding similar number lists, useful for searching by meaning; some databases support both jobs.' },
       { id: 'cloud', difference: 'A database is where organized information is kept. Cloud describes using computers over the internet; a database can be local or hosted in the cloud.' },

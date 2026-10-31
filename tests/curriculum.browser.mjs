@@ -330,6 +330,25 @@ try {
   await page.setViewportSize({width:390,height:850});
   await go('#lesson/api');
   await page.screenshot({path:`${screenshots}/api-mobile.png`,fullPage:true});
+  await group('Bulgarian translates the interface, survives reload and switches back to English',async()=>{
+    await page.setViewportSize({width:1280,height:900});
+    await go('#lesson/tokens');
+    const heading=()=>page.locator('.lesson-heading h1').innerText();
+    assert.equal(await heading(),'Tokens');
+    await page.locator('[data-lang="bg"]').click();
+    await page.waitForFunction(()=>document.documentElement.lang==='bg');
+    assert.match(await heading(),/[А-Яа-я]/);
+    assert.match(await page.locator('#tab-understand').innerText(),/Разбери/);
+    assert.match(await page.title(),/[А-Яа-я].* · Harbor$/);
+    assert.equal((await stored('harbor-course-v1')).language,'bg');
+    await page.reload();await page.waitForFunction(()=>document.documentElement.lang==='bg');
+    assert.match(await heading(),/[А-Яа-я]/);
+    assert.equal(await page.locator('[data-lang="bg"]').getAttribute('aria-pressed'),'true');
+    await page.locator('[data-lang="en"]').click();
+    await page.waitForFunction(()=>document.documentElement.lang==='en-US');
+    assert.equal(await heading(),'Tokens');
+    assert.match(await page.locator('#tab-understand').innerText(),/Understand/);
+  });
   assert.deepEqual(errors,[],'Browser runtime and HTTP errors');
   assert.deepEqual(externalRequests,[],'Simulations must make no external calls');
   console.log(`Passed ${groups.length} browser groups; no runtime/HTTP errors or external requests. Screenshots: ${screenshots}`);

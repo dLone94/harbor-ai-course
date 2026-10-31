@@ -113,7 +113,7 @@ function apiMarkup(id) {
 
 function tokenMarkup(id) {
   return intro(id, 'Split a sentence into pieces', 'Type something and watch its pieces change. A token can be a whole word, part of a word, punctuation, or space attached to text.') + `
-    <label for="sandbox-token-text">Your sentence</label><textarea id="sandbox-token-text" data-token-input rows="3" maxlength="4000" spellcheck="false">AI helps me learn.</textarea>
+    <label for="sandbox-token-text">Your sentence</label><textarea id="sandbox-token-text" data-token-input data-keep-text rows="3" maxlength="4000" spellcheck="false">AI helps me learn.</textarea>
     <div class="sandbox-counts" role="status" aria-live="polite" aria-atomic="true"><span><strong data-character-count>18</strong> characters</span><span><strong data-token-count>0</strong> estimated tokens</span></div>
     <div class="sandbox-tokens" data-token-pills role="list" aria-label="Estimated token pieces"></div>
     <p class="sandbox-explanation">Spaces stay attached to the next piece where possible; a final space gets its own pill. Try “unbelievable”, punctuation, or an emoji.</p>
@@ -204,6 +204,7 @@ export function mountSandbox(container, id, {reduced = () => false} = {}) {
       tokens.forEach((token, i) => {
         const pill = document.createElement('span'); pill.className = `sandbox-token token-color-${i % 6}`;
         pill.setAttribute('role', 'listitem');
+        pill.dataset.keepText = '';
         pill.textContent = token.replace(/ /g, '·').replace(/\n/g, '↵').replace(/\t/g, '⇥');
         pill.title = `Piece ${i + 1}: ${JSON.stringify(token)}`;
         pill.setAttribute('aria-label', `Piece ${i + 1}: ${JSON.stringify(token)}`);

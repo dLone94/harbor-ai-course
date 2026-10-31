@@ -9,8 +9,10 @@ const loaders = {bg: () => import('./locales/bg.js')};
 const ATTRIBUTES = ['aria-label', 'placeholder', 'title', 'alt'];
 // Code samples, user input and the decorative canvas keep their own text.
 const SKIP = 'script, style, code, kbd, samp, [data-no-translate]';
+// Demo text that must stay as typed; its labels for screen readers still translate.
+const KEEP_TEXT = `${SKIP}, [data-keep-text]`;
 
-let language = 'en', dictionary = null, patterns = [], observer = null;
+let language = 'en', dictionary = null, lowerCase = null, patterns = [], observer = null;
 const originalText = new WeakMap(), lastText = new WeakMap(), originalAttributes = new WeakMap();
 
 export const currentLanguage = () => language;
@@ -38,18 +40,36 @@ function lookup(core) {
   const collapsed = core.replace(/\s+/g, ' ');
   if (collapsed !== core && dictionary.has(collapsed)) return dictionary.get(collapsed);
   for (const [pattern, replace] of patterns) {
-    const match = pattern.exec(core);
+    const match = pattern.exec(collapsed);
     if (match) return replace(match, t);
+  }
+  // Labels some views write in capitals ("STEP 1 OF 3") match their sentence-case entry.
+  if (collapsed === collapsed.toUpperCase()) {
+    lowerCase ??= new Map([...dictionary].map(([key, value]) => [key.toLowerCase(), value]));
+    const value = lowerCase.get(collapsed.toLowerCase());
+    if (value !== undefined) return value.toLocaleUpperCase('bg');
+  }
+  // A leading or trailing symbol (←, ↳, ✓, →, ↗) wraps translatable text.
+  const wrapped = /^([←↳✓✕•○↗→]\s*)?(.*?[A-Za-z].*?)(\s*[→↗…])?$/s.exec(collapsed);
+  if (wrapped && (wrapped[1] || wrapped[3])) {
+    const inner = t(wrapped[2]);
+    if (inner !== wrapped[2]) return (wrapped[1] || '') + inner + (wrapped[3] || '');
+  }
+  // Labels joined from several sentences translate sentence by sentence.
+  const sentences = collapsed.split(/(?<=[.!?])\s+(?=[A-Z“"])/);
+  if (sentences.length > 1) {
+    const translated = sentences.map((sentence) => t(sentence));
+    if (translated.some((sentence, i) => sentence !== sentences[i])) return translated.join(' ');
   }
   return undefined;
 }
 
-function skipped(node) {
+function skipped(node, selector = SKIP) {
   const element = node.nodeType === 1 ? node : node.parentElement;
-  return !element || Boolean(element.closest(SKIP));
+  return !element || Boolean(element.closest(selector));
 }
 function translateTextNode(node) {
-  if (skipped(node)) return;
+  if (skipped(node, KEEP_TEXT)) return;
   if (lastText.get(node) === node.data) return;
   const source = node.data, translated = t(source);
   if (translated === source) return;
@@ -107,6 +127,7 @@ export async function setLanguage(id) {
   } else {
     const locale = await loaders[next]();
     dictionary = new Map(Object.entries(locale.strings));
+    lowerCase = null;
     patterns = locale.patterns || [];
     language = next;
     translateTree(document.documentElement);
