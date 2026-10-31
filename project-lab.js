@@ -85,11 +85,14 @@ export function mountLab(host,missionId,{saved={},onChange=()=>{},onComplete=()=
  const timers=new Set();
  if(missionId==='save'&&busy(state))state.status='ready';
  const nextAction={'debug-test':'debug-inspect','debug-inspect':'debug-fix','debug-fix':'debug-retest','debug-retest':'reset','publish-review':'publish-record','publish-record':'publish-preview','publish-preview':'publish-verify','publish-verify':'reset'};
+ // A control can be disabled or replaced while a request runs; return focus to it once it is usable again.
+ const fallbackFocus={'save-retry':'save-run'};let pendingFocus=null;
  const render=()=>{
   if(disposed)return;
-  const active=host.contains(document.activeElement)?document.activeElement?.dataset.labAction:null;
-  host.innerHTML=labMarkup(missionId,state);
-  if(active){let target=host.querySelector('[data-lab-action="'+active+'"]');if(target?.disabled&&nextAction[active])target=host.querySelector('[data-lab-action="'+nextAction[active]+'"]');if(target&&!target.disabled)target.focus({preventScroll:true})}
+  const focusLost=!document.activeElement||document.activeElement===document.body;
+  const wanted=(host.contains(document.activeElement)?document.activeElement?.dataset.labAction:null)||(focusLost?pendingFocus:null);
+  host.innerHTML=labMarkup(missionId,state);pendingFocus=null;
+  if(wanted){let target=host.querySelector('[data-lab-action="'+wanted+'"]')||host.querySelector('[data-lab-action="'+fallbackFocus[wanted]+'"]');if(target?.disabled&&nextAction[wanted])target=host.querySelector('[data-lab-action="'+nextAction[wanted]+'"]');if(target&&!target.disabled)target.focus({preventScroll:true});else pendingFocus=wanted}
  };
  const notify=()=>{if(disposed)return;state=sanitizedLabState(missionId,state);onChange({...state});if(state.complete&&!notified){notified=true;onComplete()}};
  const update=patch=>{state={...state,...patch};notify();render()};

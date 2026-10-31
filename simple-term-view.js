@@ -132,7 +132,39 @@ function tool(id,s,p){
   (s===0?line(33,61,mix(33,285,p),61):s===1?fade(ease(p),chip(38,86,244,'Make the change')):chip(39,86,242,p>.6?'The check passed':'Wait for the check',p>.6?lime:'#f2f5df'))+
   path('M 39 112 H 20 V 150 H 294 V 41 H 305','#9fb9ab')+footer('Look → do something → check it');
 }
+// The seven core lessons added later get their own pictures so each caption matches what is drawn.
+function coreScene(id,s,p){
+ if(id==='prompt')return text(160,24,['A vague request','A clear request','Check the reply'][s],17)+rect(22,38,276,62,s===0?'#fff0e5':'#fff')+
+  text(160,64,s===0?'“Make a task.”':'“Make a task from this note:',15)+text(160,86,s===0?'Which task? When?':'title, date and priority.”',s===0?13:15,s===0?red:ink)+
+  fade(progress(s,p,2),chip(22,116,86,'Title ✓')+chip(117,116,86,'Date ✓')+chip(212,116,86,'Priority ✓'))+footer('Clear words give a clearer answer.');
+ if(id==='system-prompts')return fade(progress(s,p,0),block(20,12,280,'App rule you don’t see','“Always use plain words.”','#f1f5e8'))+
+  fade(progress(s,p,1),chip(20,82,280,'You: What does an API do?','#fff'))+fade(progress(s,p,2),chip(20,124,280,'AI: It lets two programs talk.'))+
+  footer(s===2?'✓ The reply follows the app’s rule.':'The app adds its own instructions.');
+ if(id==='temperature'){
+  const knob=s===0?60:s===1?mix(60,260,p):260;
+  return chip(70,10,180,'“Name my cat”','#fff')+line(40,72,280,72,'#a6bd84',4)+circle(knob,72,10)+text(40,98,'Focused',13,muted,'start')+text(280,98,'Creative',13,muted,'end')+
+   fade(progress(s,p,2),chip(15,118,135,'Low: “Tom”')+chip(165,118,140,'High: “Sir Fluff”'))+footer('Same question, different variety.');
+ }
+ if(id==='attention'){
+  const link=progress(s,p,1),meaning=progress(s,p,2);
+  return text(160,22,'Which crane?',17)+[['flew away','= a bird',38],['lifted steel','= a machine',104]].map(([rest,sense,y])=>
+   chip(20,y,86,'crane')+path(`M 106 ${y+16} L ${mix(106,146,link)} ${y+16}`)+text(150,y+22,rest,15,link>.5?teal:ink,'start')+fade(meaning,text(150,y+48,sense,14,teal,'start'))).join('')+
+   footer('Nearby words change what a word means.');
+ }
+ if(id==='api-keys')return block(8,14,135,'Your app','Sends a key')+block(177,14,135,'AI service',s===1?'Checks the key':'Ready',s===1?lime:'#fff')+
+  chip(s===0?mix(15,185,p):185,86,120,'Key: demo-123')+
+  fade(progress(s,p,2),text(160,146,'✓ Right key → you get an answer',14,teal)+text(160,168,'✕ No key → “Not allowed”',14,red));
+ if(id==='json')return rect(20,12,280,40,s===0?'#fff0e5':'#fff')+text(160,37,'“Book dentist, it’s urgent”',15)+
+  fade(progress(s,p,1),chip(20,68,280,'title: “Book dentist”','#fff')+chip(20,108,280,'priority: “high”','#fff'))+
+  fade(progress(s,p,2),text(160,166,'✓ Every value has a name an app can read',13,teal));
+ if(id==='pretraining')return chip(20,14,280,'“The cat sat on the …”','#fff')+
+  text(160,74,s===0?'Guess: “car” ✕':s===1?'Learn from the right word':'Next time: “mat” ✓',16,s===1?ink:s===0?red:teal)+
+  fade(progress(s,p,1),chip(90,90,140,s===1?`0.42 → ${mix(.42,.47,p).toFixed(2)}`:s===2?'0.47 saved':'0.42',s===2?lime:'#fff'))+
+  fade(progress(s,p,2),text(160,150,'Later answers use the saved number',14,teal))+footer('Example numbers, not a real model.');
+ return '';
+}
 function draw(id,s,p){
+ const core=coreScene(id,s,p);if(core)return core;
  const kind=simpleTerms[id]?.kind;
  if(kind==='request')return request(id,s,p);
  if(kind==='code')return code(id,s,p);

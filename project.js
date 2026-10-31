@@ -35,7 +35,7 @@ function mountWatch(host,m,r,persist,reduced){let fraction=0,playing=!reduced(),
  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;last=performance.now()});observer.observe(scene);
  const visibility=()=>{last=performance.now()};document.addEventListener('visibilitychange',visibility);
  host.querySelector('#project-play').onclick=()=>{if(fraction>=1)fraction=0;playing=!playing;last=performance.now();draw()};host.querySelector('#project-replay').onclick=()=>{fraction=0;playing=!reduced();last=performance.now();draw()};steps.forEach((b,i)=>b.onclick=()=>{playing=false;fraction=(i+.95)/3;draw()});
- if(reduced()||r.watchStep>0){fraction=(r.watchStep+.95)/3;if(reduced())playing=false}draw();frame=requestAnimationFrame(tick);
+ if(reduced()||r.watchStep>0){fraction=reduced()?(r.watchStep+.95)/3:r.watchStep/3;if(reduced())playing=false}draw();frame=requestAnimationFrame(tick);
  return{dispose(){disposed=true;cancelAnimationFrame(frame);observer.disconnect();document.removeEventListener('visibilitychange',visibility)},setReduced(value){if(value){playing=false;draw()}}};
 }
 function reviewPage(state){const done=projectCompleted(state);if(done<5)return `<main id="main" class="page project-review" tabindex="-1"><p class="eyebrow">Your project review</p><h1>Five missions.<br>Then connect the dots.</h1><p>Complete the walkthrough, experiment, and quick check in each mission first. You’ve completed ${done} of 5.</p><div class="review-remaining">${missions.filter(m=>!state.missions[m.id].completed).map(m=>`<a href="#build/${m.id}">${esc(m.title)} →</a>`).join('')}</div><a class="text-link" href="#build">← Project overview</a></main>`;

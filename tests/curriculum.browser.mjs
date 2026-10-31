@@ -69,6 +69,8 @@ try {
   page.setDefaultTimeout(8000);
   const go = async hash => {
     await page.goto(`${origin}/${hash}`);
+    // Same-document hash changes render on hashchange; wait for that render, not the old #main.
+    await page.waitForFunction(hash=>document.querySelector('#app')?.dataset.route===hash,hash);
     await page.locator('#main').waitFor();
   };
   const stored = key => page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
@@ -156,7 +158,7 @@ try {
     await stage.focus();
     await page.keyboard.press('Space');
     assert.equal(await stage.getAttribute('aria-pressed'),'true');
-    assert.equal(await page.locator('#pipeline-detail h2').innerText(),'Grounding & Memory');
+    assert.equal(await page.locator('#pipeline-detail h2').innerText(),'3. Checking the facts');
     const api = page.locator('.pipeline-node[href="#lesson/api"]');
     await api.focus();
     await page.keyboard.press('Enter');

@@ -26,7 +26,7 @@ try {
   } };
 }
 let state = loadState(storage), diagram = null, activity = null, renderId = 0, visualId = 0, activeLesson = null, currentStep = 0, activeTab = "understand", search = "", topic = -1;
-let sandboxView = null, atlasView = null;
+let sandboxView = null, atlasView = null, refocus = null;
 let projectState = loadProject(storage), projectView = null, simpleView = null, returnMission = null, mcpView = null, currentReviewId = "all";
 const media = matchMedia("(prefers-reduced-motion: reduce)"), isReduced = () => state.reduced || media.matches;
 const simpleLessonHref = (id) => `#lesson/${id}${returnMission ? `?mission=${returnMission.id}` : ""}`;
@@ -115,11 +115,11 @@ function home() {
 }
 function catalogCards() {
   const found = lessons.filter((l) => (topic < 0 || l.chapter === topic) && [l.title, l.oneSentence, l.kind, conceptKinds[l.id].label, l.definition, ...(l.searchTerms || []), ...l.terms.map(term => term.term)].join(" ").toLowerCase().includes(search.toLowerCase().trim()));
-  return found.length ? found.map((l) => `<a class="lesson-link" href="#lesson/${l.id}" data-path="all"><span class="catalog-number" aria-hidden="true">${String(lessons.indexOf(l)+1).padStart(2,"0")}</span><div><span class="concept-kind">${esc(conceptKinds[l.id].label)}</span><h3>${esc(l.title)}</h3><p>${esc(l.oneSentence)}</p></div><span class="catalog-open" aria-hidden="true">${completed(l.id) ? "✓" : "+"}</span>${completed(l.id) ? '<span class="sr-only">Completed</span>' : ""}</a>`).join("") : '<p class="empty-state">No matching concept yet. Try another word or choose All concepts.</p>';
+  return found.length ? found.map((l) => `<a class="lesson-link" href="#lesson/${l.id}" data-path="all"><span class="catalog-number" aria-hidden="true">${String(lessons.indexOf(l)+1).padStart(2,"0")}</span><div><span class="concept-kind">${esc(conceptKinds[l.id].label)}</span><h3>${esc(l.title)}</h3><p>${esc(l.oneSentence)}</p></div><span class="catalog-open" aria-hidden="true">${completed(l.id) ? "✓" : "+"}</span>${completed(l.id) ? '<span class="sr-only">Completed</span>' : ""}</a>`).join("") : '<p class="empty-state">No lesson matches that word. Try another word or choose All lessons.</p>';
 }
 function updateCatalog() {
   document.querySelector("#catalog").innerHTML = catalogCards();
-  document.querySelector("#catalog-status").textContent = `${document.querySelectorAll(".lesson-link").length} concepts`;
+  document.querySelector("#catalog-status").textContent = `${document.querySelectorAll(".lesson-link").length} lessons`;
   bindPathLinks();
 }
 function bindPathLinks() {
@@ -133,38 +133,42 @@ function coursePath(l) {
   return p.lessonIds.includes(l.id) ? p : pathById("all");
 }
 function sidebar(l, p) {
-  return `<aside class="lesson-sidebar"><a class="back-link" href="#home">\u2190 Learning paths</a><label class="small" for="path-picker">Your path</label><select id="path-picker">${learningPaths.map((path) => `<option value="${path.id}" ${path.id === p.id ? "selected" : ""}>${esc(path.title)}</option>`).join("")}</select><div class="sidebar-progress"><span>${p.lessonIds.filter(completed).length} of ${p.lessonIds.length} completed</span><progress value="${p.lessonIds.filter(completed).length}" max="${p.lessonIds.length}" aria-label="Path completion"></progress></div><nav aria-label="Lessons in this path">${p.lessonIds.map((id, i) => `<a href="#lesson/${id}" ${id === l.id ? 'aria-current="page"' : ""}><span class="lesson-number">${completed(id) ? "\u2713" : String(i + 1).padStart(2, "0")}</span><span>${esc(byId(id).title)}</span></a>`).join("")}</nav><p class="small">Completion comes from your two-question check. Explore in any order.</p></aside><div class="mobile-lesson-nav"><a href="#home" aria-label="Back to learning paths">\u2190</a><label for="lesson-picker" class="sr-only">Choose a lesson</label><select id="lesson-picker">${p.lessonIds.map((id, i) => `<option value="${id}" ${id === l.id ? "selected" : ""}>${i + 1}/${p.lessonIds.length} \xB7 ${esc(byId(id).title)}</option>`).join("")}</select><span>${p.lessonIds.indexOf(l.id) + 1}/${p.lessonIds.length}</span></div>`;
+  return `<aside class="lesson-sidebar"><a class="back-link" href="#home">\u2190 Learning paths</a><label class="small" for="path-picker">Your path</label><select id="path-picker">${learningPaths.map((path) => `<option value="${path.id}" ${path.id === p.id ? "selected" : ""}>${esc(path.title)}</option>`).join("")}</select><div class="sidebar-progress"><span>${p.lessonIds.filter(completed).length} of ${p.lessonIds.length} completed</span><progress value="${p.lessonIds.filter(completed).length}" max="${p.lessonIds.length}" aria-label="Path completion"></progress></div><nav aria-label="Lessons in this path">${p.lessonIds.map((id, i) => `<a href="${simpleLessonHref(id)}" ${id === l.id ? 'aria-current="page"' : ""}><span class="lesson-number">${completed(id) ? "\u2713" : String(i + 1).padStart(2, "0")}</span><span>${esc(byId(id).title)}</span></a>`).join("")}</nav><p class="small">Completion comes from your two-question check. Explore in any order.</p></aside><div class="mobile-lesson-nav"><a href="#home" aria-label="Back to learning paths">\u2190</a><label for="lesson-picker" class="sr-only">Choose a lesson</label><select id="lesson-picker">${p.lessonIds.map((id, i) => `<option value="${id}" ${id === l.id ? "selected" : ""}>${i + 1}/${p.lessonIds.length} \xB7 ${esc(byId(id).title)}</option>`).join("")}</select><span>${p.lessonIds.indexOf(l.id) + 1}/${p.lessonIds.length}</span></div>`;
 }
-function missionLessonLink(l) {
-  const mission = returnMission || missionForLesson(l.id);
-  return mission ? `<a class="mission-lesson-link" href="#build/${mission.id}">${returnMission ? "← Back to your mission" : `Try it in mission ${missions.indexOf(mission)+1}: ${esc(mission.title)} →`}</a>` : "";
+function missionLessonLink() {
+  return returnMission ? `<a class="mission-lesson-link" href="#build/${returnMission.id}">← Back to your mission</a>` : "";
+}
+function missionTryLink(l) {
+  const mission = missionForLesson(l.id);
+  return mission && !returnMission ? `<a class="mission-lesson-link mission-try-link" href="#build/${mission.id}">Use this idea in the practice project: mission ${missions.indexOf(mission)+1}, ${esc(mission.title)} →</a>` : "";
 }
 function lessonPage(l) {
   if (l.id === "mcp") return mcpPage(l);
   const p = coursePath(l), i = p.lessonIds.indexOf(l.id), art = illustrations[l.id];
-  return `<main id="main" class="lesson-shell page" tabindex="-1">${sidebar(l, p)}<article class="lesson-main">${notice()}<header class="lesson-heading">${missionLessonLink(l)}<div class="eyebrow"><a href="#home">${esc(p.title)}</a><span>Lesson ${i + 1} / ${p.lessonIds.length}</span></div><div class="title-row"><h1>${esc(l.title)}</h1><span class="kind-badge">${esc(conceptKinds[l.id].label)}</span></div><p class="eyebrow">01 / The everyday idea</p><p class="lesson-summary">${esc(l.learning.hook)}</p><p class="learning-outcome"><span aria-hidden="true">\u25CE</span> <strong>You\u2019ll be able to:</strong> ${esc(l.learningOutcome || l.takeaway)}</p></header><div class="lesson-tabs" role="tablist" aria-label="Lesson sections">${[["understand", "01", "Understand"], ["watch", "02", "Watch it work"], ["practice", "03", "Try & check"]].map(([id, num, label], j) => `<button id="tab-${id}" role="tab" aria-selected="${j === 0}" aria-controls="panel-${id}" tabindex="${j === 0 ? "0" : "-1"}" data-tab="${id}"><span>${num}</span>${label}</button>`).join("")}</div>
-    <section id="panel-understand" class="lesson-panel" role="tabpanel" aria-labelledby="tab-understand" tabindex="0">${frameworkMarkup(l)}${sandboxMarkup(l.id)}<details class="lesson-more"><summary>${art.src ? "Explore the explanation, picture & useful words" : "Explore the explanation & useful words"}</summary><div class="lesson-more-content"><div class="${art.src ? "meaning-grid" : "meaning-copy"}"><div><p class="eyebrow">A closer look</p><h2>The idea in practice</h2><p>${esc(l.definition)}</p><aside class="example-card"><span class="eyebrow">In an AI coding task</span><h3>What this looks like in practice</h3><p>${esc(l.aiExample || l.aiUse)}</p><span class="example-label">A simplified example \xB7 no AI service is called</span></aside></div>${art.src ? simpleTermMarkup(l.id, {lessonHref: simpleLessonHref}) : ""}</div>${art.src ? `<figure class="picture-explainer"><div class="concept-picture"><img src="${art.src}" alt="${esc(art.alt)}" width="960" height="640" loading="eager"></div><figcaption><p class="eyebrow">Read the picture</p><h2 id="picture-title">${esc(art.caption)}</h2><p>${esc(art.explanation)}</p><ol class="picture-notes">${art.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ol></figcaption></figure>` : ""}<section class="useful-words"><h3>Useful words, explained</h3><dl>${l.terms.map((t) => `<div><dt>${esc(t.term)}</dt><dd>${esc(t.meaning)}</dd></div>`).join("")}</dl></section><aside class="remember"><span aria-hidden="true">\u21B3</span><div><strong>Keep this distinction in mind</strong><p>${esc(l.misconception)}</p></div></aside><details class="deep-dive"><summary>A little more detail & sources</summary><p>${esc(conceptKinds[l.id].description)}</p><p>${esc(l.example)}</p><pre><code>${esc(l.code)}</code></pre><p class="small">Example code to discuss with a coding assistant. It is not run by this page.</p><a href="${esc(l.source)}" target="_blank" rel="noopener noreferrer">Official concept documentation ${arrowUpRight}</a>${(l.codingSources || []).map((s) => `<a href="${esc(typeof s === "string" ? s : s.url)}" target="_blank" rel="noopener noreferrer">${esc(typeof s === "string" ? s.includes("anthropic") || s.includes("claude") ? "Claude Code documentation" : "Codex documentation" : s.label || s.title || "Coding assistant documentation")} ${arrowUpRight}</a>`).join("")}</details></div></details><div class="panel-next"><p>Got the idea? See the steps happen.</p><button class="primary" data-open-tab="watch">Watch it work \u2192</button></div></section>
+  return `<main id="main" class="lesson-shell page" tabindex="-1">${sidebar(l, p)}<article class="lesson-main">${notice()}<header class="lesson-heading">${missionLessonLink()}<div class="eyebrow"><a href="#home">${esc(p.title)}</a><span>Lesson ${i + 1} / ${p.lessonIds.length}</span></div><div class="title-row"><h1>${esc(l.title)}</h1><span class="kind-badge">${esc(conceptKinds[l.id].label)}</span></div><p class="eyebrow">The idea in one sentence</p><p class="lesson-summary">${esc(l.learning.hook)}</p><p class="learning-outcome"><span aria-hidden="true">\u25CE</span> <strong>You\u2019ll be able to:</strong> ${esc(l.learningOutcome || l.takeaway)}</p></header><div class="lesson-tabs" role="tablist" aria-label="Lesson sections">${[["understand", "01", "Understand"], ["watch", "02", "Watch it work"], ["practice", "03", "Try & check"]].map(([id, num, label], j) => `<button id="tab-${id}" role="tab" aria-selected="${j === 0}" aria-controls="panel-${id}" tabindex="${j === 0 ? "0" : "-1"}" data-tab="${id}"><span>${num}</span>${label}</button>`).join("")}</div>
+    <section id="panel-understand" class="lesson-panel" role="tabpanel" aria-labelledby="tab-understand" tabindex="0">${simpleTermMarkup(l.id, {lessonHref: simpleLessonHref})}${frameworkMarkup(l)}${sandboxMarkup(l.id)}<details class="lesson-more"><summary>${art.src ? "More detail: a picture & useful words" : "More detail & useful words"}</summary><div class="lesson-more-content"><div class="meaning-copy"><div><p class="eyebrow">A closer look</p><h2>The idea in practice</h2><p>${esc(l.definition)}</p><aside class="example-card"><span class="eyebrow">In an AI coding task</span><h3>What this looks like in practice</h3><p>${esc(l.aiExample || l.aiUse)}</p><span class="example-label">A simplified example \xB7 no AI service is called</span></aside></div></div>${art.src ? `<figure class="picture-explainer"><div class="concept-picture"><img src="${art.src}" alt="${esc(art.alt)}" width="960" height="640" loading="eager"></div><figcaption><p class="eyebrow">Read the picture</p><h2 id="picture-title">${esc(art.caption)}</h2><p>${esc(art.explanation)}</p><ol class="picture-notes">${art.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ol></figcaption></figure>` : ""}<section class="useful-words"><h3>Useful words, explained</h3><dl>${l.terms.map((t) => `<div><dt>${esc(t.term)}</dt><dd>${esc(t.meaning)}</dd></div>`).join("")}</dl></section><aside class="remember"><span aria-hidden="true">\u21B3</span><div><strong>Keep this distinction in mind</strong><p>${esc(l.misconception)}</p></div></aside><details class="deep-dive"><summary>A little more detail & sources</summary><p>${esc(conceptKinds[l.id].description)}</p><p>${esc(l.example)}</p><pre><code>${esc(l.code)}</code></pre><p class="small">Example code to discuss with a coding assistant. It is not run by this page.</p><a href="${esc(l.source)}" target="_blank" rel="noopener noreferrer">Official concept documentation ${arrowUpRight}</a>${(l.codingSources || []).map((s) => `<a href="${esc(typeof s === "string" ? s : s.url)}" target="_blank" rel="noopener noreferrer">${esc(typeof s === "string" ? s.includes("anthropic") || s.includes("claude") ? "Claude Code documentation" : "Codex documentation" : s.label || s.title || "Coding assistant documentation")} ${arrowUpRight}</a>`).join("")}</details></div></details><div class="panel-next"><p>Got the idea? See the steps happen.</p><button class="primary" data-open-tab="watch">Watch it work \u2192</button></div></section>
     <section id="panel-watch" class="lesson-panel" role="tabpanel" aria-labelledby="tab-watch" tabindex="0" hidden><div class="section-head"><div><p class="eyebrow">Follow the cause and effect</p><h2>${esc(l.title)}, in three steps</h2></div><span class="simulation-tag">Teaching simulation</span></div><p class="scene-intro"></p><div class="animation-card"><div class="animation-toolbar"><div class="actions"><button id="play" class="primary" disabled>Loading animation\u2026</button><button id="replay" class="quiet" disabled>Replay</button><button id="next-step" class="quiet" disabled>Next step \u2192</button></div><span id="step-label">Step 1 of 3</span></div><div id="diagram"><p class="loading-message" role="status">Preparing the example\u2026</p></div><details id="camera-controls" hidden><summary>Explore the 3D view</summary><div class="actions"><button class="quiet" id="view-left">Rotate left</button><button class="quiet" id="view-right">Rotate right</button><button class="quiet" id="view-reset">Reset view</button><button class="quiet" id="view-focus">Focus on this step</button></div></details></div><details class="text-steps"><summary>Read all three steps</summary><ol>${l.steps.map((s, j) => `<li><strong>${esc(l.labels[j])}</strong><p>${esc(s)}</p></li>`).join("")}</ol></details><div class="panel-next"><p>Now try making a choice yourself.</p><button class="primary" data-open-tab="practice">Try & check \u2192</button></div></section>
-    <section id="panel-practice" class="lesson-panel" role="tabpanel" aria-labelledby="tab-practice" tabindex="0" hidden><div class="section-head"><div><p class="eyebrow">Learn by doing</p><h2>One small experiment.</h2></div><span class="simulation-tag">Prepared sample data</span></div><div id="activity-container">${activityMarkup(l)}</div><section class="quick-check"><div class="section-head"><div><p class="eyebrow">Check your understanding</p><h2>What would you do?</h2></div><span class="small">2 questions \xB7 no time limit</span></div><div id="practice-container">${practiceMarkup(l)}</div><div id="mastery" aria-live="polite">${masteryMarkup(l)}</div><button class="text-button" data-reset-lesson>Reset this lesson\u2019s quiz</button></section><details class="prompt-card"><summary>Try a prompt in Codex or Claude Code</summary><p>You can use this in a project you control. Read the proposed edits and check the result.</p><label class="sr-only" for="ai-prompt">Prompt to copy</label><textarea id="ai-prompt" readonly rows="5">${esc(l.aiPrompt)}</textarea><div class="actions"><button id="copy-ai-prompt" class="quiet">Copy prompt</button><span id="copy-status" class="small" role="status"></span></div></details><div class="panel-next"><p data-save-status>Saved on this browser</p>${lessonNext(l,p)}</div></section>${connectionsMarkup(l, lessons, simpleLessonHref)}</article></main>`;
+    <section id="panel-practice" class="lesson-panel" role="tabpanel" aria-labelledby="tab-practice" tabindex="0" hidden><div class="section-head"><div><p class="eyebrow">Learn by doing</p><h2>One small experiment.</h2></div><span class="simulation-tag">Prepared sample data</span></div><div id="activity-container">${activityMarkup(l)}</div><section class="quick-check"><div class="section-head"><div><p class="eyebrow">Check your understanding</p><h2>What would you do?</h2></div><span class="small">2 questions \xB7 no time limit</span></div><div id="practice-container">${practiceMarkup(l)}</div><div id="mastery" aria-live="polite">${masteryMarkup(l)}</div><button class="text-button" data-reset-lesson>Reset this lesson\u2019s quiz</button></section><details class="prompt-card"><summary>Try a prompt in Codex or Claude Code</summary><p>You can use this in a project you control. Read the proposed edits and check the result.</p><label class="sr-only" for="ai-prompt">Prompt to copy</label><textarea id="ai-prompt" readonly rows="5">${esc(l.aiPrompt)}</textarea><div class="actions"><button id="copy-ai-prompt" class="quiet">Copy prompt</button><span id="copy-status" class="small" role="status"></span></div></details><div class="panel-next"><p data-save-status>Saved on this browser</p>${lessonNext(l,p)}</div></section>${connectionsMarkup(l, lessons, simpleLessonHref)}${missionTryLink(l)}</article></main>`;
 }
 const feedback = (q, choice) => q.optionFeedback?.[choice] || q.explanation;
 function lessonNext(l, p) {
   const i = p.lessonIds.indexOf(l.id), next = byId(p.lessonIds[i + 1]);
-  return next ? `<a class="primary" href="#lesson/${next.id}">Next: ${esc(next.title)} →</a>` : `<a class="primary" href="${reviewForPath(p.id).href}">${p.id === "all" ? "Try the full course review" : "Review this path"} →</a>`;
+  return next ? `<a class="primary" href="${simpleLessonHref(next.id)}">Next: ${esc(next.title)} →</a>` : `<a class="primary" href="${reviewForPath(p.id).href}">${p.id === "all" ? "Take the full course quiz" : "Take the quiz for this path"} →</a>`;
 }
 function mcpPage(l) {
   const p = coursePath(l), i = p.lessonIds.indexOf(l.id);
-  return `<main id="main" class="lesson-shell page" tabindex="-1">${sidebar(l,p)}<article class="lesson-main mcp-pilot">${notice()}<header class="lesson-heading">${missionLessonLink(l)}<div class="eyebrow"><a href="#home">${esc(p.title)}</a><span>Lesson ${i+1} / ${p.lessonIds.length}</span></div><div class="title-row"><h1>MCP</h1><span class="kind-badge">Connecting AI to tools</span></div><p class="eyebrow">01 / The everyday idea</p><p class="lesson-summary">${esc(l.learning.hook)}</p><nav class="mcp-jumps" aria-label="In this lesson"><a href="#mcp-idea" data-pilot-jump="mcp-idea">1. Get the idea</a><a href="#mcp-compare" data-pilot-jump="mcp-compare">2. Tell them apart</a><a href="#mcp-practice" data-pilot-jump="mcp-practice">3. Try it</a></nav></header>${frameworkMarkup(l)}${mcpLessonMarkup()}<section id="mcp-practice" class="quick-check mcp-practice"><div class="section-head"><div><p class="eyebrow">03 / Make a choice</p><h2>Which piece does this job?</h2></div><span class="small">2 questions · no time limit</span></div><p>Imagine you are building an app with Codex or Claude Code. Choose the connection that fits the task.</p><div id="practice-container">${practiceMarkup(l)}</div><div id="mastery" aria-live="polite">${masteryMarkup(l)}</div><button class="text-button" data-reset-lesson>Reset this lesson’s quiz</button></section><details class="deep-dive"><summary>A little more detail & the source</summary><p>MCP stands for Model Context Protocol. A protocol is a shared set of rules for exchanging messages. An MCP server makes tools or information available to a compatible AI app. That server may use a service’s API behind the scenes, and a developer may use an SDK to build it.</p><p>Supporting MCP does not give an assistant access to everything. The connection needs to be set up, and permissions still apply.</p><a href="${esc(l.source)}" target="_blank" rel="noopener noreferrer">Official MCP documentation ${arrowUpRight}</a></details><div class="panel-next"><p data-save-status>Saved on this browser</p>${lessonNext(l,p)}</div>${connectionsMarkup(l, lessons, simpleLessonHref)}</article></main>`;
+  return `<main id="main" class="lesson-shell page" tabindex="-1">${sidebar(l,p)}<article class="lesson-main mcp-pilot">${notice()}<header class="lesson-heading">${missionLessonLink()}<div class="eyebrow"><a href="#home">${esc(p.title)}</a><span>Lesson ${i+1} / ${p.lessonIds.length}</span></div><div class="title-row"><h1>MCP</h1><span class="kind-badge">Connecting AI to tools</span></div><p class="eyebrow">The idea in one sentence</p><p class="lesson-summary">${esc(l.learning.hook)}</p><nav class="mcp-jumps" aria-label="In this lesson"><a href="#mcp-idea" data-pilot-jump="mcp-idea">1. Get the idea</a><a href="#mcp-compare" data-pilot-jump="mcp-compare">2. Tell them apart</a><a href="#mcp-practice" data-pilot-jump="mcp-practice">3. Try it</a></nav></header>${frameworkMarkup(l)}${mcpLessonMarkup()}<section id="mcp-practice" class="quick-check mcp-practice"><div class="section-head"><div><p class="eyebrow">03 / Make a choice</p><h2>Which piece does this job?</h2></div><span class="small">2 questions · no time limit</span></div><p>Imagine you are building an app with Codex or Claude Code. Choose the connection that fits the task.</p><div id="practice-container">${practiceMarkup(l)}</div><div id="mastery" aria-live="polite">${masteryMarkup(l)}</div><button class="text-button" data-reset-lesson>Reset this lesson’s quiz</button></section><details class="deep-dive"><summary>A little more detail & the source</summary><p>MCP stands for Model Context Protocol. A protocol is a shared set of rules for exchanging messages. An MCP server makes tools or information available to a compatible AI app. That server may use a service’s API behind the scenes, and a developer may use an SDK to build it.</p><p>Supporting MCP does not give an assistant access to everything. The connection needs to be set up, and permissions still apply.</p><a href="${esc(l.source)}" target="_blank" rel="noopener noreferrer">Official MCP documentation ${arrowUpRight}</a></details><div class="panel-next"><p data-save-status>Saved on this browser</p>${lessonNext(l,p)}</div>${connectionsMarkup(l, lessons, simpleLessonHref)}${missionTryLink(l)}</article></main>`;
 }
 function bindMcp(l) {
   activeLesson = l;
   mcpView = mountMcpLesson(document.querySelector(".mcp-pilot"), {reduced: isReduced});
   document.querySelector("#path-picker").onchange = (e) => {
     state.learningPath = e.target.value; save();
+    refocus = "#path-picker";
     const p = pathById(e.target.value);
     if (p.lessonIds.includes(l.id)) render(); else location.hash = `lesson/${p.lessonIds[0]}`;
   };
-  document.querySelector("#lesson-picker").onchange = e => location.hash = `lesson/${e.target.value}`;
+  document.querySelector("#lesson-picker").onchange = e => { refocus = "#lesson-picker"; location.hash = simpleLessonHref(e.target.value).slice(1); };
   document.querySelectorAll("[data-pilot-jump]").forEach(a => a.onclick = e => {
     e.preventDefault();
     const target = document.getElementById(a.dataset.pilotJump);
@@ -270,11 +274,12 @@ function bindLesson(l) {
   document.querySelector("#path-picker").onchange = (e) => {
     state.learningPath = e.target.value;
     save();
+    refocus = "#path-picker";
     const p = pathById(e.target.value);
     if (p.lessonIds.includes(l.id)) render();
     else location.hash = `lesson/${p.lessonIds[0]}`;
   };
-  document.querySelector("#lesson-picker").onchange = (e) => location.hash = `lesson/${e.target.value}`;
+  document.querySelector("#lesson-picker").onchange = (e) => { refocus = "#lesson-picker"; location.hash = simpleLessonHref(e.target.value).slice(1); };
   const tabs = [...document.querySelectorAll("[data-tab]")];
   tabs.forEach((b, i) => {
     b.onclick = () => openTab(b.dataset.tab);
@@ -337,14 +342,15 @@ function bindLesson(l) {
   };
 }
 function mapPage() {
-  return `<main id="main" class="page map-page" tabindex="-1">${notice()}<header class="page-heading"><p class="eyebrow">The big picture</p><h1>From your words<br><em>to useful action.</em></h1><p>Four stages connect the ideas behind modern AI. Open any concept to learn it, or select a stage to see its role.</p></header><p class="map-reading-note">This is a map of how the ideas relate. Real systems can loop between stages; pre-training and fine-tuning happen separately from answering a request. Checkmarks show lessons completed on this browser.</p>${pipelineMarkup(lessons, state.completed)}<div class="section-head"><div><p class="eyebrow">Similar names, different jobs</p><h2>Clear up the common mix-ups.</h2></div></div><div class="comparisons">${comparisonCards.map((c) => `<section class="comparison-card"><h3>${esc(c.title)}</h3><div>${c.items.map((item) => `<a href="#lesson/${item.lessonId}"><strong>${esc(item.name)} ${arrowUpRight}</strong><p>${esc(item.description)}</p></a>`).join("")}</div><p class="comparison-takeaway">${esc(c.takeaway)}</p></section>`).join("")}</div><a class="text-link" href="#home">← Back to the course</a></main>`;
+  return `<main id="main" class="page map-page" tabindex="-1">${notice()}<header class="page-heading"><p class="eyebrow">The big picture</p><h1>What happens when<br><em>you ask an AI something?</em></h1><p>It happens in four steps. Press a step to see an example, or open any word to learn it.</p></header><p class="map-reading-note">A ✓ means you finished that lesson. This is a simple picture: training happens long before you ask anything, and real apps can repeat steps.</p>${pipelineMarkup(lessons, state.completed)}<div class="section-head"><div><p class="eyebrow">Easy to mix up</p><h2>Similar words, different jobs</h2></div></div><div class="comparisons">${comparisonCards.map((c) => `<section class="comparison-card"><h3>${esc(c.title)}</h3><div>${c.items.map((item) => `<a href="#lesson/${item.lessonId}"><strong>${esc(item.name)} ${arrowUpRight}</strong><p>${esc(item.description)}</p></a>`).join("")}</div><p class="comparison-takeaway">${esc(c.takeaway)}</p></section>`).join("")}</div><a class="text-link" href="#home">← Back to the lessons</a></main>`;
 }
-let resetScope = "all";
+let resetScope = "all", resetReviewId = "all";
 function openReset(scope) {
   resetScope = scope;
-  document.querySelector("#reset-title").textContent = scope === "exam" ? "Clear this review’s answers?" : "Start fresh?";
-  document.querySelector("#reset-description").textContent = scope === "exam" ? "This clears only this review’s answers and result. Your completed lessons and other reviews will be kept." : "This clears lesson results, exam answers, guided project progress, and learning preferences on this browser.";
-  document.querySelector("#confirm-reset").textContent = scope === "exam" ? "Clear this review" : "Reset progress";
+  resetReviewId = currentReviewId;
+  document.querySelector("#reset-title").textContent = scope === "exam" ? "Clear this quiz’s answers?" : "Start fresh?";
+  document.querySelector("#reset-description").textContent = scope === "exam" ? "This clears only this quiz’s answers and score. Your finished lessons and other quizzes are kept." : "This clears finished lessons, quiz answers, practice project progress, and your settings on this browser.";
+  document.querySelector("#confirm-reset").textContent = scope === "exam" ? "Clear this quiz" : "Reset progress";
   document.querySelector("#reset-dialog").showModal();
 }
 document.querySelector("#reset-all").onclick = () => openReset("all");
@@ -352,8 +358,8 @@ document.querySelector("#cancel-reset").onclick = () => document.querySelector("
 document.querySelector("#confirm-reset").onclick = () => {
   document.querySelector("#reset-dialog").close();
   if (resetScope === "exam") {
-    if (currentReviewId === "all") state.exam = freshReview();
-    else state.reviews[currentReviewId] = freshReview();
+    if (resetReviewId === "all") state.exam = freshReview();
+    else state.reviews[resetReviewId] = freshReview();
     save();
     render();
   } else {
@@ -368,6 +374,8 @@ document.querySelector("#confirm-reset").onclick = () => {
 function render(scroll = true) {
   renderId++;
   dispose();
+  // The confirm dialog belongs to the page it was opened on.
+  if (document.querySelector("#reset-dialog").open) document.querySelector("#reset-dialog").close();
   const [hash, query = ""] = (location.hash.slice(1) || "home").split("?"), l = hash.startsWith("lesson/") ? byId(hash.split("/")[1]) : null;
   returnMission = missions.find(m => m.id === new URLSearchParams(query).get("mission")) || null;
   if (l) {
@@ -393,7 +401,7 @@ function render(scroll = true) {
   } else {
     app.innerHTML = home();
     atlasView = mountSignalAtlas(document.querySelector(".signal-atlas"), {reduced: isReduced});
-    document.querySelector("#catalog-status").textContent = `${document.querySelectorAll(".lesson-link").length} concepts to explore`;
+    document.querySelector("#catalog-status").textContent = `${document.querySelectorAll(".lesson-link").length} lessons`;
     document.querySelector("#search").oninput = (e) => {
       search = e.target.value;
       updateCatalog();
@@ -410,6 +418,9 @@ function render(scroll = true) {
     };
   }
   bindPathLinks();
+  // Long paths overflow the sticky sidebar; keep the open lesson visible in it.
+  const sidebarNav = document.querySelector(".lesson-sidebar"), currentItem = sidebarNav?.querySelector('[aria-current="page"]');
+  if (currentItem) sidebarNav.scrollTop = Math.max(0, currentItem.offsetTop - sidebarNav.clientHeight / 2);
   document.querySelector("#dismiss-update")?.addEventListener("click", () => {
     state.refreshedQuestions = false;
     state.expandedCourse = false;
@@ -421,11 +432,15 @@ function render(scroll = true) {
     if (selected) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  document.title = l ? `${l.title} · Harbor` : hash.startsWith("build") ? "Build with AI · Harbor" : reviewIdFromHash(`#${hash}`) ? `${reviewForPath(currentReviewId).title} · Harbor` : hash === "reviews" ? "Your reviews · Harbor" : hash === "map" ? "How AI fits together · Harbor" : "Harbor — AI, explained.";
+  document.title = l ? `${l.title} · Harbor` : hash.startsWith("build") ? "Build with AI · Harbor" : reviewIdFromHash(`#${hash}`) ? `${reviewForPath(currentReviewId).title} · Harbor` : hash === "reviews" ? "Your quizzes · Harbor" : hash === "map" ? "The big picture · Harbor" : "Harbor — AI, explained.";
   motionUI();
   save();
   if (hash.startsWith("build")) saveBuild();
-  if (scroll) {
+  app.dataset.route = location.hash;
+  const picker = refocus && document.querySelector(refocus);
+  refocus = null;
+  if (picker) picker.focus({ preventScroll: true });
+  else if (scroll) {
     window.scrollTo(0, 0);
     document.querySelector("#main")?.focus({ preventScroll: true });
   }

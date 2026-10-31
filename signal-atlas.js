@@ -46,7 +46,7 @@ const nodes = [
 
 export function signalAtlasMarkup() {
   return `<section class="signal-atlas" aria-label="Explore how an AI request becomes a response" data-active-stage="0" data-reduced="false">
-    <div class="atlas-topline"><span><i aria-hidden="true"></i> THE SIGNAL ATLAS</span><span>INTERACTIVE / 01</span></div>
+    <div class="atlas-topline"><span><i aria-hidden="true"></i> HOW ONE AI REQUEST WORKS</span><span>PRESS A STEP</span></div>
     <div class="atlas-artwork">
       <svg class="atlas-svg" viewBox="0 0 600 450" aria-hidden="true" focusable="false">
         <defs><radialGradient id="atlas-halo"><stop offset="0" stop-color="#a06c34" stop-opacity=".12"/><stop offset="1" stop-color="#101313" stop-opacity="0"/></radialGradient></defs>
@@ -54,12 +54,12 @@ export function signalAtlasMarkup() {
         <g class="atlas-registration"><path d="M 17 32 h 18 M 26 23 v 18 M 566 32 h 18 M 575 23 v 18 M 17 415 h 18 M 26 406 v 18 M 566 415 h 18 M 575 406 v 18"/><path class="atlas-axis" d="M 300 45 v 362 M 95 236 h 410"/><circle cx="300" cy="236" r="190" stroke-dasharray="2 9"/></g>
         <g class="atlas-sculpture">${sculpture()}</g>
         <g class="atlas-node-markers">${nodes.map((node,i)=>`<g class="atlas-node" data-atlas-node="${i}"><path d="M ${node.x} ${node.y} L ${node.x+(node.side==='left'?47:-47)} ${node.y} L ${coordinates(node.end)}"/><circle cx="${node.end.x}" cy="${node.end.y}" r="3"/><circle class="atlas-node-ring" cx="${node.x}" cy="${node.y}" r="13"/><text x="${node.x}" y="${node.y+3.5}" text-anchor="middle">${String(i+1).padStart(2,'0')}</text><text class="atlas-node-label" x="${node.x+(node.side==='left'?-13:13)}" y="${node.y-23}" text-anchor="${node.side==='left'?'start':'end'}">${node.label}</text></g>`).join('')}</g>
-        <text class="atlas-art-note" x="300" y="429" text-anchor="middle">ONE REQUEST. A WORLD OF CONNECTIONS.</text>
+        <text class="atlas-art-note" x="300" y="429" text-anchor="middle">FROM YOUR QUESTION TO AN ANSWER</text>
       </svg>
     </div>
     <div class="atlas-stages" role="group" aria-label="Choose a part of the request"><span class="atlas-stage-line" aria-hidden="true"></span>${stages.map((stage,i)=>`<button type="button" data-atlas-stage="${i}" aria-pressed="${i===0}" aria-controls="atlas-reading"><span class="atlas-stage-number">0${i+1}</span><span>${stage.name}</span><span class="atlas-stage-dot" aria-hidden="true"></span></button>`).join('')}</div>
     <div class="atlas-reading" id="atlas-reading" aria-live="polite" aria-atomic="true"><p class="atlas-reading-label" data-atlas-label>${stages[0].short}</p><h2 data-atlas-title>${stages[0].title}</h2><p data-atlas-copy>${stages[0].copy}</p><a data-atlas-lesson href="#lesson/${stages[0].lesson}">${stages[0].label}${arrowMarkup}</a></div>
-    <p class="atlas-footnote">A map of ideas, not a model’s internals.</p>
+    <p class="atlas-footnote">A simple picture, not the exact inner workings.</p>
   </section>`;
 }
 

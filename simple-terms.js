@@ -402,7 +402,7 @@ Object.assign(simpleTerms, {
     ],
     example: 'Ask for the task, owner, and date in Alex’s meeting note, then check each field against the note.',
     kind: 'text', labels: ['Task', 'Details', 'Check'],
-    steps: ['Start with a vague request.', 'Specify the fields and supplied note.', 'Check each field against the note.']
+    steps: ['A vague request leaves the AI guessing.', 'Say exactly what you want and give the note.', 'Check each part of the reply against the note.']
   },
   'system-prompts': {
     meaning: 'Like house rules given to everyone working at a reception desk, system instructions set how an assistant should behave. They can ask it to explain terms plainly or use supplied evidence. Those words guide responses; trusted software must still enforce which private records or actions are allowed.',
@@ -412,7 +412,7 @@ Object.assign(simpleTerms, {
     ],
     example: 'A helper follows the rule “explain unfamiliar terms plainly” when a visitor asks what an API does.',
     kind: 'text', labels: ['House rules', 'Question', 'Reply'],
-    steps: ['Supply the shared plain-language rule.', 'Ask what an API does.', 'Read a reply following the rule.']
+    steps: ['The app gives the AI a hidden rule.', 'You ask your question as usual.', 'The reply follows the app’s rule.']
   },
   'api-keys': {
     meaning: 'Like an access badge shown at a service desk, an API key helps a service recognise the program making a request. The service can check access and count usage. In a public website, the real secret belongs on a trusted server, so visitors cannot copy it from downloaded page code.',
@@ -422,7 +422,7 @@ Object.assign(simpleTerms, {
     ],
     example: 'A protected request without an accepted key receives an access error before the example service processes its job.',
     kind: 'request', labels: ['Request', 'Key check', 'Result'],
-    steps: ['Send a request with an example badge.', 'Check the key and allowed action.', 'Read the response or access error.']
+    steps: ['Your app sends a secret key with its request.', 'The service checks the key.', 'Right key: an answer. Wrong key: not allowed.']
   },
   attention: {
     meaning: 'When a sentence mentions a crane, nearby words such as wings or steel help you tell which meaning fits. Self-attention is a model calculation that weights relationships between allowed positions in the text. It can combine information across a passage, but it is not conscious reading or proof of correct reasoning.',
@@ -432,7 +432,7 @@ Object.assign(simpleTerms, {
     ],
     example: 'The crane spread wings suggests a bird; the crane lifted steel suggests a machine, because the surrounding words differ.',
     kind: 'context', labels: ['Crane', 'Related text', 'Meaning'],
-    steps: ['Read the word crane in context.', 'Connect it to wings or steel.', 'Compare the two possible meanings.']
+    steps: ['The word crane can mean two things.', 'The AI looks at the words next to it.', 'Now it knows: a bird or a machine.']
   },
   pretraining: {
     meaning: 'Think of a musician practising many pieces before performing a new request. Pre-training is an AI model’s broad learning period, where examples guide changes to internal numbers. Inference uses the learned settings to produce an answer now; an ordinary answer does not itself perform another training update.',
@@ -442,7 +442,7 @@ Object.assign(simpleTerms, {
     ],
     example: 'A toy training example changes a number from 0.42 to 0.48; a later prediction uses 0.48 without changing it.',
     kind: 'weights', labels: ['Predict', 'Adjust', 'Use'],
-    steps: ['Make a prediction during training.', 'Use the example to adjust a setting.', 'Later inference uses the saved setting.']
+    steps: ['While learning, the model makes a guess.', 'It sees the right word and adjusts a number.', 'Later answers use the saved number.']
   },
   temperature: {
     meaning: 'Like a variety dial for a brainstorming session, temperature can make wording more focused or more adventurous. It changes how generation chooses possible next pieces of text. It does not measure truth, intelligence, or confidence, and even a focused reply can contain an invented fact that needs checking.',
@@ -452,7 +452,7 @@ Object.assign(simpleTerms, {
     ],
     example: 'One task-app naming prompt produces Task Helper in a focused sample and Pocket Comet in a more varied sample.',
     kind: 'text', labels: ['Prompt', 'Variety', 'Names'],
-    steps: ['Keep the naming prompt the same.', 'Adjust the variety setting.', 'Compare the prepared sample names.']
+    steps: ['Ask the same question each time.', 'Move the setting from focused to creative.', 'Compare the names you get back.']
   },
   json: {
     meaning: 'Imagine a labelled lunchbox that keeps each item in its own compartment. JSON gives information named fields, such as a task’s title and completion status. An app can check that the fields have expected types, but properly packed information can still be false, so content needs its own checks.',
@@ -462,6 +462,6 @@ Object.assign(simpleTerms, {
     ],
     example: 'The reply contains title: Send draft and done: false, so the app can inspect each field before adding the task.',
     kind: 'code', labels: ['Reply', 'Fields', 'Check'],
-    steps: ['Start with an informal task reply.', 'Put values into named JSON fields.', 'Check the shape and the source.']
+    steps: ['A normal sentence is hard for an app to read.', 'Put each value under a clear name.', 'Now an app can find and check each value.']
   }
 });
