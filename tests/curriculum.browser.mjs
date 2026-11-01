@@ -7,8 +7,7 @@ import {mkdir} from 'node:fs/promises';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {lessons} from '../course.js';
 import {learningPaths} from '../learning.js';
-import {missions, projectReview} from '../project-data.js';
-import {loadProject} from '../project-state.js';
+import {loadHunt} from '../bughunt-state.js';
 
 const moduleName = process.env.HARBOR_PLAYWRIGHT_MODULE;
 const {chromium} = await import(moduleName ? pathToFileURL(moduleName).href : 'playwright');
@@ -30,12 +29,9 @@ const legacy = {
   exam:completeReview(lessons.slice(0,36).map(lesson => lesson.id)),
   reviews:{essentials:completeReview(legacyEssentials),'build-app':completeReview(legacyBuilding)}
 };
-// A version 1 save (watch / try / check missions) whose earned completions must survive migration.
-const project = {version:1, started:true, lastMission:'publish', missions:Object.fromEntries(missions.map(mission=>[mission.id,{
-  watched:true,watchStep:2,phase:'check',labDone:true,
-  answer:mission.question.answer,checked:true,completed:true
-}])), review:{answers:Object.fromEntries(projectReview.map((question,index)=>[index,question.answer])),submitted:true}};
-const normalizedProject = loadProject({getItem:()=>JSON.stringify(project)});
+// Bug Hunt progress: two finished levels; the third is where the player stopped.
+const hunt = {version:1, started:true, last:'wrong-delete', stars:{'double-add':3,'empty-add':2}};
+const normalizedHunt = loadHunt({getItem:()=>JSON.stringify(hunt)});
 const server = spawn(process.execPath,['scripts/serve.mjs'],{cwd:root,env:{...process.env,PORT:String(port)},stdio:['ignore','pipe','pipe']});
 let serverOutput = '', browser;
 server.stdout.on('data',chunk=>serverOutput+=chunk);
@@ -76,13 +72,13 @@ try {
     assert(widths.page<=widths.screen+1,`${label}: ${widths.page}px exceeds ${widths.screen}px viewport`);
   };
   await go('#home');
-  await page.evaluate(({legacy,project})=>{
+  await page.evaluate(({legacy,hunt})=>{
     localStorage.setItem('harbor-course-v1',JSON.stringify(legacy));
-    localStorage.setItem('harbor-build-v1',JSON.stringify(project));
-  },{legacy,project:normalizedProject});
+    localStorage.setItem('harbor-bughunt-v1',JSON.stringify(hunt));
+  },{legacy,hunt});
   await page.reload();
 
-  await group('v8.2 answers migrate by lesson, and guided project progress survives',async()=>{
+  await group('v8.2 answers migrate by lesson, and Bug Hunt stars survive',async()=>{
     const state = await stored('harbor-course-v1');
     assert.deepEqual(state.completed,['llm']);
     assert.deepEqual(state.answers.llm,savedLessonAnswer);
@@ -101,10 +97,12 @@ try {
     await page.reload();
     assert.equal(JSON.stringify(await stored('harbor-course-v1')),afterMigration,'A second load must not remigrate answers');
     await go('#build');
-    assert.match(await page.locator('.project-progress').innerText(),/5 \/ 5 missions/i);
-    await go('#build/review');
-    assert.match(await page.locator('.project-score').innerText(),/5\s*\/\s*5/);
-    assert.deepEqual(await stored('harbor-build-v1'),normalizedProject);
+    assert.match(await page.locator('.bh-score').innerText(),/5 \/ 36/);
+    assert.equal(await page.locator('.bh-tile.is-done').count(),2);
+    assert.equal(await page.locator('.bh-tile.is-open').count(),1);
+    await go('#build/wrong-delete');
+    await page.locator('#bh-app-host .bh-list').waitFor();
+    assert.deepEqual(await stored('harbor-bughunt-v1'),normalizedHunt);
   });
 
   await group('every lesson renders the four learning parts and valid connections',async()=>{
@@ -294,13 +292,13 @@ try {
     assert.deepEqual(state.reviews['build-app'].answers,{});
     assert.equal(state.exam.submitted,true);
     assert.equal(state.reviews.essentials.submitted,true);
-    assert.deepEqual(await stored('harbor-build-v1'),normalizedProject);
+    assert.deepEqual(await stored('harbor-bughunt-v1'),normalizedHunt);
   });
 
   await group('mobile layouts keep lesson, map, review and project controls in bounds',async()=>{
     for(const width of [320,390]) {
       await page.setViewportSize({width,height:850});
-      for(const hash of ['#home','#map','#reviews','#lesson/api','#lesson/tokens','#lesson/temperature','#lesson/rag','#lesson/hallucinations','#lesson/json','#lesson/mcp','#build','#build/idea','#build/review','#exam/build-app']) {
+      for(const hash of ['#home','#map','#reviews','#lesson/api','#lesson/tokens','#lesson/temperature','#lesson/rag','#lesson/hallucinations','#lesson/json','#lesson/mcp','#build','#build/double-add','#build/wrong-delete','#exam/build-app']) {
         await go(hash);
         await noOverflow(`${width}: ${hash}`);
       }

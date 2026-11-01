@@ -4,8 +4,7 @@ import {lessons} from '../course.js';
 import {conceptKinds, learningPaths, comparisonCards} from '../learning.js';
 import {explanations} from '../explanations.js';
 import {explainLevels} from '../eli5.js';
-import {missions} from '../project-data.js';
-import {studioSteps, studioCopy} from '../studio-data.js';
+import {levels, worlds} from '../bughunt-data.js';
 import {strings, patterns} from '../locales/bg.js';
 import {freshState, loadState} from '../state.js';
 
@@ -37,19 +36,22 @@ test('Every lesson, quiz and explanation level has a Bulgarian translation', () 
   explainLevels.forEach((level) => { assertBulgarian(level.label, 'level'); assertBulgarian(level.kicker, 'level'); });
   learningPaths.forEach((path) => assertBulgarian(path.title, path.id));
   comparisonCards.forEach((card) => { assertBulgarian(card.takeaway, card.id); card.items.forEach((item) => assertBulgarian(item.description, card.id)); });
-  missions.forEach((mission) => [mission.title, mission.goal, mission.summary, mission.outcome].forEach((text) => assertBulgarian(text, mission.id)));
 });
 
-test('Every build studio message, request and check has a Bulgarian translation', () => {
-  for (const [id, step] of Object.entries(studioSteps)) {
-    const fields = [step.intro, step.claim, step.tip, ...step.requests.flatMap((request) => [request.text, request.reply, request.coach]),
-      ...step.checks.map((check) => check.label), ...step.work.filter((line) => !/^git /.test(line))].filter(Boolean);
-    for (const text of fields) assertBulgarian(text, `studio ${id}`);
+test('Every Bug Hunt level, report and reply has a Bulgarian translation', () => {
+  for (const level of levels) {
+    const fields = [level.title, level.complaint.who, level.complaint.text, level.hint, level.found, level.fix, level.lesson,
+      ...level.reports.flatMap((report) => [report.text, report.reply]), ...Object.values(level.partial || {})].filter(Boolean);
+    for (const text of fields) assertBulgarian(text, `level ${level.id}`);
   }
-  for (const text of [studioCopy.vagueTip, ...Object.values(studioCopy.waitingFor)]) assertBulgarian(text, 'studio copy');
-  assert.equal(t('You’ve completed 2 of 5.'), 'Завършил си 2 от 5.');
-  assert.match(t('Go to Turn an idea into a clear request →'), /^Към „[А-Яа-я].*“ →$/);
-  assert.equal(t('Delete Untitled task'), 'Изтрий „Задача без име“');
+  worlds.forEach((world) => { assertBulgarian(world.title, world.id); assertBulgarian(world.blurb, world.id); });
+  assert.match(t('Level 4 of 12 · Cake shop'), /^Ниво 4 от 12 · [А-Яа-я]/);
+  assert.match(t('Try it in Bug Hunt level 3: Wrong target →'), /^Опитай в „Лов на бъгове“, ниво 3: .*[А-Яа-я].* →$/);
+  assert.equal(t('2 of 3 stars'), '2 от 3 звезди');
+  assert.equal(t('SWEET10 applied: 20% off.'), 'SWEET10 е приложен: 20% отстъпка.');
+  assert.match(t('Next level: Below zero →'), /^Следващо ниво: [А-Яа-я].* →$/);
+  for (const sample of ['World 2', 'World 1: Task app', '/ par 3', 'That’s more than 2 moves.', 'Find it within 2 moves to keep every star.', '3 / 12 levels', '5 / 36 STARS · SAVED HERE', 'Go to level 2: Two for one →', 'Delete Buy milk', 'Delete (no name)', 'One less Cookie', 'Remove Brownie', 'Add Lemon cake'])
+    assert(cyrillic.test(t(sample)), sample);
 });
 
 test('Assembled labels translate their numbers and titles', () => {
@@ -60,7 +62,6 @@ test('Assembled labels translate their numbers and titles', () => {
   assert.equal(t('12 concepts match'), '12 понятия съвпадат');
   assert.equal(t('Tokens · Harbor'), `${strings.Tokens} · Harbor`);
   assert.match(t('What are tokens?'), /^Какво представляват токени/);
-  assert.match(t('Try it in mission 3: Keep a task after reopening →'), /^Опитай в мисия 3: .*[А-Яа-я].* →$/);
   for (const sample of ['Mission 2 of 5', '3 notes', '1 commits', 'Question 4 / 23', '7 / 23 correct', 'Notes added: 2'])
     assert(cyrillic.test(t(sample)), sample);
 });

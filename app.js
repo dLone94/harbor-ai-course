@@ -4,9 +4,9 @@ import { illustrations } from "./illustrations.js";
 import { conceptKinds, learningPaths, comparisonCards, reviewForPath, reviewIdFromHash } from "./learning.js";
 import { activityMarkup, mountActivity } from "./activities.js";
 import { freshState, loadState, saveState, freshReview } from "./state.js";
-import { missions, missionForLesson } from "./project-data.js";
-import { freshProject, loadProject, saveProject } from "./project-state.js";
-import { mountProject } from "./project.js";
+import { levels, levelForLesson } from "./bughunt-data.js";
+import { freshHunt, loadHunt, saveHunt } from "./bughunt-state.js";
+import { mountBugHunt } from "./bughunt.js";
 import { simpleTermMarkup, mountSimpleTerm } from "./simple-term-view.js";
 import { mcpLessonMarkup, mountMcpLesson } from "./mcp-lesson.js";
 import { reviewsMarkup, reviewMarkup, bindReview } from "./review-view.js";
@@ -28,9 +28,9 @@ try {
 }
 let state = loadState(storage), diagram = null, activity = null, renderId = 0, visualId = 0, activeLesson = null, currentStep = 0, activeTab = "understand", search = "", topic = -1;
 let sandboxView = null, atlasView = null, refocus = null, field = null, fieldRoute = "";
-let projectState = loadProject(storage), projectView = null, simpleView = null, returnMission = null, mcpView = null, currentReviewId = "all";
+let projectState = loadHunt(storage), projectView = null, simpleView = null, returnLevel = null, mcpView = null, currentReviewId = "all";
 const media = matchMedia("(prefers-reduced-motion: reduce)"), isReduced = () => state.reduced || media.matches;
-const simpleLessonHref = (id) => `#lesson/${id}${returnMission ? `?mission=${returnMission.id}` : ""}`;
+const simpleLessonHref = (id) => `#lesson/${id}${returnLevel ? `?level=${returnLevel.id}` : ""}`;
 const completed = (id) => state.completed.includes(id), count = () => state.completed.filter((id) => byId(id)).length;
 function save() {
   const ok = saveState(storage, state);
@@ -38,7 +38,7 @@ function save() {
   return ok;
 }
 function saveBuild() {
-  const ok = saveProject(storage, projectState);
+  const ok = saveHunt(storage, projectState);
   document.querySelectorAll("[data-save-status]").forEach(el => el.textContent = ok ? "Saved on this browser" : "Storage unavailable · progress lasts for this visit");
   return ok;
 }
@@ -171,11 +171,11 @@ function sidebar(l, p) {
   return `<aside class="lesson-sidebar"><a class="back-link" href="#home">\u2190 All routes</a><p class="sidebar-route">${esc(routeLabels[p.id])}</p>${sidebarProgress(p)}<label class="sr-only" for="path-picker">Switch route</label><select id="path-picker">${learningPaths.map((path) => `<option value="${path.id}" ${path.id === p.id ? "selected" : ""}>${esc(path.title)}</option>`).join("")}</select><nav aria-label="Lessons in this path">${p.lessonIds.map((id, i) => `<a href="${simpleLessonHref(id)}" ${id === l.id ? 'aria-current="page"' : ""}><span class="lesson-number">${completed(id) ? "\u2713" : String(i + 1).padStart(2, "0")}</span><span>${esc(byId(id).title)}</span></a>`).join("")}</nav></aside><div class="mobile-lesson-nav"><a href="#home" aria-label="Back to all routes">\u2190</a><label for="lesson-picker" class="sr-only">Choose a lesson</label><select id="lesson-picker">${p.lessonIds.map((id, i) => `<option value="${id}" ${id === l.id ? "selected" : ""}>${i + 1}/${p.lessonIds.length} \xB7 ${esc(byId(id).title)}</option>`).join("")}</select><span>${p.lessonIds.indexOf(l.id) + 1}/${p.lessonIds.length}</span></div>`;
 }
 function missionLessonLink() {
-  return returnMission ? `<a class="mission-lesson-link" href="#build/${returnMission.id}">← Back to your mission</a>` : "";
+  return returnLevel ? `<a class="mission-lesson-link" href="#build/${returnLevel.id}">← Back to Bug Hunt</a>` : "";
 }
 function missionTryLink(l) {
-  const mission = missionForLesson(l.id);
-  return mission && !returnMission ? `<a class="mission-lesson-link mission-try-link" href="#build/${mission.id}">Try it in mission ${missions.indexOf(mission)+1}: ${esc(mission.title)} →</a>` : "";
+  const level = levelForLesson(l.id);
+  return level && !returnLevel ? `<a class="mission-lesson-link mission-try-link" href="#build/${level.id}">Try it in Bug Hunt level ${levels.indexOf(level)+1}: ${esc(level.title)} →</a>` : "";
 }
 function lessonPage(l) {
   if (l.id === "mcp") return mcpPage(l);
@@ -438,7 +438,7 @@ document.querySelector("#confirm-reset").onclick = () => {
     render();
   } else {
     state = freshState();
-    projectState = freshProject();
+    projectState = freshHunt();
     saveBuild();
     save();
     if (location.hash === "#home" || !location.hash) render();
@@ -451,7 +451,7 @@ function render(scroll = true) {
   // The confirm dialog belongs to the page it was opened on.
   if (document.querySelector("#reset-dialog").open) document.querySelector("#reset-dialog").close();
   const [hash, query = ""] = (location.hash.slice(1) || "home").split("?"), l = hash.startsWith("lesson/") ? byId(hash.split("/")[1]) : null;
-  returnMission = missions.find(m => m.id === new URLSearchParams(query).get("mission")) || null;
+  returnLevel = levels.find(level => level.id === new URLSearchParams(query).get("level")) || null;
   if (l) {
     state.lastLesson = l.id;
     state.started = true;
@@ -459,7 +459,7 @@ function render(scroll = true) {
     app.innerHTML = lessonPage(l);
     bindLesson(l);
   } else if (hash === "build" || hash.startsWith("build/")) {
-    projectView = mountProject(app, {state: projectState, route: hash.split("/")[1] || "", onSave: saveBuild, reduced: isReduced});
+    projectView = mountBugHunt(app, {state: projectState, route: hash.split("/")[1] || "", onSave: saveBuild, reduced: isReduced});
   } else if (reviewIdFromHash(`#${hash}`)) {
     currentReviewId = reviewIdFromHash(`#${hash}`);
     app.innerHTML = reviewMarkup(currentReviewId, state);

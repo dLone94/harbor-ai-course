@@ -1,6 +1,6 @@
 # Harbor — AI, explained
 
-A browser-only course for beginners: **43 lessons, 86 practice questions, and a five-step build studio where you make your own app**. No account, no paid AI calls. Progress stays on this browser.
+A browser-only course for beginners: **43 lessons, 86 practice questions, and Bug Hunt, a 12-level game about finding bugs and checking AI fixes**. No account, no paid AI calls. Progress stays on this browser.
 
 ## Develop and verify
 
@@ -21,7 +21,7 @@ For the optional full browser regression, install Playwright outside the reposit
 HARBOR_PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node tests/curriculum.browser.mjs
 ```
 
-The runner uses `/usr/bin/chromium` by default and starts/stops its own local server. It checks all lesson frameworks, map links, simulations, saved progress migration, quizzes, reviews, mobile layouts, reduced motion, and absence of external service requests. Unit tests cover data contracts, scoring, state validation, migration, simulations, and the build studio.
+The runner uses `/usr/bin/chromium` by default and starts/stops its own local server. It checks all lesson frameworks, map links, simulations, saved progress migration, quizzes, reviews, mobile layouts, reduced motion, and absence of external service requests. Unit tests cover data contracts, scoring, state validation, migration, simulations, and Bug Hunt.
 
 Run `tests/design.browser.mjs` with the same `HARBOR_PLAYWRIGHT_MODULE` setting for the visual interface checks. It captures desktop and phone screenshots, checks the interactive Signal Atlas, and exercises layout and text contrast across learning, projects, reviews, and dialogs.
 
@@ -29,7 +29,7 @@ Run `tests/design.browser.mjs` with the same `HARBOR_PLAYWRIGHT_MODULE` setting 
 
 Harbor Neural keeps the graphite, ivory and amber identity and adds a fixed, full-page three.js **neural field** (`neural-field.js`): seven layers of glowing nodes, links with flowing light, comet-trail tokens, word tokens drifting into the first layer, a cursor spotlight and shockwave bursts. It is symbolic art, not a trace of real model internals. Each route has its own camera framing; Signal Console and map stages light up their layers; lesson steps, quiz checks and route changes fire a burst. It loads after the first paint, pauses while the tab is hidden, slows to 12% with reduced motion (from the `#motion` button or the device setting) and hides itself if WebGL is unavailable.
 
-`neural.css` (loaded last) holds the glass surfaces, pill navigation, amber glows and per-screen layouts, including phone breakpoints. The homepage pairs the field with a glass **Signal Console**; the lesson Watch tab is a step player with Back / Next and step tabs; the build studio pairs a pretend assistant chat with a live preview of the learner’s app; reviews show a jump grid and a score ring. Manrope and IBM Plex Mono are self-hosted in `assets/fonts`; their SIL Open Font Licenses are included there.
+`neural.css` (loaded last) holds the glass surfaces, pill navigation, amber glows and per-screen layouts, including phone breakpoints. The homepage pairs the field with a glass **Signal Console**; the lesson Watch tab is a step player with Back / Next and step tabs; Bug Hunt pairs a mission panel with a small live app; reviews show a jump grid and a score ring. Manrope and IBM Plex Mono are self-hosted in `assets/fonts`; their SIL Open Font Licenses are included there.
 
 ## Learning design
 
@@ -57,17 +57,15 @@ The **23-lesson AI basics** path covers model foundations, behavior and training
 
 These examples make no network requests and never need a real API key. Text is rendered safely, controls support keyboards, motion preferences are respected, and route changes cancel pending work.
 
-## Build with AI: the build studio
+## Build with AI: Bug Hunt
 
-**Build with AI** (`#build`) is a workspace where the learner builds one small task app in five steps. On the left is a chat with a pretend AI coding assistant; on the right is a live preview of the learner’s own app.
+**Build with AI** (`#build`) is a game. Twelve short levels in three worlds (a task app, a cake shop, and notes and weather apps) each hide one bug in a small working app. Every level has three phases:
 
-1. **Plan:** choose what to ask. Vague requests (“Make me an app.”) get a question back; the clear one gets a plan. Then name the app and pick its color.
-2. **Screen:** the clear request makes the Add button and done checkboxes work.
-3. **Save:** add a task and press **Reopen app**: it disappears. Ask for saving, and tasks survive reopening; empty names are refused.
-4. **Debug:** the assistant’s untested “tidy-up” makes one press of Add create two tasks. The learner finds it, writes a real bug report, and checks the fix.
-5. **Publish:** review, record and publish (pretend link), open the app on a phone-sized screen, and **download it** as a single HTML file that works in any browser and saves tasks on that device.
+1. **Find the bug:** a user complains (“Something weird happens when I add a task.”). Use the app until the bug shows up. Each level has a par: going over it, or using the hint, costs a star.
+2. **Report it:** choose the message for the pretend AI assistant. Vague or off-target reports get a funny, useless reply and cost a star; the clear one says what you did, what you expected and what happened.
+3. **Check the fix:** the AI says “Fixed!” and a fresh copy of the app runs its fix. In eight levels that fix is only partial (spaces still make empty tasks, the − button still skips the total, search now fails on capitals, the key was only renamed…). Test it, then choose **Ship it** or **Still broken**. A wrong call costs a star.
 
-Each step’s checks tick themselves only when the learner does the thing in the app; a short question finishes the step, and each step unlocks the next. Replies are prepared in `studio-data.js`; nothing is sent to an AI service. `studio-app.js` draws and runs the app (its features follow the steps finished so far) and builds the downloadable file; `project.js` is the studio page; `project-state.js` validates the saved project. A “Use this in a real project” box gives a prompt to copy into Codex or Claude Code.
+Levels unlock in order and keep the best stars (up to 36). Each level links to the lessons it uses, and lessons link back to their level. Replies are prepared in `bughunt-data.js`; nothing is sent to an AI service. `bughunt-apps.js` runs the small apps in three modes (bug, partial fix, real fix), `bughunt.js` is the game screen, and `bughunt-state.js` validates the saved stars. Unit tests play every level's bug, partial fix and real fix.
 
 ## Languages
 
@@ -77,9 +75,9 @@ The choice is saved with progress; without a saved choice the app follows the br
 
 ## Progress and compatibility
 
-`harbor-course-v1` in localStorage stores lesson answers, completed lessons, review answers, path selection, and motion preferences. `harbor-build-v1` (version 2) stores the build studio separately: each step’s requests, proven checks and answer, the learner’s app (name, color, tasks) and the project review. Version 1 saves keep their completed missions as finished steps. Storage failure is reported without blocking the lesson.
+`harbor-course-v1` in localStorage stores lesson answers, completed lessons, review answers, path selection, and motion preferences. `harbor-bughunt-v1` stores Bug Hunt stars separately (best stars per level, kept only for levels finished in order). The older `harbor-build-v1` project key is no longer read. Storage failure is reported without blocking the lesson.
 
-Original lesson IDs, quiz answers, and the first 36 full-review positions remain unchanged. The question revision remains 4. Review-order snapshots now associate numeric answer positions with stable lesson IDs. Existing 8.2 path answers migrate from their original 14/22 order; answers for embeddings and fine-tuning follow those lessons into the basics path. Expanded reviews require answers to their new questions before submission. Review resets remain independent; a confirmed global reset clears both course and project progress.
+Original lesson IDs, quiz answers, and the first 36 full-review positions remain unchanged. The question revision remains 4. Review-order snapshots now associate numeric answer positions with stable lesson IDs. Existing 8.2 path answers migrate from their original 14/22 order; answers for embeddings and fine-tuning follow those lessons into the basics path. Expanded reviews require answers to their new questions before submission. Review resets remain independent; a confirmed global reset clears both course progress and Bug Hunt stars.
 
 Older question revisions retain valid completed lessons and preferences while clearing obsolete answers. MCP retains its separate question revision. Unknown IDs and malformed saved values cannot create valid completion or submitted reviews.
 
@@ -91,7 +89,7 @@ Older question revisions retain valid completed lessons and preferences while cl
 - `micro-sandboxes.js` and its stylesheet own the new local simulations.
 - `activities.js` implements the 43 prepared practice activities. `lesson-visuals.js` supplies 27 SVG explanations; `diagrams.js` provides the remaining Three.js views.
 - `illustrations.js` describes local pictures and comparison illustrations. `simple-terms.js` supplies brief companion explanations; `simple-term-view.js` displays the existing animated companions and project term popups.
-- `app.js` owns routing and lesson controls; `state.js` validates, migrates, and saves course progress. The `project-*` modules own the guided project and its separate persistence.
+- `app.js` owns routing and lesson controls; `state.js` validates, migrates, and saves course progress. The `bughunt*` modules own the Bug Hunt game and its separate saved stars.
 
 ## Deployment
 

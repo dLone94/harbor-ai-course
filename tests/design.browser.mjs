@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {lessons} from '../course.js';
-import {missions} from '../project-data.js';
+import {levels} from '../bughunt-data.js';
 import {reviewForPath} from '../learning.js';
 const {chromium}=await import(process.env.HARBOR_PLAYWRIGHT_MODULE?pathToFileURL(process.env.HARBOR_PLAYWRIGHT_MODULE).href:'playwright');
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -25,8 +25,8 @@ try{
  page.on('pageerror',error=>errors.push(`${page.url()}: ${error.stack||error.message}`));page.on('response',response=>{if(response.status()>=400)errors.push(`HTTP ${response.status()} ${response.url()}`)});
  const go=async hash=>{
   await page.goto(`${origin}/${hash}`);
-  const id=hash.split('/')[1],title=hash.startsWith('#lesson/')?lessons.find(lesson=>lesson.id===id)?.title:hash.startsWith('#build/')?missions.find(mission=>mission.id===id)?.title:hash==='#reviews'?'See what stuck.':hash.startsWith('#exam/')?reviewForPath(id).title:null;
-  const selector=hash==='#home'?'.home':hash==='#map'?'.map-page':hash==='#build'?'.project-page':hash.startsWith('#build/')?'.studio-page':hash==='#reviews'||hash.startsWith('#exam/')?'.exam-page':'.lesson-shell';
+  const id=hash.split('/')[1],title=hash.startsWith('#lesson/')?lessons.find(lesson=>lesson.id===id)?.title:hash.startsWith('#build/')?levels.find(level=>level.id===id)?.title:hash==='#reviews'?'See what stuck.':hash.startsWith('#exam/')?reviewForPath(id).title:null;
+  const selector=hash==='#home'?'.home':hash==='#map'?'.map-page':hash==='#build'?'.bh-map':hash.startsWith('#build/')?'.bh-page':hash==='#reviews'||hash.startsWith('#exam/')?'.exam-page':'.lesson-shell';
   await page.waitForFunction(({hash,selector,title})=>location.hash===hash&&document.querySelector(`#main${selector}`)&&(!title||document.querySelector('#main h1')?.textContent.trim()===title),{hash,selector,title});
   await page.evaluate(()=>document.fonts.ready);
   assert.equal(await page.locator('#main').count(),1,'Exactly one rendered route');
@@ -92,14 +92,15 @@ try{
   assert.deepEqual(selected.sort(),lessons.filter(lesson=>lesson.chapter===2).map(lesson=>lesson.id).sort());
   await page.locator('[data-topic="-1"]').click();assert.equal(await page.locator('.lesson-link').count(),lessons.length);
  });
- await group('all major screens and project phases fit phone, tablet and desktop widths',async()=>{
+ await group('all major screens and Bug Hunt levels fit phone, tablet and desktop widths',async()=>{
+  await page.evaluate(ids=>localStorage.setItem('harbor-bughunt-v1',JSON.stringify({version:1,started:true,last:ids[0],stars:Object.fromEntries(ids.map(id=>[id,3]))})),levels.map(level=>level.id));await page.reload();
   for(const width of [320,390,768,1440]){
    await page.setViewportSize({width,height:width>1000?1000:844});
    for(const [name,hash] of [['home','#home'],['api','#lesson/api'],['tokens','#lesson/tokens'],['mcp','#lesson/mcp'],['map','#map'],['build','#build'],['reviews','#reviews'],['exam','#exam/essentials']]){
     await go(hash);await bounds(`${width}: ${hash}`);if(width===390||width===1440){await page.mouse.move(0,0);if(['home','api','map'].includes(name))await page.screenshot({path:`${screenshots}/${name}-${width}-viewport.png`});await page.screenshot({path:`${screenshots}/${name}-${width}.png`,fullPage:true});}
     if(width===1440)await scanContrast(name);
    }
-   for(const mission of missions){await go(`#build/${mission.id}`);await bounds(`${width}: studio ${mission.id}`);if(width===1440)await scanContrast(`studio-${mission.id}`)}
+   for(const level of levels){await go(`#build/${level.id}`);await bounds(`${width}: level ${level.id}`);if(width===1440)await scanContrast(`level-${level.id}`)}
    await go('#lesson/api');await page.locator('.lesson-more > summary').click();await bounds(`${width}: expanded explanation`);
    if(width===1440)await scanContrast('expanded-api');
    await page.getByRole('tab',{name:'Try & check'}).click();await bounds(`${width}: practice`);
@@ -110,28 +111,48 @@ try{
   const lesson=lessons.find(item=>item.id==='api');await page.locator(`[name="practice-0"][value="${(lesson.questions[0].answer+1)%3}"]`).check();await page.locator('[data-check="0"]').click();await scanContrast('incorrect-feedback');
   await page.locator('[data-retry="0"]').click();await page.locator(`[name="practice-0"][value="${lesson.questions[0].answer}"]`).check();await page.locator('[data-check="0"]').click();await scanContrast('correct-feedback');
   await page.locator('#reset-all').click();assert.equal(await page.locator('#reset-dialog').isVisible(),true);await scanContrast('reset-dialog');await page.locator('#cancel-reset').click();assert.equal(await page.locator('#reset-dialog').isVisible(),false);
-  await go('#build/idea');await page.locator('[data-project-term]').first().click();assert.equal(await page.locator('#project-term-dialog').isVisible(),true);await scanContrast('project-term-dialog');await page.locator('#close-project-term').click();
+  await go('#build/double-add');await page.locator('[data-project-term]').first().click();assert.equal(await page.locator('#project-term-dialog').isVisible(),true);await scanContrast('project-term-dialog');await page.locator('#close-project-term').click();
  });
- await group('build studio: a vague request gets a question, a clear one builds the app, and checks tick only from real use',async()=>{
+ await group('Bug Hunt: find the bug, a weak report costs a star, a partial fix must be caught, and stars are saved',async()=>{
   await page.setViewportSize({width:1440,height:1000});
-  await page.evaluate(()=>localStorage.removeItem('harbor-build-v1'));
-  await go('#build/idea');
-  assert.equal(await page.locator('#studio-app-host .studio-app-add').count(),0,'No app before a clear plan');
-  await page.locator('[data-request="0"]').click();
-  assert.match(await page.locator('.studio-chat-log').innerText(),/what should the app do/i);
-  assert.equal(await page.locator('#studio-app-host .studio-app-add').count(),0,'A vague request builds nothing');
-  await page.locator('[data-request="2"]').click();
-  await page.locator('#studio-app-host .studio-app-add').waitFor();
-  assert.equal(await page.locator('#studio-app-host [name="title"]').isDisabled(),true,'The screen is built in step 2');
-  await page.locator('#studio-app-name').fill('Test tasks');await page.locator('[data-app-name] button[type=submit]').click();
-  assert.match(await page.locator('.studio-app-title').innerText(),/Test tasks/);
-  assert.equal(await page.locator('.studio-checks li.is-done').count(),2);
-  await page.locator(`[name="mission-answer"][value="${missions[0].question.answer}"]`).check();await page.locator('#check-mission-answer').click();
-  await page.locator('.studio-complete').waitFor();
-  await go('#build/save');
-  assert.match(await page.locator('.studio-locked').innerText(),/Finish the step before this one/);
-  await bounds('studio locked step');
-  await scanContrast('studio-locked-step');
+  await page.evaluate(()=>localStorage.removeItem('harbor-bughunt-v1'));await page.reload();
+  await go('#build');
+  assert.equal(await page.locator('.bh-tile.is-open').count(),1,'Only the first level is open');
+  await go('#build/empty-add');
+  assert.match(await page.locator('.bh-locked').innerText(),/Finish the level before this one/);
+  await bounds('locked level');await scanContrast('bughunt-locked-level');
+  const add=async title=>{await page.locator('#bh-app-host [data-act-form="add"] [name="value"]').fill(title);await page.locator('#bh-app-host [data-act-form="add"] button').click()};
+  const stars=()=>page.locator('.bh-hud .bh-stars').getAttribute('aria-label');
+  await go('#build/double-add');
+  await add('Buy milk');
+  await page.locator('.bh-msg-found').waitFor();
+  assert.equal(await page.locator('#bh-app-host .bh-list li').count(),2,'The bug shows two tasks');
+  await scanContrast('bughunt-report');
+  const first=levels[0],weak=first.reports.findIndex(report=>!report.good),good=first.reports.findIndex(report=>report.good);
+  await page.locator(`[data-report="${weak}"]`).click();
+  assert.equal(await stars(),'2 of 3 stars','A report the AI cannot use costs a star');
+  assert.equal(await page.locator(`[data-report="${weak}"]`).isDisabled(),true);
+  await page.locator(`[data-report="${good}"]`).click();
+  assert.equal(await page.locator('[data-ship]').isDisabled(),true,'Test before deciding');
+  await add('Buy milk');
+  assert.equal(await page.locator('#bh-app-host .bh-list li').count(),1,'The fixed app adds one task');
+  await page.locator('[data-ship]').click();
+  await page.locator('.bh-done').waitFor();
+  await scanContrast('bughunt-done');
+  assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('harbor-bughunt-v1')))).stars['double-add'],2);
+  await go('#build/empty-add');
+  await add('');
+  await page.locator('.bh-msg-found').waitFor();
+  await page.locator(`[data-report="${levels[1].reports.findIndex(report=>report.good)}"]`).click();
+  await add('   ');
+  assert.match(await page.locator('#bh-app-host .bh-list').innerText(),/\(no name\)/,'The first fix still lets a blank task through');
+  await page.locator('[data-ship]').click();
+  assert.match(await page.locator('.bh-log').innerText(),/only spaces/,'Shipping a partial fix brings the user back');
+  await add('');await page.locator('[data-ship]').click();
+  await page.locator('.bh-done').waitFor();
+  assert.equal(await page.locator('.bh-done .bh-stars').getAttribute('aria-label'),'2 of 3 stars');
+  await go('#build');
+  assert.match(await page.locator('.bh-score').innerText(),/4 \/ 36/);
  });
  const preview=await context.newPage();await preview.goto(`${origin}/#home`);await preview.evaluate(()=>localStorage.clear());await preview.reload();await preview.locator('.signal-atlas').waitFor();await preview.evaluate(()=>document.fonts.ready);
  await preview.emulateMedia({reducedMotion:'reduce'});await preview.waitForFunction(()=>document.querySelector('.signal-atlas')?.dataset.reduced==='true',null,{timeout:30000});
