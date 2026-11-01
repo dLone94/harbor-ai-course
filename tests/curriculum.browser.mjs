@@ -8,7 +8,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {lessons} from '../course.js';
 import {learningPaths} from '../learning.js';
 import {missions, projectReview} from '../project-data.js';
-import {freshProject, loadProject} from '../project-state.js';
+import {loadProject} from '../project-state.js';
 
 const moduleName = process.env.HARBOR_PLAYWRIGHT_MODULE;
 const {chromium} = await import(moduleName ? pathToFileURL(moduleName).href : 'playwright');
@@ -30,14 +30,11 @@ const legacy = {
   exam:completeReview(lessons.slice(0,36).map(lesson => lesson.id)),
   reviews:{essentials:completeReview(legacyEssentials),'build-app':completeReview(legacyBuilding)}
 };
-const project = freshProject();
-project.started = true;
-project.lastMission = 'publish';
-for (const mission of missions) Object.assign(project.missions[mission.id], {
+// A version 1 save (watch / try / check missions) whose earned completions must survive migration.
+const project = {version:1, started:true, lastMission:'publish', missions:Object.fromEntries(missions.map(mission=>[mission.id,{
   watched:true,watchStep:2,phase:'check',labDone:true,
   answer:mission.question.answer,checked:true,completed:true
-});
-project.review = {answers:Object.fromEntries(projectReview.map((question,index)=>[index,question.answer])),submitted:true};
+}])), review:{answers:Object.fromEntries(projectReview.map((question,index)=>[index,question.answer])),submitted:true}};
 const normalizedProject = loadProject({getItem:()=>JSON.stringify(project)});
 const server = spawn(process.execPath,['scripts/serve.mjs'],{cwd:root,env:{...process.env,PORT:String(port)},stdio:['ignore','pipe','pipe']});
 let serverOutput = '', browser;

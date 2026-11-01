@@ -1,57 +1,305 @@
-import {arrowUpRight} from './ui-icons.js';
+// Build with AI: a studio where the learner grows one task app in five steps with
+// a pretend AI coding assistant, tests it in a live preview and keeps the result.
 import {missions, projectReview} from './project-data.js';
-import {freshProject, projectCompleted} from './project-state.js';
-import {labMarkup, mountLab} from './project-lab.js';
+import {studioSteps, studioCopy} from './studio-data.js';
+import {freshProject, projectCompleted, stepComplete, appColors, appLimits} from './project-state.js';
+import {appFeatures, appMarkup, appAction, appName, appSlug, downloadApp} from './studio-app.js';
 import {lessons} from './course.js';
-import {simpleTermMarkup,mountSimpleTerm} from './simple-term-view.js';
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const phases=[['goal','Your goal'],['watch','Watch'],['try','Try a change'],['check','Quick check']];
-const taskPreview=()=>`<div class="project-preview task-window"><div class="project-window-bar"><span></span><span></span><span></span><b>Task organizer · preview</b></div><div class="project-preview-body"><div class="preview-input"><span class="preview-field">Book dentist</span><span class="preview-add">Add</span></div><div class="preview-task"><span class="preview-check" aria-hidden="true"></span>Book dentist</div><div class="preview-task is-done"><span class="preview-check" aria-hidden="true"></span>Send draft to Alex</div><p class="preview-tests"><span>✓ PASS</span> one click → one task<br><span>✓ PASS</span> task survives reload</p></div></div>`;
-const missionShort=['Brief','Screen','Save','Debug','Share'];
-// The overview shows one mission's brief beside the list; picking another swaps it in place.
-function missionDetail(state,m){const i=missions.indexOf(m);return `<p class="eyebrow">Mission 0${i+1} / 05 · ${missionShort[i]}</p><h2 id="mission-detail-title">${esc(m.title)}</h2><p class="mission-goal"><strong>Goal:</strong> ${esc(m.goal)}</p><p>${esc(m.summary)}</p><ol class="mission-steps">${m.steps.map((step,j)=>`<li><span>0${j+1}</span><div><strong>${esc(step.title)}</strong><p>${esc(step.text)}</p></div></li>`).join('')}</ol><div class="mission-terminal"><div><span>Prompt · Codex / Claude Code</span><button class="quiet" type="button" data-copy-overview>Copy</button></div><p><span aria-hidden="true">› </span>${esc(m.prompt)}</p></div><p class="mission-outcome">↳ ${esc(m.outcome)}</p><a class="primary" href="#build/${m.id}">${state.missions[m.id].completed?'Revisit this mission':'Open this mission'} →</a>`}
-function overview(state){const done=projectCompleted(state),picked=missions.find(m=>m.id===state.lastMission)||missions[0];return `<main id="main" class="page project-page" tabindex="-1"><header class="project-hero"><div><p class="eyebrow">Build studio · Project / 001</p><h1>Ship a task organizer<br><em>with an AI pair.</em></h1><p>Add a task, mark it done, find it after reopening. Five missions walk you through briefing Codex or Claude Code, then checking every claim it makes.</p><p class="small project-progress"><span class="count">${done} / 5 missions</span> · Simulated · no real repo is touched</p><progress class="glow-progress" value="${done}" max="5" aria-label="Guided project completion"></progress></div>${taskPreview()}</header><div class="mission-browser"><div class="mission-list" role="group" aria-label="Your five missions">${missions.map((m,i)=>`<button type="button" class="mission-card ${state.missions[m.id].completed?'is-complete':''}" data-mission-pick="${m.id}" aria-pressed="${m===picked}" aria-controls="mission-detail"><span class="mission-card-number">${state.missions[m.id].completed?'✓':String(i+1).padStart(2,'0')}</span><span class="mission-card-text"><span class="mission-card-short">Mission ${i+1} · ${missionShort[i]}</span><span class="mission-card-title">${esc(m.title)}</span></span></button>`).join('')}</div><section class="mission-detail" id="mission-detail" aria-live="polite" aria-labelledby="mission-detail-title">${missionDetail(state,picked)}</section></div><div class="panel-next"><a class="text-link" href="#build/review">Project review · 5 questions →</a>${state.started?'<button class="text-button" data-reset-project>Reset guided project</button>':''}</div></main>`}
-function sidebar(state,m){return `<aside class="project-sidebar"><a class="back-link" href="#build">← Project overview</a><p class="eyebrow">Your task organizer</p><strong>${projectCompleted(state)} of 5 missions completed</strong><progress value="${projectCompleted(state)}" max="5" aria-label="Guided project completion"></progress><nav aria-label="Project missions">${missions.map((item,i)=>`<a href="#build/${item.id}" ${m.id===item.id?'aria-current="page"':''}><span>${state.missions[item.id].completed?'✓':`0${i+1}`}</span>${esc(item.title)}</a>`).join('')}</nav><a class="text-link" href="#build/review">Project review →</a><p class="small">Your concept lessons and their quiz results are saved separately.</p></aside><div class="project-mobile-picker"><a href="#build" aria-label="Project overview">←</a><label class="sr-only" for="mission-picker">Choose a mission</label><select id="mission-picker">${missions.map((item,i)=>`<option value="${item.id}" ${m.id===item.id?'selected':''}>${i+1}/5 · ${esc(item.title)}</option>`).join('')}</select></div>`}
-function terms(m){return `<div class="project-terms"><span>Words in this mission</span>${m.terms.map(id=>`<button data-project-term="${id}" aria-haspopup="dialog">${esc(lessons.find(l=>l.id===id)?.title)} <span aria-hidden="true">${arrowUpRight}</span></button>`).join('')}</div>`}
-function missionPage(state,m){const r=state.missions[m.id],i=missions.indexOf(m);return `<main id="main" class="page project-shell" tabindex="-1">${sidebar(state,m)}<article class="project-main"><header class="project-mission-heading"><p class="eyebrow">Build with AI <span>Mission ${i+1} of 5</span></p><h1>${esc(m.title)}</h1><p>${esc(m.goal)}</p><div class="mission-saved-status"><span data-mission-completion>${r.completed?'✓ Mission completed':'A small step toward your task organizer'}</span><span data-save-status>Saved on this browser</span></div></header><div class="project-phases" role="tablist" aria-label="Mission sections">${phases.map(([id,title],j)=>`<button id="phase-${id}" role="tab" data-phase="${id}" aria-selected="${r.phase===id}" aria-controls="mission-panel" tabindex="${r.phase===id?'0':'-1'}"><span>0${j+1}</span>${title}</button>`).join('')}</div><section id="mission-panel" class="mission-panel" role="tabpanel" aria-labelledby="phase-${r.phase}" tabindex="0">${phaseMarkup(state,m)}</section>${terms(m)}<details class="project-prompt"><summary>Try this with Codex or Claude Code</summary><p>Copy this prompt into a project you control. Read proposed changes and check the result before accepting them.</p><label class="sr-only" for="project-prompt-text">Mission prompt</label><textarea id="project-prompt-text" readonly rows="5">${esc(m.prompt)}</textarea><div class="actions"><button id="copy-project-prompt" class="quiet">Copy prompt</button><span id="project-copy-status" role="status" class="small"></span></div></details><div class="project-bottom-links"><a href="#build" class="text-link">← All missions</a><button class="text-button" data-reset-mission>Reset this mission</button></div></article></main>`}
-function phaseMarkup(state,m){const r=state.missions[m.id];if(r.phase==='goal')return `<div class="mission-goal-card"><p class="eyebrow">What you’re working toward</p><h2>${esc(m.goal)}</h2><p>${esc(m.summary)}</p><div class="mission-outcome"><span aria-hidden="true">◎</span><div><strong>By the end of this mission</strong><p>${esc(m.outcome)}</p></div></div></div><div class="mission-route"><span>See an example</span><span aria-hidden="true">→</span><span>Try a decision</span><span aria-hidden="true">→</span><span>Explain the result</span></div><div class="panel-next"><p class="small">Everything here uses prepared sample data.</p><button class="primary" data-next-phase="watch">Watch the example →</button></div>`;
- if(r.phase==='watch')return `<div class="section-head"><div><p class="eyebrow">A cause, an action, a result</p><h2>See the idea take shape.</h2></div><span class="simulation-tag">Prepared example</span></div><p class="project-watch-intro">Watch the three steps or choose one to inspect it. The example stops at the end.</p><div class="project-watch"><div class="project-watch-tools"><button id="project-play" class="primary">Play example</button><button id="project-replay" class="quiet">Replay</button><span id="project-watch-status" class="small"></span></div><div id="project-watch-scene" class="project-watch-scene" data-demo="${m.id}" aria-hidden="true">${sceneMarkup(m.id)}</div><div class="project-watch-steps" role="group" aria-label="Choose an example step">${m.steps.map((s,i)=>`<button data-watch-step="${i}" aria-pressed="false"><span>${i+1}</span>${esc(s.title)}</button>`).join('')}</div><div class="project-watch-caption" aria-live="polite"><span class="eyebrow" id="project-step-number"></span><h3 id="project-step-title"></h3><p id="project-step-text"></p></div></div><p id="project-watched" class="small">${r.watched?'✓ Walkthrough explored. You can replay any step.':'Explore the three steps to finish this walkthrough.'}</p><div class="panel-next"><p class="small">Next, make a choice and see the effect.</p><button class="primary" data-next-phase="try">Try a change →</button></div>`;
- if(r.phase==='try')return `<div class="section-head"><div><p class="eyebrow">Your turn</p><h2>Make a choice. See what changes.</h2></div><span class="simulation-tag">Teaching simulation</span></div><div id="project-lab-host">${labMarkup(m.id,r.lab)}</div><p id="project-lab-earned" class="small">${r.labDone?'✓ Experiment completed. You can keep exploring.':'Follow the experiment to see the result of your choices.'}</p><div class="panel-next"><p class="small">${r.watched?'Connect the result to what you watched.':'You can also explore the Watch section at any time.'}</p><button class="primary" data-next-phase="check">Check your understanding →</button></div>`;
- const q=m.question,right=r.answer===q.answer,ready=r.watched&&r.labDone;return `<div class="section-head"><div><p class="eyebrow">Use what you discovered</p><h2>One practical decision.</h2></div><span class="small">Retry as often as you like</span></div><fieldset class="question-card project-question"><legend>${esc(q.prompt)}</legend><div class="answer-options">${q.options.map((o,j)=>`<label class="answer-option ${r.checked&&j===q.answer?'correct':''} ${r.checked&&!right&&j===r.answer?'incorrect':''}"><input type="radio" name="mission-answer" value="${j}" ${r.answer===j?'checked':''} ${r.checked?'disabled':''}><span>${esc(o)}</span></label>`).join('')}</div>${r.checked?`<div class="feedback ${right?'success':'error'}" role="status"><strong>${right?'That’s right.':'Let’s make that distinction clearer.'}</strong><p>${esc(q.optionFeedback[r.answer])}</p>${!right?`<p><strong>Better choice:</strong> ${esc(q.options[q.answer])}</p>`:''}</div>${!right?'<button class="quiet" id="retry-mission-question">Try again</button>':''}`:`<button class="primary" id="check-mission-answer" ${r.answer===null?'disabled':''}>Check my answer</button>`}</fieldset><div class="mission-requirements"><span class="${r.watched?'is-done':''}">${r.watched?'✓':'○'} Explore the walkthrough</span><span class="${r.labDone?'is-done':''}">${r.labDone?'✓':'○'} Complete the experiment</span><span class="${r.checked&&right?'is-done':''}">${r.checked&&right?'✓':'○'} Answer the quick check</span></div>${!ready?`<p class="small">${!r.watched?'Explore Watch to connect the steps. ':''}${!r.labDone?'Complete the experiment in Try a change.':''} Your answer stays saved.</p><div class="actions">${!r.watched?'<button class="quiet" data-next-phase="watch">Go to Watch</button>':''}${!r.labDone?'<button class="quiet" data-next-phase="try">Go to the experiment</button>':''}</div>`:''}${r.completed?`<div class="mission-celebration"><span>✓</span><div><h3>Mission ${missions.indexOf(m)+1} complete.</h3><p>${esc(m.outcome)}</p></div></div><div class="panel-next"><a class="text-link" href="#build">View your project progress</a><a class="primary" href="${missions.indexOf(m)<4?'#build/'+missions[missions.indexOf(m)+1].id:'#build/review'}">${missions.indexOf(m)<4?'Next mission →':'Review your project →'}</a></div>`:''}`}
-function sceneMarkup(id){if(id==='idea')return `<div class="demo-brief"><span class="demo-label">Your request</span><p data-demo-text></p><span class="demo-cursor">▍</span></div><div class="demo-plan"><span class="demo-label">Supplied context & plan</span><div data-plan="0">Project files: task screen + storage</div><div data-plan="1">Rule: one task per Add click</div><div data-plan="2">Check: Book dentist survives reopening</div></div><div class="demo-result" data-demo-result></div>`;
- if(id==='screen')return `<div class="demo-app"><span class="demo-label">Task organizer / screen preview</span><h3>What do you want to do?</h3><div class="demo-input-row"><span data-demo-input>Book dentist</span><b class="demo-add" data-demo-button></b></div><div class="demo-task-row" data-demo-task><span>○</span> Book dentist</div><span class="demo-pointer" data-demo-pointer>↖</span></div><div class="demo-result" data-demo-result></div>`;
- if(id==='save')return `<div class="demo-save-nodes"><div><span class="demo-label">Frontend</span><strong>Task screen</strong><span data-demo-save-state>Not saved yet</span></div><div><span class="demo-label">Backend</span><strong>Check request</strong><span>Task text required</span></div><div><span class="demo-label">Database</span><strong>Stored tasks</strong><span data-demo-db>0 records</span></div></div><div class="demo-wire"><span class="demo-packet" data-demo-packet>Request →</span></div><div class="demo-record" data-demo-record>✓ Book dentist · saved record</div><div class="demo-result" data-demo-result></div>`;
- if(id==='debug')return `<div class="demo-debug-grid"><div class="demo-app"><span class="demo-label">One Add task click</span><div class="demo-task-row">○ Book dentist</div><div class="demo-task-row demo-duplicate" data-demo-duplicate>○ Book dentist</div></div><div class="demo-patch"><span class="demo-label">Proposed change</span><div>Keep the task-adding instruction</div><div class="demo-removed" data-demo-removed>− Remove the repeated instruction</div><strong data-demo-test></strong></div></div><div class="demo-result" data-demo-result></div>`;
- return `<div class="demo-release"><div data-release="0"><span>01 / Inspect</span><strong>Changes reviewed</strong><p>Task screen and Save checks</p></div><div data-release="1"><span>02 / Record</span><strong>Version 1</strong><p>A recorded project snapshot</p></div><div data-release="2"><span>03 / Verify</span><strong>Website preview</strong><p>Open it and try Add task</p></div></div><div class="demo-release-line"><span data-demo-deploy></span></div><div class="demo-result" data-demo-result></div>`;
+import {simpleTermMarkup, mountSimpleTerm} from './simple-term-view.js';
+
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const shortNames = {idea: 'Plan', screen: 'Screen', save: 'Save', debug: 'Debug', publish: 'Publish'};
+// Which step each app event proves, and what must already be built for it to count.
+const eventChecks = {
+  name: ['idea', 'name'], add: ['screen', 'add'], done: ['screen', 'done'], lost: ['save', 'lost'],
+  kept: ['save', 'kept'], empty: ['save', 'empty'], dupe: ['debug', 'dupe'], fixed: ['debug', 'fixed'],
+  opened: ['publish', 'opened'], download: ['publish', 'download']
+};
+const available = (state, mission) => {
+  const i = missions.indexOf(mission);
+  return i === 0 || state.missions[missions[i - 1].id].completed;
+};
+const gateOpen = (state, id) => {
+  const gate = studioSteps[id].gate;
+  return !gate || state.missions[id].checks[gate] === true;
+};
+
+function stepStatus(state, mission) {
+  const record = state.missions[mission.id];
+  return record.completed ? 'done' : available(state, mission) ? 'open' : 'locked';
 }
-function mountWatch(host,m,r,persist,reduced){let fraction=0,playing=!reduced(),last=performance.now(),frame=0,disposed=false,visible=true,stage=-1;const scene=host.querySelector('#project-watch-scene');const steps=[...host.querySelectorAll('[data-watch-step]')];const set=(sel,text)=>{const el=scene.querySelector(sel);if(el)el.textContent=text};
- function draw(){const i=Math.min(2,Math.floor(fraction*3)),p=Math.min(1,fraction*3-i);if(i!==stage){stage=i;r.watchStep=i;host.querySelector('#project-step-number').textContent=`Step ${i+1} of 3`;host.querySelector('#project-step-title').textContent=m.steps[i].title;host.querySelector('#project-step-text').textContent=m.steps[i].text;steps.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));persist()}scene.dataset.step=String(i);scene.dataset.progress=fraction.toFixed(3);scene.dataset.playing=String(playing);host.querySelector('#project-play').textContent=playing?'Pause example':'Play example';host.querySelector('#project-play').setAttribute('aria-pressed',String(playing));host.querySelector('#project-watch-status').textContent=playing?'Playing':fraction>=1?'Example complete':'Paused';
-  if(m.id==='idea'){const brief='Build a task organizer. Add one task per click, keep it after reopening, and test both actions.';set('[data-demo-text]',i===0?brief.slice(0,Math.max(15,Math.floor(brief.length*p))):brief);scene.querySelectorAll('[data-plan]').forEach((el,j)=>el.style.opacity=i===0?'0.15':String(i===2||p>(j+.2)/3?1:.15));set('[data-demo-result]',i===0?'A clear request names the action and the result.':i===1?'Project files and rules give the helper useful context for its plan.':'You can judge the result against the original request.')}
-  if(m.id==='screen'){set('[data-demo-input]',i===0?'Book dentist'.slice(0,Math.max(1,Math.ceil(p*12))):'Book dentist');set('[data-demo-task]',i===2&&p>.65?'✓ Book dentist · done':'○ Book dentist');set('[data-demo-button]',i===0?'+' :'Add task');const task=scene.querySelector('[data-demo-task]');task.style.opacity=String(i===2?Math.min(1,p*3):0);task.style.transform=`translateY(${i===2?(1-Math.min(1,p*3))*15:15}px)`;const pointer=scene.querySelector('[data-demo-pointer]');pointer.style.left=`${i===0?15:i===1?15+p*65:80}%`;pointer.style.top=`${i===1?65-p*20:45}%`;set('[data-demo-result]',i===0?'A bare + does not explain what the control will do.':i===1?'A clear Add task label tells you what will happen.':'A new task appears after the button is used. Saving is a separate job.')}
-  if(m.id==='save'){const x=i===0?5+p*43:i===1?48+p*43:91-p*86;scene.querySelector('[data-demo-packet]').style.left=`${x}%`;set('[data-demo-packet]',i===2?'← Reply':'Request →');const stored=i>1||(i===1&&p>.65);set('[data-demo-db]',stored?'1 stored task':'0 records');scene.querySelector('[data-demo-record]').style.opacity=stored?'1':'.12';set('[data-demo-save-state]',i===2&&p>.8?'Saved ✓':'Waiting for a result…');set('[data-demo-result]',i===0?'The screen sends a request following the API’s rules.':i===1?'The backend checks the task before creating a database record.':'The screen says Saved only after a successful reply arrives.')}
-  if(m.id==='debug'){const removed=i===2?1:i===1?p:0;scene.querySelector('[data-demo-duplicate]').style.opacity=String(i===0?Math.min(1,p*2):1-removed);scene.querySelector('[data-demo-duplicate]').style.transform=`translateX(${removed*18}px)`;scene.querySelector('[data-demo-removed]').style.opacity=i>0?'1':'.15';set('[data-demo-test]',i===0?'FAIL · Expected 1 task, found 2':i===1?'Change proposed · test not rerun yet':p>.5?'PASS · One click creates 1 task':'Running the same check…');set('[data-demo-result]',i===0?'A test makes the duplicate task visible.':i===1?'The helper removes one repeated instruction from the app.':'A fresh test checks the changed app. This does not retrain the AI model.')}
-  if(m.id==='publish'){scene.querySelectorAll('[data-release]').forEach((el,j)=>el.classList.toggle('is-active',j<=i));scene.querySelector('[data-demo-deploy]').style.width=`${fraction*100}%`;set('[data-demo-result]',i===0?'Review the actual changes and relevant test results.':i===1?'Git records a version. Hosting prepares a website from it.':'Open the deployed version and check it works. This is a simulated preview.')}
-  if(i===2&&p>=.8&&!r.watched){r.watched=true;host.querySelector('#project-watched').textContent='✓ Walkthrough explored. You can replay any step.';persist()}
- }
- // A queued frame can predate a replay/visibility clock reset; never rewind below step zero.
- function tick(now){if(disposed)return;const delta=Math.max(0,Math.min((now-last)/15000,.02));last=now;if(playing&&visible&&!document.hidden){fraction=Math.min(1,fraction+delta);if(fraction===1)playing=false;draw()}frame=requestAnimationFrame(tick)}
- const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;last=performance.now()});observer.observe(scene);
- const visibility=()=>{last=performance.now()};document.addEventListener('visibilitychange',visibility);
- host.querySelector('#project-play').onclick=()=>{if(fraction>=1)fraction=0;playing=!playing;last=performance.now();draw()};host.querySelector('#project-replay').onclick=()=>{fraction=0;playing=!reduced();last=performance.now();draw()};steps.forEach((b,i)=>b.onclick=()=>{playing=false;fraction=(i+.95)/3;draw()});
- if(reduced()||r.watchStep>0){fraction=reduced()?(r.watchStep+.95)/3:r.watchStep/3;if(reduced())playing=false}draw();frame=requestAnimationFrame(tick);
- return{dispose(){disposed=true;cancelAnimationFrame(frame);observer.disconnect();document.removeEventListener('visibilitychange',visibility)},setReduced(value){if(value){playing=false;draw()}}};
+
+function stepsNav(state, current) {
+  return `<nav class="studio-steps" aria-label="Steps of your app">${missions.map((m, i) => {
+    const status = stepStatus(state, m), label = `${i + 1}`;
+    return `<a href="#build/${m.id}" class="studio-step is-${status}" ${m.id === current ? 'aria-current="step"' : ''}><span class="studio-step-number">${status === 'done' ? '✓' : label}</span><span>${shortNames[m.id]}</span>${status === 'locked' ? '<span class="sr-only">(locked)</span>' : ''}</a>`;
+  }).join('')}</nav>`;
 }
-function reviewPage(state){const done=projectCompleted(state);if(done<5)return `<main id="main" class="page project-review" tabindex="-1"><p class="eyebrow">Your project review</p><h1>Five missions.<br>Then connect the dots.</h1><p>Complete the walkthrough, experiment, and quick check in each mission first. You’ve completed ${done} of 5.</p><div class="review-remaining">${missions.filter(m=>!state.missions[m.id].completed).map(m=>`<a href="#build/${m.id}">${esc(m.title)} →</a>`).join('')}</div><a class="text-link" href="#build">← Project overview</a></main>`;
- const points=projectReview.reduce((n,q,i)=>n+(state.review.answers[i]===q.answer?1:0),0);return `<main id="main" class="page project-review" tabindex="-1"><header class="page-heading"><p class="eyebrow">Your task organizer / Project review</p><h1>${state.review.submitted?'Look at what you can now explain.':'Connect the five discoveries.'}</h1><p>${state.review.submitted?`${points} of 5 correct. Use the feedback to revisit any part of the project.`:'Five decisions from your project. No timer, and you can revisit any mission. This review is separate from the full course exam.'}</p>${state.review.submitted?`<div class="project-score">${points}<span>/ 5</span></div>`:''}</header>${projectReview.map((q,i)=>{const a=state.review.answers[i],right=a===q.answer;return `<fieldset class="question-card project-review-question" data-review-question="${i}"><legend><span class="question-number">0${i+1}</span>${esc(q.prompt)}</legend><div class="answer-options">${q.options.map((o,j)=>`<label class="answer-option ${state.review.submitted&&j===q.answer?'correct':''} ${state.review.submitted&&j===a&&!right?'incorrect':''}"><input type="radio" name="project-review-${i}" value="${j}" ${a===j?'checked':''} ${state.review.submitted?'disabled':''}><span>${esc(o)}</span></label>`).join('')}</div>${state.review.submitted?`<div class="feedback ${right?'success':'error'}"><strong>${right?'Correct.':'Worth revisiting.'}</strong><p>${esc(q.optionFeedback[a])}</p>${!right?`<p><strong>Better choice:</strong> ${esc(q.options[q.answer])}</p>`:''}</div><a class="text-link" href="#build/${q.missionId}">Revisit mission ${i+1} →</a>`:''}</fieldset>`}).join('')}<div class="panel-next"><span class="small" data-save-status>Saved on this browser</span>${state.review.submitted?'<button class="quiet" id="retry-project-review">Try this review again</button>':`<button class="primary" id="submit-project-review" ${Object.keys(state.review.answers).length===5?'':'disabled'}>See my result →</button>`}</div><section class="project-next-learning"><h2>Keep your curiosity going.</h2><p>You’ve practiced a complete workflow. The concept library explores more tools and AI ideas whenever you’re ready.</p><div class="actions"><a class="primary" href="#home">Explore all ${lessons.length} concepts →</a><a class="text-link" href="#build">Return to your project</a></div></section></main>`}
-export function mountProject(host,{state,route='',onSave,reduced}){const bindOverview=()=>{const detail=host.querySelector('#mission-detail');if(!detail)return;const copy=()=>{const button=detail.querySelector('[data-copy-overview]');button.onclick=async()=>{const m=missions.find(item=>item.id===host.querySelector('[data-mission-pick][aria-pressed=true]').dataset.missionPick);try{await navigator.clipboard.writeText(m.prompt);button.textContent='Copied ✓'}catch{button.textContent='Select the text to copy'}}};copy();host.querySelectorAll('[data-mission-pick]').forEach(button=>button.onclick=()=>{const m=missions.find(item=>item.id===button.dataset.missionPick);host.querySelectorAll('[data-mission-pick]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));detail.innerHTML=missionDetail(state,m);copy()})};let lab=null,watch=null,mini=null;const mission=missions.find(m=>m.id===route);let returnFocus=null;const cleanup=()=>{lab?.dispose();watch?.dispose();mini?.dispose();lab=null;watch=null;mini=null};
- function persist(){if(mission){const r=state.missions[mission.id];r.completed=r.watched&&r.labDone&&r.checked&&r.answer===mission.question.answer;if(!r.completed)state.review.submitted=false;host.querySelector('[data-mission-completion]')?.replaceChildren(document.createTextNode(r.completed?'✓ Mission completed':'A small step toward your task organizer'))}onSave()}
- function paint(focusPhase=false){cleanup();host.innerHTML=mission?missionPage(state,mission):route==='review'?reviewPage(state):overview(state);host.insertAdjacentHTML('beforeend',`<dialog id="project-term-dialog" aria-labelledby="project-term-title"><button class="quiet term-close" id="close-project-term" autofocus>Close explanation</button><p class="eyebrow">A useful word</p><h2 id="project-term-title"></h2><div id="project-term-simple"></div><a class="primary" id="project-term-link">Read the full lesson →</a><p class="small">Your mission and its place are saved. Use “Back to your mission” in the lesson to return.</p></dialog><dialog id="project-reset-dialog" aria-labelledby="project-reset-title"><h2 id="project-reset-title">Reset this project?</h2><p id="project-reset-message"></p><div class="actions"><button class="quiet" id="cancel-project-reset">Keep progress</button><button class="primary" id="confirm-project-reset">Reset</button></div></dialog>`);bind();if(focusPhase&&mission){host.querySelector(`#phase-${state.missions[mission.id].phase}`)?.focus({preventScroll:true});const top=host.querySelector('.project-mission-heading').getBoundingClientRect().bottom+scrollY;if(scrollY>top-20)scrollTo(0,Math.max(0,top-20))}onSave()}
- function changePhase(phase){state.missions[mission.id].phase=phase;persist();paint(true)}
- function showReset(scope){const dialog=host.querySelector('#project-reset-dialog');host.querySelector('#project-reset-title').textContent=scope==='mission'?'Restart this mission?':scope==='review'?'Try the project review again?':'Restart the guided project?';host.querySelector('#project-reset-message').textContent=scope==='review'?'This clears the five review answers and score. Your completed missions stay saved.':scope==='mission'?'This clears this mission’s walkthrough, experiment, and answer, plus its completion. Your other missions and concept lessons are kept.':'This clears all five missions and the project review. Your concept lessons and course reviews are kept.';host.querySelector('#confirm-project-reset').onclick=()=>{dialog.close();if(scope==='review')state.review={answers:{},submitted:false};else if(scope==='mission'){state.missions[mission.id]=freshProject().missions[mission.id];state.review.submitted=false}else{Object.assign(state,freshProject())}persist();paint();host.querySelector('#main').focus({preventScroll:true});scrollTo(0,0)};dialog.showModal()}
- function bind(){host.querySelectorAll('[data-project-term]').forEach(button=>button.onclick=()=>{returnFocus=button;const l=lessons.find(item=>item.id===button.dataset.projectTerm);host.querySelector('#project-term-title').textContent=l.title;mini?.dispose();host.querySelector('#project-term-simple').innerHTML=simpleTermMarkup(l.id,{lessonHref:id=>`#lesson/${id}?mission=${mission.id}`});host.querySelector('#project-term-link').href=`#lesson/${l.id}?mission=${mission.id}`;host.querySelector('#project-term-dialog').showModal();mini=mountSimpleTerm(host.querySelector('.simple-term-card'),l.id,{reduced,lessonHref:id=>`#lesson/${id}?mission=${mission.id}`})});const dialog=host.querySelector('#project-term-dialog');host.querySelector('#close-project-term').onclick=()=>dialog.close();dialog.onclose=()=>{mini?.dispose();mini=null;returnFocus?.focus({preventScroll:true})};host.querySelector('#cancel-project-reset').onclick=()=>host.querySelector('#project-reset-dialog').close();host.querySelector('[data-reset-project]')?.addEventListener('click',()=>showReset('project'));host.querySelector('[data-reset-mission]')?.addEventListener('click',()=>showReset('mission'));host.querySelector('#retry-project-review')?.addEventListener('click',()=>showReset('review'));bindOverview();
-  if(mission){const r=state.missions[mission.id];host.querySelector('#mission-picker').onchange=e=>location.hash=`build/${e.target.value}`;const tabs=[...host.querySelectorAll('[data-phase]')];tabs.forEach((b,i)=>{b.onclick=()=>changePhase(b.dataset.phase);b.onkeydown=e=>{let n;if(e.key==='ArrowRight')n=(i+1)%4;if(e.key==='ArrowLeft')n=(i+3)%4;if(e.key==='Home')n=0;if(e.key==='End')n=3;if(n!==undefined){e.preventDefault();changePhase(phases[n][0])}}});host.querySelectorAll('[data-next-phase]').forEach(b=>b.onclick=()=>changePhase(b.dataset.nextPhase));if(r.phase==='watch')watch=mountWatch(host,mission,r,persist,reduced);if(r.phase==='try')lab=mountLab(host.querySelector('#project-lab-host'),mission.id,{saved:r.lab,reduced,onChange(data){r.lab=data;if(data.complete)r.labDone=true;persist();host.querySelector('#project-lab-earned').textContent=r.labDone?'✓ Experiment completed. You can keep exploring.':'Follow the experiment to see the result of your choices.'},onComplete(){r.labDone=true;persist()}});host.querySelectorAll('[name="mission-answer"]').forEach(input=>input.onchange=()=>{r.answer=Number(input.value);r.checked=false;persist();host.querySelector('#check-mission-answer').disabled=false});host.querySelector('#check-mission-answer')?.addEventListener('click',()=>{r.checked=true;persist();paint();const feedback=host.querySelector('.project-question .feedback');feedback.tabIndex=-1;feedback.focus({preventScroll:true})});host.querySelector('#retry-mission-question')?.addEventListener('click',()=>{r.answer=null;r.checked=false;persist();paint();host.querySelector('[name="mission-answer"]').focus({preventScroll:true})});host.querySelector('#copy-project-prompt').onclick=async()=>{const input=host.querySelector('#project-prompt-text');try{await navigator.clipboard.writeText(input.value);host.querySelector('#project-copy-status').textContent='Prompt copied.'}catch{input.focus();input.select();host.querySelector('#project-copy-status').textContent='Copy the selected text using your device’s copy command.'}}
+
+// The conversation is rebuilt from the requests the learner sent, so it survives reloads.
+function chatMarkup(state, mission, animateFrom = Infinity) {
+  const step = studioSteps[mission.id], record = state.missions[mission.id], items = [];
+  items.push(['ai', esc(step.intro)]);
+  record.tries.forEach((index) => {
+    const request = step.requests[index];
+    items.push(['you', esc(request.text)]);
+    items.push(['ai', esc(request.reply)]);
+    if (request.good) {
+      items.push(['work', `<ul>${step.work.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>`]);
+      items.push(['ai', esc(step.claim)]);
+      if (step.tip) items.push(['coach', esc(step.tip)]);
+    } else if (request.coach) items.push(['coach', esc(request.coach)]);
+  });
+  const last = record.tries.at(-1);
+  if (last !== undefined && !step.requests[last].good && !step.requests[last].coach) items.push(['coach', esc(studioCopy.vagueTip)]);
+  const who = {ai: 'Assistant', you: 'You', work: 'Assistant is working', coach: 'Tip'};
+  return items.map(([kind, html], i) => `<li class="msg msg-${kind}${i >= animateFrom ? ` is-new delay-${Math.min(6, i - animateFrom)}` : ''}"><span class="sr-only">${who[kind]}: </span>${html}</li>`).join('');
+}
+
+function askMarkup(state, mission) {
+  const step = studioSteps[mission.id], record = state.missions[mission.id];
+  if (record.asked) return '';
+  if (!gateOpen(state, mission.id)) return `<p class="studio-wait">${esc(studioCopy.waitingFor[step.gate])}</p>`;
+  return `<div class="studio-ask" role="group" aria-labelledby="studio-ask-title"><p id="studio-ask-title" class="studio-ask-title">What do you ask?</p>${step.requests.map((request, i) => `<button type="button" class="studio-request ${record.tries.includes(i) ? 'is-tried' : ''}" data-request="${i}">${esc(request.text)}</button>`).join('')}</div>`;
+}
+
+function checksMarkup(state, mission) {
+  const record = state.missions[mission.id];
+  return `<section class="studio-checks" aria-labelledby="studio-checks-title"><h3 id="studio-checks-title">Your checks</h3><p class="small">They tick themselves when you do them in your app.</p><ul>${studioSteps[mission.id].checks.map((check) => `<li class="${record.checks[check.id] ? 'is-done' : ''}"><span class="studio-check-mark" aria-hidden="true">${record.checks[check.id] ? '✓' : '○'}</span>${esc(check.label)}${record.checks[check.id] ? '<span class="sr-only"> (done)</span>' : ''}</li>`).join('')}</ul></section>`;
+}
+
+function extrasMarkup(state, mission) {
+  const record = state.missions[mission.id], app = state.app;
+  if (mission.id === 'idea' && record.asked) {
+    return `<form class="studio-name" data-app-name><label for="studio-app-name">Name your app</label><div><input id="studio-app-name" name="name" maxlength="${appLimits.name}" value="${esc(app.name)}" placeholder="My tasks" data-keep-text><button type="submit" class="quiet">Save name</button></div><fieldset class="studio-colors"><legend>Pick a color</legend>${appColors.map((color) => `<label class="swatch swatch-${color}"><input type="radio" name="color" value="${color}" ${app.color === color ? 'checked' : ''}><span class="sr-only">${colorNames[color]}</span></label>`).join('')}</fieldset></form>`;
   }
-  host.querySelectorAll('[name^="project-review-"]').forEach(input=>input.onchange=()=>{state.review.answers[Number(input.closest('[data-review-question]').dataset.reviewQuestion)]=Number(input.value);persist();host.querySelector('#submit-project-review').disabled=Object.keys(state.review.answers).length!==5});host.querySelector('#submit-project-review')?.addEventListener('click',()=>{if(projectCompleted(state)===5&&Object.keys(state.review.answers).length===5){state.review.submitted=true;persist();paint();scrollTo(0,0);host.querySelector('#main').focus({preventScroll:true})}});
- }
- if(mission){state.started=true;state.lastMission=mission.id}paint();return{dispose(){cleanup()},setReduced(value){watch?.setReduced(value);mini?.setReduced(value)}};
+  if (mission.id === 'publish' && record.asked) {
+    return `<div class="studio-publish"><p class="eyebrow">Your link (pretend)</p><p class="studio-link" data-keep-text>https://${esc(appSlug(app))}.example.app</p><div class="actions"><button type="button" class="primary" data-open-phone>Open on a phone</button><button type="button" class="quiet" data-download>Download your app</button></div><p class="small">The download is a real file: open it in any browser and your app works, saving tasks on that device.</p></div>`;
+  }
+  return '';
 }
+
+function questionMarkup(state, mission) {
+  const record = state.missions[mission.id], q = mission.question, checksDone = studioSteps[mission.id].checks.every((c) => record.checks[c.id]);
+  if (!record.asked || !checksDone) return '';
+  const right = record.answer === q.answer;
+  return `<section class="question-card project-question studio-question"><p class="eyebrow">Last: one quick question</p><fieldset><legend>${esc(q.prompt)}</legend><div class="answer-options">${q.options.map((o, j) => `<label class="answer-option ${record.checked && j === q.answer ? 'correct' : ''} ${record.checked && j === record.answer && !right ? 'incorrect' : ''}"><input type="radio" name="mission-answer" value="${j}" ${record.answer === j ? 'checked' : ''} ${record.checked ? 'disabled' : ''}><span>${esc(o)}</span></label>`).join('')}</div></fieldset>${record.checked ? `<div class="feedback ${right ? 'success' : 'error'}" role="status"><strong>${right ? 'That’s right.' : 'A useful distinction.'}</strong><p>${esc(q.optionFeedback?.[record.answer] || q.explanation)}</p></div>${right ? '' : '<button class="quiet" id="retry-mission-question">Try this question again</button>'}` : `<button class="primary" id="check-mission-answer" ${record.answer === null ? 'disabled' : ''}>Check answer</button>`}</section>`;
+}
+
+function nextMarkup(state, mission) {
+  const i = missions.indexOf(mission), record = state.missions[mission.id];
+  if (!record.completed) return '';
+  const next = missions[i + 1];
+  return `<div class="studio-complete" role="status"><strong>✓ Step complete.</strong>${next ? `<a class="primary" href="#build/${next.id}">Next: ${esc(next.title)} →</a>` : `<a class="primary" href="#build/review">Project review · 5 questions →</a>`}</div>`;
+}
+
+function studioPage(state, mission, animateFrom) {
+  const i = missions.indexOf(mission), record = state.missions[mission.id];
+  const head = `<header class="studio-head"><p class="eyebrow"><a href="#build">Build studio</a> · Step ${i + 1} of ${missions.length}</p><h1>${esc(mission.title)}</h1><p>${esc(mission.goal)}</p></header>`;
+  if (!available(state, mission)) {
+    const previous = missions[i - 1];
+    return `<main id="main" class="page studio-page" tabindex="-1">${head}${stepsNav(state, mission.id)}<div class="studio-locked"><p>Finish the step before this one first: your app needs it.</p><a class="primary" href="#build/${previous.id}">Go to ${esc(previous.title)} →</a></div></main>`;
+  }
+  return `<main id="main" class="page studio-page" tabindex="-1">${head}${stepsNav(state, mission.id)}
+    <div class="studio-workspace">
+      <section class="studio-chat" aria-labelledby="studio-chat-title"><div class="studio-chat-head"><span class="studio-avatar" aria-hidden="true">AI</span><div><h2 id="studio-chat-title">AI assistant</h2><span>Pretend · prepared replies · nothing is sent</span></div></div><ol class="studio-chat-log" aria-live="polite">${chatMarkup(state, mission, animateFrom)}</ol>${askMarkup(state, mission)}</section>
+      <div class="studio-side"><div id="studio-app-host">${appMarkup(state)}</div>${extrasMarkup(state, mission)}${checksMarkup(state, mission)}</div>
+    </div>
+    ${questionMarkup(state, mission)}${nextMarkup(state, mission)}
+    <details class="studio-real"><summary>Use this in a real project</summary><p>Paste this into Codex or Claude Code in a project you control, then check the result yourself.</p><label class="sr-only" for="project-prompt-text">Prompt to copy</label><textarea id="project-prompt-text" readonly rows="4">${esc(mission.prompt)}</textarea><div class="actions"><button class="quiet" id="copy-project-prompt">Copy prompt</button><span id="project-copy-status" class="small" role="status"></span></div></details>
+    <div class="project-terms"><span>Words in this step</span>${mission.terms.map((id) => `<button type="button" class="connection-pill" data-project-term="${id}">${esc(lessons.find((l) => l.id === id)?.title)}</button>`).join('')}</div>
+    <div class="panel-next"><a class="text-link" href="#build">← Build studio</a>${record.tries.length || Object.keys(record.checks).length ? '<button class="text-button" data-reset-mission>Restart this step</button>' : ''}</div>
+  </main>`;
+}
+
+function overview(state) {
+  const done = projectCompleted(state), current = missions.find((m) => !state.missions[m.id].completed && available(state, m)) || missions.at(-1);
+  return `<main id="main" class="page project-page studio-overview" tabindex="-1"><header class="project-hero"><div><p class="eyebrow">Build studio · Project / 001</p><h1>Ship a task organizer<br><em>with an AI pair.</em></h1><p>Build your own task app in five steps. You tell a pretend AI assistant what to make, watch your app change, test it yourself, fix a real bug, and download the finished app.</p><p class="small project-progress"><span class="count">${done} / 5 missions</span> · Simulated · no real repo is touched</p><progress class="glow-progress" value="${done}" max="5" aria-label="Guided project completion"></progress><div class="actions"><a class="primary" href="${done === 5 ? '#build/review' : `#build/${current.id}`}">${done === 5 ? 'Review what you learned' : state.started ? 'Continue building' : 'Start building'} →</a></div></div><div class="studio-hero-app" aria-label="Your app so far">${appMarkup(state, {id: 'overview-app', readonly: true})}</div></header>
+    <ol class="studio-overview-steps">${missions.map((m, i) => {
+      const status = stepStatus(state, m);
+      return `<li class="is-${status}"><a href="#build/${m.id}"><span class="studio-step-number">${status === 'done' ? '✓' : i + 1}</span><span><span class="mission-card-short">Step ${i + 1} · ${shortNames[m.id]}</span><strong>${esc(m.title)}</strong><span class="small">${esc(m.goal)}</span></span><span class="path-arrow" aria-hidden="true">${status === 'locked' ? '' : '→'}</span></a></li>`;
+    }).join('')}</ol>
+    <div class="panel-next"><a class="text-link" href="#build/review">Project review · 5 questions →</a>${state.started ? '<button class="text-button" data-reset-project>Restart the project</button>' : ''}</div></main>`;
+}
+
+function reviewPage(state) {
+  const done = projectCompleted(state);
+  if (done < 5) return `<main id="main" class="page project-review" tabindex="-1"><p class="eyebrow">Your project review</p><h1>Five steps.<br>Then connect the dots.</h1><p>Finish all five steps of your app first. You’ve completed ${done} of 5.</p><div class="review-remaining">${missions.filter((m) => !state.missions[m.id].completed).map((m) => `<a href="#build/${m.id}">${esc(m.title)} →</a>`).join('')}</div><a class="text-link" href="#build">← Build studio</a></main>`;
+  const points = projectReview.reduce((n, q, i) => n + (state.review.answers[i] === q.answer ? 1 : 0), 0);
+  return `<main id="main" class="page project-review" tabindex="-1"><header class="page-heading"><p class="eyebrow">Your task organizer / Project review</p><h1>${state.review.submitted ? 'Look at what you can now explain.' : 'Connect the five discoveries.'}</h1><p>${state.review.submitted ? `${points} of 5 correct. Use the feedback to revisit any part of the project.` : 'Five decisions from your project. No timer, and you can revisit any mission. This review is separate from the full course exam.'}</p>${state.review.submitted ? `<div class="project-score">${points}<span>/ 5</span></div>` : ''}</header>${projectReview.map((q, i) => {
+    const a = state.review.answers[i], right = a === q.answer;
+    return `<fieldset class="question-card project-review-question" data-review-question="${i}"><legend><span class="question-number">0${i + 1}</span>${esc(q.prompt)}</legend><div class="answer-options">${q.options.map((o, j) => `<label class="answer-option ${state.review.submitted && j === q.answer ? 'correct' : ''} ${state.review.submitted && j === a && !right ? 'incorrect' : ''}"><input type="radio" name="project-review-${i}" value="${j}" ${a === j ? 'checked' : ''} ${state.review.submitted ? 'disabled' : ''}><span>${esc(o)}</span></label>`).join('')}</div>${state.review.submitted ? `<div class="feedback ${right ? 'success' : 'error'}"><strong>${right ? 'Correct.' : 'Worth revisiting.'}</strong><p>${esc(q.optionFeedback[a])}</p>${!right ? `<p><strong>Better choice:</strong> ${esc(q.options[q.answer])}</p>` : ''}</div>` : ''}</fieldset>`;
+  }).join('')}${state.review.submitted ? '<div class="actions"><button class="quiet" id="retry-project-review">Try the project review again</button><a class="text-link" href="#build">← Build studio</a></div>' : `<div class="panel-next"><a class="text-link" href="#build">← Build studio</a><button class="primary" id="submit-project-review" ${Object.keys(state.review.answers).length === 5 ? '' : 'disabled'}>See my result →</button></div>`}</main>`;
+}
+
+const colorNames = {amber: 'Amber', teal: 'Teal', rose: 'Rose', violet: 'Violet'};
+const dialogs = `<dialog id="project-term-dialog" aria-labelledby="project-term-title"><button class="quiet term-close" id="close-project-term" autofocus>Close explanation</button><p class="eyebrow">A useful word</p><h2 id="project-term-title"></h2><div id="project-term-simple"></div><a class="primary" id="project-term-link">Read the full lesson →</a><p class="small">Your app and your place are saved. Use “Back to your mission” in the lesson to return.</p></dialog><dialog id="project-reset-dialog" aria-labelledby="project-reset-title"><h2 id="project-reset-title">Reset this project?</h2><p id="project-reset-message"></p><div class="actions"><button class="quiet" id="cancel-project-reset">Keep progress</button><button class="primary" id="confirm-project-reset">Reset</button></div></dialog><dialog id="studio-phone-dialog" class="studio-phone-dialog" aria-labelledby="studio-phone-title"><h2 id="studio-phone-title">Your published app</h2><p class="small">A phone-sized screen. Try it like a visitor would.</p><div class="studio-phone" id="studio-phone-host"></div><button class="quiet" id="close-studio-phone">Close</button></dialog>`;
+
+export function mountProject(host, {state, route = '', onSave, reduced}) {
+  const mission = missions.find((m) => m.id === route);
+  let mini = null, returnFocus = null, disposed = false;
+
+  // A step is earned only with the clear request, all checks and a correct answer.
+  function persist() {
+    for (const m of missions) {
+      const record = state.missions[m.id];
+      record.completed = stepComplete(m, record);
+      if (!record.completed) state.review.submitted = false;
+    }
+    onSave();
+  }
+  function paint({animateFrom = Infinity, focus} = {}) {
+    mini?.dispose(); mini = null;
+    host.innerHTML = (mission ? studioPage(state, mission, animateFrom) : route === 'review' ? reviewPage(state) : overview(state)) + dialogs;
+    bind();
+    if (focus) host.querySelector(focus)?.focus({preventScroll: true});
+  }
+  function record(events) {
+    let changed = false;
+    for (const event of events) {
+      const [id, check] = eventChecks[event] || [];
+      if (!id) continue;
+      const r = state.missions[id];
+      // Proof counts once the feature it checks has been built (or, for a gate, before).
+      const relevant = check === 'lost' || check === 'dupe' || check === 'name' ? true : r.asked;
+      if (relevant && !r.checks[check]) { r.checks[check] = true; changed = true; }
+    }
+    return changed;
+  }
+  // Re-render after an app action, keeping focus in the app so typing can continue.
+  function afterApp(result, focusSelector) {
+    const before = mission && studioSteps[mission.id].gate && gateOpen(state, mission.id);
+    const progressed = record(result.events);
+    persist();
+    if (progressed || (mission && gateOpen(state, mission.id) !== before)) paint({focus: focusSelector});
+    else host.querySelectorAll('#studio-app-host, #studio-phone-host').forEach((box) => { if (box.childElementCount) box.innerHTML = appMarkup(state, {id: box.id, framed: box.id !== 'studio-phone-host'}); });
+    if (!progressed) host.querySelector(focusSelector)?.focus({preventScroll: true});
+    host.querySelectorAll('[data-app-message]').forEach((el) => el.textContent = result.message);
+  }
+  function showReset(scope) {
+    const dialog = host.querySelector('#project-reset-dialog');
+    host.querySelector('#project-reset-title').textContent = scope === 'mission' ? 'Restart this step?' : scope === 'review' ? 'Try the project review again?' : 'Restart the project?';
+    host.querySelector('#project-reset-message').textContent = scope === 'review' ? 'This clears the five review answers and score. Your app and its steps stay saved.' : scope === 'mission' ? 'This clears this step’s chat, checks and answer. Your app and other steps are kept.' : 'This clears your app, all five steps and the project review. Your concept lessons and course reviews are kept.';
+    host.querySelector('#confirm-project-reset').onclick = () => {
+      dialog.close();
+      if (scope === 'review') state.review = {answers: {}, submitted: false};
+      else if (scope === 'mission') { state.missions[mission.id] = freshProject().missions[mission.id]; if (mission.id === 'debug') state.app.bugArrived = true; }
+      else Object.assign(state, freshProject());
+      persist(); paint({focus: '#main'}); scrollTo(0, 0);
+    };
+    dialog.showModal();
+  }
+  function bindApp(box) {
+    if (!box) return;
+    box.addEventListener('submit', (event) => {
+      const form = event.target.closest('[data-app-add]');
+      if (!form) return;
+      event.preventDefault();
+      afterApp(appAction(state, 'add', form.elements.title.value), `#${box.id} [name="title"]`);
+    });
+    box.addEventListener('change', (event) => {
+      const done = event.target.closest('[data-app-done]');
+      if (done) afterApp(appAction(state, 'done', done.dataset.appDone), `#${box.id} [data-app-done="${done.dataset.appDone}"]`);
+    });
+    box.addEventListener('click', (event) => {
+      const remove = event.target.closest('[data-app-delete]'), reopen = event.target.closest('[data-app-reopen]');
+      if (remove) afterApp(appAction(state, 'delete', remove.dataset.appDelete), `#${box.id} [name="title"]`);
+      if (reopen) afterApp(appAction(state, 'reopen'), `#${box.id} [data-app-reopen]`);
+    });
+  }
+  function bind() {
+    host.querySelectorAll('[data-project-term]').forEach((button) => button.onclick = () => {
+      returnFocus = button;
+      const l = lessons.find((item) => item.id === button.dataset.projectTerm), href = (id) => `#lesson/${id}?mission=${mission.id}`;
+      host.querySelector('#project-term-title').textContent = l.title;
+      mini?.dispose();
+      host.querySelector('#project-term-simple').innerHTML = simpleTermMarkup(l.id, {lessonHref: href});
+      host.querySelector('#project-term-link').href = href(l.id);
+      host.querySelector('#project-term-dialog').showModal();
+      mini = mountSimpleTerm(host.querySelector('#project-term-simple .simple-term-card'), l.id, {reduced, lessonHref: href});
+    });
+    const termDialog = host.querySelector('#project-term-dialog');
+    host.querySelector('#close-project-term').onclick = () => termDialog.close();
+    termDialog.onclose = () => { mini?.dispose(); mini = null; returnFocus?.focus({preventScroll: true}); };
+    host.querySelector('#cancel-project-reset').onclick = () => host.querySelector('#project-reset-dialog').close();
+    host.querySelector('[data-reset-project]')?.addEventListener('click', () => showReset('project'));
+    host.querySelector('[data-reset-mission]')?.addEventListener('click', () => showReset('mission'));
+    host.querySelector('#retry-project-review')?.addEventListener('click', () => showReset('review'));
+    host.querySelectorAll('[name^="project-review-"]').forEach((input) => input.onchange = () => {
+      state.review.answers[Number(input.closest('[data-review-question]').dataset.reviewQuestion)] = Number(input.value);
+      persist();
+      host.querySelector('#submit-project-review').disabled = Object.keys(state.review.answers).length !== 5;
+    });
+    host.querySelector('#submit-project-review')?.addEventListener('click', () => {
+      if (projectCompleted(state) === 5 && Object.keys(state.review.answers).length === 5) { state.review.submitted = true; persist(); paint({focus: '#main'}); scrollTo(0, 0); }
+    });
+    // A locked step shows only a link back, so it has no studio controls to bind.
+    if (!mission || !available(state, mission)) return;
+    const r = state.missions[mission.id];
+    bindApp(host.querySelector('#studio-app-host'));
+    host.querySelectorAll('[data-request]').forEach((button) => button.onclick = () => {
+      const index = Number(button.dataset.request), request = studioSteps[mission.id].requests[index];
+      const from = host.querySelectorAll('.studio-chat-log > li').length;
+      r.tries.push(index);
+      if (request.good) { r.asked = true; if (mission.id === 'idea') r.checks.plan = true; }
+      persist();
+      paint({animateFrom: reduced() ? Infinity : from, focus: '.studio-chat-log'});
+      host.querySelector('.studio-chat-log').tabIndex = -1;
+    });
+    host.querySelector('[data-app-name]')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const form = event.target;
+      state.app.name = form.elements.name.value.replace(/\s+/g, ' ').trim().slice(0, appLimits.name);
+      state.app.color = form.elements.color.value || state.app.color;
+      record(['name']); persist(); paint({focus: '#studio-app-name'});
+    });
+    host.querySelectorAll('[name="color"]').forEach((input) => input.onchange = () => {
+      state.app.color = input.value; persist();
+      host.querySelector('#studio-app-host').innerHTML = appMarkup(state);
+    });
+    const phone = host.querySelector('#studio-phone-dialog');
+    host.querySelector('[data-open-phone]')?.addEventListener('click', () => {
+      const box = host.querySelector('#studio-phone-host');
+      box.innerHTML = appMarkup(state, {id: 'studio-phone-host', framed: false});
+      if (!box.dataset.bound) { bindApp(box); box.dataset.bound = 'true'; }
+      phone.showModal();
+      if (record(['opened'])) persist();
+    });
+    host.querySelector('#close-studio-phone').onclick = () => phone.close();
+    phone.onclose = () => { if (!disposed) paint({focus: '[data-open-phone]'}); };
+    host.querySelector('[data-download]')?.addEventListener('click', () => {
+      downloadApp(state);
+      if (record(['download'])) { persist(); paint({focus: '[data-download]'}); }
+    });
+    host.querySelectorAll('[name="mission-answer"]').forEach((input) => input.onchange = () => {
+      r.answer = Number(input.value); r.checked = false; persist();
+      host.querySelector('#check-mission-answer').disabled = false;
+    });
+    host.querySelector('#check-mission-answer')?.addEventListener('click', () => {
+      r.checked = true; persist(); paint({focus: '.studio-question .feedback'});
+      host.querySelector('.studio-question .feedback').tabIndex = -1;
+    });
+    host.querySelector('#retry-mission-question')?.addEventListener('click', () => {
+      r.answer = null; r.checked = false; persist(); paint({focus: '[name="mission-answer"]'});
+    });
+    host.querySelector('#copy-project-prompt').onclick = async () => {
+      const input = host.querySelector('#project-prompt-text');
+      try { await navigator.clipboard.writeText(input.value); host.querySelector('#project-copy-status').textContent = 'Prompt copied.'; }
+      catch { input.focus(); input.select(); host.querySelector('#project-copy-status').textContent = 'Copy the selected text using your device’s copy command.'; }
+    };
+  }
+
+  if (mission) {
+    state.started = true;
+    if (available(state, mission)) state.lastMission = mission.id;
+    // The debug step begins with the assistant's untested "tidy-up", which brings the bug.
+    if (mission.id === 'debug' && available(state, mission) && !state.missions.debug.asked) state.app.bugArrived = true;
+  }
+  // Before saving is built, tasks live only for this visit, like a real app without storage.
+  if (!appFeatures(state).persistent) state.app.tasks = [];
+  persist();
+  paint();
+  return {dispose() { disposed = true; mini?.dispose(); }, setReduced() {}};
+}
+
+export {appName};

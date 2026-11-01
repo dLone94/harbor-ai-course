@@ -1,17 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {missions, projectReview} from '../project-data.js';
-import {sanitizedLabState} from '../project-lab.js';
-import {PROJECT_KEY, freshProject, loadProject, saveProject, projectCompleted} from '../project-state.js';
-
-const lessonKey = 'harbor-course-v1';
-const completedLabs = {
-  idea: {choice: 'specific'},
-  screen: {label: 'clear', appearance: 'clear'},
-  save: {title: 'Plan my week', mode: 'success', status: 'success', savedTitle: 'Plan my week', successSeen: true, failureSeen: true},
-  debug: {testedBroken: true, inspected: true, fixed: true, retested: true},
-  publish: {reviewed: true, versioned: true, previewed: true, verified: true}
-};
+import {studioSteps} from '../studio-data.js';
+import {PROJECT_KEY, freshProject, loadProject, saveProject, projectCompleted, stepComplete, appLimits} from '../project-state.js';
 
 function memoryStorage(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -22,208 +13,126 @@ function memoryStorage(initial = {}) {
     setItem(key, value) { writes.push(key); values.set(key, value); }
   };
 }
-
-function restore(raw) {
-  return loadProject(memoryStorage({[PROJECT_KEY]: JSON.stringify(raw)}));
-}
-
+const restore = (raw) => loadProject(memoryStorage({[PROJECT_KEY]: JSON.stringify(raw)}));
+const goodRequest = (id) => studioSteps[id].requests.findIndex((request) => request.good);
+const finishedStep = (mission) => ({
+  tries: [0, goodRequest(mission.id)], asked: true,
+  checks: Object.fromEntries(studioSteps[mission.id].checks.map((check) => [check.id, true])),
+  answer: mission.question.answer, checked: true, completed: true
+});
 function completedProject() {
   const state = freshProject();
   state.started = true;
   state.lastMission = 'publish';
-  for (const mission of missions) {
-    Object.assign(state.missions[mission.id], {
-      phase: 'check', watchStep: 2, watched: true,
-      lab: completedLabs[mission.id], answer: mission.question.answer,
-      checked: true, completed: true
-    });
-  }
+  for (const mission of missions) state.missions[mission.id] = finishedStep(mission);
   return state;
 }
 
-test('A fresh project has five independent missions and no earned progress', () => {
+test('A fresh project has five steps, an empty app and no earned progress', () => {
   const state = freshProject();
-  assert.equal(PROJECT_KEY, 'harbor-build-v1');
-  assert.notEqual(PROJECT_KEY, lessonKey);
-  assert.deepEqual(Object.keys(state.missions), ['idea', 'screen', 'save', 'debug', 'publish']);
-  assert.equal(state.version, 1);
-  assert.equal(state.started, false);
-  assert.equal(state.lastMission, 'idea');
-  assert.deepEqual(state.review, {answers: {}, submitted: false});
+  assert.equal(state.version, 2);
+  assert.deepEqual(Object.keys(state.missions), missions.map((mission) => mission.id));
+  assert.deepEqual(state.app, {name: '', color: 'amber', tasks: [], nextId: 1, bugArrived: false});
+  for (const mission of missions) assert.deepEqual(state.missions[mission.id], {tries: [], asked: false, checks: {}, answer: null, checked: false, completed: false});
   assert.equal(projectCompleted(state), 0);
-  for (const mission of missions) {
-    assert.deepEqual(state.missions[mission.id], {
-      phase: 'goal', watchStep: 0, watched: false,
-      lab: sanitizedLabState(mission.id, {}), labDone: false,
-      answer: null, checked: false, completed: false
-    });
-  }
-  state.missions.idea.phase = 'watch';
-  state.missions.idea.lab.choice = 'specific';
-  assert.equal(state.missions.screen.phase, 'goal');
-  assert.deepEqual(freshProject().missions.idea.lab, sanitizedLabState('idea', {}));
 });
 
-test('Unavailable, corrupt, absent, and unsupported storage loads fresh progress', () => {
-  for (const value of [null, undefined, '{', 'null', 'false', '[]', '4', '{}', '{"version":2}', '{"version":"1"}']) {
-    const storage = value === undefined ? undefined : {getItem: () => value};
-    assert.deepEqual(loadProject(storage), freshProject());
+test('Every studio step offers vague requests and exactly one clear one, with checks to prove', () => {
+  for (const mission of missions) {
+    const step = studioSteps[mission.id];
+    assert(step, `${mission.id} has a studio step`);
+    assert.equal(step.requests.filter((request) => request.good).length, 1, mission.id);
+    assert(step.requests.some((request) => !request.good), `${mission.id} needs a vague request to compare`);
+    assert(step.requests.every((request) => request.text && request.reply), mission.id);
+    assert(step.work.length >= 2 && step.claim && step.intro, mission.id);
+    assert(step.checks.length >= 2, mission.id);
+    if (step.gate) assert(step.checks.some((check) => check.id === step.gate), `${mission.id} gate is one of its checks`);
+  }
+});
+
+test('Unavailable, corrupt, absent and unsupported storage loads a fresh project', () => {
+  for (const value of [null, '{', '[]', JSON.stringify({version: 9}), JSON.stringify('text')]) {
+    assert.deepEqual(loadProject(memoryStorage(value === null ? {} : {[PROJECT_KEY]: value})), freshProject());
   }
   assert.deepEqual(loadProject({getItem() { throw new Error('blocked'); }}), freshProject());
 });
 
-test('Restoration accepts known fields and rejects invalid choices and truthy flags', () => {
-  const raw = freshProject();
-  raw.started = 'true';
-  raw.lastMission = '__proto__';
-  raw.missions.idea = {
-    phase: 'unknown', watchStep: 99, watched: 1, lab: {choice: 'specific', complete: true, extra: 'ignore'},
-    labDone: 'true', answer: '0', checked: 'true', completed: 1, unknown: 'ignore'
-  };
-  raw.missions.screen = [];
-  raw.missions.unlisted = {completed: true};
-  const state = restore(raw);
-  assert.equal(state.started, false);
-  assert.equal(state.lastMission, 'idea');
-  assert.equal(state.missions.idea.phase, 'goal');
-  assert.equal(state.missions.idea.watchStep, 0);
-  assert.equal(state.missions.idea.watched, false);
-  assert.equal(state.missions.idea.answer, null);
-  assert.equal(state.missions.idea.checked, false);
-  assert.equal(state.missions.idea.completed, false);
-  assert.equal(state.missions.idea.labDone, true, 'valid lab evidence can earn the lab flag');
-  assert(!Object.hasOwn(state.missions.idea.lab, 'extra'));
-  assert(!Object.hasOwn(state.missions.idea, 'unknown'));
-  assert.deepEqual(state.missions.screen, freshProject().missions.screen);
-  assert.deepEqual(Object.keys(state.missions), missions.map(mission => mission.id));
-});
-
-test('Mission choices and watch steps require integers within their authored bounds', () => {
-  for (const invalid of [-1, 3, 0.5, '1', true, null]) {
-    const raw = freshProject();
-    Object.assign(raw.missions.idea, {watchStep: invalid, answer: invalid, checked: true});
-    const state = restore(raw);
-    assert.equal(state.missions.idea.watchStep, 0);
-    assert.equal(state.missions.idea.answer, null);
-    assert.equal(state.missions.idea.checked, false);
-  }
-  for (const value of [0, 1, 2]) {
-    const raw = freshProject();
-    Object.assign(raw.missions.idea, {phase: 'watch', watchStep: value, answer: value, checked: true});
-    const state = restore(raw);
-    assert.equal(state.missions.idea.watchStep, value);
-    assert.equal(state.missions.idea.answer, value);
-    assert.equal(state.missions.idea.checked, true);
-  }
-});
-
-test('Mission completion requires the stored completion claim and every supporting fact', () => {
-  const complete = restore(completedProject());
-  assert.equal(projectCompleted(complete), 5);
-  assert(missions.every(mission => complete.missions[mission.id].labDone));
-  for (const missing of ['watched', 'labDone', 'checked', 'answer', 'completed']) {
-    const state = completedProject();
-    const first = state.missions.idea;
-    if (missing === 'answer') first.answer = (missions[0].question.answer + 1) % 3;
-    else first[missing] = false;
-    if (missing === 'labDone') first.lab = sanitizedLabState('idea', {});
-    const loaded = restore(state);
-    assert.equal(loaded.missions.idea.completed, false, `missing ${missing} invalidates completion`);
-    assert.equal(projectCompleted(loaded), 4);
-  }
-});
-
-test('A forged raw lab.complete cannot earn completion without validated evidence', () => {
-  for (const mission of missions) {
-    const state = completedProject();
-    state.missions[mission.id].lab = {complete: true};
-    state.missions[mission.id].labDone = false;
-    const loaded = restore(state);
-    assert.equal(loaded.missions[mission.id].labDone, false, mission.id);
-    assert.equal(loaded.missions[mission.id].completed, false, mission.id);
-    assert.equal(projectCompleted(state), 4, mission.id);
-  }
-});
-
-test('Earned lab progress survives experiment reset, while a mission reset clears completion', () => {
-  const storage = memoryStorage();
-  const state = restore(completedProject());
-  state.missions.save.lab = sanitizedLabState('save', {});
-  assert.equal(saveProject(storage, state), true);
-  const resumed = loadProject(storage);
-  assert.equal(resumed.missions.save.lab.complete, false);
-  assert.equal(resumed.missions.save.labDone, true);
-  assert.equal(resumed.missions.save.completed, true);
-  assert.equal(projectCompleted(resumed), 5);
-  resumed.missions.save = freshProject().missions.save;
-  assert.equal(saveProject(storage, resumed), true);
-  const reset = loadProject(storage);
-  assert.equal(reset.missions.save.labDone, false);
-  assert.equal(reset.missions.save.completed, false);
-  assert.equal(projectCompleted(reset), 4);
-});
-
-test('Review answers are range-checked and submission requires all five completed missions', () => {
+test('A step completes only with the clear request, every check and a correct answer', () => {
   const state = completedProject();
-  state.review = {answers: {0: 0, 1: 1, 2: 2, 3: 0, 4: 1, 5: 2, '01': 1, '-1': 0}, submitted: true};
-  const loaded = restore(state);
-  assert.deepEqual(loaded.review.answers, {0: 0, 1: 1, 2: 2, 3: 0, 4: 1});
-  assert.equal(loaded.review.submitted, true, 'submission does not require a perfect review score');
-  state.missions.publish.completed = false;
-  const gated = restore(state);
-  assert.equal(gated.review.submitted, false);
-  assert.equal(Object.keys(gated.review.answers).length, 5);
-  state.missions.publish.completed = true;
-  for (const value of [-1, 3, 0.5, '1', false, null]) {
-    state.review.answers[2] = value;
-    const invalid = restore(state);
-    assert.equal(Object.keys(invalid.review.answers).length, 4);
-    assert.equal(invalid.review.submitted, false);
+  assert.equal(projectCompleted(restore(state)), 5);
+  for (const mission of missions) {
+    for (const forge of [
+      (r) => { r.tries = [0]; },
+      (r) => { r.asked = false; },
+      (r) => { delete r.checks[studioSteps[mission.id].checks[0].id]; },
+      (r) => { r.answer = (mission.question.answer + 1) % 3; },
+      (r) => { r.checked = false; }
+    ]) {
+      const raw = completedProject();
+      forge(raw.missions[mission.id]);
+      const restored = restore(raw);
+      assert.equal(restored.missions[mission.id].completed, false, `${mission.id} cannot be completed with missing evidence`);
+      assert.equal(stepComplete(mission, restored.missions[mission.id]), false);
+    }
   }
-  assert.equal(projectReview.length, 5);
 });
 
-test('Partially completed work and a checked wrong answer restore for continuing the mission', () => {
+test('Unknown requests, checks and choices are dropped when restoring', () => {
   const raw = freshProject();
-  raw.started = true;
-  raw.lastMission = 'debug';
-  Object.assign(raw.missions.debug, {
-    phase: 'check', watchStep: 1, watched: true,
-    lab: {testedBroken: true, inspected: true, fixed: false, retested: false},
-    answer: (missions.find(mission => mission.id === 'debug').question.answer + 1) % 3,
-    checked: true, completed: false
-  });
-  const storage = memoryStorage();
-  assert.equal(saveProject(storage, raw), true);
-  const loaded = loadProject(storage);
-  assert.equal(loaded.started, true);
-  assert.equal(loaded.lastMission, 'debug');
-  assert.equal(loaded.missions.debug.phase, 'check');
-  assert.equal(loaded.missions.debug.watchStep, 1);
-  assert.equal(loaded.missions.debug.checked, true);
-  assert.equal(loaded.missions.debug.answer, raw.missions.debug.answer);
-  assert.equal(loaded.missions.debug.lab.inspected, true);
-  assert.equal(loaded.missions.debug.completed, false);
+  raw.missions.idea = {tries: [0, 99, -1, 'x', 2], asked: true, checks: {plan: true, name: 'yes', made: true}, answer: 7, checked: true, completed: true};
+  const record = restore(raw).missions.idea;
+  assert.deepEqual(record.tries, [0, 2]);
+  assert.equal(record.asked, true);
+  assert.deepEqual(record.checks, {plan: true});
+  assert.equal(record.answer, null);
+  assert.equal(record.checked, false);
+  assert.equal(record.completed, false);
 });
 
-test('Project storage round-trips without mutation and never accesses the lesson key', () => {
-  const lessonValue = '{"version":1,"completed":["llm"],"answers":{"llm":{"0":{"choice":0,"checked":true}}}}';
-  const storage = memoryStorage({[lessonKey]: lessonValue});
-  assert.deepEqual(loadProject(storage), freshProject());
-  const state = freshProject();
-  const before = structuredClone(state);
+test('The app keeps safe, bounded data: names, colors, task titles and ids', () => {
+  const raw = freshProject();
+  raw.app = {name: 'x'.repeat(200), color: 'neon', bugArrived: 'yes', nextId: 2,
+    tasks: [{id: 3, title: '  Book\u0000dentist  ', done: true}, {id: 3, title: 'duplicate id'}, {id: -1, title: 'bad id'}, {id: 4, title: ''}, 'junk',
+      ...Array.from({length: 80}, (_, i) => ({id: 100 + i, title: `Task ${i}`}))]};
+  const app = restore(raw).app;
+  assert.equal(app.name.length, appLimits.name);
+  assert.equal(app.color, 'amber');
+  assert.equal(app.bugArrived, false);
+  assert.deepEqual(app.tasks[0], {id: 3, title: 'Book dentist', done: true});
+  assert.equal(app.tasks[1].title, 'Untitled task');
+  assert(app.tasks.length <= appLimits.tasks);
+  assert(app.nextId > Math.max(...app.tasks.map((task) => task.id)), 'New tasks never reuse an id');
+});
+
+test('A version 1 project keeps its earned missions as finished steps', () => {
+  const v1 = {version: 1, started: true, lastMission: 'save', missions: {}, review: {answers: {0: 1}, submitted: false}};
+  for (const mission of missions) v1.missions[mission.id] = {watched: true, labDone: true, checked: true, answer: mission.question.answer, completed: mission.id !== 'debug'};
+  const state = restore(v1);
+  assert.equal(state.version, 2);
+  assert.equal(state.lastMission, 'save');
+  assert.equal(projectCompleted(state), 4);
+  assert.equal(state.missions.debug.completed, false);
+  assert.equal(state.missions.idea.asked, true);
+  assert.deepEqual(state.review.answers, {0: 1});
+});
+
+test('Review answers are range-checked and submission requires all five steps', () => {
+  const raw = completedProject();
+  raw.review = {answers: Object.fromEntries(projectReview.map((question, index) => [index, question.answer])), submitted: true};
+  assert.equal(restore(raw).review.submitted, true);
+  raw.missions.publish.checked = false;
+  assert.equal(restore(raw).review.submitted, false, 'An unfinished step cannot keep a submitted review');
+  raw.review.answers = {0: 5, 1: 1, x: 1, 9: 0};
+  assert.deepEqual(restore(raw).review.answers, {1: 1});
+});
+
+test('Project storage round-trips, normalizes on save and never touches the lesson key', () => {
+  const storage = memoryStorage();
+  const state = completedProject();
+  state.app = {name: 'My list', color: 'teal', tasks: [{id: 1, title: 'Call mom', done: false}], nextId: 2, bugArrived: true};
   assert.equal(saveProject(storage, state), true);
   assert.deepEqual(loadProject(storage), state);
-  assert.deepEqual(state, before);
-  assert.equal(storage.values.get(lessonKey), lessonValue);
-  assert(storage.reads.every(key => key === PROJECT_KEY));
-  assert(storage.writes.every(key => key === PROJECT_KEY));
-});
-
-test('Storage write failures return false without requiring browser storage', () => {
-  for (const storage of [undefined, null, {}, {setItem() { throw new Error('quota or access'); }}]) {
-    assert.equal(saveProject(storage, freshProject()), false);
-  }
-  assert.equal(projectCompleted(null), 0);
-  assert.equal(projectCompleted({version: 2, missions: completedProject().missions}), 0);
+  assert.deepEqual(storage.writes, [PROJECT_KEY]);
+  assert(!storage.reads.includes('harbor-course-v1'));
+  assert.equal(saveProject({setItem() { throw new Error('full'); }}, state), false);
 });

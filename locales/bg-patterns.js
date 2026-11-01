@@ -60,6 +60,10 @@ export const patterns = [
   [/^(\d+) practical decisions, one for each concept (in the full course|in this path)\. Revisit lessons and come back whenever you like\.$/,
     (m) => `${m[1]} практически решения, по едно за всяко понятие ${m[2] === 'in this path' ? 'в този път' : 'в целия курс'}. Връщай се към уроците, когато пожелаеш.`],
   [/^(.+) · Harbor$/, (m, t) => `${t(m[1])} · Harbor`],
+  // Build studio.
+  [/^You’ve completed (\d+) of (\d+)\.$/, (m) => `Завършил си ${m[1]} от ${m[2]}.`],
+  [/^Go to (.+) →$/, (m, t) => `Към „${t(m[1])}“ →`],
+  [/^Delete (.+)$/, (m, t) => `Изтрий „${t(m[1])}“`],
   // Counters inside activities and missions.
   [/^Mission (\d+) of (\d+)$/, (m) => `Мисия ${m[1]} от ${m[2]}`],
   [/^ROUTE \/ (\d+)$/i, (m) => `МАРШРУТ / ${m[1]}`],

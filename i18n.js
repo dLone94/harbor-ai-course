@@ -50,7 +50,7 @@ function lookup(core) {
     if (value !== undefined) return value.toLocaleUpperCase('bg');
   }
   // A leading or trailing symbol (←, ↳, ✓, →, ↗) wraps translatable text.
-  const wrapped = /^([←↳✓✕•○↗→]\s*)?(.*?[A-Za-z].*?)(\s*[→↗…])?$/s.exec(collapsed);
+  const wrapped = /^([←↳✓✕•○↗→·]\s*)?(.*?[A-Za-z].*?)(\s*[→↗…])?$/s.exec(collapsed);
   if (wrapped && (wrapped[1] || wrapped[3])) {
     const inner = t(wrapped[2]);
     if (inner !== wrapped[2]) return (wrapped[1] || '') + inner + (wrapped[3] || '');

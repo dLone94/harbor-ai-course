@@ -26,7 +26,7 @@ try{
  const go=async hash=>{
   await page.goto(`${origin}/${hash}`);
   const id=hash.split('/')[1],title=hash.startsWith('#lesson/')?lessons.find(lesson=>lesson.id===id)?.title:hash.startsWith('#build/')?missions.find(mission=>mission.id===id)?.title:hash==='#reviews'?'See what stuck.':hash.startsWith('#exam/')?reviewForPath(id).title:null;
-  const selector=hash==='#home'?'.home':hash==='#map'?'.map-page':hash==='#build'?'.project-page':hash.startsWith('#build/')?'.project-shell':hash==='#reviews'||hash.startsWith('#exam/')?'.exam-page':'.lesson-shell';
+  const selector=hash==='#home'?'.home':hash==='#map'?'.map-page':hash==='#build'?'.project-page':hash.startsWith('#build/')?'.studio-page':hash==='#reviews'||hash.startsWith('#exam/')?'.exam-page':'.lesson-shell';
   await page.waitForFunction(({hash,selector,title})=>location.hash===hash&&document.querySelector(`#main${selector}`)&&(!title||document.querySelector('#main h1')?.textContent.trim()===title),{hash,selector,title});
   await page.evaluate(()=>document.fonts.ready);
   assert.equal(await page.locator('#main').count(),1,'Exactly one rendered route');
@@ -99,7 +99,7 @@ try{
     await go(hash);await bounds(`${width}: ${hash}`);if(width===390||width===1440){await page.mouse.move(0,0);if(['home','api','map'].includes(name))await page.screenshot({path:`${screenshots}/${name}-${width}-viewport.png`});await page.screenshot({path:`${screenshots}/${name}-${width}.png`,fullPage:true});}
     if(width===1440)await scanContrast(name);
    }
-   for(const mission of missions){await go(`#build/${mission.id}`);for(const phase of ['goal','watch','try','check']){await page.locator(`[data-phase="${phase}"]`).click();await bounds(`${width}: project ${mission.id}/${phase}`);if(width===1440)await scanContrast(`project-${mission.id}-${phase}`)}}
+   for(const mission of missions){await go(`#build/${mission.id}`);await bounds(`${width}: studio ${mission.id}`);if(width===1440)await scanContrast(`studio-${mission.id}`)}
    await go('#lesson/api');await page.locator('.lesson-more > summary').click();await bounds(`${width}: expanded explanation`);
    if(width===1440)await scanContrast('expanded-api');
    await page.getByRole('tab',{name:'Try & check'}).click();await bounds(`${width}: practice`);
@@ -112,23 +112,26 @@ try{
   await page.locator('#reset-all').click();assert.equal(await page.locator('#reset-dialog').isVisible(),true);await scanContrast('reset-dialog');await page.locator('#cancel-reset').click();assert.equal(await page.locator('#reset-dialog').isVisible(),false);
   await go('#build/idea');await page.locator('[data-project-term]').first().click();assert.equal(await page.locator('#project-term-dialog').isVisible(),true);await scanContrast('project-term-dialog');await page.locator('#close-project-term').click();
  });
- await group('a queued animation frame cannot rewind a replay below its first project step',async()=>{
-  await go('#build/idea');await page.locator('[data-phase="goal"]').click();
-  await page.evaluate(()=>{
-   const clock={request:window.requestAnimationFrame,cancel:window.cancelAnimationFrame,callbacks:new Map(),id:0};
-   window.__watchClock=clock;
-   window.requestAnimationFrame=callback=>{const id=++clock.id;clock.callbacks.set(id,callback);return id};
-   window.cancelAnimationFrame=id=>clock.callbacks.delete(id);
-  });
-  try{
-   await page.locator('[data-phase="watch"]').click();
-   await page.evaluate(()=>{const clock=window.__watchClock;clock.queuedAt=performance.now();document.querySelector('#project-replay').click()});
-   await page.evaluate(()=>{const clock=window.__watchClock,[id,callback]=[...clock.callbacks][0];clock.callbacks.delete(id);callback(clock.queuedAt-1)});
-   assert.equal(await page.locator('#project-step-title').innerText(),missions[0].steps[0].title);
-   assert.equal(await page.locator('#project-watch-scene').getAttribute('data-progress'),'0.000');
-   await page.locator('[data-watch-step="2"]').click();assert.equal(await page.locator('#project-step-title').innerText(),missions[0].steps[2].title);
-   await page.locator('[data-phase="goal"]').click();
-  }finally{await page.evaluate(()=>{const clock=window.__watchClock;window.requestAnimationFrame=clock.request;window.cancelAnimationFrame=clock.cancel;delete window.__watchClock})}
+ await group('build studio: a vague request gets a question, a clear one builds the app, and checks tick only from real use',async()=>{
+  await page.setViewportSize({width:1440,height:1000});
+  await page.evaluate(()=>localStorage.removeItem('harbor-build-v1'));
+  await go('#build/idea');
+  assert.equal(await page.locator('#studio-app-host .studio-app-add').count(),0,'No app before a clear plan');
+  await page.locator('[data-request="0"]').click();
+  assert.match(await page.locator('.studio-chat-log').innerText(),/what should the app do/i);
+  assert.equal(await page.locator('#studio-app-host .studio-app-add').count(),0,'A vague request builds nothing');
+  await page.locator('[data-request="2"]').click();
+  await page.locator('#studio-app-host .studio-app-add').waitFor();
+  assert.equal(await page.locator('#studio-app-host [name="title"]').isDisabled(),true,'The screen is built in step 2');
+  await page.locator('#studio-app-name').fill('Test tasks');await page.locator('[data-app-name] button[type=submit]').click();
+  assert.match(await page.locator('.studio-app-title').innerText(),/Test tasks/);
+  assert.equal(await page.locator('.studio-checks li.is-done').count(),2);
+  await page.locator(`[name="mission-answer"][value="${missions[0].question.answer}"]`).check();await page.locator('#check-mission-answer').click();
+  await page.locator('.studio-complete').waitFor();
+  await go('#build/save');
+  assert.match(await page.locator('.studio-locked').innerText(),/Finish the step before this one/);
+  await bounds('studio locked step');
+  await scanContrast('studio-locked-step');
  });
  const preview=await context.newPage();await preview.goto(`${origin}/#home`);await preview.evaluate(()=>localStorage.clear());await preview.reload();await preview.locator('.signal-atlas').waitFor();await preview.evaluate(()=>document.fonts.ready);
  await preview.emulateMedia({reducedMotion:'reduce'});await preview.waitForFunction(()=>document.querySelector('.signal-atlas')?.dataset.reduced==='true',null,{timeout:30000});
