@@ -14,7 +14,7 @@ export const starsMarkup = (n, extra = '') => `<span class="bh-stars${extra ? ` 
 const phases = [['hunt', 'Find the bug'], ['report', 'Report it'], ['verify', 'Check the fix']];
 
 function freshPlay(level) {
-  return {phase: 'hunt', mode: 'bug', app: startApp(level), moves: 0, overPar: false, hint: false, wrongReports: 0, wrongCalls: 0, tried: [], log: [], seen: 0, tested: false};
+  return {phase: 'hunt', mode: 'bug', app: startApp(level), moves: 0, overPar: false, hint: false, wrongReports: 0, wrongCalls: 0, tried: [], log: [], seen: 0, tested: false, sawBug: false, say: ''};
 }
 const playStars = (play) => Math.max(1, 3 - (play.overPar ? 1 : 0) - (play.hint ? 1 : 0) - play.wrongReports - play.wrongCalls);
 
@@ -68,14 +68,11 @@ function actionMarkup(level, play) {
     <div class="bh-verdict"><button type="button" class="primary" data-ship ${play.tested ? '' : 'disabled'}>✓ It works · ship it</button><button type="button" class="quiet" data-broken ${play.tested ? '' : 'disabled'}>✕ Still broken</button></div>
     ${play.tested ? '' : '<p class="small bh-wait">Use the app at least once before you decide.</p>'}`;
   const stars = playStars(play), next = levels[levels.indexOf(level) + 1];
-  const lost = [
-    ...(play.overPar ? ['Found the bug in more moves than par'] : []),
-    ...(play.hint ? ['Used the hint'] : []),
-    ...Array(play.wrongReports).fill('Sent a report the AI couldn’t use'),
-    ...Array(play.wrongCalls).fill('Made the wrong call on the AI’s fix')
-  ];
+  const lost = [[play.overPar ? 1 : 0, 'Found the bug in more moves than par'], [play.hint ? 1 : 0, 'Used the hint'],
+    [play.wrongReports, 'Sent a report the AI couldn’t use'], [play.wrongCalls, 'Made the wrong call on the AI’s fix']].filter(([count]) => count);
+  const floored = lost.reduce((sum, [count]) => sum + count, 0) > 2;
   return `<div class="bh-done"><p class="eyebrow">Level complete</p>${starsMarkup(stars, 'is-big')}<p class="bh-lesson">${esc(level.lesson)}</p>
-    ${lost.length ? `<ul class="bh-lost">${lost.map((text) => `<li><span>−1 ★</span>${text}</li>`).join('')}</ul>` : '<p class="bh-perfect">Perfect run: no stars lost!</p>'}
+    ${lost.length ? `<ul class="bh-lost">${lost.map(([count, text]) => `<li><span>−${count} ★</span>${text}</li>`).join('')}</ul>${floored ? '<p class="small">You always keep at least one star.</p>' : ''}` : '<p class="bh-perfect">Perfect run: no stars lost!</p>'}
     ${stars < 3 ? '<p class="small">Play again any time to earn all three stars.</p>' : ''}
     <div class="actions">${next ? `<a class="primary" href="#build/${next.id}">Next level: ${esc(next.title)} →</a>` : '<a class="primary" href="#build">See all your stars →</a>'}<button type="button" class="quiet" data-replay>Play again</button></div></div>`;
 }
@@ -97,8 +94,9 @@ function levelPage(state, level, play, reduced) {
         ${play.log.length ? `<ol class="bh-log">${logMarkup(play, reduced)}</ol>` : ''}
         <div class="bh-action" tabindex="-1">${actionMarkup(level, play)}</div>
       </section>
-      <div class="bh-side"><p class="bh-version">${version}</p><div id="bh-app-host">${appMarkup(play.app, level, play.mode)}</div></div>
+      <div class="bh-side"><p class="bh-version">${version}</p><div id="bh-app-host" tabindex="-1">${appMarkup(play.app, level, play.mode)}</div></div>
     </div>
+    <p class="sr-only" role="status" id="bh-live"></p>
     ${termsMarkup(level)}
     <a class="text-link" href="#build">← Level map</a>
   </main>`;
@@ -111,13 +109,27 @@ export function mountBugHunt(host, {state, route = '', onSave, reduced = () => f
   const level = levels.find((item) => item.id === route) || null;
   let play = level ? freshPlay(level) : null, mini = null, returnFocus = null;
 
-  function paint(focus) {
+  // keep: half-typed text in the app's other boxes survives the repaint.
+  function paint(focus, {keep = {}} = {}) {
     mini?.dispose(); mini = null;
+    const fresh = play ? play.log.slice(play.seen) : [];
     host.innerHTML = (level ? levelPage(state, level, play, reduced()) : mapPage(state)) + dialogs;
     if (play) play.seen = play.log.length;
     bind();
-    if (focus) (host.querySelector(focus) || host.querySelector('#bh-app-host'))?.focus({preventScroll: true});
-    host.querySelector('.bh-log')?.lastElementChild?.scrollIntoView?.({block: 'nearest'});
+    for (const [id, value] of Object.entries(keep)) { const input = host.querySelector(`#${id}`); if (input) input.value = value; }
+    if (focus) {
+      const target = host.querySelector(focus);
+      // A control that vanished or switched off cannot take focus: stay in the app instead.
+      (target && !target.disabled ? target : host.querySelector('#bh-app-host'))?.focus({preventScroll: true});
+    }
+    // New messages scroll inside the log; the page itself stays where the player is working.
+    const log = host.querySelector('.bh-log');
+    if (log && fresh.length) log.scrollTop = log.scrollHeight;
+    // A region filled just after the repaint is announced by screen readers.
+    const said = [...fresh.map((entry) => entry.text), play?.say].filter(Boolean);
+    if (play) play.say = '';
+    const live = host.querySelector('#bh-live');
+    if (live && said.length) setTimeout(() => { if (live.isConnected) live.replaceChildren(...said.map((text) => Object.assign(document.createElement('span'), {textContent: `${text} `}))); }, 80);
   }
 
   function finish() {
@@ -126,20 +138,23 @@ export function mountBugHunt(host, {state, route = '', onSave, reduced = () => f
     onSave();
   }
 
-  function useApp(action, value, focus) {
+  function useApp(action, value, focus, used) {
+    const keep = {};
+    host.querySelectorAll('#bh-app-host input[name="value"]').forEach((input) => { if (input !== used && input.id) keep[input.id] = input.value; });
     const before = play.phase, result = act(play.app, level, play.mode, action, value, {text: t});
     if (play.phase === 'hunt') {
       play.moves += 1;
       if (play.moves > level.par && !play.overPar) { play.overPar = true; play.log.push({kind: 'note', text: `That’s more than ${level.par} moves.`, penalty: true}); }
       if (result.bug) { play.phase = 'report'; play.log.push({kind: 'found', text: level.found}); }
     }
-    if (play.phase === 'verify') play.tested = true;
-    paint(play.phase !== before ? '.bh-action' : focus);
+    if (play.phase === 'verify') { play.tested = true; if (result.bug) play.sawBug = true; }
+    play.say = result.message;
+    paint(play.phase !== before ? '.bh-action' : focus, {keep});
   }
 
   function retest(entries) {
     play.log.push(...entries);
-    play.mode = 'fixed'; play.app = startApp(level); play.tested = false;
+    play.mode = 'fixed'; play.app = startApp(level); play.tested = false; play.sawBug = false;
   }
 
   function bind() {
@@ -148,7 +163,7 @@ export function mountBugHunt(host, {state, route = '', onSave, reduced = () => f
       const form = event.target.closest('[data-act-form]');
       if (!form) return;
       event.preventDefault();
-      useApp(form.dataset.actForm, form.elements.value.value, `#${form.elements.value.id}`);
+      useApp(form.dataset.actForm, form.elements.value.value, `#${form.elements.value.id}`, form.elements.value);
     });
     app?.addEventListener('change', (event) => {
       const box = event.target.closest('input[type=checkbox][data-act]');
@@ -164,7 +179,7 @@ export function mountBugHunt(host, {state, route = '', onSave, reduced = () => f
       play.log.push({kind: 'you', text: report.text});
       if (report.good) {
         play.log.push({kind: 'ai', text: level.partial ? level.partial.claim : level.fix});
-        play.phase = 'verify'; play.mode = level.partial ? 'partial' : 'fixed'; play.app = startApp(level); play.tested = false;
+        play.phase = 'verify'; play.mode = level.partial ? 'partial' : 'fixed'; play.app = startApp(level); play.tested = false; play.sawBug = false;
       } else {
         play.wrongReports += 1; play.tried.push(i);
         play.log.push({kind: 'ai', text: report.reply, penalty: true});
@@ -180,7 +195,9 @@ export function mountBugHunt(host, {state, route = '', onSave, reduced = () => f
     });
     host.querySelector('[data-broken]')?.addEventListener('click', () => {
       play.log.push({kind: 'you', text: 'It’s still broken. Please look again.'});
-      if (play.mode === 'partial') retest([{kind: 'ai', text: level.partial.refix}]);
+      // "Still broken" needs evidence: the player must have seen the leftover problem in the app.
+      if (play.mode === 'partial' && play.sawBug) retest([{kind: 'ai', text: level.partial.refix}]);
+      else if (play.mode === 'partial') play.log.push({kind: 'ai', text: 'I can’t see what is still wrong. Use the app until it goes wrong, then tell me again.'});
       else { play.wrongCalls += 1; play.log.push({kind: 'ai', text: 'I tested it again, and it works the way the user expected. Look closely before calling it broken.', penalty: true}); }
       paint('.bh-action');
     });

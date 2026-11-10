@@ -43,7 +43,7 @@ export const levels = [
     id: 'empty-add', world: 'tasks', app: 'tasks', title: 'The invisible task', par: 2,
     complaint: {who: 'Ben, a user', text: 'My list keeps getting strange empty rows.'},
     hint: 'What happens if you press Add without typing anything?',
-    found: 'You pressed Add with nothing typed, and a task with no name appeared.',
+    found: 'You pressed Add without typing a name, and a task with no name appeared.',
     reports: [
       {text: 'Empty rows appear sometimes.', reply: 'Sometimes when? I need the exact steps to find it.'},
       {text: 'When I press Add with the task box empty, a task with no name is added. I expected a message asking me to type a name.', good: true},
@@ -101,8 +101,8 @@ export const levels = [
     id: 'total-stale', world: 'shop', app: 'shop', title: 'Stuck total', par: 2,
     start: {cart: {lemon: 1, brownie: 2}},
     complaint: {who: 'Eli, a customer', text: 'The total in my cart is wrong!'},
-    hint: 'Change what’s in the cart and watch the total.',
-    found: 'You removed an item, but the total didn’t change.',
+    hint: 'Take something out of the cart and watch the total.',
+    found: 'You took something out of the cart, but the total didn’t change.',
     reports: [
       {text: 'The math is wrong.', reply: 'Which math? Adding, removing, the discount? I need the exact steps.'},
       {text: 'When I remove an item from the cart, the total stays the same. I expected it to go down by that item’s price.', good: true},
@@ -124,9 +124,9 @@ export const levels = [
     start: {cart: {cookie: 1}},
     complaint: {who: 'Fay, a customer', text: 'My cart total went below zero. Do you owe me money?'},
     hint: 'Keep pressing − on an item.',
-    found: 'You kept pressing −, and the amount went below zero. The total became negative.',
+    found: 'You kept pressing −, and the amount went below zero, pulling the total down with it.',
     reports: [
-      {text: 'When I press − on an item with amount 1, it goes to 0 and then −1, and the total becomes negative. I expected the item to leave the cart at 0.', good: true},
+      {text: 'When I press − on an item with amount 1, it goes to 0 and then −1, and money comes off the total. I expected the item to leave the cart at 0.', good: true},
       {text: 'Hide the minus sign on the total.', reply: 'I hid the minus sign. Now a negative total looks like a normal price. That’s even worse!'},
       {text: 'Customers are cheating the shop.', reply: 'Maybe! But what exactly did they do? Steps, please.'}
     ],
@@ -175,8 +175,8 @@ export const levels = [
   {
     id: 'case-search', world: 'world', app: 'notes', title: 'Capital trouble', par: 2,
     complaint: {who: 'Iris, a user', text: 'Search can’t find my notes, but I know they’re there!'},
-    hint: 'Search for a word from a note, typed in small letters.',
-    found: 'You searched in small letters, and a note with that word wasn’t found. Search only matched the exact capital letters.',
+    hint: 'Search for “milk”, typed in small letters.',
+    found: 'You searched for a word that is in a note, but the note wasn’t found. Search only matched the exact capital and small letters.',
     reports: [
       {text: 'When I search “milk”, nothing is found, even though there is a note “Buy Milk”. I expected search to ignore capital letters.', good: true},
       {text: 'Search is slow.', reply: 'It’s actually fast. It just finds nothing. What did you search for?'},

@@ -80,7 +80,7 @@ export function act(app, level, mode, action, value, {text = (s) => s} = {}) {
       app.cart[id] -= 1;
       if (is('negative-qty')) bug = app.cart[id] < 0;
       else if (app.cart[id] <= 0) delete app.cart[id];
-      if (half('total-stale')) bug = cartTotal(app) !== app.shown;
+      if (is('total-stale') || half('total-stale')) bug = cartTotal(app) !== app.shown;
       else update();
     } else if (action === 'remove' && id && id in app.cart) {
       delete app.cart[id];
@@ -110,10 +110,11 @@ export function act(app, level, mode, action, value, {text = (s) => s} = {}) {
       app.query = query;
       if (!query) app.results = null;
       else {
-        const match = (note) => is('case-search') ? text(note).includes(query) : half('case-search') ? text(note).toLowerCase().includes(query) : text(note).toLowerCase().includes(query.toLowerCase());
+        const shown = (note) => sampleNotes.includes(note) ? text(note) : note;
+        const match = (note) => is('case-search') ? shown(note).includes(query) : half('case-search') ? shown(note).toLowerCase().includes(query) : shown(note).toLowerCase().includes(query.toLowerCase());
         app.results = app.notes.filter(match);
         // A note that plainly contains the words was missed.
-        bug = app.results.length < app.notes.filter((note) => text(note).toLowerCase().includes(query.toLowerCase())).length;
+        bug = app.results.length < app.notes.filter((note) => shown(note).toLowerCase().includes(query.toLowerCase())).length;
       }
     } else if (action === 'save') {
       const note = String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, TITLE_MAX);
@@ -194,7 +195,7 @@ function weatherBody(app, level, mode) {
   const temp = app.celsius ? '18°C' : '64°F';
   const status = app.status === 'loading' ? '<span class="bh-spinner" aria-hidden="true"></span>Loading…'
     : app.status === 'error' ? 'Can’t reach the weather service. Check your connection and try again.' : 'Sunny · updated just now';
-  return `<div class="bh-toolbar"><button type="button" data-act="wifi" ${pressed(!app.wifi)}>${app.wifi ? '📶 Wi-Fi: on' : '🚫 Wi-Fi: off'}</button><button type="button" data-act="unit">°F / °C</button><button type="button" data-act="source" ${pressed(app.source)}>View page source</button></div>
+  return `<div class="bh-toolbar"><button type="button" data-act="wifi">${app.wifi ? '📶 Wi-Fi: on' : '🚫 Wi-Fi: off'}</button><button type="button" data-act="unit">°F / °C</button><button type="button" data-act="source" ${pressed(app.source)}>View page source</button></div>
     <div class="bh-weather"><p class="bh-city">Sofia</p><p class="bh-temp">${app.status === 'ok' ? temp : '—'}</p><p class="bh-status is-${app.status}">${status}</p><button type="button" data-act="refresh" ${app.stuck ? 'disabled' : ''}>Refresh</button></div>
     ${app.source ? `<pre class="bh-source" data-no-translate><code>${esc(sourceCode(level, mode))}</code></pre>` : ''}`;
 }
@@ -202,5 +203,5 @@ function weatherBody(app, level, mode) {
 export function appMarkup(app, level, mode, {id = 'bh-app'} = {}) {
   const body = app.kind === 'tasks' ? tasksBody(app, id) : app.kind === 'shop' ? shopBody(app) : app.kind === 'notes' ? notesBody(app, level, mode, id) : weatherBody(app, level, mode);
   const classes = ['bh-app', `bh-app-${app.kind}`, app.phone ? 'is-phone' : '', app.dark ? 'is-dark' : ''].filter(Boolean).join(' ');
-  return `<div class="${classes}" id="${id}"><div class="bh-app-bar"><span class="bh-dots" aria-hidden="true"><i></i><i></i><i></i></span><b>${appTitles[app.kind]}</b></div><div class="bh-app-body">${body}</div><p class="bh-app-message" role="status">${esc(app.message)}</p></div>`;
+  return `<div class="${classes}" id="${id}"><div class="bh-app-bar"><span class="bh-dots" aria-hidden="true"><i></i><i></i><i></i></span><b>${appTitles[app.kind]}</b></div><div class="bh-app-body">${body}</div><p class="bh-app-message">${esc(app.message)}</p></div>`;
 }

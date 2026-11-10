@@ -10,6 +10,7 @@ const code = value => '<code class="hands-on-code">' + escape(value) + '</code>'
 const list = notes => '<ul class="hands-on-list">' + notes.map(item => '<li>' + escape(item) + '</li>').join('') + '</ul>';
 const result = (heading, explanation) => ({heading, explanation});
 const press = (root, action, value) => root.querySelector('[data-activity-action="' + action + '"]')?.setAttribute('aria-pressed', String(value));
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const disable = (root, action, value) => {const control = root.querySelector('[data-activity-action="' + action + '"]'); if (control) control.disabled = value;};
 export function compareModelChecks(tested){
  const earlier=Object.keys(tested.earlier).sort(),newer=Object.keys(tested.newer).sort();
@@ -64,7 +65,7 @@ const instructions = {
     controls:()=>button('apples','Add a bug note')+button('bread','Add a feature note'),
     act:(s,a)=>{if(a==='apples')s.apples++;if(a==='bread')s.bread++;},
     view:s=>({
-      stage:flow(card('Note component','Bug notes','Notes added: '+s.apples),card('Note component','Feature notes','Notes added: '+s.bread),card('Total component',(s.apples+s.bread)+' notes','Same layout, new information','hands-on-card-accent')),
+      stage:flow(card('Note component','Bug notes','Notes added: '+s.apples),card('Note component','Feature notes','Notes added: '+s.bread),card('Total component',plural(s.apples+s.bread,'note','notes'),'Same layout, new information','hands-on-card-accent')),
       ...result('The screen reflects its current information.',
         'React calls reusable screen pieces components. The note count is state: information that changes while you use the app. Updating it changes what the screen shows.')
     })
@@ -101,7 +102,7 @@ const instructions = {
     controls:()=>'<label class="hands-on-field">Project notes<textarea rows="5" data-activity-control="text">Bug: the Save button does not respond.\n\nFeature: add search to the notes page.\n\nCheck: run the project’s tests after editing.</textarea></label>'+button('run','Run the steps'),
     act:(s,a,c)=>{if(a==='run')s.sections=c.text.trim()?c.text.trim().split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean):[];},
     view:s=>({
-      stage:flow(card('Step 1','Read the text'),card('Step 2','Split at blank lines'),card('Step 3',s.sections===null?'Collect the sections':s.sections.length+' sections collected','','hands-on-card-accent'))+(s.sections?.length?list(s.sections):''),
+      stage:flow(card('Step 1','Read the text'),card('Step 2','Split at blank lines'),card('Step 3',s.sections===null?'Collect the sections':plural(s.sections.length,'section collected','sections collected'),'','hands-on-card-accent'))+(s.sections?.length?list(s.sections):''),
       ...result(s.sections===null?'The instructions are ready.':s.sections.length?'Your text was processed.':'There was no text to read.',
         'A Python program can follow instructions like these. Here, each blank line starts a new section. The rule you write determines the result.')
     })
@@ -308,16 +309,16 @@ const instructions = {
   git:{
     title:'Record a code change on a separate branch',
     instruction:'The AI proposed a Save-handler change. Choose an experiment branch, record the intended code, and compare it before combining.',
-    initial:()=>({branch:'main',main:'original',experiment:null,commits:1}),
+    initial:()=>({branch:'main',main:'original',experiment:null,commits:1,ahead:false}),
     controls:()=>select('branch','Working branch',[['main','Main'],['experiment','Experiment']])+select('change','Handler change',[['original','Original handler'],['save','Add the Save handler'],['validate','Check the title before saving']])+button('save','Save a commit')+button('merge','Merge experiment into main'),
     act:(s,a,c)=>{
       if(a==='change'&&c.branch!==s.branch){s.branch=c.branch;if(s.branch==='experiment'&&s.experiment===null)s.experiment=s.main;}
-      if(a==='save'){s.branch=c.branch;if(s.branch==='experiment')s.experiment=c.change;else s.main=c.change;s.commits++;}
-      if(a==='merge'&&s.experiment!==null){s.main=s.experiment;s.commits++;}
+      if(a==='save'){s.branch=c.branch;if(s.branch==='experiment'){s.experiment=c.change;s.ahead=true;}else s.main=c.change;s.commits++;}
+      if(a==='merge'&&s.ahead){s.main=s.experiment;s.commits++;s.ahead=false;}
     },
-    sync:(r,s)=>disable(r,'merge',s.experiment===null),
+    sync:(r,s)=>disable(r,'merge',!s.ahead),
     view:s=>({
-      stage:flow(card('Main version',({original:'Original handler',save:'Save handler added',validate:'Title check added'}[s.main]),'Recorded main code'),card('Experiment',s.experiment===null?'No branch yet':({original:'Original handler',save:'Save handler added',validate:'Title check added'}[s.experiment]),'Separate line of work'),card('Recorded history',s.commits+' commits','Current branch: '+s.branch,'hands-on-card-accent'))+code('Main: '+({original:'// Save has no handler yet',save:'onSave(() => addNote(title))',validate:'onSave(() => validateAndSave(title))'}[s.main])+'\nExperiment: '+(s.experiment===null?'not created':({original:'// Save has no handler yet',save:'onSave(() => addNote(title))',validate:'onSave(() => validateAndSave(title))'}[s.experiment]))),
+      stage:flow(card('Main version',({original:'Original handler',save:'Save handler added',validate:'Title check added'}[s.main]),'Recorded main code'),card('Experiment',s.experiment===null?'No branch yet':({original:'Original handler',save:'Save handler added',validate:'Title check added'}[s.experiment]),'Separate line of work'),card('Recorded history',plural(s.commits,'commit','commits'),'Current branch: '+s.branch,'hands-on-card-accent'))+code('Main: '+({original:'// Save has no handler yet',save:'onSave(() => addNote(title))',validate:'onSave(() => validateAndSave(title))'}[s.main])+'\nExperiment: '+(s.experiment===null?'not created':({original:'// Save has no handler yet',save:'onSave(() => addNote(title))',validate:'onSave(() => validateAndSave(title))'}[s.experiment]))),
       ...result('An experiment can stay separate until you combine it.',
         'A commit records chosen project changes. A branch gives the code experiment a separate line of work, and a merge combines it. This prepared example records code choices locally; it does not upload or publish a real project.')
     })
@@ -402,7 +403,7 @@ Object.assign(instructions,{
  database:{
   title:'Save a note and find it by its id',
   instruction:'The AI wrote note-storage code. Save note-7, clear the displayed result, and retrieve the same record. Editing the form alone does not change saved data.',
-  initial:()=>({records:{},action:null,id:'',saved:null,error:null}),
+  initial:()=>({records:Object.create(null),action:null,id:'',saved:null,error:null}),
   controls:()=>input('id','Note id','note-7')+input('title','Note title','Meeting ideas')+button('save','Save this note')+button('clear','Clear the displayed result')+button('fetch','Find the saved note'),
   act:(s,a,c)=>{
    if(a==='clear'){s.action='clear';s.saved=null;s.error=null;}
@@ -412,11 +413,12 @@ Object.assign(instructions,{
      const title=c.title.trim();
      if(!key||!title)s.error='Use a note id and a nonblank title.';
      else{s.records[key]={id:s.id,title};s.saved=s.records[key];}
-    }else{s.saved=s.records[key]||null;}
+    }else if(!key)s.error='Type a note id to find.';
+    else{s.saved=s.records[key]||null;}
    }
   },
   view:s=>({
-   stage:'<div class="hands-on-settings-store"><span>Saved note records · '+Object.keys(s.records).length+' records</span>'+list(Object.values(s.records).map(r=>r.id+' — '+r.title))+'</div>'+flow(card('Query id',s.id||'note-7'),card('Operation',s.action==='save'?'Save record':s.action==='fetch'?'Find by id':s.action==='clear'?'Display cleared':'Choose save or find'),card('Result',s.error||(!s.action?'No operation yet':s.action==='clear'?'No record currently displayed':s.saved?(s.action==='save'?'Saved: ':'Retrieved: ')+s.saved.title:'No saved note with that id'),'','hands-on-card-accent')),
+   stage:'<div class="hands-on-settings-store"><span>Saved note records · '+plural(Object.keys(s.records).length,'record','records')+'</span>'+list(Object.values(s.records).map(r=>r.id+' — '+r.title))+'</div>'+flow(card('Query id',s.id||(s.action==='save'||s.action==='fetch'?'No id typed':'note-7')),card('Operation',s.action==='save'?'Save record':s.action==='fetch'?'Find by id':s.action==='clear'?'Display cleared':'Choose save or find'),card('Result',s.error||(!s.action?'No operation yet':s.action==='clear'?'No record currently displayed':s.saved?(s.action==='save'?'Saved: ':'Retrieved: ')+s.saved.title:'No saved note with that id'),'','hands-on-card-accent')),
    ...result(s.error?'The record needs valid details.':s.action==='save'&&s.saved?'The database stored the note.':s.action==='fetch'&&s.saved?'You read the same saved record.':s.action==='fetch'?'Nothing matched that id.':s.action==='clear'?'The display cleared; the stored record remains.':'Try finding before saving.',
     'A database keeps organized records that programs can find and update. This simulation finds an exact id. Clearing the display or editing the form does not overwrite a stored record; Save performs that operation.')
   })
@@ -572,7 +574,8 @@ Object.assign(instructions,{
   instruction:'Train a tiny pretend model on one example, then use its learned setting without updating it.',
   initial:()=>({trained:0,used:false}),
   controls:()=>button('train','Practice on the training example')+button('use','Answer a new request'),
-  act:(s,a)=>{if(a==='train'){s.trained=Math.min(3,s.trained+1);s.used=false;}if(a==='use')s.used=true;},
+  act:(s,a)=>{if(a==='train'&&s.trained<3){s.trained++;s.used=false;}if(a==='use')s.used=true;},
+  sync:(r,s)=>disable(r,'train',s.trained>=3),
   view:s=>({
    stage:flow(card('Training example','The sun rises in the → east'),card('One invented setting',(0.42+s.trained*.06).toFixed(2),s.trained?'Changed during training':'Before extra practice'),card('Current action',s.used?'Inference: use the setting':s.trained?'Training: update the setting':'Choose a training or answering step','','hands-on-card-accent')),
    ...result(s.used?'Answering kept the learned setting unchanged.':s.trained?'Training changed the learned setting.':'Watch when the number changes.', 'Pre-training learns broad patterns from many examples. This tiny numerical example only shows the distinction: training adjusts learned settings; ordinary inference uses them. One answer does not automatically retrain the model.')
@@ -670,9 +673,9 @@ export const activityCases = Object.freeze([
   {id:'temperature',steps:[clickCase('next','Task Helper'),checkCase('creative',true,'Task Garden'),clickCase('next','Tomorrow Sprout')]},
   {id:'json',steps:[clickCase('validate','Shape passes'),selectCase('sample','wrong','Not checked'),clickCase('validate','Wrong shape'),selectCase('sample','prose','Not checked'),clickCase('validate','Invalid JSON')]},
   {id:'javascript',steps:[clickCase('ring','Note created')]},
-  {id:'nodejs',steps:[clickCase('read','Waiting for the notes file'),clickCase('other','1 requests handled'),clickCase('ready','Notes file received')]},
+  {id:'nodejs',steps:[clickCase('read','Waiting for the notes file'),clickCase('other','1 request handled'),clickCase('ready','Notes file received')]},
   {id:'threejs',steps:[{action:'range',selector:'[data-activity-control="angle"]',value:'45',expect:'Viewpoint 45°'},checkCase('light',false,'light off')]},
-  {id:'react',steps:[clickCase('apples','1 notes'),clickCase('bread','2 notes')]},
+  {id:'react',steps:[clickCase('apples','1 note'),clickCase('bread','2 notes')]},
   {id:'nextjs',steps:[clickCase('notePages','Save-button bug note'),clickCase('shopping','App settings')]},
   {id:'typescript',steps:[selectCase('value','quoted','Choose a value'),clickCase('check','Wrong kind of value')]},
   {id:'python',steps:[clickCase('run','3 sections collected')]},

@@ -73,6 +73,22 @@ test('The apps behave like real ones when fixed', () => {
   assert.deepEqual(app.results, ['Buy Milk']);
 });
 
+test('Level stories match what the apps do', () => {
+  const byId = (id) => levels.find((level) => level.id === id);
+  // Version 1 of the cart leaves the total stale for × and for −; the partial fix repairs only ×.
+  assert.equal(play(byId('total-stale'), 'bug', [['dec', 'brownie']]).first, 0);
+  assert.equal(play(byId('total-stale'), 'partial', [['remove', 'lemon']]).first, -1);
+  // The paid hint for the search level names a search that really shows the bug.
+  assert.match(byId('case-search').hint, /“milk”/);
+  assert.equal(play(byId('case-search'), 'bug', [['search', 'milk']]).first, 0);
+  assert.equal(play(byId('case-search'), 'bug', [['search', 'rent']]).first, -1, 'a word already in small letters is found');
+  // Notes the player typed are shown as typed, so search must not translate them.
+  const level = byId('case-search'), app = startApp(level), text = (note) => ({Save: 'Запази', 'Buy Milk': 'Купи Мляко'}[note] || note);
+  act(app, level, 'fixed', 'save', 'Save', {text});
+  assert.equal(act(app, level, 'fixed', 'search', 'save', {text}).bug, false);
+  assert.deepEqual(app.results, ['Save']);
+});
+
 test('App markup escapes typed text and keeps it untranslated', () => {
   const level = levels[0], app = startApp(level);
   act(app, level, 'fixed', 'add', '<img src=x onerror=alert(1)>');

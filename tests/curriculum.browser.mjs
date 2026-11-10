@@ -168,8 +168,8 @@ try {
     await key.focus();
     await page.keyboard.press('Space');
     assert.equal(await key.isChecked(),false);
-    await page.locator('[data-api-send]').click();
-    assert.equal(await page.locator('[data-api-send]').isDisabled(),true);
+    // Click and read in one step: the button is only disabled while the short animated request runs.
+    assert.equal(await page.locator('[data-api-send]').evaluate(button=>{button.click();return button.disabled}),true);
     await page.waitForFunction(()=>document.querySelector('[data-api-status]').textContent==='401 Unauthorized');
     assert.equal(JSON.parse(await page.locator('[data-api-response]').innerText()).error.code,'missing_api_key');
     assert.match(await page.locator('[data-api-explanation]').innerText(),/protect access/i);

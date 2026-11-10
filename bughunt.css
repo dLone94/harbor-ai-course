@@ -79,7 +79,7 @@
 body.reduced .bh-msg.is-new { animation: none; }
 @media (prefers-reduced-motion: reduce) { .bh-msg.is-new { animation: none; } }
 .bh-action { padding: 16px 18px 20px; display: grid; gap: 10px; }
-.bh-action:focus { outline: none; }
+.bh-action:focus, #bh-app-host:focus { outline: none; }
 .bh-task { margin: 0; font-size: 15px; line-height: 1.6; color: #dfe1d9; }
 .bh-task strong { color: #f4c98e; }
 .bh-hint { margin: 0; padding: 10px 13px; border-radius: 12px; background: rgba(43,54,46,.55); border: 1px solid rgba(178,209,183,.35); color: #dfe8df; font-size: 14px; }
@@ -120,7 +120,7 @@ body.reduced .bh-msg.is-new { animation: none; }
 .bh-app button:hover:not(:disabled) { background: #b8741d; color: #fff; border-color: transparent; }
 .bh-app button:disabled { opacity: .45; cursor: not-allowed; }
 .bh-app .bh-secondary, .bh-app .bh-toolbar button { background: #fff; border: 1px solid #b9b4a6; color: #1d211f; font-weight: 600; font-size: 13px; }
-.bh-app .bh-secondary:hover:not(:disabled), .bh-app .bh-toolbar button:hover:not(:disabled) { background: #fff; border-color: #1d211f; color: #1d211f; }
+.bh-app .bh-secondary:hover:not(:disabled), .bh-app .bh-toolbar button:hover:not(:disabled):not([aria-pressed=true]) { background: #fff; border-color: #1d211f; color: #1d211f; }
 .bh-app .bh-toolbar button[aria-pressed=true] { background: #1d211f; border-color: #1d211f; color: #f6f4ee; }
 .bh-app .bh-x { min-width: 34px; min-height: 34px; padding: 0; background: none; color: #6c6f69; font-size: 18px; font-weight: 500; }
 .bh-app button.bh-x:hover:not(:disabled) { background: #ebe7dc; color: #1d211f; }
