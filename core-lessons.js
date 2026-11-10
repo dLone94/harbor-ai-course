@@ -111,8 +111,8 @@ export const coreLessons = [
     source: 'https://arxiv.org/abs/1706.03762',
     questions: [
       question('In “The crane spread its wings,” which context most directly suggests a bird rather than a machine?',
-        ['The nearby phrase about spreading its wings', 'The fact that crane has five written letters', 'The presence of a full stop after the sentence'], 0,
-        ['The relationship between crane and wings supplies information about meaning; attention calculations can combine such contextual information.', 'The number of letters is the same for both meanings of crane and does not distinguish a bird from a lifting machine.', 'Punctuation helps structure text, but the full stop does not explain which meaning of crane is intended in this example.']),
+        ['The nearby phrase about spreading its wings', 'The fact that crane has five written letters', 'The presence of a period after the sentence'], 0,
+        ['The relationship between crane and wings supplies information about meaning; attention calculations can combine such contextual information.', 'The number of letters is the same for both meanings of crane and does not distinguish a bird from a lifting machine.', 'Punctuation helps structure text, but the period does not explain which meaning of crane is intended in this example.']),
       question('A lesson highlights links between words to explain self-attention. What should a learner conclude?',
         ['The model is consciously choosing to think about each highlighted word', 'The diagram illustrates weighted relationships rather than proving the model’s exact reasoning', 'A highlighted relationship guarantees that every generated answer is correct'], 1,
         ['Self-attention is a numerical calculation; familiar language about focus should not be taken as evidence that the model has awareness.', 'A simplified diagram helps explain how context can be combined, but it does not reveal or validate an actual model’s complete internal reasoning.', 'Useful relationships can still lead to an incorrect answer; a teaching diagram does not establish that the output matches reliable evidence.'])

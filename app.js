@@ -459,7 +459,7 @@ function render(scroll = true) {
     app.innerHTML = lessonPage(l);
     bindLesson(l);
   } else if (hash === "build" || hash.startsWith("build/")) {
-    projectView = mountBugHunt(app, {state: projectState, route: hash.split("/")[1] || "", onSave: saveBuild, reduced: isReduced});
+    projectView = mountBugHunt(app, {state: projectState, route: hash.split("/")[1] || "", onSave: saveBuild, reduced: isReduced, explainLevel: () => state.explainLevel, onExplainLevel: (level) => { state.explainLevel = level; save(); }});
   } else if (reviewIdFromHash(`#${hash}`)) {
     currentReviewId = reviewIdFromHash(`#${hash}`);
     app.innerHTML = reviewMarkup(currentReviewId, state);

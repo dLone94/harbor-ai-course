@@ -179,7 +179,7 @@ export const lessonFramework = {
     'Installing a package does not automatically wire it into the app; the code and configuration must use it.',
     ['javascript', 'nodejs'], ['threejs', 'react', 'vercel']),
   vercel: frame(
-    'Vercel is a shopfront service that gives your finished website a public address.',
+    'Vercel is a storefront service that gives your finished website a public address.',
     'Builders encounter it when they want other people to open a website without using the builder’s computer. Deployment prepares and serves the app, then the actual published behavior needs checking.',
     'The app works on your computer.\nA friend cannot open your local address.',
     'Deploy the build to the hosting service.\nOpen the returned public address and test the app.',

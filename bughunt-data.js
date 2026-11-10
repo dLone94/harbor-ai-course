@@ -89,7 +89,7 @@ export const levels = [
     fix: 'Fixed! Tasks and their checkmarks are saved in this browser now.',
     partial: {
       claim: 'Fixed! Tasks are saved in this browser now.',
-      reveal: 'Dev writes back: “My tasks come back now, but every ✓ I ticked is gone!”',
+      reveal: 'Dev writes back: “My tasks come back now, but every ✓ I added is gone!”',
       refix: 'Good catch. I saved the task names but forgot whether each one was done. Now both are saved.'
     },
     lesson: 'Check everything that should be saved, not just the first thing you see.',

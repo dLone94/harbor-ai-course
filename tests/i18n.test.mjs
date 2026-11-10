@@ -75,7 +75,7 @@ test('The saved language is validated and empty by default, so the browser langu
 });
 
 test('English text uses American spelling', () => {
-  const british = /\b(behaviour|organis(e|ed|er|ing|ation)|colour|licence|favour|centre|practis(e|ed|ing)|catalogue|neighbour|summaris|recognis)\w*/i;
+  const british = /\b(behaviour|organis(e|ed|er|ing|ation)|colour|licence|favour|centre|practis(e|ed|ing)|catalogue|neighbour|summaris|recognis|labelled|labelling|trainers?\b|gran\b|mum\b|noticeboard|shopfront|full stop|tick(s|ed|ing)?\b|whilst|maths\b|learnt)\w*/i;
   const text = lessons.flatMap((lesson) => [lesson.title, lesson.definition, lesson.learning.hook, lesson.learning.whyItMatters, lesson.misconception,
     ...lesson.questions.flatMap((q) => [q.prompt, ...q.options, q.explanation])]).concat(Object.values(explanations).flatMap(Object.values));
   const found = text.filter((value) => british.test(value));

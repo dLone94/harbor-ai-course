@@ -106,7 +106,8 @@ function levelPage(state, level, play, reduced) {
 
 const dialogs = `<dialog id="project-term-dialog" aria-labelledby="project-term-title"><button class="quiet term-close" id="close-project-term" autofocus>Close explanation</button><p class="eyebrow">A useful word</p><h2 id="project-term-title"></h2><div id="project-term-simple"></div><a class="primary" id="project-term-link">Read the full lesson →</a><p class="small">Your stars are saved. Use “Back to Bug Hunt” in the lesson to return.</p></dialog><dialog id="project-reset-dialog" aria-labelledby="project-reset-title"><h2 id="project-reset-title">Reset Bug Hunt?</h2><p>This clears the stars of all twelve levels. Your lessons and reviews are kept.</p><div class="actions"><button class="quiet" id="cancel-project-reset">Keep my stars</button><button class="primary" id="confirm-project-reset">Reset</button></div></dialog>`;
 
-export function mountBugHunt(host, {state, route = '', onSave, reduced = () => false}) {
+// explainLevel / onExplainLevel: the learner's saved "How simple?" choice, shared with the lessons.
+export function mountBugHunt(host, {state, route = '', onSave, reduced = () => false, explainLevel, onExplainLevel}) {
   const level = levels.find((item) => item.id === route) || null;
   let play = level ? freshPlay(level) : null, mini = null, returnFocus = null;
 
@@ -189,11 +190,11 @@ export function mountBugHunt(host, {state, route = '', onSave, reduced = () => f
       returnFocus = button;
       const l = lessons.find((item) => item.id === button.dataset.projectTerm), href = (id) => `#lesson/${id}?level=${level.id}`;
       host.querySelector('#project-term-title').textContent = l.title;
-      host.querySelector('#project-term-simple').innerHTML = simpleTermMarkup(l.id, {lessonHref: href});
+      host.querySelector('#project-term-simple').innerHTML = simpleTermMarkup(l.id, {lessonHref: href, level: explainLevel?.()});
       host.querySelector('#project-term-link').href = href(l.id);
       host.querySelector('#project-term-dialog').showModal();
       mini?.dispose();
-      mini = mountSimpleTerm(host.querySelector('#project-term-simple .simple-term-card'), l.id, {reduced, lessonHref: href});
+      mini = mountSimpleTerm(host.querySelector('#project-term-simple .simple-term-card'), l.id, {reduced, lessonHref: href, level: explainLevel, onLevel: onExplainLevel});
     }));
     const termDialog = host.querySelector('#project-term-dialog');
     host.querySelector('#close-project-term').onclick = () => termDialog.close();
