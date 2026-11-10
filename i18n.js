@@ -6,7 +6,7 @@ export const languages = [
   {id: 'bg', label: 'БГ', name: 'Български', htmlLang: 'bg'}
 ];
 const loaders = {bg: () => import('./locales/bg.js')};
-const ATTRIBUTES = ['aria-label', 'placeholder', 'title', 'alt'];
+const ATTRIBUTES = ['aria-label', 'aria-valuetext', 'placeholder', 'title', 'alt'];
 // Code samples, user input and the decorative canvas keep their own text.
 const SKIP = 'script, style, code, kbd, samp, [data-no-translate]';
 // Demo text that must stay as typed; its labels for screen readers still translate.
@@ -118,14 +118,17 @@ function watch() {
 }
 
 // Switch the interface language; resolves once the page has been translated or restored.
+let request = 0;
 export async function setLanguage(id) {
-  const next = isLanguage(id) ? id : 'en';
+  const next = isLanguage(id) ? id : 'en', mine = ++request;
   if (next === 'en') {
     observer?.disconnect();
     dictionary = null; patterns = []; language = 'en';
     restoreTree(document.documentElement);
   } else {
     const locale = await loaders[next]();
+    // A newer choice was made while this dictionary was downloading: the newer one stands.
+    if (mine !== request) return language;
     dictionary = new Map(Object.entries(locale.strings));
     lowerCase = null;
     patterns = locale.patterns || [];

@@ -75,7 +75,7 @@ The choice is saved with progress; without a saved choice the app follows the br
 
 ## Progress and compatibility
 
-`harbor-course-v1` in localStorage stores lesson answers, completed lessons, review answers, path selection, and motion preferences. `harbor-bughunt-v1` stores Bug Hunt stars separately (best stars per level, kept only for levels finished in order). The older `harbor-build-v1` project key is no longer read. Storage failure is reported without blocking the lesson.
+`harbor-course-v1` in localStorage stores lesson answers, completed lessons, review answers, path selection, and motion preferences. `harbor-bughunt-v1` stores Bug Hunt stars separately (best stars per level, kept only for levels finished in order). The older `harbor-build-v1` project key is no longer read. If the course is open in two tabs, each tab adopts progress the other one saves. Storage failure is reported without blocking the lesson.
 
 Original lesson IDs, quiz answers, and the first 36 full-review positions remain unchanged. The question revision remains 4. Review-order snapshots now associate numeric answer positions with stable lesson IDs. Existing 8.2 path answers migrate from their original 14/22 order; answers for embeddings and fine-tuning follow those lessons into the basics path. Expanded reviews require answers to their new questions before submission. Review resets remain independent; a confirmed global reset clears both course progress and Bug Hunt stars.
 

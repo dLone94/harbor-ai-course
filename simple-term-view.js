@@ -210,7 +210,7 @@ export function simpleTermMarkup(id,{lessonHref=defaultLessonHref,level}={}){
 }
 
 export function mountSimpleTerm(container,id,{reduced=()=>false,lessonHref=defaultLessonHref,level,onLevel=()=>{}}={}){
- if(!simpleTerms[id]||!container)return {dispose(){},setReduced(){}};
+ if(!simpleTerms[id]||!container)return {dispose(){},setReduced(){},repaint(){}};
  const term=simpleTerms[id];let disposed=false,motionReduced=Boolean(reduced()),playing=!motionReduced,userPaused=false,completeFrame=motionReduced,visible=true,raf=0,last=0,lastPaint=0,t=0,stage=-1;
  const content=document.createElement('div');content.innerHTML=simpleTermMarkup(id,{lessonHref,level:level?.()});container.classList.add('simple-term-card');container.dataset.simpleTerm=id;container.replaceChildren(...content.firstElementChild.childNodes);
  const drawing=container.querySelector('.simple-term-drawing'),caption=container.querySelector('.simple-term-caption'),count=container.querySelector('.simple-step-count'),play=container.querySelector('[data-simple-action="play"]'),announcement=container.querySelector('.simple-term-announcement');
@@ -248,6 +248,8 @@ export function mountSimpleTerm(container,id,{reduced=()=>false,lessonHref=defau
  const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting!==false;stop();schedule()},{rootMargin:'30px'});observer.observe(container);
  document.addEventListener('visibilitychange',visibility);container.addEventListener('click',click);container.addEventListener('change',changeLevel);paint();schedule();
  return {
+  // Some pictures choose their words by language, so a paused card is redrawn after a language switch.
+  repaint(){paint()},
   setReduced(value){motionReduced=Boolean(value);stop();if(motionReduced){playing=false;completeFrame=true}else if(!userPaused){playing=true;completeFrame=false}paint();schedule()},
   dispose(){if(disposed)return;disposed=true;stop();observer.disconnect();document.removeEventListener('visibilitychange',visibility);container.removeEventListener('click',click);container.removeEventListener('change',changeLevel)}
  };

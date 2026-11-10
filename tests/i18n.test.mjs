@@ -58,7 +58,9 @@ test('Assembled labels translate their numbers and titles', () => {
   assert.equal(t('Lesson 04 / 23'), 'Урок 04 / 23');
   assert.equal(t('Step 2 of 3'), 'Стъпка 2 от 3');
   assert.equal(t('STEP 2 OF 3'), 'СТЪПКА 2 ОТ 3');
-  assert.equal(t('1 concepts match'), '1 понятие съвпада');
+  assert.equal(t('1 concept matches'), '1 понятие съвпада');
+  assert.equal(t('1 question left to answer'), 'Остава 1 въпрос');
+  assert.equal(t('0.4, A little variety'), '0.4, Малко разнообразие');
   assert.equal(t('12 concepts match'), '12 понятия съвпадат');
   assert.equal(t('Tokens · Harbor'), `${strings.Tokens} · Harbor`);
   assert.match(t('What are tokens?'), /^Какво представляват токени/);

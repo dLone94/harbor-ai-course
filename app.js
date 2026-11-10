@@ -3,9 +3,9 @@ import { lessons } from "./course.js";
 import { illustrations } from "./illustrations.js";
 import { conceptKinds, learningPaths, comparisonCards, reviewForPath, reviewIdFromHash } from "./learning.js";
 import { activityMarkup, mountActivity } from "./activities.js";
-import { freshState, loadState, saveState, freshReview } from "./state.js";
+import { freshState, loadState, saveState, freshReview, KEY as COURSE_KEY } from "./state.js";
 import { levels, levelForLesson } from "./bughunt-data.js";
-import { freshHunt, loadHunt, saveHunt } from "./bughunt-state.js";
+import { freshHunt, loadHunt, saveHunt, HUNT_KEY } from "./bughunt-state.js";
 import { mountBugHunt } from "./bughunt.js";
 import { simpleTermMarkup, mountSimpleTerm } from "./simple-term-view.js";
 import { mcpLessonMarkup, mountMcpLesson } from "./mcp-lesson.js";
@@ -150,7 +150,7 @@ function updateCatalog() {
 }
 function catalogStatus() {
   const count = document.querySelectorAll(".lesson-link").length;
-  document.querySelector("#catalog-status").textContent = count ? `${count} concepts match` : "No match yet — try another word";
+  document.querySelector("#catalog-status").textContent = count ? (count === 1 ? "1 concept matches" : `${count} concepts match`) : "No match yet — try another word";
 }
 function bindPathLinks() {
   document.querySelectorAll("[data-path]").forEach((a) => a.onclick = () => {
@@ -299,7 +299,7 @@ function showStep(l, step) {
     text.dataset.step = String(step);
     text.textContent = l.steps[step];
   }
-  document.querySelectorAll("[data-step]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.step) === step)));
+  document.querySelectorAll(".step-tabs [data-step]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.step) === step)));
 }
 async function startVisual() {
   stopVisual();
@@ -423,7 +423,7 @@ function openReset(scope) {
   resetScope = scope;
   resetReviewId = currentReviewId;
   document.querySelector("#reset-title").textContent = scope === "exam" ? "Clear this review’s answers?" : "Start fresh?";
-  document.querySelector("#reset-description").textContent = scope === "exam" ? "This clears only this review’s answers and result. Your completed lessons and other reviews will be kept." : "This clears lesson results, exam answers, guided project progress, and learning preferences on this browser.";
+  document.querySelector("#reset-description").textContent = scope === "exam" ? "This clears only this review’s answers and result. Your completed lessons and other reviews will be kept." : "This clears lesson results, review answers, Bug Hunt stars and your learning path on this browser. Your language and motion settings stay.";
   document.querySelector("#confirm-reset").textContent = scope === "exam" ? "Clear this review" : "Reset progress";
   document.querySelector("#reset-dialog").showModal();
 }
@@ -437,10 +437,12 @@ document.querySelector("#confirm-reset").onclick = () => {
     save();
     render();
   } else {
-    state = freshState();
+    // Progress goes; how the learner reads and watches the app stays.
+    state = {...freshState(), language: state.language, reduced: state.reduced};
     projectState = freshHunt();
     saveBuild();
     save();
+    applyDeviceMotion();
     if (location.hash === "#home" || !location.hash) render();
     else location.hash = "home";
   }
@@ -450,7 +452,13 @@ function render(scroll = true) {
   dispose();
   // The confirm dialog belongs to the page it was opened on.
   if (document.querySelector("#reset-dialog").open) document.querySelector("#reset-dialog").close();
-  const [hash, query = ""] = (location.hash.slice(1) || "home").split("?"), l = hash.startsWith("lesson/") ? byId(hash.split("/")[1]) : null;
+  let [hash, query = ""] = (location.hash.slice(1) || "home").split("?");
+  const l = hash.startsWith("lesson/") ? byId(hash.split("/")[1]) : null;
+  const known = l || ["home", "map", "reviews", "build"].includes(hash) || reviewIdFromHash(`#${hash}`) || hash.startsWith("build/") && levels.some((level) => `build/${level.id}` === hash);
+  if (!known) {
+    hash = "home"; query = "";
+    history.replaceState(history.state, "", "#home");
+  }
   returnLevel = levels.find(level => level.id === new URLSearchParams(query).get("level")) || null;
   if (l) {
     state.lastLesson = l.id;
@@ -500,6 +508,7 @@ function render(scroll = true) {
     state.refreshedQuestions = false;
     state.expandedCourse = false;
     save();
+    document.querySelector("#main")?.focus({ preventScroll: true });
     document.querySelector(".update-notice").remove();
   });
   document.querySelectorAll(".topbar nav a").forEach((a) => {
@@ -507,22 +516,31 @@ function render(scroll = true) {
     if (selected) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  document.title = l ? `${l.title} · Harbor` : hash.startsWith("build") ? "Build with AI · Harbor" : reviewIdFromHash(`#${hash}`) ? `${reviewForPath(currentReviewId).title} · Harbor` : hash === "reviews" ? "Your reviews · Harbor" : hash === "map" ? "How AI fits together · Harbor" : "Harbor — AI, explained.";
+  document.title = l ? `${l.title} · Harbor` : routeName(hash) === "build" ? "Build with AI · Harbor" : reviewIdFromHash(`#${hash}`) ? `${reviewForPath(currentReviewId).title} · Harbor` : hash === "reviews" ? "Your reviews · Harbor" : hash === "map" ? "How AI fits together · Harbor" : "Harbor — AI, explained.";
   motionUI();
   save();
-  if (hash.startsWith("build")) saveBuild();
+  if (routeName(hash) === "build") saveBuild();
   app.dataset.route = location.hash;
   syncField(routeName(hash));
   const picker = refocus && document.querySelector(refocus);
   refocus = null;
-  if (picker) picker.focus({ preventScroll: true });
-  else if (scroll) {
-    window.scrollTo(0, 0);
-    document.querySelector("#main")?.focus({ preventScroll: true });
+  const moved = renderedHash !== null && renderedHash !== hash;
+  renderedHash = hash;
+  // A page reached with Back or Forward carries the position the learner left it at; a new page has none.
+  if (scroll) {
+    if (moved || !picker) window.scrollTo(0, moved && history.state?.harborScroll || 0);
+    (picker || document.querySelector("#main"))?.focus({ preventScroll: true });
   }
 }
+// The scroll position is kept on the history entry, so Back, Forward and reload can restore it.
+let renderedHash = null, scrollTimer = 0;
+try { history.scrollRestoration = "manual"; } catch {}
+addEventListener("scroll", () => {
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => { try { history.replaceState({...history.state, harborScroll: scrollY}, ""); } catch {} }, 120);
+}, {passive: true});
 // The neural field frames each route differently; stages light up on home and map.
-const routeName = (hash) => hash.startsWith("lesson/") ? "lesson" : hash.startsWith("build") ? "build" : hash === "map" ? "map" : hash === "reviews" || reviewIdFromHash(`#${hash}`) ? "review" : "home";
+const routeName = (hash) => hash.startsWith("lesson/") ? "lesson" : hash === "build" || hash.startsWith("build/") ? "build" : hash === "map" ? "map" : hash === "reviews" || reviewIdFromHash(`#${hash}`) ? "review" : "home";
 function syncField(route) {
   document.body.dataset.route = route;
   if (!field) return;
@@ -545,21 +563,36 @@ async function startField() {
 function languageUI() {
   document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === currentLanguage())));
 }
+let wantedLanguage = null;
 document.querySelectorAll("[data-lang]").forEach((b) => b.onclick = async () => {
-  if (b.dataset.lang === currentLanguage()) return;
-  state.language = b.dataset.lang;
+  const wanted = b.dataset.lang;
+  if (wanted === (wantedLanguage ?? currentLanguage())) return;
+  wantedLanguage = wanted;
+  try { await setLanguage(wanted); } catch { /* the dictionary could not be downloaded: stay as we are */ }
+  if (wantedLanguage !== wanted) return;
+  wantedLanguage = null;
+  state.language = currentLanguage();
   save();
-  await setLanguage(b.dataset.lang);
   languageUI();
+  simpleView?.repaint();
 });
 document.querySelector(".skip").onclick = (e) => {
   e.preventDefault();
   document.querySelector("#main").focus();
 };
 window.addEventListener("hashchange", () => render());
+window.addEventListener("storage", (event) => {
+  if (event.key !== null && event.key !== COURSE_KEY && event.key !== HUNT_KEY) return;
+  // Updated in place: open pages keep working with the same objects, now holding the newer progress.
+  const language = state.language;
+  Object.assign(state, loadState(storage), {language});
+  Object.assign(projectState, loadHunt(storage));
+  applyDeviceMotion();
+});
 function start() {
   languageUI();
   render(false);
+  if (history.state?.harborScroll) window.scrollTo(0, history.state.harborScroll);
   // Paint the text first, then bring in the 3D layer.
   requestAnimationFrame(() => setTimeout(startField, 0));
 }
