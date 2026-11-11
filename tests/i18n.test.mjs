@@ -5,6 +5,8 @@ import {conceptKinds, learningPaths, comparisonCards} from '../learning.js';
 import {explanations} from '../explanations.js';
 import {explainLevels} from '../eli5.js';
 import {levels, worlds} from '../bughunt-data.js';
+import {simpleTerms} from '../simple-terms.js';
+import {drawScene} from '../scenes/index.js';
 import {strings, patterns} from '../locales/bg.js';
 import {freshState, loadState} from '../state.js';
 
@@ -52,6 +54,16 @@ test('Every Bug Hunt level, report and reply has a Bulgarian translation', () =>
   assert.match(t('Next level: Below zero →'), /^Следващо ниво: [А-Яа-я].* →$/);
   for (const sample of ['World 2', 'World 1: Task app', '/ par 3', 'That’s more than 2 moves.', 'Find it within 2 moves to keep every star.', '3 / 12 levels', '5 / 36 STARS · SAVED HERE', 'Go to level 2: Two for one →', 'Delete Buy milk', 'Delete (no name)', 'One less Cookie', 'Remove Brownie', 'Add Lemon cake'])
     assert(cyrillic.test(t(sample)), sample);
+});
+
+test('Every picture caption and picture label has a Bulgarian translation', () => {
+  for (const [id, term] of Object.entries(simpleTerms)) {
+    for (const caption of term.steps) assertBulgarian(caption, `caption ${id}`);
+    for (const stage of [0, 1, 2]) for (const progress of [.5, 1]) {
+      for (const [, attributes, text] of drawScene(id, stage, progress, {lang: 'en'}).matchAll(/<text([^>]*)>([^<]*)</g))
+        if (!attributes.includes('data-no-translate')) assertBulgarian(text.replace(/&#39;/g, "'").replace(/&amp;/g, '&'), `picture ${id}`);
+    }
+  }
 });
 
 test('Assembled labels translate their numbers and titles', () => {

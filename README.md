@@ -40,7 +40,7 @@ Every lesson follows the same four-part framework:
 3. An input/output comparison makes the concept concrete.
 4. **Comes after** and **Unlocks / Next up** pills link related lessons.
 
-Each lesson opens with an explanation card. A **How simple?** switch offers four levels from `explanations.js`: *Like I’m 5* (short sentences and everyday objects), *Plain words* (one sentence that explains the term in plain language, following the rule “Explain unfamiliar terms in plain language”), *Simple* (plain adult words with one example) and *More detail* (how it works, with every technical word explained). The choice is saved with progress and applies to every lesson. The easiest level hides the comparisons and app example.
+Each lesson opens with an explanation card. A **How simple?** switch offers four levels from `explanations.js`: *Like I’m 5* (short sentences and everyday objects), *Plain words* (one sentence that explains the term in plain language, following the rule “Explain unfamiliar terms in plain language”), *Simple* (plain adult words with one example) and *More detail* (how it works, with every technical word explained). The choice is saved with progress and applies to every lesson. The easiest level hides the comparisons and app example. Under the text, **Watch it happen** plays a three-step picture of the same everyday comparison the *Like I’m 5* text uses, with one short caption per step.
 
 The Understand, Watch it work, and Try & check views keep prepared activities, animations, and two-question checks available. A native disclosure keeps deeper explanations, pictures, glossary terms, and source links one click away while the core framework and sandbox stay visible. The continuous MCP lesson retains its dedicated accessible SVG explanation within the same shared framework. The original 36 local WebP illustrations remain; seven new concepts use authored comparison cards and SVG explanations. The new lessons are prompts, system prompts, API keys, self-attention, pre-training, temperature, and structured output (JSON).
 
@@ -87,8 +87,9 @@ Older question revisions retain valid completed lessons and preferences while cl
 - `lesson-framework.js` authors the four learning parts for every lesson. See `docs/curriculum-audit.md` for the content inventory.
 - `learning.js` owns paths, concept labels, and scoped reviews; `learning-view.js` renders comparisons, connections, and the complete pipeline.
 - `micro-sandboxes.js` and its stylesheet own the new local simulations.
-- `activities.js` implements the 43 prepared practice activities. `lesson-visuals.js` supplies 27 SVG explanations; `diagrams.js` provides the remaining Three.js views.
-- `illustrations.js` describes local pictures and comparison illustrations. `simple-terms.js` supplies brief companion explanations; `simple-term-view.js` displays the existing animated companions and project term popups.
+- `activities.js` implements the 43 prepared practice activities. `lesson-visuals.js` supplies 27 SVG explanations in the same dark palette; `diagrams.js` provides the remaining Three.js views.
+- `illustrations.js` describes local pictures and comparison illustrations. `simple-terms.js` supplies each term's comparisons, app example and the three captions of its picture; `simple-term-view.js` displays the explanation card and the term pop-ups in Bug Hunt.
+- `scenes/` holds the **Watch it happen** pictures: one everyday scene per term (a waiter for API, save points for Git, a lunchbox for JSON), drawn as SVG in the Harbor colors with the small kit in `scenes/kit.js`. Each scene is a pure function of stage (0–2) and progress (0–1); `scenes/index.js` collects them by lesson id. Pictures use almost no words, so they need little translation.
 - `app.js` owns routing and lesson controls; `state.js` validates, migrates, and saves course progress. The `bughunt*` modules own the Bug Hunt game and its separate saved stars.
 
 ## Deployment

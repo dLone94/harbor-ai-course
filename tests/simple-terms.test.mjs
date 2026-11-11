@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {lessons} from '../course.js';
 import {simpleTerms} from '../simple-terms.js';
+import {scenes,drawScene} from '../scenes/index.js';
 
 const wordCount=text=>text.trim().split(/\s+/).length;
-const families=new Set(['request','code','screen','text','context','retrieve','cluster','weights','history','host','tool']);
 
 test('Every course concept has a readable analogy and concrete example for the companion window',()=>{
  assert.deepEqual(Object.keys(simpleTerms).sort(),lessons.map(lesson=>lesson.id).sort());
@@ -34,14 +34,26 @@ test('Every term distinguishes related concepts and links to existing lessons',(
  assert(simpleTerms.mcp.comparisons.some(item=>item.id==='api'),'MCP must explain its relationship to API');
 });
 
-test('Every companion explanation matches the supported motion and caption contract',()=>{
+test('Every term has an everyday picture with three captions',()=>{
+ assert.deepEqual(Object.keys(scenes).sort(),lessons.map(lesson=>lesson.id).sort());
  for(const [id,term] of Object.entries(simpleTerms)){
-  assert(families.has(term.kind),`${id} uses an unsupported animation family`);
-  assert(term.labels.length>=2&&term.labels.length<=3,`${id} needs two or three visible labels`);
-  assert.equal(new Set(term.labels).size,term.labels.length,`${id} repeats a label`);
-  assert(term.labels.every(label=>typeof label==='string'&&label.trim().length>0&&label.length<=12),`${id} labels must fit the small window`);
-  assert.equal(term.steps.length,3,`${id} must caption each of the three animation stages`);
+  assert.equal(term.steps.length,3,`${id} must caption each of the three stages`);
   assert.equal(new Set(term.steps).size,3,`${id} must describe three different stages`);
   assert(term.steps.every(step=>typeof step==='string'&&wordCount(step)>=3&&wordCount(step)<=16),`${id} captions must stay readable`);
+  const stills=[0,1,2].map(stage=>drawScene(id,stage,1));
+  assert.equal(new Set(stills).size,3,`${id} must show something different at the end of each stage`);
+  for(const stage of [0,1,2])for(const progress of [0,.37,.74,1]){
+   const markup=drawScene(id,stage,progress,{lang:'en'});
+   assert.equal(markup,drawScene(id,stage,progress,{lang:'en'}),`${id} must draw the same picture for the same moment`);
+   // A scene may open on an empty frame, but must have drawn something by a third of the way in.
+   if(progress>0)assert(markup.length>300,`${id} stage ${stage+1} draws too little`);
+   // The site forbids inline styles; broken numbers would silently hide shapes.
+   assert.doesNotMatch(markup,/style=|<style|<foreignObject|<image|NaN|undefined|Infinity/,`${id} stage ${stage+1} at ${progress}`);
+   const labels=[...markup.matchAll(/<text[^>]*font-size="([\d.]+)"[^>]*>([^<]*)</g)];
+   assert(labels.every(([,size])=>Number(size)>=11),`${id} has text too small to read`);
+   const words=labels.filter(([tag])=>!tag.includes('data-no-translate')).map(([,,value])=>value);
+   assert(new Set(words).size<=4,`${id} uses too many words in its picture: ${[...new Set(words)].join(', ')}`);
+   assert(words.every(value=>wordCount(value)<=3),`${id} labels must be short`);
+  }
  }
 });
