@@ -11,6 +11,8 @@ import {t} from './i18n.js';
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const pad = (n) => String(n).padStart(2, '0');
 export const starsMarkup = (n, extra = '') => `<span class="bh-stars${extra ? ` ${extra}` : ''}" role="img" aria-label="${n} of 3 stars">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>`;
+// Build with AI holds two games; this switch sits at the top of both level maps.
+export const gameSwitch = (current) => `<nav class="game-switch" aria-label="Games in Build with AI">${[['hunt', '#build', 'Bug Hunt', 'Find bugs and check AI fixes'], ['python', '#python', 'Python Trail', 'Learn Python with a robot']].map(([id, href, name, about]) => `<a href="${href}"${id === current ? ' aria-current="page"' : ''}><strong>${name}</strong><span>${about}</span></a>`).join('')}</nav>`;
 const phases = [['hunt', 'Find the bug'], ['report', 'Report it'], ['verify', 'Check the fix']];
 
 function freshPlay(level) {
@@ -26,7 +28,7 @@ function mapPage(state) {
     const badge = status === 'done' ? starsMarkup(state.stars[level.id]) : status === 'open' ? '<span class="bh-tile-play">Play →</span>' : '<span class="bh-tile-lock">Locked</span>';
     return `<li><a class="bh-tile is-${status}" href="#build/${level.id}"><span class="bh-tile-num">${pad(n)}</span><strong>${esc(level.title)}</strong>${badge}</a></li>`;
   };
-  return `<main id="main" class="page bh-map" tabindex="-1">
+  return `<main id="main" class="page bh-map" tabindex="-1">${gameSwitch('hunt')}
     <header class="bh-hero"><div><p class="eyebrow">Build with AI · Bug Hunt</p><h1>Find the bug.<br><em>Brief the AI. Check the fix.</em></h1>
       <p>Every small app here hides a bug. Use the app until the bug shows up, choose the bug report your AI assistant needs, then test its fix. Careful: AI fixes aren’t always right.</p>
       <p class="bh-score"><span class="count">${stars} / ${maxStars} ★</span> · <span>${done} / ${levels.length} levels</span></p>

@@ -6,6 +6,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {lessons} from '../course.js';
 import {levels} from '../bughunt-data.js';
+import {levels as trailLevels} from '../pytrail-data.js';
 import {reviewForPath} from '../learning.js';
 const {chromium}=await import(process.env.HARBOR_PLAYWRIGHT_MODULE?pathToFileURL(process.env.HARBOR_PLAYWRIGHT_MODULE).href:'playwright');
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -25,8 +26,8 @@ try{
  page.on('pageerror',error=>errors.push(`${page.url()}: ${error.stack||error.message}`));page.on('response',response=>{if(response.status()>=400)errors.push(`HTTP ${response.status()} ${response.url()}`)});
  const go=async hash=>{
   await page.goto(`${origin}/${hash}`);
-  const id=hash.split('/')[1],title=hash.startsWith('#lesson/')?lessons.find(lesson=>lesson.id===id)?.title:hash.startsWith('#build/')?levels.find(level=>level.id===id)?.title:hash==='#reviews'?'See what stuck.':hash.startsWith('#exam/')?reviewForPath(id).title:null;
-  const selector=hash==='#home'?'.home':hash==='#map'?'.map-page':hash==='#build'?'.bh-map':hash.startsWith('#build/')?'.bh-page':hash==='#reviews'||hash.startsWith('#exam/')?'.exam-page':'.lesson-shell';
+  const id=hash.split('/')[1],title=hash.startsWith('#lesson/')?lessons.find(lesson=>lesson.id===id)?.title:hash.startsWith('#build/')?levels.find(level=>level.id===id)?.title:hash.startsWith('#python/')?trailLevels.find(level=>level.id===id)?.title:hash==='#reviews'?'See what stuck.':hash.startsWith('#exam/')?reviewForPath(id).title:null;
+  const selector=hash==='#home'?'.home':hash==='#map'?'.map-page':hash==='#build'?'.bh-map':hash.startsWith('#build/')?'.bh-page':hash==='#python'?'.pt-map-page':hash.startsWith('#python/')?'.bh-page':hash==='#reviews'||hash.startsWith('#exam/')?'.exam-page':'.lesson-shell';
   await page.waitForFunction(({hash,selector,title})=>location.hash===hash&&document.querySelector(`#main${selector}`)&&(!title||document.querySelector('#main h1')?.textContent.trim()===title),{hash,selector,title});
   await page.evaluate(()=>document.fonts.ready);
   assert.equal(await page.locator('#main').count(),1,'Exactly one rendered route');
@@ -153,6 +154,53 @@ try{
   assert.equal(await page.locator('.bh-done .bh-stars').getAttribute('aria-label'),'2 of 3 stars');
   await go('#build');
   assert.match(await page.locator('.bh-score').innerText(),/4 \/ 36/);
+ });
+ await group('Python Trail: tapped and typed code runs line by line, mistakes get plain words, and stars are saved',async()=>{
+  await page.evaluate(()=>localStorage.removeItem('harbor-pytrail-v1'));await page.reload();
+  for(const width of [320,390,1440]){
+   await page.setViewportSize({width,height:width>1000?1000:844});
+   await go('#python');await bounds(`${width}: python map`);
+   await go('#python/first-steps');await bounds(`${width}: tapped level`);
+  }
+  await scanContrast('pytrail-level');
+  await go('#python/turn-the-corner');
+  assert.match(await page.locator('.bh-locked').innerText(),/Finish the level before this one/);
+  await go('#python/first-steps');
+  await page.locator('[data-speed]').click();
+  // Two steps are not enough: the program ends before the flag.
+  await page.locator('[data-block="move()"]').click();await page.locator('[data-block="move()"]').click();
+  await page.locator('[data-run]').click();
+  await page.locator('.pt-message.is-bad').waitFor();
+  assert.match(await page.locator('.pt-message').innerText(),/not on the flag yet/);
+  await scanContrast('pytrail-failed');
+  await page.locator('[data-edit]').click();
+  await page.locator('[data-block="move()"]').click();
+  assert.equal(await page.locator('.pt-program .pt-line').count(),3);
+  await page.locator('[data-run]').click();
+  await page.locator('.pt-done').waitFor();
+  assert.equal(await page.locator('.pt-done .bh-stars').getAttribute('aria-label'),'3 of 3 stars');
+  await scanContrast('pytrail-done');
+  assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('harbor-pytrail-v1')))).stars['first-steps'],3);
+  // A typed level: a missing colon is explained with its line, then the fixed code works on both maps.
+  // Leave the level first: an open level saves the learner's code when the page goes away.
+  await go('#home');
+  await page.evaluate(ids=>localStorage.setItem('harbor-pytrail-v1',JSON.stringify({version:1,started:true,last:ids[0],stars:Object.fromEntries(ids.map(id=>[id,1])),code:{}})),trailLevels.map(level=>level.id));await page.reload();
+  for(const width of [320,1440]){await page.setViewportSize({width,height:844});await go('#python/many-or-few');await bounds(`${width}: typed level`)}
+  await go('#python/only-if');
+  const typed=trailLevels.find(level=>level.id==='only-if');
+  await page.locator('#pt-code').fill('for i in range(8)\n    move()');
+  await page.locator('[data-run]').click();
+  assert.match(await page.locator('.pt-message').innerText(),/^Line 1: This line needs a colon/);
+  assert.equal(await page.locator('.pt-line.is-error').count(),1);
+  await page.locator('[data-edit]').click();
+  await page.locator('#pt-code').fill(typed.solution);
+  await page.locator('[data-step]').click();await page.locator('[data-step]').click();
+  assert.equal(await page.locator('.pt-line.is-active .pt-num').innerText(),'2','Step shows the line about to run');
+  await page.locator('[data-speed]').click();
+  await page.locator('[data-run]').click();
+  await page.locator('.pt-done').waitFor({timeout:30000});
+  assert.match(await page.locator('.bh-version').innerText(),/Map 2 of 2/i,'The program was checked on the second map too');
+  assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('harbor-pytrail-v1')))).stars['only-if'],3);
  });
  const preview=await context.newPage();await preview.goto(`${origin}/#home`);await preview.evaluate(()=>localStorage.clear());await preview.reload();await preview.locator('.signal-atlas').waitFor();await preview.evaluate(()=>document.fonts.ready);
  await preview.emulateMedia({reducedMotion:'reduce'});await preview.waitForFunction(()=>document.querySelector('.signal-atlas')?.dataset.reduced==='true',null,{timeout:30000});

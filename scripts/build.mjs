@@ -19,7 +19,7 @@ const outputRoot=resolve(projectRoot,'dist');
 if(dirname(outputRoot)!==resolve(projectRoot)||basename(outputRoot)!=='dist')throw Error('Unexpected build output directory');
 await rm(outputRoot,{recursive:true,force:true});
 await mkdir('dist', {recursive:true});
-for (const file of ['index.html','style.css','activities.css','lesson-visuals.css','project.css','simple-term-view.css','mcp-lesson.css','learning-framework.css','micro-sandboxes.css','fonts.css','studio.css','home-studio.css','signal-atlas.css','neural.css','bughunt.css','icon.svg']) await copyFile(file,`dist/${file}`);
+for (const file of ['index.html','style.css','activities.css','lesson-visuals.css','project.css','simple-term-view.css','mcp-lesson.css','learning-framework.css','micro-sandboxes.css','fonts.css','studio.css','home-studio.css','signal-atlas.css','neural.css','bughunt.css','pytrail.css','icon.svg']) await copyFile(file,`dist/${file}`);
 await mkdir('dist/assets/illustrations', {recursive:true});
 await cp('assets/fonts','dist/assets/fonts',{recursive:true});
 await copyFile('assets/illustration-prompts.json','dist/assets/illustration-prompts.json');

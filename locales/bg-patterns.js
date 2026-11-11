@@ -11,6 +11,32 @@ const title = (text, t) => {
   return translated !== capital ? lower(translated) : plain;
 };
 const count = (n, one, many) => `${n} ${Number(n) === 1 ? one : many}`;
+// Messages built from a template with {placeholders} (names, numbers the learner typed): the parts are kept as written.
+const fromTemplate = ([english, bulgarian]) => {
+  const names = [...english.matchAll(/\{(\w+)\}/g)].map((match) => match[1]);
+  const source = english.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\\?\{\w+\\?\}/g, '(.+?)');
+  return [new RegExp(`^${source}$`), (m) => bulgarian.replace(/\{(\w+)\}/g, (whole, name) => m[names.indexOf(name) + 1] ?? whole)];
+};
+// Python Trail: messages from the Python runner and the robot's world.
+const trailTemplates = [
+  ['This list has {length} items, so there is no item number {index}. Counting starts at 0.', 'Този списък има {length} елемента, затова няма елемент номер {index}. Броенето започва от 0.'],
+  ['{name}() needs {expected} inside its brackets, but got {got}.', '{name}() има нужда от {expected} в скобите си, но получи {got}.'],
+  ['“{word}” needs an “if” just above it, lined up the same.', '„{word}“ има нужда от „if“ точно над него, подравнен по същия начин.'],
+  ['“{name}” is not a command, so it can’t be used with ( ).', '„{name}“ не е команда, затова не може да се използва със ( ).'],
+  ['I don’t know the name “{name}”. Did you mean “{guess}”?', 'Не познавам името „{name}“. Може би имаше предвид „{guess}“?'],
+  ['You can’t compare text with a number using “{op}”.', 'Не можеш да сравниш текст с число с „{op}“.'],
+  ['{name}() takes nothing inside its brackets.', '{name}() не приема нищо в скобите си.'],
+  ['You can’t use “{op}” with these two values.', 'Не можеш да използваш „{op}“ с тези две стойности.'],
+  ['I don’t understand the symbol “{symbol}”.', 'Не разбирам символа „{symbol}“.'],
+  ['int() can’t turn “{value}” into a number.', 'int() не може да превърне „{value}“ в число.'],
+  ['To run a command, add brackets: {name}()', 'За да изпълниш команда, добави скоби: {name}()'],
+  ['I don’t know “.{name}” for this value.', 'Не познавам „.{name}“ за тази стойност.'],
+  ['“{word}” only works inside a loop.', '„{word}“ работи само вътре в цикъл.'],
+  ['I don’t know the name “{name}”.', 'Не познавам името „{name}“.'],
+  ['I didn’t expect “{word}” here.', 'Не очаквах „{word}“ тук.'],
+  ['{name}() can’t use this value.', '{name}() не може да използва тази стойност.'],
+  ['{name}() needs whole numbers.', '{name}() има нужда от цели числа.']
+];
 
 export const patterns = [
   [/^Lesson (\d+) \/ (\d+)$/, (m) => `Урок ${m[1]} / ${m[2]}`],
@@ -61,6 +87,14 @@ export const patterns = [
   [/^(\d+) practical decisions, one for each concept (in the full course|in this path)\. Revisit lessons and come back whenever you like\.$/,
     (m) => `${m[1]} практически решения, по едно за всяко понятие ${m[2] === 'in this path' ? 'в този път' : 'в целия курс'}. Връщай се към уроците, когато пожелаеш.`],
   [/^(.+) · Harbor$/, (m, t) => `${t(m[1])} · Harbor`],
+  // Python Trail.
+  // The line number comes off first, so the message templates below see only the message.
+  [/^Line (\d+): (.+)$/s, (m, t) => `Ред ${m[1]}: ${t(m[2])}`],
+  ...trailTemplates.map(fromTemplate),
+  [/^You used (\d+) lines\. Three stars need (\d+) or fewer\.$/, (m) => `Използва ${m[1]} реда. За три звезди трябват ${m[2]} или по-малко.`],
+  [/^It works! Now the same code on map (\d+)\.$/, (m) => `Работи! Сега същият код на карта ${m[1]}.`],
+  [/^Map (\d+) of (\d+)$/i, (m) => m[0] === m[0].toUpperCase() ? `КАРТА ${m[1]} ОТ ${m[2]}` : `Карта ${m[1]} от ${m[2]}`],
+  [/^New idea · (.+)$/i, (m, t) => `Нова идея · ${t(m[1])}`],
   // Bug Hunt.
   [/^Level (\d+) of (\d+) · (.+)$/, (m, t) => `Ниво ${m[1]} от ${m[2]} · ${t(m[3])}`],
   [/^Try it in Bug Hunt level (\d+): (.+?)( →)?$/, (m, t) => `Опитай в „Лов на бъгове“, ниво ${m[1]}: ${t(m[2])}${m[3] || ''}`],

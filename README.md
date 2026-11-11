@@ -1,6 +1,6 @@
 # Harbor — AI, explained
 
-A browser-only course for beginners: **43 lessons, 86 practice questions, and Bug Hunt, a 12-level game about finding bugs and checking AI fixes**. No account, no paid AI calls. Progress stays on this browser.
+A browser-only course for beginners: **43 lessons, 86 practice questions, and two games: Bug Hunt (find bugs and check AI fixes) and Python Trail (learn Python by steering a robot)**. No account, no paid AI calls. Progress stays on this browser.
 
 ## Develop and verify
 
@@ -66,6 +66,16 @@ These examples make no network requests and never need a real API key. Text is r
 3. **Check the fix:** the AI says “Fixed!” and a fresh copy of the app runs its fix. In eight levels that fix is only partial (spaces still make empty tasks, the − button still skips the total, search now fails on capitals, the key was only renamed…). Test it, then choose **Ship it** or **Still broken**. A wrong call costs a star.
 
 Levels unlock in order and keep the best stars (up to 36). Each level links to the lessons it uses, and lessons link back to their level. Replies are prepared in `bughunt-data.js`; nothing is sent to an AI service. `bughunt-apps.js` runs the small apps in three modes (bug, partial fix, real fix), `bughunt.js` is the game screen, and `bughunt-state.js` validates the saved stars. Unit tests play every level's bug, partial fix and real fix.
+
+## Build with AI: Python Trail
+
+**Python Trail** (`#python`) teaches the Python language by using it. The learner writes real Python to walk the Harbor robot across a small map to a flag: collecting stars, opening gates by printing the right answer, and avoiding rocks. Eighteen levels in six worlds each add one idea: commands in order, `for` loops, variables and `print`, `if` / `else`, `while`, then `def`, parameters and lists.
+
+- **Tap first, type later.** Worlds 1–2 are built by tapping ready-made lines into a program (move, indent, delete with buttons). From world 3 the learner types in a code box, with a few given lines and tappable pieces so phone keyboards are not a barrier.
+- **Run and Step.** The current line is highlighted while the robot acts it out; Step runs one line at a time.
+- **Plain-word mistakes.** Errors name the line and say what to do (“Line 1: This line needs a colon “:” at the end.”, “I don’t know the name “mov”. Did you mean “move”?”). Nothing says “SyntaxError”.
+- **Code that really works.** Several levels run the same program on two maps, so hard-coded steps fail and `if` / `while` are needed. Short programs earn more stars (up to 54).
+- **How it runs.** The site forbids `eval` and downloads from elsewhere, so `pytrail-python.js` is a small Python interpreter written for the game: a tokenizer with indentation, a parser and a step-by-step evaluator for the subset the levels teach (numbers, text, lists, variables, `if`/`elif`/`else`, `for`, `while`, `def`, `return`, `break`, `continue`, `print`, `range`, `len`, `str`, `int`). `pytrail-world.js` is the robot's world and its commands, `pytrail-data.js` the levels (each with a tested solution), `pytrail.js` the screens and `pytrail-state.js` the saved stars and code (`harbor-pytrail-v1`).
 
 ## Languages
 

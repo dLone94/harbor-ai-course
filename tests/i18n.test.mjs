@@ -6,6 +6,9 @@ import {explanations} from '../explanations.js';
 import {explainLevels} from '../eli5.js';
 import {levels, worlds} from '../bughunt-data.js';
 import {simpleTerms} from '../simple-terms.js';
+import {levels as trailLevels, worlds as trailWorlds} from '../pytrail-data.js';
+import {MESSAGES} from '../pytrail-python.js';
+import {WORLD_MESSAGES} from '../pytrail-world.js';
 import {drawScene} from '../scenes/index.js';
 import {strings, patterns} from '../locales/bg.js';
 import {freshState, loadState} from '../state.js';
@@ -64,6 +67,25 @@ test('Every picture caption and picture label has a Bulgarian translation', () =
         if (!attributes.includes('data-no-translate')) assertBulgarian(text.replace(/&#39;/g, "'").replace(/&amp;/g, '&'), `picture ${id}`);
     }
   }
+});
+
+test('Python Trail levels, hints and every error message have Bulgarian', () => {
+  for (const world of trailWorlds) { assertBulgarian(world.title, world.id); assertBulgarian(world.blurb, world.id); }
+  for (const level of trailLevels) {
+    const comments = (level.starter || []).filter((line) => line.trim().startsWith('#')).map((line) => line.trim().slice(2));
+    // An idea named after a Python word (if, not) keeps that word.
+    for (const text of [level.title, level.goal, level.idea.text, ...comments, ...(/^[a-z]+$/.test(level.idea.title) ? [] : [level.idea.title])]) assertBulgarian(text, `trail ${level.id}`);
+    // A hint may be only code (the same in every language); otherwise it needs a translation.
+    for (const hint of level.hints) assert(t(hint) !== hint || !/[a-z]{3} [a-z]{3}/.test(hint.replace(/[a-z_]+\(\)?/g, '')), `trail ${level.id} hint: ${hint}`);
+  }
+  for (const text of [...Object.values(MESSAGES), ...Object.values(WORLD_MESSAGES)]) {
+    const filled = text.replace(/\{(\w+)\}/g, (whole, name) => ({expected: '2', got: '3', length: '3', index: '5'}[name] || 'walk'));
+    assert(cyrillic.test(t(filled)), `no Bulgarian for: ${text}`);
+    assert(cyrillic.test(t(`Line 3: ${filled}`)), `no Bulgarian with a line number for: ${text}`);
+    assert(t(`Line 3: ${filled}`).startsWith('Ред 3: '));
+  }
+  assert.equal(t('I don’t know the name “mov”. Did you mean “move”?'), 'Не познавам името „mov“. Може би имаше предвид „move“?');
+  assert.equal(t('Map 2 of 2'), 'Карта 2 от 2');
 });
 
 test('Assembled labels translate their numbers and titles', () => {
