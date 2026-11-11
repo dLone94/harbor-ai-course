@@ -52,7 +52,7 @@ function motionUI() {
   b.disabled = media.matches;
   b.textContent = media.matches ? "Device: reduced motion" : state.reduced ? "Motion reduced" : "Reduce motion";
   const info = document.querySelector(".scene-intro");
-  if (info) info.textContent = isReduced() ? "Motion is reduced. Choose a step to explore, or press Play when you want to watch." : "Follow the moving example. Pause at any point or choose a step below the picture.";
+  if (info) info.textContent = isReduced() ? "Motion is reduced. Choose a step to explore, or press Play when you want to watch." : "Follow the moving example. Pause at any point or choose a step.";
 }
 function syncPlay() {
   const b = document.querySelector("#play");

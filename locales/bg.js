@@ -1997,6 +1997,7 @@ export const strings = {
   "Follow the experiment to see the result of your choices.": "Следвай експеримента, за да видиш резултата от изборите си.",
   "Follow the instructions": "Следвай инструкциите",
   "Follow the moving example. Pause at any point or choose a step below the picture.": "Следи движещия се пример. Спри по всяко време или избери стъпка под картинката.",
+  "Follow the moving example. Pause at any point or choose a step.": "Следи движещия се пример. Спри по всяко време или избери стъпка.",
   "Follow the request. The app is waiting for a result.": "Следи заявката. Приложението чака резултат.",
   "Follow the signal": "Следвай сигнала",
   "Following the action in the live environment reveals missing services, configuration, or handling.": "Проследяването на действието в живата среда разкрива липсващи услуги, настройки или обработка.",

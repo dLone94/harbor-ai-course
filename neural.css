@@ -256,6 +256,15 @@ progress::-webkit-progress-value { box-shadow: 0 0 10px #f4b860; }
 .simple-term-card .simple-term-meaning { font-size: 17px; line-height: 1.8; color: #e1e3da; }
 .simple-term-card .simple-term-comparisons { background: rgba(12,15,15,.6); border: 1px solid rgba(240,238,230,.1); border-radius: 12px; }
 .simple-term-card .simple-term-window { border-radius: 12px; overflow: hidden; }
+/* The picture window: an everyday scene drawn in the Harbor colors. */
+.simple-term-card .simple-term-window { background: #0f1413; border: 1px solid rgba(240,238,230,.12); }
+.simple-term-card .simple-window-top, .simple-term-card[data-simple-animation=paused] .simple-window-top { background: rgba(240,238,230,.05); color: #a3aaa4; }
+.simple-term-card .simple-step-count { color: #f4b860; }
+.simple-term-card svg { max-height: 330px; font-family: 'Harbor Sans', system-ui, sans-serif; }
+.simple-term-card .simple-term-caption { background: rgba(240,238,230,.04); border-top: 1px solid rgba(240,238,230,.1); color: #f0eee6; font-size: 16px; line-height: 1.55; min-height: 58px; padding: 14px 16px; }
+/* The step player above the big picture already has the step tabs and text. */
+.step-player .scene-story-steps, .step-player .scene-story-caption { display: none; }
+.step-player .teaching-diagram, .step-player .teaching-diagram .teaching-viewport { background: #0f1413; }
 .simple-term-card .simple-term-actions button { border-radius: 999px; }
 
 /* Watch: glass step player */
