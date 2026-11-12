@@ -132,7 +132,8 @@
 .py-page .py-ask button { min-height: 46px; padding: 0 18px; }
 
 /* Output and memory */
-.py-io { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; align-items: start; }
+/* Stacked, so long values (a list, a dictionary) have the whole width. */
+.py-io { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
 .py-box { min-width: 0; }
 .py-output { margin: 0; padding: 10px 14px; max-height: 260px; overflow: auto; font: 14px/1.7 'Harbor Mono', monospace; color: #f2f4fb; }
 .py-output span { display: block; min-height: 1.7em; }
