@@ -9,7 +9,7 @@ import {simpleTerms} from '../simple-terms.js';
 import {lessons as pythonLessons, KIND_LABEL} from '../python/lessons.js';
 import {MESSAGES} from '../python/runner.js';
 import {SAY} from '../python/narrate.js';
-import {drawScene} from '../scenes/index.js';
+import {termScenes, expandStep} from '../term-scenes.js';
 import {strings, patterns} from '../locales/bg.js';
 import {freshState, loadState} from '../state.js';
 
@@ -59,13 +59,13 @@ test('Every Bug Hunt level, report and reply has a Bulgarian translation', () =>
     assert(cyrillic.test(t(sample)), sample);
 });
 
+const productNames = new Set(['JavaScript', 'Node.js', 'React', 'Next.js', 'TypeScript', 'Python', 'FastAPI', 'API', 'SDK', 'MCP', 'GitHub']);
 test('Every picture caption and picture label has a Bulgarian translation', () => {
   for (const [id, term] of Object.entries(simpleTerms)) {
     for (const caption of term.steps) assertBulgarian(caption, `caption ${id}`);
-    for (const stage of [0, 1, 2]) for (const progress of [.5, 1]) {
-      for (const [, attributes, text] of drawScene(id, stage, progress, {lang: 'en'}).matchAll(/<text([^>]*)>([^<]*)</g))
-        if (!attributes.includes('data-no-translate')) assertBulgarian(text.replace(/&#39;/g, "'").replace(/&amp;/g, '&'), `picture ${id}`);
-    }
+    // Code, tokens and numbers in a picture are shown as written; so are the names of products.
+    for (const step of termScenes[id]) for (const label of expandStep(step).labels)
+      if (!label.code && !productNames.has(label.text)) assertBulgarian(label.text, `picture ${id}`);
   }
 });
 
