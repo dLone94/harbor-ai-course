@@ -19,6 +19,7 @@ import { homeMarkup } from "./home-view.js";
 import { mountVoyage } from "./voyage.js";
 import { mountSparkTitle } from "./spark-title.js";
 import { mountLive } from "./live.js";
+import { mountBackdrop } from "./backdrop.js";
 import { setLanguage, preferredLanguage, isLanguage, currentLanguage, t } from "./i18n.js";
 const app = document.querySelector("#app");
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -112,6 +113,7 @@ document.querySelector("#motion").onclick = () => {
   voyageView?.setReduced(isReduced());
   titleView?.setReduced(isReduced());
   live.setReduced(isReduced());
+  backdrop.setReduced(isReduced());
   field?.setReduced(isReduced());
   if (diagram) {
     isReduced() ? diagram.pause() : diagram.play();
@@ -137,6 +139,7 @@ function applyDeviceMotion() {
   voyageView?.setReduced(isReduced());
   titleView?.setReduced(isReduced());
   live.setReduced(isReduced());
+  backdrop.setReduced(isReduced());
   field?.setReduced(isReduced());
   if (diagram) {
     isReduced() ? diagram.pause() : diagram.play();
@@ -495,6 +498,7 @@ function render(scroll = true) {
       document.querySelectorAll("[data-stage]").forEach((other) => other.setAttribute("aria-pressed", String(other === b)));
       document.querySelector("#pipeline-detail").innerHTML = pipelineDetail(Number(b.dataset.stage));
       field?.setStage(Number(b.dataset.stage));
+      backdrop.setStage(Number(b.dataset.stage));
     });
   } else {
     app.innerHTML = home();
@@ -502,7 +506,7 @@ function render(scroll = true) {
     voyageView = mountVoyage(document.querySelector(".voyage"), {
       reduced: isReduced, chapters,
       lessons: pathById("all").lessonIds.map(byId).filter(Boolean).map((lesson) => ({id: lesson.id, title: lesson.title, hook: lesson.oneSentence, chapter: lesson.chapter})),
-      onCover: (on) => { voyageCovers = on; field?.setPaused(on); }
+      onCover: (on) => { voyageCovers = on; field?.setPaused(on || backdropOn); }
     });
     catalogStatus();
     document.querySelector("#search").oninput = (e) => {
@@ -562,7 +566,12 @@ addEventListener("scroll", () => {
   scrollTimer = setTimeout(() => { try { history.replaceState({...history.state, harborScroll: scrollY}, ""); } catch {} }, 120);
 }, {passive: true});
 // Sparks, rising blocks, leaning cards and bursts of light for right answers: see live.js.
-const live = mountLive({reduced: isReduced, onReward: () => field?.burst()});
+const live = mountLive({reduced: isReduced, onReward: () => { field?.burst(); backdrop.burst(); }});
+// Build with AI, How it fits and Reviews have backdrops of their own (backdrop.js); the neural
+// field rests while one of them is showing.
+const backdrop = mountBackdrop(document.querySelector("#neural-field"), {reduced: isReduced});
+const backdropRoutes = new Set(["build", "map", "review"]);
+let backdropOn = false;
 // Away from Home, the page's main heading is drawn in particles. Games swap their heading without
 // a full render, so a heading that disappears hands over to whichever one replaced it.
 function mountTitle() {
@@ -575,7 +584,14 @@ function mountTitle() {
 const routeName = (hash) => hash.startsWith("lesson/") ? "lesson" : hash === "build" || hash.startsWith("build/") || hash === "python" || hash.startsWith("python/") ? "build" : hash === "map" ? "map" : hash === "reviews" || reviewIdFromHash(`#${hash}`) ? "review" : "home";
 function syncField(route) {
   document.body.dataset.route = route;
-  if (!field) return;
+  const wasOn = backdropOn;
+  backdropOn = backdropRoutes.has(route);
+  document.body.toggleAttribute("data-backdrop", backdropOn);
+  backdrop.setScene(backdropOn ? route : null);
+  backdrop.setStage(route === "map" ? 0 : -1);
+  if (wasOn && backdropOn && fieldRoute !== route) backdrop.burst();
+  if (!field) { fieldRoute = route; return; }
+  field.setPaused(voyageCovers || backdropOn);
   field.setMode(route);
   field.setStage(route === "home" || route === "map" ? 0 : -1);
   if (fieldRoute && fieldRoute !== route) field.burst();
@@ -588,7 +604,7 @@ async function startField() {
     const stats = document.querySelector("[data-neural-stats]");
     field = mountNeuralField(host, { direction: "field", reduced: isReduced, onStats: (text) => stats.textContent = text });
     syncField(document.body.dataset.route || "home");
-    field.setPaused(voyageCovers);
+    field.setPaused(voyageCovers || backdropOn);
   } catch {
     host.dataset.field = "unavailable";
   }
