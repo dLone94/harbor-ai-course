@@ -1,6 +1,6 @@
 # Harbor — AI, explained
 
-A browser-only course for beginners: **43 lessons, 86 practice questions, and two games: Bug Hunt (find bugs and check AI fixes) and Python Trail (learn Python by steering a robot)**. No account, no paid AI calls. Progress stays on this browser.
+A browser-only course for beginners: **43 lessons, 86 practice questions, a game, Bug Hunt (find bugs and check AI fixes), and a step-by-step Python course (read and write real code)**. No account, no paid AI calls. Progress stays on this browser.
 
 ## Develop and verify
 
@@ -77,15 +77,22 @@ These examples make no network requests and never need a real API key. Text is r
 
 Levels unlock in order and keep the best stars (up to 36). Each level links to the lessons it uses, and lessons link back to their level. Replies are prepared in `bughunt-data.js`; nothing is sent to an AI service. `bughunt-apps.js` runs the small apps in three modes (bug, partial fix, real fix), `bughunt.js` is the game screen, and `bughunt-state.js` validates the saved stars. Unit tests play every level's bug, partial fix and real fix.
 
-## Build with AI: Python Trail
+## Build with AI: Learn Python
 
-**Python Trail** (`#python`) teaches the Python language by using it. The learner writes real Python to walk the Harbor robot across a small map to a flag: collecting stars, opening gates by printing the right answer, and avoiding rocks. Eighteen levels in six worlds each add one idea: commands in order, `for` loops, variables and `print`, `if` / `else`, `while`, then `def`, parameters and lists.
+**Learn Python** (`#python`) teaches reading and writing Python from zero. Twelve lessons go from `print()` to small programs of 10 to 20 lines: numbers, variables, text, `input()`, `if` / `elif` / `else`, lists, `for`, `while`, functions, dictionaries, and a last lesson that combines them. Nothing is locked.
 
-- **Tap first, type later.** Worlds 1–2 are built by tapping ready-made lines into a program (move, indent, delete with buttons). From world 3 the learner types in a code box, with a few given lines and tappable pieces so phone keyboards are not a barrier.
-- **Run and Step.** The current line is highlighted while the robot acts it out; Step runs one line at a time.
-- **Plain-word mistakes.** Errors name the line and say what to do (“Line 1: This line needs a colon “:” at the end.”, “I don’t know the name “mov”. Did you mean “move”?”). Nothing says “SyntaxError”.
-- **Code that really works.** Several levels run the same program on two maps, so hard-coded steps fail and `if` / `while` are needed. Short programs earn more stars (up to 54).
-- **How it runs.** The site forbids `eval` and downloads from elsewhere, so `pytrail-python.js` is a small Python interpreter written for the game: a tokenizer with indentation, a parser and a step-by-step evaluator for the subset the levels teach (numbers, text, lists, variables, `if`/`elif`/`else`, `for`, `while`, `def`, `return`, `break`, `continue`, `print`, `range`, `len`, `str`, `int`). `pytrail-world.js` is the robot's world and its commands, `pytrail-data.js` the levels (each with a tested solution), `pytrail.js` the screens and `pytrail-state.js` the saved stars and code (`harbor-pytrail-v1`).
+Each lesson is a row of small steps of three kinds:
+
+- **Learn.** A few plain sentences about one idea, next to an example the learner can step through, change and run again.
+- **Read code.** “What does this code print?” with the mistakes beginners really make as the wrong answers. After answering, the code can be run to see why.
+- **Write code** (or **Fix the bug**). A small task in an editor with line numbers. “Run and check” runs the program and compares what it printed with what the solution prints, side by side, and says what kind of difference it found (nothing printed, only capital letters, only spaces, too few lines…). Two hints, then a solution, are always available.
+
+The panel beside every step is the heart of the course. **Step through it** runs one line per press (and can go back): the line is highlighted, one sentence says what it did (“Saves 'Ana' under the name name.”, “The condition is False, so the indented lines under it are skipped.”, “Jumps into the function area with w = 3, h = 4.”), the **Output** box shows what has been printed so far and the **Memory** box shows every variable with its value and kind. A program that calls `input()` asks the learner to type the answer.
+
+- **Plain-word mistakes.** Errors name the line and say what to do (“This line needs a colon “:” at the end.”, “I don’t know the name “prnt”. Did you mean “print”?”). Nothing says “SyntaxError”.
+- **How it runs.** The site forbids `eval` and downloads from elsewhere, so `python/runner.js` is a small Python interpreter written for the course: a tokenizer with indentation, a parser and a step-by-step evaluator for everyday Python (ints and floats that print like Python's, f-strings, text and list methods, slices, tuples, dictionaries, default and named arguments, `input`). While it runs it reports what each line did and the variables after it. `python/check.js` runs a program once and keeps every moment (which is what makes stepping back possible) and checks exercises; `python/narrate.js` turns a moment into a sentence.
+- **Lessons are data.** `python/lessons/*.js` hold the steps; the format is described at the top of `01-print.js`. `tests/python-course.test.mjs` runs every example, proves that the marked answer of each question is what the code really prints, and that every solution passes its own check while the starter code does not.
+- `python/view.js` is the screens, `python/state.js` the saved progress and exercise code (`harbor-python-v1`).
 
 ## Languages
 
@@ -109,7 +116,7 @@ Older question revisions retain valid completed lessons and preferences while cl
 - `micro-sandboxes.js` and its stylesheet own the new local simulations.
 - `activities.js` implements the 43 prepared practice activities. `lesson-visuals.js` supplies 27 SVG explanations in the same dark palette; `diagrams.js` provides the remaining Three.js views.
 - `illustrations.js` describes local pictures and comparison illustrations. `simple-terms.js` supplies each term's comparisons, app example and the three captions of its picture; `simple-term-view.js` displays the explanation card and the term pop-ups in Bug Hunt.
-- `term-scenes.js` describes the **Watch it happen** pictures: for each of the 43 terms, three steps of its own mechanism (text splitting into tokens, a request travelling between programs, a network, clusters of meaning) as simple marks on a 320 × 195 board. `term-stage.js` draws those marks with particles of light, in the same style as the homepage story, and morphs them from step to step; words sit on top as ordinary text. It is a drawing, not a live AI or service call. `scenes/kit.js` remains as the small SVG drawing kit used by Python Trail.
+- `term-scenes.js` describes the **Watch it happen** pictures: for each of the 43 terms, three steps of its own mechanism (text splitting into tokens, a request travelling between programs, a network, clusters of meaning) as simple marks on a 320 × 195 board. `term-stage.js` draws those marks with particles of light, in the same style as the homepage story, and morphs them from step to step; words sit on top as ordinary text. It is a drawing, not a live AI or service call.
 - `app.js` owns routing and lesson controls; `state.js` validates, migrates, and saves course progress. The `bughunt*` modules own the Bug Hunt game and its separate saved stars.
 
 ## Deployment

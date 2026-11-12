@@ -7,9 +7,9 @@ import { freshState, loadState, saveState, freshReview, KEY as COURSE_KEY } from
 import { levels, levelForLesson } from "./bughunt-data.js";
 import { freshHunt, loadHunt, saveHunt, HUNT_KEY } from "./bughunt-state.js";
 import { mountBugHunt } from "./bughunt.js";
-import { levels as trailLevels } from "./pytrail-data.js";
-import { freshTrail, loadTrail, saveTrail, TRAIL_KEY } from "./pytrail-state.js";
-import { mountPythonTrail } from "./pytrail.js";
+import { lessons as pythonLessons } from "./python/lessons.js";
+import { freshPython, loadPython, savePython, PYTHON_KEY } from "./python/state.js";
+import { mountPythonCourse } from "./python/view.js";
 import { simpleTermMarkup, mountSimpleTerm } from "./simple-term-view.js";
 import { mcpLessonMarkup, mountMcpLesson } from "./mcp-lesson.js";
 import { reviewsMarkup, reviewMarkup, bindReview } from "./review-view.js";
@@ -34,7 +34,7 @@ try {
 }
 let state = loadState(storage), diagram = null, activity = null, renderId = 0, visualId = 0, activeLesson = null, currentStep = 0, activeTab = "understand", search = "", topic = -1;
 let sandboxView = null, titleView = null, voyageView = null, voyageCovers = false, refocus = null, field = null, fieldRoute = "";
-let projectState = loadHunt(storage), trailState = loadTrail(storage), projectView = null, simpleView = null, returnLevel = null, mcpView = null, currentReviewId = "all";
+let projectState = loadHunt(storage), pythonState = loadPython(storage), projectView = null, simpleView = null, returnLevel = null, mcpView = null, currentReviewId = "all";
 const media = matchMedia("(prefers-reduced-motion: reduce)"), isReduced = () => state.reduced || media.matches;
 const simpleLessonHref = (id) => `#lesson/${id}${returnLevel ? `?level=${returnLevel.id}` : ""}`;
 const completed = (id) => state.completed.includes(id), count = () => state.completed.filter((id) => byId(id)).length;
@@ -44,7 +44,7 @@ function save() {
   return ok;
 }
 function saveBuild() {
-  const ok = saveHunt(storage, projectState) && saveTrail(storage, trailState);
+  const ok = saveHunt(storage, projectState) && savePython(storage, pythonState);
   document.querySelectorAll("[data-save-status]").forEach(el => el.textContent = ok ? "Saved on this browser" : "Storage unavailable · progress lasts for this visit");
   return ok;
 }
@@ -189,7 +189,7 @@ function missionLessonLink() {
 }
 function missionTryLink(l) {
   const level = levelForLesson(l.id);
-  if (l.id === "python" && !returnLevel) return `<a class="mission-lesson-link mission-try-link" href="#python">Learn Python by playing: Python Trail →</a>`;
+  if (l.id === "python" && !returnLevel) return `<a class="mission-lesson-link mission-try-link" href="#python">Learn to read and write Python, step by step →</a>`;
   return level && !returnLevel ? `<a class="mission-lesson-link mission-try-link" href="#build/${level.id}">Try it in Bug Hunt level ${levels.indexOf(level)+1}: ${esc(level.title)} →</a>` : "";
 }
 function lessonPage(l) {
@@ -438,7 +438,7 @@ function openReset(scope) {
   resetScope = scope;
   resetReviewId = currentReviewId;
   document.querySelector("#reset-title").textContent = scope === "exam" ? "Clear this review’s answers?" : "Start fresh?";
-  document.querySelector("#reset-description").textContent = scope === "exam" ? "This clears only this review’s answers and result. Your completed lessons and other reviews will be kept." : "This clears lesson results, review answers, Bug Hunt and Python Trail progress and your learning path on this browser. Your language and motion settings stay.";
+  document.querySelector("#reset-description").textContent = scope === "exam" ? "This clears only this review’s answers and result. Your completed lessons and other reviews will be kept." : "This clears lesson results, review answers, Bug Hunt and Python course progress and your learning path on this browser. Your language and motion settings stay.";
   document.querySelector("#confirm-reset").textContent = scope === "exam" ? "Clear this review" : "Reset progress";
   document.querySelector("#reset-dialog").showModal();
 }
@@ -455,7 +455,7 @@ document.querySelector("#confirm-reset").onclick = () => {
     // Progress goes; how the learner reads and watches the app stays.
     state = {...freshState(), language: state.language, reduced: state.reduced};
     projectState = freshHunt();
-    trailState = freshTrail();
+    pythonState = freshPython();
     saveBuild();
     save();
     applyDeviceMotion();
@@ -470,7 +470,7 @@ function render(scroll = true) {
   if (document.querySelector("#reset-dialog").open) document.querySelector("#reset-dialog").close();
   let [hash, query = ""] = (location.hash.slice(1) || "home").split("?");
   const l = hash.startsWith("lesson/") ? byId(hash.split("/")[1]) : null;
-  const known = l || ["home", "map", "reviews", "build", "python"].includes(hash) || reviewIdFromHash(`#${hash}`) || hash.startsWith("build/") && levels.some((level) => `build/${level.id}` === hash) || hash.startsWith("python/") && trailLevels.some((level) => `python/${level.id}` === hash);
+  const known = l || ["home", "map", "reviews", "build", "python"].includes(hash) || reviewIdFromHash(`#${hash}`) || hash.startsWith("build/") && levels.some((level) => `build/${level.id}` === hash) || hash.startsWith("python/") && pythonLessons.some((level) => `python/${level.id}` === hash);
   if (!known) {
     hash = "home"; query = "";
     history.replaceState(history.state, "", "#home");
@@ -483,7 +483,7 @@ function render(scroll = true) {
     app.innerHTML = lessonPage(l);
     bindLesson(l);
   } else if (hash === "python" || hash.startsWith("python/")) {
-    projectView = mountPythonTrail(app, {state: trailState, route: hash.split("/")[1] || "", onSave: saveBuild, reduced: isReduced});
+    projectView = mountPythonCourse(app, {state: pythonState, route: hash.split("/")[1] || "", onSave: saveBuild});
   } else if (hash === "build" || hash.startsWith("build/")) {
     projectView = mountBugHunt(app, {state: projectState, route: hash.split("/")[1] || "", onSave: saveBuild, reduced: isReduced, explainLevel: () => state.explainLevel, onExplainLevel: (level) => { state.explainLevel = level; save(); }});
   } else if (reviewIdFromHash(`#${hash}`)) {
@@ -540,7 +540,7 @@ function render(scroll = true) {
     if (selected) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  document.title = l ? `${l.title} · Harbor` : hash.startsWith("python") ? "Python Trail · Harbor" : routeName(hash) === "build" ? "Build with AI · Harbor" : reviewIdFromHash(`#${hash}`) ? `${reviewForPath(currentReviewId).title} · Harbor` : hash === "reviews" ? "Your reviews · Harbor" : hash === "map" ? "How AI fits together · Harbor" : "Harbor — AI, explained.";
+  document.title = l ? `${l.title} · Harbor` : hash.startsWith("python") ? "Learn Python · Harbor" : routeName(hash) === "build" ? "Build with AI · Harbor" : reviewIdFromHash(`#${hash}`) ? `${reviewForPath(currentReviewId).title} · Harbor` : hash === "reviews" ? "Your reviews · Harbor" : hash === "map" ? "How AI fits together · Harbor" : "Harbor — AI, explained.";
   motionUI();
   save();
   if (routeName(hash) === "build") saveBuild();
@@ -624,6 +624,7 @@ document.querySelectorAll("[data-lang]").forEach((b) => b.onclick = async () => 
   save();
   languageUI();
   simpleView?.repaint();
+  projectView?.repaint?.();
   // The voyage draws its example question in the interface language, so Home is drawn again.
   if (voyageView) render(false);
 });
@@ -633,13 +634,13 @@ document.querySelector(".skip").onclick = (e) => {
 };
 window.addEventListener("hashchange", () => render());
 window.addEventListener("storage", (event) => {
-  if (event.key !== null && event.key !== COURSE_KEY && event.key !== HUNT_KEY && event.key !== TRAIL_KEY) return;
+  if (event.key !== null && event.key !== COURSE_KEY && event.key !== HUNT_KEY && event.key !== PYTHON_KEY) return;
   // Updated in place: open pages keep working with the same objects, now holding the newer progress.
   const language = state.language;
   Object.assign(state, loadState(storage), {language});
   Object.assign(projectState, loadHunt(storage));
-  // Stars from another tab are adopted; code being typed in this tab is left alone.
-  trailState.stars = loadTrail(storage).stars;
+  // Steps finished in another tab are adopted; code being typed in this tab is left alone.
+  pythonState.done = loadPython(storage).done;
   applyDeviceMotion();
 });
 function start() {
