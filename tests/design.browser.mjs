@@ -128,6 +128,11 @@ try{
   assert.equal(await layer.evaluate(node=>getComputedStyle(node).display),'none');
   await page.emulateMedia({reducedMotion:'no-preference'});
  });
+ await group('Build with AI, How it fits and Reviews have their own backdrop; lessons and Home keep the neural field',async()=>{
+  for(const hash of ['#build','#map','#reviews']){await go(hash);assert.equal(await page.evaluate(()=>document.body.hasAttribute('data-backdrop')),true,`${hash} shows a backdrop`);assert.equal(await page.locator('.backdrop-canvas').evaluate(node=>getComputedStyle(node).pointerEvents),'none');}
+  assert.equal(await page.locator('#neural-field .backdrop-canvas').count(),1);
+  for(const hash of ['#lesson/tokens','#home']){await go(hash);assert.equal(await page.evaluate(()=>document.body.hasAttribute('data-backdrop')),false,`${hash} keeps the neural field`);}
+ });
  await group('homepage navigation, featured links, catalog search and chapter filters remain useful',async()=>{
   await go('#home');
   assert.equal(await page.locator('.topbar nav a').count(),4);
