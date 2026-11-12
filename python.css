@@ -140,7 +140,7 @@
 .py-output b { color: #9fd8e6; font-weight: 600; }
 .py-memory { width: 100%; border-collapse: separate; border-spacing: 0 4px; }
 .py-memory th, .py-memory td { padding: 7px 10px; background: #05060d; border-top: 1px solid rgba(242,244,251,.12); border-bottom: 1px solid rgba(242,244,251,.12); text-align: left; vertical-align: baseline; font-weight: 400; }
-.py-memory th { border-left: 1px solid rgba(242,244,251,.12); border-radius: 10px 0 0 10px; white-space: nowrap; }
+.py-memory th { width: 84px; border-left: 1px solid rgba(242,244,251,.12); border-radius: 10px 0 0 10px; white-space: nowrap; }
 .py-memory th code { color: #cfc6ff; font-size: 14px; }
 .py-memory td code { color: #f2f4fb; font-size: 14px; overflow-wrap: anywhere; }
 .py-memory .py-kind-cell { border-right: 1px solid rgba(242,244,251,.12); border-radius: 0 10px 10px 0; font-size: 12px; color: #a9b0c8; text-align: right; white-space: nowrap; }

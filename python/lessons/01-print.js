@@ -42,7 +42,7 @@ print("Tea")`,
       solution: `print("Good morning")
 print("Time to code")`,
       hints: [
-        'Each line of output needs its own print(). The words go inside quotes: `print("Good morning")`.',
+        'Each line of output needs its own `print()`. The words go inside quotes: `print("Good morning")`.',
         'The second line is `print("Time to code")`. Check the capital letters and the spaces: Python shows exactly what is between the quotes.'
       ],
       after: 'You wrote a working program. A line that starts with `#` is a comment: a note for people. Python skips it.'
@@ -77,7 +77,7 @@ print(2 + 2)`,
       ],
       code: `print("I have", 3, "apples")
 print("2 + 3 =", 2 + 3)`,
-      tryIt: 'Add a fourth thing to the first line, for example: , "today"'
+      tryIt: 'Add a fourth thing to the first line, for example `, "today"` just before the closing bracket.'
     },
     {
       kind: 'write',
@@ -117,7 +117,7 @@ print("Total:", 5 + 7)`,
       mustUse: ['+'],
       hints: [
         'The second line can be one text: `print("Apples: 5 Pears: 7")`. Or use commas: `print("Apples:", 5, "Pears:", 7)`.',
-        'For the last line, give print() two things with a comma between them: the text `"Total:"` and the sum `5 + 7`.'
+        'For the last line, give `print()` two things with a comma between them: the text `"Total:"` and the sum `5 + 7`.'
       ],
       after: 'Text in quotes is shown as it is. A sum without quotes is worked out first. With a comma you can put both on one line.'
     }

@@ -14,7 +14,7 @@ export default {
 print(8 - 2)
 print(8 * 2)
 print(8 / 2)`,
-      tryIt: 'Change the last line to 7 / 2 and run it again.'
+      tryIt: 'Change the last line to `print(7 / 2)` and run it again.'
     },
     {
       kind: 'predict',
@@ -38,7 +38,7 @@ print((2 + 3) * 4)`,
 print(17 // 5)
 print(17 % 5)
 print(2 ** 3)`,
-      tryIt: 'Try 20 % 5. What is left over when a division comes out even?'
+      tryIt: 'Try `20 % 5`. What is left over when a division comes out even?'
     },
     {
       kind: 'predict',
@@ -62,8 +62,8 @@ print(10 % 3)`,
 print(135 % 60)`,
       mustUse: ['//', '%'],
       hints: [
-        'How many whole times does 60 fit into 135? In Python that question is `135 // 60`. Put it inside print().',
-        'The minutes left over are `135 % 60`. Give each answer its own print() line.'
+        'How many whole times does 60 fit into 135? In Python that question is `135 // 60`. Put it inside `print()`.',
+        'The minutes left over are `135 % 60`. Give each answer its own `print()` line.'
       ],
       after: '135 minutes is 2 hours and 15 minutes. The pair `//` and `%` appears whenever you turn small units into bigger ones: minutes into hours, cents into euros, days into weeks.'
     },
@@ -78,7 +78,7 @@ print(135 % 60)`,
 print(10 / 3)
 print(round(10 / 3, 2))
 print(round(7.8))`,
-      tryIt: 'Change the 2 inside round() to 1 or 4 and see how many digits you get.'
+      tryIt: 'Change the 2 inside `round()` to 1 or 4 and see how many digits you get.'
     },
     {
       kind: 'write',
@@ -93,7 +93,7 @@ print(round(7.8))`,
       mustUse: ['round', '/'],
       hints: [
         'First the division: `47 / 3`. Print it once to see the long number it gives.',
-        'Now wrap the division in round with 2 digits: `round(47 / 3, 2)`. That whole thing goes inside print().'
+        'Now wrap the division in round with 2 digits: `round(47 / 3, 2)`. That whole thing goes inside `print()`.'
       ],
       after: 'You put one instruction inside another: Python first divides, then rounds the result, then prints it. It always works from the inside out.'
     },

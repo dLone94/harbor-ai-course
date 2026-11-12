@@ -297,14 +297,15 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
       };
     }
     const done = () => { if (step.kind === 'learn' && atEnd() && !waiting() && !lab.run.error) finish(); };
-    const shown = () => host.querySelector('.py-error, .py-verdict') ? '.py-error, .py-verdict' : waiting() ? '#py-answer' : null;
-    on('[data-step]', () => { start('step'); refresh(lab.run.moments.length ? '[data-next]' : '.py-error'); });
-    on('[data-run]', () => { start('ran'); done(); refresh(shown() || '[data-run]', {code: !lab.editable}); });
-    on('[data-check]', () => { check(); refresh('.py-error, .py-verdict', {code: false}); if (lab.verdict.ok || ui.fails === 2) repaintTalk(); });
-    on('[data-next]', () => { lab.at = Math.min(lastMoment(), lab.at + 1); done(); refresh(waiting() ? '#py-answer' : atEnd() ? (host.querySelector('.py-error') ? '.py-error' : '[data-step]') : '[data-next]'); if (!host.querySelector('[data-next]:focus, #py-answer:focus, .py-error:focus')) host.querySelector('.py-lab [data-step]')?.focus({preventScroll: true}); });
-    on('[data-prev]', () => { lab.at = Math.max(-1, lab.at - 1); refresh(lab.at < 0 ? '[data-next]' : '[data-prev]'); });
-    on('[data-end]', () => { lab.at = lastMoment(); done(); refresh(waiting() ? '#py-answer' : host.querySelector('.py-error') ? '.py-error' : '[data-step]'); });
-    on('[data-stop]', () => { lab.mode = 'idle'; lab.verdict = null; refresh(lab.editable ? '#py-code' : '[data-step]'); });
+    // After an action, focus goes to what the learner needs next: a question to answer, a message to read, or the next button.
+    const settle = (...wanted) => { for (const selector of [...wanted, '.py-controls .primary', '.py-controls button']) { const target = host.querySelector(`.py-lab ${selector}`); if (target && !target.disabled) return target.focus({preventScroll: true}); } };
+    on('[data-step]', () => { start('step'); refresh(); settle('.py-error', '[data-next]'); });
+    on('[data-run]', () => { start('ran'); done(); refresh(null, {code: !lab.editable}); settle('#py-answer', '.py-error', '[data-run]'); });
+    on('[data-check]', () => { check(); refresh(null, {code: false}); if (lab.verdict.ok || ui.fails === 2) repaintTalk(); settle('.py-error', '.py-verdict'); });
+    on('[data-next]', () => { lab.at = Math.min(lastMoment(), lab.at + 1); done(); refresh(); settle('#py-answer', '.py-error', '[data-next]', '[data-step]'); });
+    on('[data-prev]', () => { lab.at = Math.max(-1, lab.at - 1); refresh(); settle('[data-prev]', '[data-next]'); });
+    on('[data-end]', () => { lab.at = lastMoment(); done(); refresh(); settle('#py-answer', '.py-error', '[data-step]'); });
+    on('[data-stop]', () => { lab.mode = 'idle'; lab.verdict = null; refresh(); settle('#py-code', '[data-step]'); });
     on('[data-edit]', () => { lab.editable = true; lab.mode = 'idle'; refresh('#py-code'); });
     on('[data-restore]', () => { lab.source = step.kind === 'write' ? starterOf(step) : localCode(step.code); lab.editable = step.kind === 'write'; lab.mode = 'idle'; lab.verdict = null; remember(); refresh(step.kind === 'write' ? '#py-code' : '[data-step]'); });
     on('[data-hint]', () => { ui.hints = Math.min(step.hints.length, ui.hints + 1); repaintTalk('.py-hints li:last-child'); host.querySelector('.py-controls').innerHTML = controlsMarkup(); bindLab(); });
@@ -315,7 +316,7 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
       const mode = lab.mode, at = lab.at;
       lab.inputs.push(host.querySelector('#py-answer').value); runTrace();
       lab.at = mode === 'step' ? Math.min(at, lastMoment()) : lastMoment();
-      done(); refresh(waiting() ? '#py-answer' : mode === 'step' ? (atEnd() ? '[data-step]' : '[data-next]') : '[data-run]', {code: !lab.editable || mode === 'step'});
+      done(); refresh(null, {code: !lab.editable || mode === 'step'}); settle('#py-answer', '.py-error', '[data-next]', '[data-step]', '[data-run]');
     };
   }
   // The left card changes when an answer is chosen, a hint is asked for or a solution is shown.
