@@ -100,6 +100,21 @@ try{
   assert.equal(await page.evaluate(()=>scrollY),before,'Disposed voyage buttons must not scroll another page');
   await page.evaluate(()=>delete window.__oldVoyage);await page.emulateMedia({reducedMotion:'no-preference'});
  });
+ await group('page titles form from particles, stay readable, follow new headings and respect reduced motion',async()=>{
+  await go('#lesson/tokens');
+  const title=page.locator('#main h1');await page.locator('.spark-canvas').waitFor({state:'attached'});
+  assert.equal(await title.textContent(),'Tokens','The real heading keeps its text');
+  await page.waitForFunction(()=>{const h=document.querySelector('#main h1');return h.classList.contains('spark-title')&&!h.classList.contains('is-forming')},null,{timeout:30000});
+  assert.equal(await page.locator('.spark-canvas').count(),1);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'The particle layer never widens the page');
+  await go('#build/double-add');await page.locator('.spark-canvas').waitFor({state:'attached'});
+  assert.equal(await page.locator('.spark-canvas').count(),1,'Leaving a page removes its particle layer');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await go('#home');assert.equal(await page.locator('.spark-canvas').count(),0,'Home has the voyage instead');
+  await page.emulateMedia({reducedMotion:'reduce'});await go('#map');await page.locator('#main h1').waitFor();
+  assert.equal(await page.locator('.spark-canvas').count(),0);assert.equal(await page.locator('#main h1.is-forming').count(),0);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+ });
  await group('homepage navigation, featured links, catalog search and chapter filters remain useful',async()=>{
   await go('#home');
   assert.equal(await page.locator('.topbar nav a').count(),4);

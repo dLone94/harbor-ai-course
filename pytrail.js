@@ -23,7 +23,7 @@ function mapMarkup(world, {at = world.robot, said = '', bump = false} = {}) {
     cells.push(wall ? rect(px + 1.5, py + 1.5, CELL - 3, CELL - 3, {fill: '#0b0f0e', stroke: '#161c1a', r: 7}) + path(`M ${px + 10} ${py + 30} l 9 -12 l 8 7 l 7 -9`, {stroke: '#222a27', sw: 2})
       : rect(px + 1.5, py + 1.5, CELL - 3, CELL - 3, {fill: C.panel, stroke: C.line, r: 7}));
   }
-  const stars = [...world.stars].map((spot) => { const [x, y] = spot.split(',').map(Number); return circle(x * CELL + CELL / 2, y * CELL + CELL / 2, 15, {fill: 'rgba(244,184,96,.16)'}) + star(x * CELL + CELL / 2, y * CELL + CELL / 2, 11); }).join('');
+  const stars = [...world.stars].map((spot) => { const [x, y] = spot.split(',').map(Number); return circle(x * CELL + CELL / 2, y * CELL + CELL / 2, 15, {fill: 'rgba(169,182,255,.16)'}) + star(x * CELL + CELL / 2, y * CELL + CELL / 2, 11); }).join('');
   const flag = world.flag ? g(line(0, 14, 0, -15, {stroke: C.ink, sw: 2.5}) + `<path d="M 1 -15 h 17 l -5 6 l 5 6 h -17 z" fill="${C.sage}"/>` + circle(0, 14, 3, {fill: C.ink}), {x: world.flag.x * CELL + 16, y: world.flag.y * CELL + CELL / 2}) : '';
   const gates = world.gates.map((gate) => { const px = gate.x * CELL, py = gate.y * CELL;
     return gate.open ? rect(px + 7, py + 4, CELL - 14, CELL - 8, {fill: 'none', stroke: C.sage, r: 5, dash: '4 4'})
