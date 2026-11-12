@@ -119,7 +119,7 @@ Older question revisions retain valid completed lessons and preferences while cl
 - `micro-sandboxes.js` and its stylesheet own the new local simulations.
 - `activities.js` implements the 43 prepared practice activities. `lesson-visuals.js` supplies 27 SVG explanations in the same dark palette; `diagrams.js` provides the remaining Three.js views.
 - `illustrations.js` describes local pictures and comparison illustrations. `simple-terms.js` supplies each term's comparisons, app example and the three captions of its picture; `simple-term-view.js` displays the explanation card and the term pop-ups in Bug Hunt.
-- `scenes/` holds the **Watch it happen** pictures: one everyday scene per term (a waiter for API, save points for Git, a lunchbox for JSON), drawn as SVG in the Harbor colors with the small kit in `scenes/kit.js`. Each scene is a pure function of stage (0–2) and progress (0–1); `scenes/index.js` collects them by lesson id. Pictures use almost no words, so they need little translation.
+- `term-scenes.js` describes the **Watch it happen** pictures: for each of the 43 terms, three steps of its own mechanism (text splitting into tokens, a request travelling between programs, a network, clusters of meaning) as simple marks on a 320 × 195 board. `term-stage.js` draws those marks with particles of light, in the same style as the homepage story, and morphs them from step to step; words sit on top as ordinary text. It is a drawing, not a live AI or service call.
 - `app.js` owns routing and lesson controls; `state.js` validates, migrates, and saves course progress. The `bughunt*` modules own the Bug Hunt game and its separate saved stars.
 
 ## Deployment

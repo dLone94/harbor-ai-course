@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {lessons} from '../course.js';
 import {simpleTerms} from '../simple-terms.js';
-import {scenes,drawScene} from '../scenes/index.js';
+import {termScenes,expandStep,STAGE_W,STAGE_H} from '../term-scenes.js';
 
 const wordCount=text=>text.trim().split(/\s+/).length;
 
@@ -34,26 +34,25 @@ test('Every term distinguishes related concepts and links to existing lessons',(
  assert(simpleTerms.mcp.comparisons.some(item=>item.id==='api'),'MCP must explain its relationship to API');
 });
 
-test('Every term has an everyday picture with three captions',()=>{
- assert.deepEqual(Object.keys(scenes).sort(),lessons.map(lesson=>lesson.id).sort());
+test('Every term has a picture of its own mechanism in three captioned steps',()=>{
+ assert.deepEqual(Object.keys(termScenes).sort(),lessons.map(lesson=>lesson.id).sort());
  for(const [id,term] of Object.entries(simpleTerms)){
   assert.equal(term.steps.length,3,`${id} must caption each of the three stages`);
   assert.equal(new Set(term.steps).size,3,`${id} must describe three different stages`);
   assert(term.steps.every(step=>typeof step==='string'&&wordCount(step)>=3&&wordCount(step)<=16),`${id} captions must stay readable`);
-  const stills=[0,1,2].map(stage=>drawScene(id,stage,1));
-  assert.equal(new Set(stills).size,3,`${id} must show something different at the end of each stage`);
-  for(const stage of [0,1,2])for(const progress of [0,.37,.74,1]){
-   const markup=drawScene(id,stage,progress,{lang:'en'});
-   assert.equal(markup,drawScene(id,stage,progress,{lang:'en'}),`${id} must draw the same picture for the same moment`);
-   // A scene may open on an empty frame, but must have drawn something by a third of the way in.
-   if(progress>0)assert(markup.length>300,`${id} stage ${stage+1} draws too little`);
-   // The site forbids inline styles; broken numbers would silently hide shapes.
-   assert.doesNotMatch(markup,/style=|<style|<foreignObject|<image|NaN|undefined|Infinity/,`${id} stage ${stage+1} at ${progress}`);
-   const labels=[...markup.matchAll(/<text[^>]*font-size="([\d.]+)"[^>]*>([^<]*)</g)];
-   assert(labels.every(([,size])=>Number(size)>=11),`${id} has text too small to read`);
-   const words=labels.filter(([tag])=>!tag.includes('data-no-translate')).map(([,,value])=>value);
-   assert(new Set(words).size<=4,`${id} uses too many words in its picture: ${[...new Set(words)].join(', ')}`);
-   assert(words.every(value=>wordCount(value)<=3),`${id} labels must be short`);
-  }
+  const steps=termScenes[id];
+  assert.equal(steps.length,3,`${id} needs one picture per caption`);
+  assert.equal(new Set(steps.map(step=>JSON.stringify(step))).size,3,`${id} must show something different in each step`);
+  steps.forEach((step,k)=>{
+   const {emitters,labels}=expandStep(step);
+   assert(emitters.length>=1,`${id} step ${k+1} draws nothing`);
+   // Broken numbers would silently send particles nowhere.
+   for(const emitter of emitters)for(const [key,value] of Object.entries(emitter))if(typeof value==='number')assert(Number.isFinite(value),`${id} step ${k+1}: ${emitter.kind}.${key}`);
+   assert(emitters.every(emitter=>emitter.weight>0),`${id} step ${k+1} has a mark with no particles`);
+   for(const label of labels){
+    assert(label.x>=0&&label.x<=STAGE_W&&label.y>=0&&label.y<=STAGE_H,`${id} step ${k+1}: "${label.text}" sits outside the board`);
+    if(!label.code)assert(wordCount(label.text)<=7,`${id} step ${k+1}: "${label.text}" is too long for a picture label`);
+   }
+  });
  }
 });
