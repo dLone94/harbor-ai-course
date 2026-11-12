@@ -8,8 +8,8 @@ export default {
       title: 'Write a recipe, then use it',
       text: [
         'You already use functions that come with Python: `print()`, `len()`, `round()`. A function is a group of lines with a name. Now you will make your own.',
-        'A function works like a recipe. `def greet():` and the indented lines under it write the recipe down. Writing a recipe does not cook anything: Python only remembers these lines under the name `greet`. Nothing is shown yet.',
-        '`greet()` with brackets uses the recipe. Python jumps into the function, runs its lines and comes back to where it was. This is named calling the function, and you can call it as often as you like.'
+        'A function works like a recipe. `def greet():` and the pushed-in lines under it write the recipe down. Writing a recipe does not cook anything: Python only remembers these lines under the name `greet` and shows nothing yet.',
+        '`greet()` with brackets uses the recipe. Python jumps into the function, runs its lines and comes back to where it was. Programmers say that you “call” the function, and you can call it as often as you like.'
       ],
       code: `def greet():
     print("Hello!")
@@ -35,12 +35,12 @@ say_night()
 say_morning()
 say_night()`,
       options: [
+        'Good night\nGood morning\nGood night',
         'Good morning\nGood night',
         'Good morning\nGood night\nGood night\nGood morning\nGood night',
-        'Good night\nGood morning\nGood night',
         'Good morning\nGood night\nGood morning'
       ],
-      answer: 2,
+      answer: 0,
       why: 'The two `def` blocks print nothing. They only teach Python the two functions. The output follows the order of the three calls at the bottom, not the order in which the functions were written.'
     },
     {
@@ -48,7 +48,7 @@ say_night()`,
       title: 'Giving a function something to work with',
       text: [
         'A recipe is more useful when it works for different things. A name inside the brackets of `def`, like `name` in `def greet(name):`, is a parameter: a variable that gets its value when the function is called.',
-        'The value you put into the call, like `"Ana"` in `greet("Ana")`, is named an argument. Python saves it under the parameter name, runs the function, and forgets it again at the end.',
+        'The value you put into the call, like `"Ana"` in `greet("Ana")`, is called an argument. Python saves it under the parameter name, runs the function, and forgets it again at the end.',
         'A function can have several parameters with commas between them. The arguments are matched in order: in `show_age("Ana", 12)` the first one goes to `name` and the second one to `age`.'
       ],
       code: `def greet(name):
@@ -69,7 +69,7 @@ show_age("Ana", 12)`,
         'So far your functions only showed something with `print`. Often you want a function to work something out and give you the result, so that the program can keep using it.',
         '`return` does that. It ends the function and hands a value back to the line that called it. Python puts the value in the place of the call, so `room = rectangle_area(3, 4)` becomes `room = 12`.',
         'This is not the same as `print`. `print` only shows a value on the screen. `return` gives the value to your program, which can save it in a variable or calculate with it.',
-        'Notice the variable `area`. It is made inside the function and it lives only there. When the function ends, it is gone. `return` is the way to get a result out of a function.'
+        'Notice the variable `area`. It is made inside the function and lives only there: when the function ends, it is gone. `return` is the way to get a result out of a function.'
       ],
       code: `def rectangle_area(width, height):
     area = width * height
@@ -99,8 +99,8 @@ print("Both rooms:", room + hall)`,
 print(double(10))`,
       mustUse: ['def', 'return'],
       hints: [
-        'The first line is `def double(n):`. Do not forget the colon. The line under it is indented and starts with `return`.',
-        'The whole function is two lines: `def double(n):` and under it, indented by 4 spaces, `return n * 2`.'
+        'The first line is `def double(n):`. Do not forget the colon. The line under it is pushed in and starts with `return`.',
+        'The whole function is two lines: `def double(n):` and under it, pushed in by 4 spaces, `return n * 2`.'
       ],
       after: 'Your function works for any number, not only for 4 and 10. Write it once, use it as often as you like.'
     },
@@ -145,7 +145,7 @@ print(average([10, 20]))`,
       mustUse: ['def', 'return'],
       hints: [
         'The function works out `result`, but `result` lives only inside the function. How does a value get out of a function?',
-        'Add a last line inside the function, indented like the lines above it: `return result`.'
+        'Add a last line inside the function, pushed in like the lines above it: `return result`.'
       ],
       after: 'When you see `None` where you expected a value, check the function first: a `return` is probably missing. A result that stays inside the function is lost when the function ends.'
     },
@@ -179,7 +179,7 @@ print(is_adult(40))`,
       text: [
         'Sometimes a parameter has the same value almost every time. Then you can give it a default value in the `def` line: `greeting="Hello"`. A default is the value that is used when the call does not give one.',
         'So `greet("Ana")` uses `"Hello"`, and `greet("Ben", "Good evening")` uses the greeting from the call. Parameters with a default value come last in the brackets.',
-        'Look at `welcome` too. It calls `greet`, a function you wrote yourself. A function can use any other function. This is how big programs are built from small pieces.'
+        'Look at `welcome` too: it calls `greet`, a function you wrote yourself. A function can use any other function. This is how big programs are built from small pieces.'
       ],
       code: `def greet(name, greeting="Hello"):
     return f"{greeting}, {name}!"

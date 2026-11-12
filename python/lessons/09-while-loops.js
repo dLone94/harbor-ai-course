@@ -7,24 +7,24 @@ export default {
       kind: 'learn',
       title: 'Repeat as long as something is true',
       text: [
-        'A `for` loop repeats its lines once for each item. But sometimes you do not know how many rounds you need. You only know when to stop: when the money is gone, when the answer is right, when a counter passes 3.',
-        'For that there is `while`. Read `while count <= 3:` as “as long as count is 3 or less, keep going”. It looks like an `if`, but the indented lines under it run again and again, as long as the condition is True.',
-        'Python checks the condition again before every round. When the condition is False, Python skips the indented lines and goes on with the first line after the loop.',
-        'Each round ends with `count += 1`, so `count` goes 1, 2, 3, 4. At 4 the condition is False and the loop is over.'
+        'A `for` loop repeats its lines once for each item. But sometimes you do not know how many turns you need. You only know when to stop: when the money is gone, when the answer is right, when a counter passes 3.',
+        'For that there is `while`. Read `while count <= 3:` as “as long as count is 3 or less, keep going”. It looks like an `if`, but the pushed-in lines under it run again and again, as long as the condition is True.',
+        'Python checks the condition again before every turn. When the condition is False, Python skips the pushed-in lines and goes on with the first line after the loop.',
+        'Each turn ends with `count += 1`, so `count` goes 1, 2, 3, 4. At 4 the condition is False and the loop is over.'
       ],
       code: `count = 1
 while count <= 3:
-    print("Round", count)
+    print("Turn", count)
     count += 1
 print("Done")`,
-      tryIt: 'Press “Step through it” and watch `count` in the Memory box. See how Python goes back up to the `while` line after every round. Then change the 3 to 5.'
+      tryIt: 'Press “Step through it” and watch `count` in the Memory box. See how Python goes back up to the `while` line after every turn. Then change the 3 to 5.'
     },
     {
       kind: 'predict',
       title: 'A countdown',
       text: [
         'A counter can also go down. `number -= 1` is the opposite of `+=`: it makes `number` smaller by 1.',
-        'Go through the rounds in your head. Before every round, ask: is `number > 0` still True?'
+        'Go through the turns in your head. Before every turn, ask: is `number > 0` still True?'
       ],
       code: `number = 3
 while number > 0:
@@ -57,7 +57,7 @@ print("Go!")`,
       mustUse: ['while'],
       hints: [
         'You need three things: a variable that starts at 5, a `while` line with a condition that is True for 5, 4, 3, 2 and 1, and a line inside the loop that makes the variable smaller.',
-        'Start with `number = 5` and `while number > 0:`. Inside the loop, print `number` and then write `number -= 1`. The line `print("Go!")` comes after the loop and is not indented.'
+        'Start with `number = 5` and `while number > 0:`. Inside the loop, print `number` and then write `number -= 1`. The line `print("Go!")` comes after the loop and is not pushed in.'
       ],
       after: 'Every `while` loop you write has the same three parts: a starting value, a condition, and a line inside the loop that changes the value.'
     },
@@ -65,8 +65,8 @@ print("Go!")`,
       kind: 'learn',
       title: 'A loop must be able to stop',
       text: [
-        'Here `while` is used for a real question: you have 20 euros and a ride costs 6. How many rides can you take? You do not know the number of rounds before you start. You only know when to stop: when the money is not enough for one more ride.',
-        'The line `money -= ticket` is the important one. It makes `money` smaller in every round, so the condition `money >= ticket` becomes False at some point.',
+        'Here `while` answers a real question: you have 20 euros and a ride costs 6, so how many rides can you take? You do not know the number of turns before you start. You only know when to stop: when the money is not enough for one more ride.',
+        'The line `money -= ticket` is the important one. It makes `money` smaller on every turn, so the condition `money >= ticket` becomes False at some point.',
         'If nothing inside the loop changes what the condition looks at, the condition stays True forever and the loop never ends. On this page such a program is stopped with the message: Your program ran for too long. Check that every loop can stop.'
       ],
       code: `money = 20
@@ -77,7 +77,7 @@ while money >= ticket:
     rides += 1
 print("Rides:", rides)
 print("Money left:", money)`,
-      tryIt: 'Give yourself 50 euros and run it again. Then step through it and watch `money` go down round by round.'
+      tryIt: 'Give yourself 50 euros and run it again. Then step through it and watch `money` go down turn by turn.'
     },
     {
       kind: 'write',
@@ -102,32 +102,32 @@ while number <= 5:
       mustUse: ['while'],
       hints: [
         'Look at the condition `number <= 5`. Does anything inside the loop change `number`? If it stays 1, the condition is True forever.',
-        'Add one more line inside the loop, indented like the `print` line: `number += 1`.'
+        'Add one more line inside the loop, pushed in like the `print` line: `number += 1`.'
       ],
       after: 'A loop that never ends is one of the most common bugs with `while`. When you see it, ask: which line inside the loop changes what the condition checks?'
     },
     {
       kind: 'predict',
-      title: 'How many rounds?',
-      text: ['Count the rounds one by one. Write down `number` after every round if that helps. The last line prints two things: the number of rounds and the final number.'],
+      title: 'How many turns?',
+      text: ['Count the turns one by one. Write down `number` after every turn if that helps. The last line prints two things: the number of turns and the final number.'],
       code: `number = 5
-rounds = 0
+turns = 0
 while number < 100:
     number = number * 2
-    rounds += 1
-print(rounds, number)`,
+    turns += 1
+print(turns, number)`,
       options: ['4 80', '5 100', '5 160', '6 320'],
       answer: 2,
-      why: 'The number goes 10, 20, 40, 80, 160. After the fourth round it is 80, which is still less than 100, so one more round runs. After five rounds it is 160, the condition is False and the loop stops.'
+      why: 'The number goes 10, 20, 40, 80, 160. After the fourth turn it is 80, which is still less than 100, so one more turn runs. After five turns it is 160, the condition is False and the loop stops.'
     },
     {
       kind: 'learn',
       title: 'Asking again until the answer is right',
       text: [
-        'Now you can choose between two loops. Use `for` when you know the rounds before you start: once for each item of a list, or a fixed number of times. Use `while` when you repeat until something happens.',
+        'Now you can choose between two loops. Use `for` when you know the number of turns before you start: once for each item of a list, or a fixed number of times. Use `while` when you repeat until something happens.',
         'A good example is a question for a person. Nobody knows how many tries the person will need. So the program asks once, and then repeats “as long as the answer is wrong, ask again”.',
         '`!=` means “is not equal to”. The answer is compared with `"42"` in quotes, because `input()` always gives back text.',
-        'The line inside the loop that makes the loop able to stop is the second `input()`. It gives `answer` a new value in every round.'
+        'The line inside the loop that makes the loop able to stop is the second `input()`. It gives `answer` a new value on every turn.'
       ],
       code: `answer = input("What is 6 times 7? ")
 while answer != "42":
@@ -136,7 +136,7 @@ while answer != "42":
 print("Correct")`,
       inputs: ['36', '48', '42'],
       ask: true,
-      tryIt: 'Run it and give a few wrong answers before the right one. Then run it again and answer 42 at once: the loop does not run even one round.'
+      tryIt: 'Run it and give a few wrong answers before the right one. Then run it again and answer 42 at once: the loop does not run even one turn.'
     },
     {
       kind: 'write',
@@ -148,7 +148,7 @@ print("Correct")`,
         '`Tries: 3`',
         'If the first try is already right, it prints `Tries: 1`.'
       ],
-      starter: `# Ask for the password, then repeat while it is wrong
+      starter: `# Ask, then repeat while the password is wrong
 `,
       solution: `password = input("Password: ")
 tries = 1
@@ -161,7 +161,7 @@ print("Tries:", tries)`,
       mustUse: ['while'],
       hints: [
         'Ask once before the loop and set `tries = 1`. The loop repeats while the password is not equal to `"sesame"`. Inside the loop, ask again and add 1 to `tries`.',
-        'The loop is `while password != "sesame":` with two indented lines: `password = input("Password: ")` and `tries += 1`. After the loop come `print("Welcome")` and `print("Tries:", tries)`.'
+        'The loop is `while password != "sesame":` with two pushed-in lines: `password = input("Password: ")` and `tries += 1`. After the loop come `print("Welcome")` and `print("Tries:", tries)`.'
       ],
       after: 'Your program did two things in one loop: it asked again, and it counted. Many real programs work like this, for example a login page that asks until the password is right.'
     },
@@ -194,7 +194,7 @@ print(len(guests), "guests:", guests)`,
         'If the person types 0 right away, the output is `Total: 0`.'
       ],
       starter: `total = 0
-# Ask for numbers and add them until the number is 0
+# Ask for numbers and add them until 0 comes
 `,
       solution: `total = 0
 while True:
@@ -213,7 +213,7 @@ print("Total:", total)`,
     }
   ],
   recap: [
-    '`while condition:` repeats the indented lines as long as the condition is True. Python checks it before every round.',
+    '`while condition:` repeats the pushed-in lines as long as the condition is True. Python checks it before every turn.',
     'Something inside the loop must change what the condition checks, or the loop never ends.',
     'Use `for` for “once for each item” or a known number of times. Use `while` for “until something happens”.',
     'To ask again and again, put `input()` inside a `while` loop.',

@@ -83,7 +83,7 @@ test('while with break and continue', () => {
 test('for over range (1, 2 and 3 arguments), list and text', () => {
   assert.deepEqual(out('for i in range(3):\n    print(i)'), ['0', '1', '2']);
   assert.deepEqual(out('for i in range(2, 5):\n    print(i)'), ['2', '3', '4']);
-  assert.deepEqual(out('print(range(1, 10, 3), range(5, 0, -2), range(0), range(3, 1), range(-2))'), ['[1, 4, 7] [5, 3, 1] [] [] []']);
+  assert.deepEqual(out('print(list(range(1, 10, 3)), list(range(5, 0, -2)), list(range(0)), list(range(3, 1)), list(range(-2)))'), ['[1, 4, 7] [5, 3, 1] [] [] []']);
   assert.deepEqual(out('for w in ["a", "b"]:\n    print(w)\nfor c in "hi":\n    print(c)\nfor n in []:\n    print("never")'), ['a', 'b', 'h', 'i']);
   assert.deepEqual(out('for i in range(10):\n    if i == 1:\n        continue\n    if i == 4:\n        break\n    print(i)\nprint(i)'), ['0', '2', '3', '4']);
 });
@@ -386,7 +386,9 @@ test('list tools: methods, built-ins, slices, del', () => {
   assert.deepEqual(out('a = [2, 3, 9]\na.sort(reverse=True)\nprint(a)\na.reverse()\nprint(a, a + [1], [0] * 3, a[1:], a[-1], a[:2], a.pop(0), a)\ndel a[0]\nprint(a, sorted("cab"), sum([0.5, 0.25]), 3 in a, 9 not in a)'), ['[9, 3, 2]', '[3, 9] [2, 3, 9, 1] [0, 0, 0] [3, 9] 9 [2, 3] 2 [3, 9]', "[9] ['a', 'b', 'c'] 0.75 False False"]);
   assert.deepEqual(out('for i, v in enumerate(["x", "y"]):\n    print(i, v)\nfor p, q in zip([1, 2], ["a", "b"]):\n    print(p, q)\nprint(list(reversed([1, 2, 3])), list(enumerate(["a"], 1)), list(range(2, 8, 2)))'), ['0 x', '1 y', '1 a', '2 b', "[3, 2, 1] [(1, 'a')] [2, 4, 6]"]);
   assert.deepEqual(out('rows = [[1, 2], [3, 4]]\nrows[1][0] = 7\nprint(rows, rows[1][0], len(rows))'), ['[[1, 2], [7, 4]] 7 2']);
+  assert.deepEqual(out('r = range(5)\nprint(r, range(2, 8, 2), list(r), len(r), r[1], 3 in r, sum(range(1, 4)))'), ['range(0, 5) range(2, 8, 2) [0, 1, 2, 3, 4] 5 1 True 6']);
   fails('a = [1]\na.remove(5)', 'not-in-list', 2);
+  fails('a = []\na.pop()', 'empty-pop', 2, 'This list is empty, so there is nothing to take out.');
   fails('a = [1]\nprint(a.index(2))', 'not-in-list', 2);
   fails('a = [1]\na.apend(2)', 'unknown-dot', 2);
 });

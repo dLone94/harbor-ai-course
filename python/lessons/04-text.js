@@ -8,7 +8,7 @@ export default {
       title: 'Text in a variable',
       text: [
         'So far your variables held numbers. A variable can hold text too. The quotes work the same way as in `print()`: they mark where the text starts and ends.',
-        'Programmers call a piece of text a string, because it is a string of characters, like beads on a thread. When you meet the word string, think: text.',
+        'Programmers call a piece of text a string, because it is a string of characters (letters, digits, spaces and other signs), like beads on a thread. When you meet the word string, think: text.',
         'With numbers, `+` adds. With two texts, `+` joins them into one longer text, and Python adds no space for you. If you want a space between the words, put it there yourself as a small text: `" "`.'
       ],
       code: `first_name = "Mira"
@@ -39,7 +39,7 @@ print(3 + 4)`,
 age = 9
 print(name + " is " + str(age))
 print(name, "is", age)`,
-      tryIt: 'In line 3, change str(age) to age and run it. Read the message, then put str( ) back.'
+      tryIt: 'In line 3, change `str(age)` to `age` and run it. Read the message, then put `str()` back.'
     },
     {
       kind: 'write',
@@ -74,7 +74,7 @@ print(pet + " has " + str(legs) + " legs")`,
 age = 9
 print(f"Hello {name}, you are {age}.")
 print(f"Next year you will be {age + 1}.")`,
-      tryIt: 'Remove the f before the first quote in line 3 and run it. Without the f, Python shows the curly brackets as plain text.'
+      tryIt: 'Remove the `f` before the first quote in line 3 and run it. Without the `f`, Python shows the curly brackets as plain text.'
     },
     {
       kind: 'write',
@@ -112,7 +112,7 @@ print(name.upper())
 print(name.lower())
 print(name.title())
 print(name)`,
-      tryIt: 'Add the line name = name.title() above the last print and run it again. Now the last line shows the changed name.'
+      tryIt: 'Add the line `name = name.title()` above the last line and run it again. Now the last line shows the changed name.'
     },
     {
       kind: 'learn',
@@ -128,12 +128,12 @@ print(len("ice cream"))
 print(name[0])
 print(name[1])
 print(name[-1])`,
-      tryIt: 'Add print(name[4]) and read the message. The text has 4 characters, so their positions are 0, 1, 2 and 3.'
+      tryIt: 'Add the line `print(name[4])` and read the message. The text has 4 characters, so their positions are 0, 1, 2 and 3.'
     },
     {
       kind: 'predict',
       title: 'Three small traps',
-      text: ['Each of the last four lines hides one thing from this lesson. Take them one at a time.'],
+      text: ['Three things from this lesson are hidden in this code. Take the lines one at a time.'],
       code: `word = "Good day"
 word.upper()
 print(word)

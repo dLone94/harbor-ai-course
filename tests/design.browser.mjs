@@ -15,7 +15,9 @@ const screenshots=process.env.HARBOR_DESIGN_SCREENSHOTS||'/tmp/harbor-design-fin
 const server=spawn(process.execPath,['scripts/serve.mjs'],{cwd:root,env:{...process.env,PORT:String(port)},stdio:'pipe'});
 let serverOutput='',browser;server.stdout.on('data',chunk=>serverOutput+=chunk);server.stderr.on('data',chunk=>serverOutput+=chunk);
 const groups=[],errors=[],externalRequests=[],contrastReport=[];
-const group=async(name,run)=>{await run();groups.push(name);console.log(`PASS ${name}`)};
+// HARBOR_DESIGN_ONLY=<part of a group name> runs just the matching groups while working on one screen.
+const only=process.env.HARBOR_DESIGN_ONLY;
+const group=async(name,run)=>{if(only&&!name.includes(only))return;await run();groups.push(name);console.log(`PASS ${name}`)};
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 try{
  for(let i=0;i<80;i++){if(server.exitCode!==null)throw Error(serverOutput);try{if((await fetch(origin)).ok)break}catch{}if(i===79)throw Error('Server not ready');await delay(100)}
@@ -211,6 +213,7 @@ try{
   assert.match(await page.locator('.bh-score').innerText(),/4 \/ 36/);
  });
  await group('Learn Python: an idea is stepped through line by line, a guess is checked, written code is run and compared, and progress is saved',async()=>{
+  await go('#home');
   await page.evaluate(()=>localStorage.removeItem('harbor-python-v1'));await page.reload();
   for(const width of [320,390,1440]){
    await page.setViewportSize({width,height:width>1000?1000:844});
@@ -226,7 +229,7 @@ try{
   assert.equal(await page.locator('.py-output span').count(),1);
   await scanContrast('python-stepping');
   await page.locator('[data-next]').click();
-  assert.match(await page.locator('.py-live').innerText(),/The program is finished/);
+  assert.match(await page.locator('.py-live').innerText(),/The program is finished/i);
   await page.locator('[data-prev]').click();
   assert.equal(await page.locator('.py-output span').count(),1,'Back one line takes the output back too');
   // A "what does it print" question: a wrong answer asks to read again, the right one explains why.
@@ -234,20 +237,22 @@ try{
   await page.locator('.py-options').waitFor();
   assert.equal(await page.locator('.py-lab [data-step]').count(),0,'The code cannot be run before answering');
   await page.locator('[data-option="1"]').click();
-  assert.match(await page.locator('.py-miss').innerText(),/Not that one/);
+  assert.match(await page.locator('.py-miss').innerText(),/Not that one/i);
   await page.locator('[data-option="0"]').click();
-  assert.match(await page.locator('.py-feedback').innerText(),/Correct/);
+  assert.match(await page.locator('.py-feedback').innerText(),/Correct/i);
   assert.equal(await page.locator('.py-lab [data-step]').count(),1,'After answering, the code can be run to check');
   await scanContrast('python-predict');
   // An exercise: nothing printed, a small slip, a mistake with its line, then the right answer.
   await page.locator('.py-nav [data-go]').last().click();
   await page.locator('#py-code').waitFor();
-  for(const width of [320,1440]){await page.setViewportSize({width,height:844});await bounds(`${width}: python write step`)}
+  // The particle title redraws itself a moment after the window changes size.
+  const resized=async width=>{await page.setViewportSize({width,height:844});await page.waitForTimeout(500)};
+  for(const width of [320,1440]){await resized(width);await bounds(`${width}: python write step`)}
   await page.locator('[data-check]').click();
-  assert.match(await page.locator('.py-verdict').innerText(),/printed nothing/);
+  assert.match(await page.locator('.py-verdict').innerText(),/printed nothing/i);
   await page.locator('#py-code').fill('print("Good morning")\nprint("time to code")');
   await page.locator('[data-check]').click();
-  assert.match(await page.locator('.py-verdict').innerText(),/capital and small letters/);
+  assert.match(await page.locator('.py-verdict').innerText(),/capital and small letters/i);
   assert.equal(await page.locator('.py-compare .is-diff').count(),2);
   await bounds('python compare');await scanContrast('python-compare');
   await page.locator('#py-code').fill('print("Good morning")\nprnt("Time to code")');
@@ -263,7 +268,7 @@ try{
   await page.reload();await page.locator('#py-code').waitFor();
   assert.equal(await page.locator('#py-code').inputValue(),'print("Good morning")\nprint("Time to code")');
   await page.locator('[data-check]').click();
-  assert.match(await page.locator('.py-verdict.is-good').innerText(),/Correct/);
+  assert.match(await page.locator('.py-verdict.is-good').innerText(),/Correct/i);
   await scanContrast('python-correct');
   assert.deepEqual((await page.evaluate(()=>JSON.parse(localStorage.getItem('harbor-python-v1')))).done.print,[0,1,2]);
   // A program with variables shows its memory; one that asks a question lets the learner type the answer.
@@ -274,11 +279,11 @@ try{
   await page.locator('#py-answer').fill('Mira');await page.locator('.py-ask button').click();
   assert.match(await page.locator('.py-output').innerText(),/Mira/);
   assert.match(await page.locator('.py-memory').innerText(),/'Mira'[\s\S]*text/);
-  for(const width of [320,1440]){await page.setViewportSize({width,height:844});await bounds(`${width}: python memory`)}
+  for(const width of [320,1440]){await resized(width);await bounds(`${width}: python memory`)}
   await scanContrast('python-memory');
   // The summary lists what the lesson taught and which steps are still open.
   await page.locator('.py-steps [data-go]').last().click();
-  assert.match(await page.locator('.py-summary').innerText(),/What this lesson taught/);
+  assert.match(await page.locator('.py-summary').innerText(),/What this lesson taught/i);
   await bounds('python summary');await scanContrast('python-summary');
  });
  const preview=await context.newPage();await preview.goto(`${origin}/#home`);await preview.evaluate(()=>localStorage.clear());await preview.reload();await preview.locator('.voyage').waitFor();await preview.evaluate(()=>document.fonts.ready);

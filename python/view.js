@@ -159,6 +159,7 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
       const last = index === steps.length - 1;
       return `<div class="py-verdict is-good" tabindex="-1"><p class="py-verdict-title">✓ Correct!</p>${step.after ? `<p data-no-translate>${rich(step.after)}</p>` : ''}<div class="actions"><button type="button" class="primary" data-go="${index + 1}">${last ? 'Finish the lesson →' : 'Next step →'}</button></div></div>`;
     }
+    if (v.kind === 'no-function') return `<div class="py-verdict is-bad" tabindex="-1"><p class="py-verdict-title">Not yet</p><p>The check uses a function named <code>${esc(v.piece)}</code>, but your code does not have one yet. Start it with <code>def ${esc(v.piece)}(</code> and check the spelling of the name.</p></div>`;
     if (v.kind === 'error') return typed + errorMarkup(shown.error);
     if (v.kind === 'must-use') return `<div class="py-verdict is-close" tabindex="-1"><p class="py-verdict-title">Almost there</p><p>The output is right. One more thing: this exercise asks you to use <code>${esc(v.piece === 'f"' ? 'f"..."' : v.piece)}</code> in your code.</p></div>`;
     const say = {nothing: 'Your program ran, but it printed nothing. Use print() to show the result.', case: 'So close! Only capital and small letters are different.', spaces: 'So close! Only the spaces are different.',
@@ -197,7 +198,7 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
     // The memory box appears once a program saves something, so the first lessons stay simple.
     const usesMemory = run?.moments.some((item) => item.vars?.length);
     // A failed check already shows what was printed, next to what was expected.
-    const compared = lab.verdict && !lab.verdict.ok && !['error', 'must-use'].includes(lab.verdict.kind);
+    const compared = lab.verdict && !lab.verdict.ok && !['error', 'must-use', 'no-function'].includes(lab.verdict.kind);
     return `${compared ? '' : `<div class="py-box"><p class="py-label">Output</p>${rows.length ? `<pre class="py-output" data-no-translate>${out}</pre>` : `<p class="py-quiet">${run ? 'Nothing printed yet.' : 'What the code prints appears here.'}</p>`}</div>`}
       ${usesMemory ? `<div class="py-box"><p class="py-label">Memory</p>${vars.length ? `${local.length ? `<p class="py-scope"><span>Inside the function</span> <code>${esc(moment?.fn || '')}</code></p>${table(local)}<p class="py-scope"><span>The main program</span></p>` : ''}${table(global)}` : '<p class="py-quiet">Nothing saved yet.</p>'}</div>` : ''}`;
   }

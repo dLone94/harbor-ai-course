@@ -41,6 +41,7 @@ export const MESSAGES = {
   'missing-key': 'This dictionary has no key “{key}”.',
   'bad-key': 'A list or a dictionary can’t be a key. Use text, a number or a tuple.',
   'not-in-list': 'There is no “{value}” in this list.',
+  'empty-pop': 'This list is empty, so there is nothing to take out.',
   'unpack-count': 'There are {expected} names on the left, but {got} values to put in them.',
   'not-loopable': 'A for loop needs a list, text or range() to go through.',
   'too-long': 'Your program ran for too long. Check that every loop can stop.',
@@ -590,6 +591,7 @@ function show(value, plain, inside) {
   if (value instanceof Float) return floatText(value.n);
   if (typeof value === 'number') return !Number.isInteger(value) ? floatText(value) : Number.isSafeInteger(value) ? String(value) : BigInt(value).toString();
   if (value instanceof Fn) return 'function';
+  if (Array.isArray(value) && value.range) return `range(${value.range.join(', ')})`;
   const [open, items, close] = Array.isArray(value) ? ['[', value, ']'] : value instanceof Tuple ? ['(', value.items, ')']
     : value instanceof Dict ? ['{', value.pairs(), '}'] : [];
   if (!items) return String(value);
@@ -758,7 +760,8 @@ const BUILT = {
     need('range', step !== 0);
     const length = Math.max(0, Math.ceil((stop - start) / step));
     if (length > MAX_ITEMS) fail('too-long');
-    return Array.from({length}, (_, i) => start + i * step);
+    // The numbers are kept as a list; the mark lets print() show it the way Python does: range(0, 5).
+    return Object.defineProperty(Array.from({length}, (_, i) => start + i * step), 'range', {value: step === 1 ? [start, stop] : [start, stop, step]});
   }],
   len: [1, 1, (value) => itemsFor('len', value).length],
   str: [1, 1, (value) => format(value)],
@@ -814,7 +817,7 @@ const TEXT = {
 };
 const LIST = {
   append: [1, 1, (list, item) => void list.push(item)],
-  pop: [0, 1, (list, index = -1) => list.splice(position(list, index), 1)[0]],
+  pop: [0, 1, (list, index = -1) => { if (!list.length) fail('empty-pop'); return list.splice(position(list, index), 1)[0]; }],
   insert: [2, 2, (list, index, item) => void list.splice(need('insert', Number.isInteger(index)) && index, 0, item)],
   remove: [1, 1, (list, item) => void list.splice(find(list, item), 1)],
   sort: [0, 0, (list, reverse = false) => void sort(list, reverse)],

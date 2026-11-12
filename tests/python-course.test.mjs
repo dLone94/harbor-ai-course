@@ -88,6 +88,15 @@ test('The checker explains what is wrong in a useful way', () => {
   assert.equal(usesPiece('print("for")', 'for'), false, 'A word inside a text is not code');
   assert.equal(usesPiece('for i in range(3):\n    print(i)', 'for'), true);
   assert.equal(usesPiece("print(f'{x}')", 'f"'), true);
+  assert.equal(usesPiece('print(f"Initials: {first[0]}{last[0]}")', '[0]'), true, 'Code inside the curly brackets of an f-string counts');
+  assert.equal(usesPiece('print(f"{total:.2f} for {{x}}")', 'total'), true);
+  assert.equal(usesPiece('print(f"{total:.2f} for {{x}}")', 'x'), false);
+  assert.equal(usesPiece('print("{name}")', 'name'), false, 'Without the f it is plain text');
+  const fn = {kind: 'write', solution: 'def double(n):\n    return n * 2', tests: 'print(double(4))'};
+  assert.deepEqual([checkStep(fn, '# nothing yet').kind, checkStep(fn, '# nothing yet').piece], ['no-function', 'double'], 'A missing function is named, not reported as a strange mistake in lines the learner did not write');
+  assert.equal(checkStep(fn, 'def duble(n):\n    return n * 2').kind, 'no-function');
+  assert.equal(checkStep(fn, 'def double(n):\n    return n + 2').kind, 'different');
+  assert.equal(checkStep(fn, 'def double(n):\n    return n * 2').ok, true);
   assert.equal(withTests('def f():\n    return 1\n', {tests: 'print(f())'}), 'def f():\n    return 1\n\nprint(f())');
 });
 

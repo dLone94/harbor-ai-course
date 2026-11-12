@@ -50,12 +50,19 @@ const same = (a, b) => a.length === b.length && a.every((line, i) => line === b[
 const squash = (lines, change) => lines.map(change).join('\n');
 
 // Code with comments removed and the insides of texts blanked, so a word inside a text is not counted as code.
+// What stands inside the { } of an f-string is code, so it is kept.
 export function bareCode(source) {
-  let result = '', quote = '';
+  let result = '', quote = '', formatted = false;
   for (let i = 0; i < source.length; i++) {
     const c = source[i];
-    if (quote) { if (c === '\\') { i++; continue; } if (c === quote) { quote = ''; result += c; } else if (c === '\n') { quote = ''; result += c; } continue; }
-    if (c === '"' || c === "'") { quote = c; result += c; continue; }
+    if (quote) {
+      if (c === '\\') { i++; continue; }
+      if (c === quote || c === '\n') { quote = ''; result += c; }
+      else if (formatted && c === '{' && source[i + 1] !== '{') { const end = source.indexOf('}', i); if (end > i && !source.slice(i, end).includes('\n')) { result += ` ${source.slice(i + 1, end).split(':')[0]} `; i = end; } }
+      else if (formatted && c === '{') i++;
+      continue;
+    }
+    if (c === '"' || c === "'") { quote = c; formatted = /[fF]/.test(source[i - 1] || ''); result += c; continue; }
     if (c === '#') { while (i < source.length && source[i] !== '\n') i++; result += '\n'; continue; }
     result += c;
   }
@@ -74,7 +81,7 @@ export const withTests = (source, step) => step.tests ? `${source.replace(/\s+$/
 
 // Check an exercise: run the learner's code and the solution the same way and compare what they print.
 // Returns {ok, kind, cases: [{inputs, got, want, same, error, firstDiff}], failed (index), piece?}.
-// kind: 'ok' | 'error' | 'nothing' | 'case' | 'spaces' | 'fewer' | 'more' | 'different' | 'must-use' | 'unchanged'
+// kind: 'ok' | 'error' | 'no-function' | 'nothing' | 'case' | 'spaces' | 'fewer' | 'more' | 'different' | 'must-use'
 export function checkStep(step, source) {
   const ownLines = source.replace(/\s+$/, '').split('\n').length;
   const cases = casesOf(step).map(({inputs}) => {
@@ -90,6 +97,8 @@ export function checkStep(step, source) {
     return piece ? {ok: false, kind: 'must-use', piece, cases, failed: -1} : {ok: true, kind: 'ok', cases, failed: -1};
   }
   const {got, want, error} = cases[failed];
+  // The checking lines call a function the learner has not written yet (or named differently).
+  if (error?.inTests && /^unknown-name/.test(error.id || '') && error.values?.name) return {ok: false, kind: 'no-function', piece: error.values.name, cases, failed};
   const kind = error ? 'error' : !got.length ? 'nothing'
     : squash(got, (line) => line.toLowerCase()) === squash(want, (line) => line.toLowerCase()) ? 'case'
     : squash(got, (line) => line.replace(/\s+/g, '')) === squash(want, (line) => line.replace(/\s+/g, '')) ? 'spaces'

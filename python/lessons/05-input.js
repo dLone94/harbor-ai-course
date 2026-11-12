@@ -43,7 +43,7 @@ height = float(input("Height in meters? "))
 print("Half of that is", height / 2)`,
       inputs: ['9', '1.5'],
       ask: true,
-      tryIt: 'Run it again and answer the first question with the word nine. Read the message: int() only understands digits.'
+      tryIt: 'Run it again and answer the first question with the word nine. Read the message: `int()` only understands digits.'
     },
     {
       kind: 'predict',
@@ -149,14 +149,14 @@ print(f"{bill / 3:.2f}")`,
     },
     {
       kind: 'write',
-      title: 'Split the bill',
+      title: 'Split any bill',
       task: [
         'Write a program that asks for the amount of a restaurant bill and then for the number of people. It prints how much each person pays, with 2 digits after the point.',
         'When the answers are 47 and 3, it prints exactly:',
         '`Each person pays 15.67`',
         'The check also tries the answers 60 and 4. Then the output must be `Each person pays 15.00`, so use `:.2f` in an f-string.'
       ],
-      starter: `# Ask for the bill first, then for the number of people
+      starter: `# Ask for the bill, then how many people
 `,
       solution: `bill = float(input("How much is the bill? "))
 people = int(input("How many people? "))

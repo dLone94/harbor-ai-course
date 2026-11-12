@@ -49,7 +49,7 @@ print("Saved:", per_week * weeks)`,
       mustUse: ['weeks', '*'],
       hints: [
         'A variable is made with a name, then `=`, then the value: `weeks = 8`. Put it on its own line under `per_week = 5`.',
-        'The last line gives print() two things with a comma between them: `print("Saved:", per_week * weeks)`.'
+        'The last line gives `print()` two things with a comma between them: `print("Saved:", per_week * weeks)`.'
       ],
       after: 'You made a variable and used two variables in a sum. The names `per_week` and `weeks` tell a reader what the numbers 5 and 8 mean.'
     },
@@ -69,7 +69,7 @@ score = score + 1
 print(score)
 score += 1
 print(score)`,
-      tryIt: 'Step through it and watch the value of score change in the Memory box. Then change the last += 1 to += 10.'
+      tryIt: 'Step through it and watch the value of `score` change in the Memory box. Then change the last `+= 1` to `+= 10`.'
     },
     {
       kind: 'predict',
@@ -115,25 +115,25 @@ print("Fruit in the bowl:", fruit)`,
       fix: true,
       title: 'Fix the two names',
       task: [
-        'This program counts the points of two players. It should show these two lines:',
+        'This program adds up the points of two teams. It should show these two lines:',
         '`Points together: 15`',
         '`With bonus: 20`',
         'It has two bugs, and both are about names. Press “Run and check” and read the message. Fix one bug, run again, then fix the other.'
       ],
-      starter: `mira = 7
-alex = 8
-points = Mira + alex
+      starter: `red_team = 7
+blue_team = 8
+points = Red_team + blue_team
 print("Points together:", points)
 print("With bonus:", total)
 total = points + 5`,
-      solution: `mira = 7
-alex = 8
-points = mira + alex
+      solution: `red_team = 7
+blue_team = 8
+points = red_team + blue_team
 print("Points together:", points)
 total = points + 5
 print("With bonus:", total)`,
       hints: [
-        'Line 3: compare the names letter by letter with lines 1 and 2. Capital letters count, so `Mira` is not the same name as `mira`.',
+        'Line 3: compare the names letter by letter with lines 1 and 2. Capital letters count, so `Red_team` is not the same name as `red_team`.',
         'Line 5 uses `total`, but `total` gets its value one line later. Swap the last two lines so that `total = points + 5` comes first.'
       ],
       after: 'Two messages, two different causes. A name spelled differently is fixed by making both places match. A name used too early is fixed by moving the line that gives it a value higher up.'
@@ -152,7 +152,7 @@ score = 3
 Score = 50
 print(total_price, player2)
 print(score, Score)`,
-      tryIt: 'Change the name on line 1 to total price, with a space, and run it. Python stops, because a name can’t have a space in it. Then change it back.'
+      tryIt: 'Change the name on line 1 to `total price`, with a space, and run it. Python stops, because a name can’t have a space in it. Then change it back.'
     },
     {
       kind: 'write',
@@ -163,7 +163,7 @@ print(score, Score)`,
         '`Each pays: 13`',
         '`Together: 39`'
       ],
-      starter: `# A ticket costs 9 euros, popcorn costs 4, 3 friends go
+      starter: `# Ticket 9 euros, popcorn 4 euros, 3 friends
 `,
       solution: `ticket = 9
 popcorn = 4
