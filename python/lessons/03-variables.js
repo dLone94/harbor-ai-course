@@ -58,7 +58,7 @@ print("Saved:", per_week * weeks)`,
       title: 'A variable can change',
       text: [
         'A variable keeps only one value: the latest one. When you save a new value under the same name, the old value is gone.',
-        'Line 5 looks impossible in math: `score = score + 1`. But `=` means save. Python first works out the right side with the old value, 5 plus 1. Then it saves the result, 6, under the name `score`.',
+        'Line 5 looks impossible in math: `score = score + 1`. But `=` means save. Python first works out the right side with the old value, 5 plus 1, and then saves the result, 6, under the name `score`.',
         'Adding to a variable happens so often that there is a short form. `score += 1` means the same as `score = score + 1`.'
       ],
       code: `score = 0

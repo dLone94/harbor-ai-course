@@ -9,7 +9,7 @@ export default {
       text: [
         'So far your variables held numbers. A variable can hold text too. The quotes work the same way as in `print()`: they mark where the text starts and ends.',
         'Programmers call a piece of text a string, because it is a string of characters, like beads on a thread. When you meet the word string, think: text.',
-        'With numbers, `+` adds. With two texts, `+` joins them into one longer text. Python adds no space for you. If you want a space between the words, put it there yourself as a small text: `" "`.'
+        'With numbers, `+` adds. With two texts, `+` joins them into one longer text, and Python adds no space for you. If you want a space between the words, put it there yourself as a small text: `" "`.'
       ],
       code: `first_name = "Mira"
 last_name = "Petrova"
@@ -66,7 +66,7 @@ print(pet + " has " + str(legs) + " legs")`,
       kind: 'learn',
       title: 'f-strings: values inside a sentence',
       text: [
-        'Joining many pieces with `+` and `str()` gets hard to read. There is a shorter way, called an f-string. Write the letter `f` right before the first quote. Then put variable names in curly brackets `{ }` inside the text.',
+        'Joining many pieces with `+` and `str()` gets hard to read. An f-string is a shorter way. Write the letter `f` right before the first quote, and put variable names in curly brackets `{ }` inside the text.',
         'Python replaces each pair of curly brackets with the value of the variable inside it. Numbers need no `str()` here, and you see the spaces exactly as they will appear.',
         'You can also calculate inside the curly brackets. `{age + 1}` shows the result of the sum.'
       ],
@@ -105,7 +105,7 @@ print(f"Tomorrow: {degrees + 3} degrees.")`,
       text: [
         'Text comes with its own commands. You write them after the text or the variable, with a dot in between: `name.upper()`. The brackets at the end are needed, even when they are empty.',
         '`.upper()` gives the text in capital letters. `.lower()` gives it in small letters. `.title()` gives every word a capital first letter.',
-        'These commands do not change the original. They hand you a changed copy. The last line proves it: `name` is still the same. To keep the copy, save it under a name: `name = name.title()`.'
+        'These commands do not change the original. They hand you a changed copy, and the last line proves it: `name` is still the same. To keep the copy, save it under a name: `name = name.title()`.'
       ],
       code: `name = "mira PETROVA"
 print(name.upper())
@@ -119,7 +119,7 @@ print(name)`,
       title: 'Counting characters and picking one',
       text: [
         '`len()` counts the characters in a text. Letters, digits, signs and spaces are all characters. That is why `len("ice cream")` is 9 and not 8.',
-        'Every character has a position number, also called an index. Counting starts at 0, not at 1. So the first letter is `name[0]` and the second is `name[1]`. The position goes in square brackets right after the name.',
+        'Every character has a position number, also called an index, and counting starts at 0, not at 1. So the first letter is `name[0]` and the second is `name[1]`. The position goes in square brackets right after the name.',
         'There is a shortcut for the last character: `name[-1]`. It works for a text of any length.'
       ],
       code: `name = "Mira"

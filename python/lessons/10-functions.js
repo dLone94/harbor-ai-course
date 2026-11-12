@@ -1,0 +1,231 @@
+export default {
+  id: 'functions',
+  title: 'Functions: your own instructions',
+  goal: 'Write your own functions with def, give them values and get results back with return.',
+  steps: [
+    {
+      kind: 'learn',
+      title: 'Write a recipe, then use it',
+      text: [
+        'You already use functions that come with Python: `print()`, `len()`, `round()`. A function is a group of lines with a name. Now you will make your own.',
+        'A function works like a recipe. `def greet():` and the indented lines under it write the recipe down. Writing a recipe does not cook anything: Python only remembers these lines under the name `greet`. Nothing is shown yet.',
+        '`greet()` with brackets uses the recipe. Python jumps into the function, runs its lines and comes back to where it was. This is named calling the function, and you can call it as often as you like.'
+      ],
+      code: `def greet():
+    print("Hello!")
+    print("Nice to see you.")
+
+print("Start")
+greet()
+greet()
+print("End")`,
+      tryIt: 'Press “Step through it” and watch Python jump into the function and back, two times. Then add a third `greet()` line.'
+    },
+    {
+      kind: 'predict',
+      title: 'Which line prints first?',
+      text: ['Remember: the `def` lines only write the recipes down. Something is shown only when a function is called.'],
+      code: `def say_morning():
+    print("Good morning")
+
+def say_night():
+    print("Good night")
+
+say_night()
+say_morning()
+say_night()`,
+      options: [
+        'Good morning\nGood night',
+        'Good morning\nGood night\nGood night\nGood morning\nGood night',
+        'Good night\nGood morning\nGood night',
+        'Good morning\nGood night\nGood morning'
+      ],
+      answer: 2,
+      why: 'The two `def` blocks print nothing. They only teach Python the two functions. The output follows the order of the three calls at the bottom, not the order in which the functions were written.'
+    },
+    {
+      kind: 'learn',
+      title: 'Giving a function something to work with',
+      text: [
+        'A recipe is more useful when it works for different things. A name inside the brackets of `def`, like `name` in `def greet(name):`, is a parameter: a variable that gets its value when the function is called.',
+        'The value you put into the call, like `"Ana"` in `greet("Ana")`, is named an argument. Python saves it under the parameter name, runs the function, and forgets it again at the end.',
+        'A function can have several parameters with commas between them. The arguments are matched in order: in `show_age("Ana", 12)` the first one goes to `name` and the second one to `age`.'
+      ],
+      code: `def greet(name):
+    print(f"Hello, {name}!")
+
+def show_age(name, age):
+    print(name, "is", age, "years old")
+
+greet("Ana")
+greet("Ben")
+show_age("Ana", 12)`,
+      tryIt: 'Call `greet` with your own name. Then step through it and look at the Memory box while Python is inside the function.'
+    },
+    {
+      kind: 'learn',
+      title: 'return hands a result back',
+      text: [
+        'So far your functions only showed something with `print`. Often you want a function to work something out and give you the result, so that the program can keep using it.',
+        '`return` does that. It ends the function and hands a value back to the line that called it. Python puts the value in the place of the call, so `room = rectangle_area(3, 4)` becomes `room = 12`.',
+        'This is not the same as `print`. `print` only shows a value on the screen. `return` gives the value to your program, which can save it in a variable or calculate with it.',
+        'Notice the variable `area`. It is made inside the function and it lives only there. When the function ends, it is gone. `return` is the way to get a result out of a function.'
+      ],
+      code: `def rectangle_area(width, height):
+    area = width * height
+    return area
+
+room = rectangle_area(3, 4)
+hall = rectangle_area(2, 5)
+print(room)
+print("Both rooms:", room + hall)`,
+      tryIt: 'Add `print(area)` as the last line and run it. Python does not know `area` outside the function.'
+    },
+    {
+      kind: 'write',
+      title: 'Write the function double',
+      task: [
+        'Write a function named `double` with one parameter `n`. It returns twice that number.',
+        'The two lines under your code call your function and print what it gives back. The output should be:',
+        '`8`',
+        '`20`',
+        'Do not use `print` inside the function. Use `return`.'
+      ],
+      starter: `# Write the function double here
+`,
+      solution: `def double(n):
+    return n * 2`,
+      tests: `print(double(4))
+print(double(10))`,
+      mustUse: ['def', 'return'],
+      hints: [
+        'The first line is `def double(n):`. Do not forget the colon. The line under it is indented and starts with `return`.',
+        'The whole function is two lines: `def double(n):` and under it, indented by 4 spaces, `return n * 2`.'
+      ],
+      after: 'Your function works for any number, not only for 4 and 10. Write it once, use it as often as you like.'
+    },
+    {
+      kind: 'predict',
+      title: 'print or return?',
+      text: [
+        'A function that has no `return` still hands something back: the special value `None`. It means “nothing”.',
+        'One of these two functions shows the result. The other one returns it. Both are called inside `print()`.'
+      ],
+      code: `def get_double(n):
+    return n * 2
+
+def show_double(n):
+    print(n * 2)
+
+print(get_double(5))
+print(show_double(5))`,
+      options: ['10\n10', '10\nNone', '10\n10\nNone', '10\nNone\n10'],
+      answer: 2,
+      why: 'The first call returns 10, and `print` shows it. The second call shows 10 by itself, from inside the function. But it returns nothing, so the `print` around it has only `None` to show.'
+    },
+    {
+      kind: 'write',
+      fix: true,
+      title: 'Fix the function that gives None',
+      task: [
+        'This function should return the average of a list of numbers. The two lines under it should print:',
+        '`7.0`',
+        '`15.0`',
+        'Press “Run and check”. Both lines print `None`. The calculation is right, so what is missing?'
+      ],
+      starter: `def average(numbers):
+    total = sum(numbers)
+    result = total / len(numbers)`,
+      solution: `def average(numbers):
+    total = sum(numbers)
+    result = total / len(numbers)
+    return result`,
+      tests: `print(average([4, 8, 9]))
+print(average([10, 20]))`,
+      mustUse: ['def', 'return'],
+      hints: [
+        'The function works out `result`, but `result` lives only inside the function. How does a value get out of a function?',
+        'Add a last line inside the function, indented like the lines above it: `return result`.'
+      ],
+      after: 'When you see `None` where you expected a value, check the function first: a `return` is probably missing. A result that stays inside the function is lost when the function ends.'
+    },
+    {
+      kind: 'write',
+      title: 'Adult or not?',
+      task: [
+        'Write a function `is_adult` with one parameter `age`. It returns `True` if the age is 18 or more, and `False` if it is less.',
+        'The three lines under your code test it with the ages 18, 12 and 40. The output should be:',
+        '`True`',
+        '`False`',
+        '`True`'
+      ],
+      starter: `# Write the function is_adult here
+`,
+      solution: `def is_adult(age):
+    return age >= 18`,
+      tests: `print(is_adult(18))
+print(is_adult(12))
+print(is_adult(40))`,
+      mustUse: ['def', 'return'],
+      hints: [
+        'Inside the function you can use `if age >= 18:` with `return True` under it, and `else:` with `return False` under it. A function may have more than one `return`. It ends at the first one it reaches.',
+        'There is a shorter way. The comparison `age >= 18` is already True or False, so you can return it directly: `return age >= 18`.'
+      ],
+      after: 'A function that answers a yes or no question returns `True` or `False`. You can use it right inside an `if`, like `if is_adult(age):`.'
+    },
+    {
+      kind: 'learn',
+      title: 'A default value for a parameter',
+      text: [
+        'Sometimes a parameter has the same value almost every time. Then you can give it a default value in the `def` line: `greeting="Hello"`. A default is the value that is used when the call does not give one.',
+        'So `greet("Ana")` uses `"Hello"`, and `greet("Ben", "Good evening")` uses the greeting from the call. Parameters with a default value come last in the brackets.',
+        'Look at `welcome` too. It calls `greet`, a function you wrote yourself. A function can use any other function. This is how big programs are built from small pieces.'
+      ],
+      code: `def greet(name, greeting="Hello"):
+    return f"{greeting}, {name}!"
+
+def welcome(name):
+    print(greet(name))
+    print("Come in.")
+
+print(greet("Ana"))
+print(greet("Ben", "Good evening"))
+welcome("Cleo")`,
+      tryIt: 'Change the default from `"Hello"` to `"Hi"` and see which lines of the output change.'
+    },
+    {
+      kind: 'write',
+      title: 'Price with tax',
+      task: [
+        'Write a function `price_with_tax` with two parameters: `price` and `percent`. The parameter `percent` has the default value 20.',
+        'The function adds the tax to the price and returns the new price, rounded to 2 digits after the point. The tax is `price * percent / 100`.',
+        'The three lines under your code test it. The output should be:',
+        '`60.0`',
+        '`55.0`',
+        '`23.99`'
+      ],
+      starter: `# Write the function price_with_tax here
+`,
+      solution: `def price_with_tax(price, percent=20):
+    total = price + price * percent / 100
+    return round(total, 2)`,
+      tests: `print(price_with_tax(50))
+print(price_with_tax(50, 10))
+print(price_with_tax(19.99))`,
+      mustUse: ['def', 'return'],
+      hints: [
+        'The first line is `def price_with_tax(price, percent=20):`. Inside, work out the new price first: `total = price + price * percent / 100`.',
+        'The last line of the function rounds and returns the result: `return round(total, 2)`. Here your function uses another function, `round`.'
+      ],
+      after: 'The first test gives only the price, so the default of 20 percent is used. The second test gives its own percent. One function now handles every price and every tax.'
+    }
+  ],
+  recap: [
+    '`def name():` writes a function down. Nothing runs until you call it with `name()`.',
+    'Parameters are the names in the brackets of `def`. They get their values from the arguments in the call.',
+    '`return` hands a result back to the line that called the function. `print` only shows something.',
+    'A function without `return` gives back `None`. Variables made inside a function live only there.',
+    'A parameter can have a default value, like `percent=20`. It is used when the call does not give one.',
+    'Functions can use other functions. Big programs are built from small pieces.'
+  ]
+};
