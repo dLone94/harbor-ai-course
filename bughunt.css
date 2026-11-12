@@ -117,7 +117,7 @@ body.reduced .bh-msg.is-new { animation: none; }
 .bh-app-body { padding: 18px; display: grid; gap: 12px; min-height: 260px; align-content: start; }
 .bh-app-message { margin: 0; padding: 0 18px 14px; min-height: 1.4em; font-size: 13px; font-weight: 600; color: #8a4b12; }
 .bh-app button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #e8a33d; color: #141716; font: 700 14px 'Harbor Sans', sans-serif; cursor: pointer; }
-.bh-app button:hover:not(:disabled) { background: #b8741d; color: #fff; border-color: transparent; }
+.bh-app button:hover:not(:disabled) { background: #a26518; color: #fff; border-color: transparent; }
 .bh-app button:disabled { opacity: .45; cursor: not-allowed; }
 .bh-app .bh-secondary, .bh-app .bh-toolbar button { background: #fff; border: 1px solid #b9b4a6; color: #1d211f; font-weight: 600; font-size: 13px; }
 .bh-app .bh-secondary:hover:not(:disabled), .bh-app .bh-toolbar button:hover:not(:disabled):not([aria-pressed=true]) { background: #fff; border-color: #1d211f; color: #1d211f; }

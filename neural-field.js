@@ -33,7 +33,7 @@ const EDGE_FS = 'uniform float uTime; uniform float uDim; uniform float uBase; u
 const TRAIL_VS = 'attribute float aT; attribute float aTint; varying float vT; varying float vTint; varying float vF; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); gl_Position = projectionMatrix * mv; vT = aT; vTint = aTint; vF = smoothstep(130., 16., -mv.z); }';
 const TRAIL_FS = 'uniform float uDim; uniform vec3 uAmber; uniform vec3 uTeal; varying float vT; varying float vTint; varying float vF; void main(){ gl_FragColor = vec4(mix(uAmber, uTeal, vTint), vT * vT * .9 * uDim * vF); }';
 
-const unavailable = host => { host.dataset.field = 'unavailable'; return {setMode() {}, setStage() {}, burst() {}, setReduced() {}, dispose() {}}; };
+const unavailable = host => { host.dataset.field = 'unavailable'; return {setMode() {}, setStage() {}, burst() {}, setReduced() {}, setPaused() {}, dispose() {}}; };
 
 /**
  * @param {HTMLElement} host  fixed, full-viewport container
@@ -159,13 +159,13 @@ export function mountNeuralField(host, {direction = 'field', reduced = () => fal
   toks.forEach(tk => respawn(tk, true));
   const fireFrom = (nodeIdx, n) => { const out = nodes[nodeIdx].out; if (!out.length) return; for (let i = 0; i < n; i++) { const p = pulses[(Math.random() * NP) | 0]; p.e = pick(out); p.t = 0; } };
 
-  let mode = MODES.home, stage = -1, isReduced = Boolean(reduced()), mx = 0, my = 0, dim = 0, raf = 0, last = performance.now(), statT = 0, time = 0, disposed = false;
+  let mode = MODES.home, stage = -1, isReduced = Boolean(reduced()), mx = 0, my = 0, dim = 0, raf = 0, last = performance.now(), statT = 0, time = 0, disposed = false, paused = false;
   const cp = new THREE.Vector3(60, 34, 110), ct = new THREE.Vector3(), tp = new THREE.Vector3(), tt = new THREE.Vector3(), v3 = new THREE.Vector3();
   const controller = new AbortController();
   window.addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, {signal: controller.signal, passive: true});
   const resize = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   const ro = new ResizeObserver(resize); ro.observe(host); resize();
-  document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); raf = 0; if (!document.hidden && !disposed) { last = performance.now(); raf = requestAnimationFrame(loop); } }, {signal: controller.signal});
+  document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); raf = 0; if (!document.hidden && !disposed && !paused) { last = performance.now(); raf = requestAnimationFrame(loop); } }, {signal: controller.signal});
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; host.dataset.field = 'unavailable'; }, {signal: controller.signal});
 
   function loop(now) {
@@ -235,6 +235,8 @@ export function mountNeuralField(host, {direction = 'field', reduced = () => fal
     /** Fire a fresh request through the network (lesson step, quiz check, mission change) */
     burst() { if (disposed) return; byLayer[0].forEach(i => { nodes[i].glow = 1.3; fireFrom(i, 4); }); const r = rings[ringI++ % 3]; r.t = 0; kick = 1; },
     setReduced(value) { isReduced = Boolean(value); },
+    /** Rest while something opaque covers the whole field (the homepage voyage), and pick up again after. */
+    setPaused(value) { const on = Boolean(value); if (on === paused || disposed) return; paused = on; cancelAnimationFrame(raf); raf = 0; if (!paused && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } },
     dispose() {
       disposed = true; cancelAnimationFrame(raf); controller.abort(); ro.disconnect();
       Object.values(texCache).forEach(t => t.dispose());

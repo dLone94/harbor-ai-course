@@ -58,27 +58,36 @@ try{
   contrastReport.push({label,failures});
  };
  await mkdir(screenshots,{recursive:true});
- await group('custom signal atlas supports keyboard exploration, reduced motion and disposal',async()=>{
+ await group('homepage voyage walks four steps, respects reduced motion and disposes cleanly',async()=>{
   await go('#home');
-  const hero=page.locator('.signal-atlas');assert.equal(await hero.count(),1);
-  assert.equal(await hero.locator('[data-atlas-stage]').count(),4);
+  const hero=page.locator('.voyage');assert.equal(await hero.count(),1);
+  await page.waitForFunction(()=>document.querySelectorAll('.voyage .voyage-lab').length>0||document.querySelector('.voyage--static'));
+  assert.equal(await hero.evaluate(node=>node.classList.contains('voyage--static')),false,'WebGL voyage should start in the test browser');
+  assert.equal(await hero.locator('.voyage-dot').count(),4);
+  assert.equal(await page.locator('#main h1').count(),1,'Home keeps a single h1');
+  assert.equal(await page.evaluate(()=>document.body.classList.contains('has-voyage')),true);
   const titles=[];
   for(let i=0;i<4;i++){
-   const button=hero.locator(`[data-atlas-stage="${i}"]`);await button.focus();await page.keyboard.press('Space');
-   assert.equal(await button.getAttribute('aria-pressed'),'true');
-   assert.equal(await hero.getAttribute('data-active-stage'),String(i));
-   titles.push(await hero.locator('[data-atlas-title]').innerText());
-   const href=await hero.locator('[data-atlas-lesson]').getAttribute('href');assert(lessons.some(lesson=>href===`#lesson/${lesson.id}`),href);
+   const button=hero.locator(`.voyage-dot[data-voyage-go="${i}"]`);await button.focus();await page.keyboard.press('Enter');
+   await page.waitForFunction(step=>document.querySelector('.voyage')?.dataset.step===step,String(i));
+   assert.equal(await button.getAttribute('aria-current'),'step');
+   titles.push(await hero.locator(`[data-voyage-beat="${i}"] .voyage-title`).textContent());
   }
   assert.equal(new Set(titles).size,4);
-  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.querySelector('.signal-atlas')?.dataset.reduced==='true',null,{timeout:30000});assert.equal(await hero.getAttribute('data-reduced'),'true');
-  await hero.locator('[data-atlas-stage="1"]').click();assert.equal(await hero.getAttribute('data-active-stage'),'1');
-  const href=await hero.locator('[data-atlas-lesson]').getAttribute('href');await hero.locator('[data-atlas-lesson]').click();await page.waitForURL('**/'+href);
-  await go('#home');await page.evaluate(()=>{window.__oldAtlas=document.querySelector('.signal-atlas');location.hash='map'});await page.locator('.pipeline-stage').first().waitFor();
-  const before=await page.evaluate(()=>window.__oldAtlas.dataset.activeStage);
-  await page.evaluate(()=>window.__oldAtlas.querySelector('[data-atlas-stage="3"]').click());
-  assert.equal(await page.evaluate(()=>window.__oldAtlas.dataset.activeStage),before,'Disposed hero buttons must not modify detached content');
-  await page.evaluate(()=>delete window.__oldAtlas);await page.emulateMedia({reducedMotion:'no-preference'});
+  const lessonLinks=await hero.locator('a[href^="#lesson/"]').evaluateAll(nodes=>nodes.map(node=>node.hash));
+  assert(lessonLinks.length>lessons.length,'Voyage links the opening lesson, two step lessons and every lesson in the space');
+  for(const href of lessonLinks)assert(lessons.some(lesson=>href===`#lesson/${lesson.id}`),href);
+  const tour=hero.locator('[data-voyage-tour]');await tour.click();assert.equal(await tour.getAttribute('aria-pressed'),'true');
+  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.querySelector('.voyage')?.dataset.reduced==='true');
+  assert.equal(await tour.getAttribute('aria-pressed'),'false','Reduced motion stops the tour');assert.equal(await tour.isVisible(),false);
+  await hero.locator('.voyage-dot[data-voyage-go="1"]').click();await page.waitForFunction(()=>document.querySelector('.voyage')?.dataset.step==='1');
+  await hero.locator('[data-voyage-beat="1"] a.voyage-link').click();await page.waitForURL('**/#lesson/tokens');
+  await page.waitForFunction(()=>!document.body.classList.contains('has-voyage'),null,{timeout:5000}).catch(()=>assert.fail('Leaving home removes the header overlay'));
+  await go('#home');await page.evaluate(()=>{window.__oldVoyage=document.querySelector('.voyage');location.hash='map'});await page.locator('.pipeline-stage').first().waitFor();
+  const before=await page.evaluate(()=>scrollY);
+  await page.evaluate(()=>window.__oldVoyage.querySelector('.voyage-dot[data-voyage-go="3"]').click());
+  assert.equal(await page.evaluate(()=>scrollY),before,'Disposed voyage buttons must not scroll another page');
+  await page.evaluate(()=>delete window.__oldVoyage);await page.emulateMedia({reducedMotion:'no-preference'});
  });
  await group('homepage navigation, featured links, catalog search and chapter filters remain useful',async()=>{
   await go('#home');
@@ -128,6 +137,8 @@ try{
   await add('Buy milk');
   await page.locator('.bh-msg-found').waitFor();
   assert.equal(await page.locator('#bh-app-host .bh-list li').count(),2,'The bug shows two tasks');
+  // The pointer is still on Add: let its hover fade out so the scan never lands mid-transition.
+  await page.mouse.move(0,0);await page.waitForTimeout(400);
   await scanContrast('bughunt-report');
   const first=levels[0],weak=first.reports.findIndex(report=>!report.good),good=first.reports.findIndex(report=>report.good);
   await page.locator(`[data-report="${weak}"]`).click();
@@ -202,8 +213,8 @@ try{
   assert.match(await page.locator('.bh-version').innerText(),/Map 2 of 2/i,'The program was checked on the second map too');
   assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('harbor-pytrail-v1')))).stars['only-if'],3);
  });
- const preview=await context.newPage();await preview.goto(`${origin}/#home`);await preview.evaluate(()=>localStorage.clear());await preview.reload();await preview.locator('.signal-atlas').waitFor();await preview.evaluate(()=>document.fonts.ready);
- await preview.emulateMedia({reducedMotion:'reduce'});await preview.waitForFunction(()=>document.querySelector('.signal-atlas')?.dataset.reduced==='true',null,{timeout:30000});
+ const preview=await context.newPage();await preview.goto(`${origin}/#home`);await preview.evaluate(()=>localStorage.clear());await preview.reload();await preview.locator('.voyage').waitFor();await preview.evaluate(()=>document.fonts.ready);
+ await preview.emulateMedia({reducedMotion:'reduce'});await preview.waitForFunction(()=>document.querySelector('.voyage')?.dataset.reduced==='true',null,{timeout:30000});
  for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,1250]]){await preview.setViewportSize({width,height});await preview.screenshot({path:`${screenshots}/preview-${name}.png`})}await preview.close();
  await writeFile(`${screenshots}/contrast-report.json`,JSON.stringify(contrastReport,null,2));
  await writeFile(`${screenshots}/runtime-report.json`,JSON.stringify({errors,externalRequests},null,2));
