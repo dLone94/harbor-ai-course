@@ -23,13 +23,17 @@ HARBOR_PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node tests/curriculum.bro
 
 The runner uses `/usr/bin/chromium` by default and starts/stops its own local server. It checks all lesson frameworks, map links, simulations, saved progress migration, quizzes, reviews, mobile layouts, reduced motion, and absence of external service requests. Unit tests cover data contracts, scoring, state validation, migration, simulations, and the guided project.
 
-Run `tests/design.browser.mjs` with the same `HARBOR_PLAYWRIGHT_MODULE` setting for the visual interface checks. It captures desktop and phone screenshots, checks the interactive Signal Atlas, and exercises layout and text contrast across learning, projects, reviews, and dialogs.
+Run `tests/design.browser.mjs` with the same `HARBOR_PLAYWRIGHT_MODULE` setting for the visual interface checks. It captures desktop and phone screenshots, checks the homepage voyage, and exercises layout and text contrast across learning, projects, reviews, and dialogs.
 
 ## Visual design
 
-Harbor uses a graphite, ivory, and amber field-guide design across every route. The homepage pairs an original interactive SVG Signal Atlas with two learning paths, featured concepts, a project workspace, and a searchable concept index. The atlas connects four stages of an AI request to their lessons, supports keyboard navigation, and respects reduced-motion preferences. It uses no external images or services.
+The homepage opens with the **voyage**: one question followed through four steps by a WebGL particle field. About 38,000 particles (18,000 on small or low-power devices) spell the question, re-form as one tile per token, become a small network, and settle into a space of all 43 lessons. Scrolling moves between the steps; the buttons on the right jump to a step or play a tour. It is a teaching picture with prepared pieces, numbers and percentages, not a trace of a real model, and it calls no service.
 
-Manrope and IBM Plex Mono are self-hosted in `assets/fonts`; their SIL Open Font Licenses are included there. `studio.css` owns the shared interface, `home-view.js` and `home-studio.css` own the homepage, and `signal-atlas.js` and its stylesheet own the original artwork. The existing navigation, illustrations, simulations, quizzes, and browser-local progress remain available.
+`voyage.js` holds the markup, the shaders and the mount/dispose controller; `voyage.css` holds every style, because the site's `style-src 'self'` policy forbids inline style attributes (the script only sets positions and opacities through the CSSOM). The voyage follows the Reduce motion button and the device setting: with motion reduced there is no fly-in, drift, pointer ripple or tour, and steps change without flight. Without WebGL the same four steps render as an ordinary stacked section.
+
+Below the voyage, and on every other route, Harbor keeps its graphite, ivory, and amber field-guide design: two learning paths, featured concepts, a project workspace, and a searchable concept index. Nothing uses external images or services.
+
+Manrope, IBM Plex Mono and Geist (voyage only) are self-hosted in `assets/fonts`; their SIL Open Font Licenses are included there. `studio.css` owns the shared interface and `home-view.js` and `home-studio.css` own the rest of the homepage. The existing navigation, illustrations, simulations, quizzes, and browser-local progress remain available.
 
 ## Learning design
 
