@@ -84,7 +84,7 @@ export const sceneCatalog=Object.freeze({
  },
  "rag": {
   "title": "RAG · coding in action",
-  "description": "A coding helper looks up the project's storage documentation before explaining how Save works. Search for Save storage behaviour. Put the documented storage passage beside the question. Explain Save and link to the supporting file."
+  "description": "A coding helper looks up the project's storage documentation before explaining how Save works. Search for Save storage behavior. Put the documented storage passage beside the question. Explain Save and link to the supporting file."
  },
  "embeddings": {
   "title": "Embeddings · coding in action",
@@ -152,7 +152,7 @@ export const sceneCatalog=Object.freeze({
  },
  "open-weights": {
   "title": "Open weights · coding in action",
-  "description": "The helper can integrate a separately published model release into the Notes app after checking its terms. Get the published learned-number files. Read licence and runtime requirements. Use suitable local software to summarize notes."
+  "description": "The helper can integrate a separately published model release into the Notes app after checking its terms. Get the published learned-number files. Read license and runtime requirements. Use suitable local software to summarize notes."
  },
  "parameters": {
   "title": "Parameters · coding in action",
@@ -663,9 +663,9 @@ const handlers={
  },
  'open-weights'(ctx){
   download(ctx,-3.6,'PUBLISHED MODEL',0);
-  const requirements=checklist(ctx,0,'READ REQUIREMENTS',['Licence permits use','Suitable runtime','Enough memory'],1);
+  const requirements=checklist(ctx,0,'READ REQUIREMENTS',['License permits use','Suitable runtime','Enough memory'],1);
   const local=editor(ctx,3.6,'SEPARATE LOCAL MODEL',['Selected Notes text','→ short summary','Plan next meeting'],{kind:'terminal',color:C.mint});typing(ctx,local,2,['Selected Notes text','→ short summary','Plan next meeting'],'Not the coding assistant');
-  travel(ctx,0,'Model number files',C.violet);travel(ctx,1,'Licence + runtime');travel(ctx,2,'Local summary',C.mint);
+  travel(ctx,0,'Model number files',C.violet);travel(ctx,1,'License + runtime');travel(ctx,2,'Local summary',C.mint);
  },
  parameters(ctx){
   const learned=numberModel(ctx,-3.6,'LEARNED NUMBERS',[.42,-.17,.81],0,{testLine:'Separate classifier'});

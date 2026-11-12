@@ -18,7 +18,7 @@ export const lessonFramework = {
     'Node.js runs the instructions; the instructions determine what the program actually does.',
     ['javascript', 'server'], ['backend', 'nextjs', 'npm']),
   threejs: frame(
-    'Three.js is a miniature theatre for arranging and moving objects on a website.',
+    'Three.js is a miniature theater for arranging and moving objects on a website.',
     'You meet it in product viewers, interactive diagrams, and other websites with 3D scenes. Builders choose it when visitors need to inspect an object from different angles.',
     'A product is shown in one flat picture.\nIts back is hidden.',
     'A 3D product turns when you drag.\nYou can inspect its front, sides, and back.',
@@ -33,7 +33,7 @@ export const lessonFramework = {
     ['frontend', 'javascript'], ['nextjs']),
   nextjs: frame(
     'Next.js is a house-building kit that helps turn screen pieces into a website.',
-    'Builders use Next.js to organise pages and decide where website work should run. You meet the result when a site opens a new page or loads information for you.',
+    'Builders use Next.js to organize pages and decide where website work should run. You meet the result when a site opens a new page or loads information for you.',
     'Separate screen pieces: Notes and Settings.\nNo page arrangement yet.',
     'Open /notes to see notes.\nOpen /settings to change preferences.',
     'Next.js builds on React and supplies website structure; the developer still implements and checks each feature.',
@@ -43,13 +43,13 @@ export const lessonFramework = {
     'Builders use it when a project grows and values travel between many pieces of code. It can spot a word being used where a number was expected before a visitor finds the mistake.',
     'The code expects age as a number.\nIt receives “twelve”.',
     'A warning identifies the mismatch.\nThe builder supplies 12 instead.',
-    'Type checks catch some mistakes while building; real inputs and app behaviour still need checks at runtime.',
+    'Type checks catch some mistakes while building; real inputs and app behavior still need checks at runtime.',
     ['javascript'], ['react', 'nextjs']),
   python: frame(
     'Python is another language for writing recipes a computer can follow.',
     'You meet Python in file tools, data work, and AI experiments. A builder can use it to automate a repeated task or make a service that another app calls.',
-    'Task file:\nBuy bread\n[empty line]\nCall mum',
-    'Cleaned task file:\nBuy bread\nCall mum',
+    'Task file:\nBuy bread\n[empty line]\nCall mom',
+    'Cleaned task file:\nBuy bread\nCall mom',
     'The program follows written steps to read, tidy, and save information.',
     ['javascript'], ['fastapi', 'pytorch']),
   fastapi: frame(
@@ -57,7 +57,7 @@ export const lessonFramework = {
     'Builders use it when an app needs to send requests to Python code. It helps receive the request, check its shape, and return an understandable reply.',
     'Request: save a task.\n{ "title": "Book dentist" }',
     'Response: task saved.\n{ "id": 7, "title": "Book dentist" }',
-    'FastAPI helps organise the exchange; the builder must still implement storage and access checks.',
+    'FastAPI helps organize the exchange; the builder must still implement storage and access checks.',
     ['python', 'api'], ['backend', 'server'], 'Request', 'Response'),
   api: frame(
     'An API is a digital waiter carrying orders between your app and the AI kitchen.',
@@ -141,7 +141,7 @@ export const lessonFramework = {
     'You encounter Model Context Protocol when an assistant connects to a file service, calendar, or another supported tool. The connection still needs setup and permission before anything can be read or changed.',
     'An assistant needs a saved task.\nThe task service has its own way to ask.',
     'A compatible MCP connection describes a find-task tool.\nThe assistant can request it within allowed permissions.',
-    'MCP standardises tool messages; the tool may call an API underneath, and access is never automatic.',
+    'MCP standardizes tool messages; the tool may call an API underneath, and access is never automatic.',
     ['api', 'agents'], ['sdk']),
   agents: frame(
     'An AI agent is a helper that can choose and take steps toward a goal.',
@@ -152,7 +152,7 @@ export const lessonFramework = {
     ['prompt', 'api', 'json'], ['mcp', 'hallucinations']),
   finetuning: frame(
     'Fine-tuning is extra coaching that teaches an already-trained AI a particular habit.',
-    'Builders consider fine-tuning when repeated examples should shape a model’s style or task behaviour. It changes learned settings and needs evaluation on examples held out from that extra training.',
+    'Builders consider fine-tuning when repeated examples should shape a model’s style or task behavior. It changes learned settings and needs evaluation on examples held out from that extra training.',
     'A general model writes long, varied support replies.\nReviewed examples show the desired concise format.',
     'After additional training, test new support cases.\nCheck whether replies follow the desired format accurately.',
     'Fine-tuning is additional training, not a reliable way to look up today’s policy; RAG supplies current reference text instead.',
@@ -179,8 +179,8 @@ export const lessonFramework = {
     'Installing a package does not automatically wire it into the app; the code and configuration must use it.',
     ['javascript', 'nodejs'], ['threejs', 'react', 'vercel']),
   vercel: frame(
-    'Vercel is a shopfront service that gives your finished website a public address.',
-    'Builders encounter it when they want other people to open a website without using the builder’s computer. Deployment prepares and serves the app, then the actual published behaviour needs checking.',
+    'Vercel is a storefront service that gives your finished website a public address.',
+    'Builders encounter it when they want other people to open a website without using the builder’s computer. Deployment prepares and serves the app, then the actual published behavior needs checking.',
     'The app works on your computer.\nA friend cannot open your local address.',
     'Deploy the build to the hosting service.\nOpen the returned public address and test the app.',
     'A successful upload is only one check. The live page, required assets, and any configured services must work together.',
@@ -190,7 +190,7 @@ export const lessonFramework = {
     'You encounter it whenever you type into a form or press a button. Builders need to check what the person sees, including waiting messages and useful errors.',
     'An empty task field and an Add button.\nYou type “Book dentist”.',
     'Press Add.\nThe task card appears with a visible result message.',
-    'A screen can show a new task without saving it permanently; storage and service behaviour need separate checks.',
+    'A screen can show a new task without saving it permanently; storage and service behavior need separate checks.',
     ['prompt'], ['javascript', 'backend']),
   backend: frame(
     'The backend is the kitchen doing an app’s work behind the counter.',
@@ -207,11 +207,11 @@ export const lessonFramework = {
     'Serving a request is a role. One computer can run several services, and a service can use several computers.',
     ['api'], ['backend', 'cloud']),
   database: frame(
-    'A database is an organised filing cabinet an app can read and update.',
+    'A database is an organized filing cabinet an app can read and update.',
     'You encounter one when an app remembers tasks, products, or other records. Builders choose how to store and retrieve records so the right information returns later.',
     'Task to save:\n“Book dentist”.',
     'Stored record: { "id": 7, "title": "Book dentist" }\nA later lookup returns the same task.',
-    'A database organises records. Harbor keeps this course’s progress only in this browser’s local storage.',
+    'A database organizes records. Harbor keeps this course’s progress only in this browser’s local storage.',
     ['backend'], ['vector-db', 'cloud']),
   cloud: frame(
     'The cloud is rented computer space you reach over a network.',
@@ -236,7 +236,7 @@ export const lessonFramework = {
     ['llm', 'prompt'], ['tokens', 'context']),
   'open-weights': frame(
     'Open weights are an AI’s learned recipe numbers made available to download.',
-    'Builders encounter an open-weight release when considering running or adapting a model themselves. They must check its licence, file size, required software, and hardware needs.',
+    'Builders encounter an open-weight release when considering running or adapting a model themselves. They must check its license, file size, required software, and hardware needs.',
     'A release provides downloadable learned-number files\nand terms describing permitted use.',
     'With compatible software and enough memory,\nyou can load the model and try a local answer.',
     'Available weights do not necessarily include training data, full training code, unrestricted rights, or enough detail to reproduce training.',
@@ -255,13 +255,15 @@ export const lessonFramework = {
     'Checked policy says:\n“Staff may work remotely two days per week.”\nCorrect the unsupported claim.',
     'A confident tone is not evidence. Supplying sources can help, but you still need to verify they support the answer.',
     ['llm'], ['rag', 'agents']),
-  prompt: frame(
-    'A prompt is the note you hand a helper to explain the job.',
-    'You write a prompt whenever you ask AI to draft, explain, or transform something. A clear task, relevant information, and the desired result make it easier to judge whether the answer meets your need.',
-    '“Help with this.”',
-    '“Summarize this meeting note in three bullets.\nUse only the supplied note and flag missing details.”',
-    'Clear instructions improve direction, but they do not guarantee a correct answer or give the model information you did not supply.',
-    ['llm'], ['system-prompts', 'tokens', 'api']),
+  prompt: {...frame(
+    'A prompt is a work order for a model: name the job, hand over the material, and say what “done” looks like.',
+    'Chat boxes, coding assistants, support bots — all run on a request. A clear one is the difference between a vague paragraph and fields you can actually check.',
+    'Help with this.\n\nNote: Alex will send\nthe draft Friday.\n\n→ “What would you like\n  help with?”',
+    'Extract task, owner, due day.\nUse only the note.\nMark missing fields unknown.\n\n→ Task:  Send draft\n→ Owner: Alex\n→ Due:   Friday',
+    'Named fields make the reply checkable against the note. The model can still misread — the check is yours.',
+    ['llm'], ['system-prompts', 'tokens', 'api'], 'Vague request', 'Clear request'),
+    // Lesson-specific headlines; other lessons use the shared ones.
+    whyTitle: 'Every AI feature starts here.', comparisonTitle: 'Same note. Two requests.'},
   'system-prompts': frame(
     'A system prompt is the house rules given to an AI before each visitor’s request.',
     'Builders use system instructions to set a helper’s role, tone, and boundaries across requests. They are instructions for the model, while reliable access controls must also be enforced by the surrounding software.',
@@ -298,7 +300,7 @@ export const lessonFramework = {
     'These are prepared examples. Low temperature does not promise identical replies or truth, and supported ranges depend on the model.',
     ['inference', 'tokens'], ['prompt', 'hallucinations'], 'Focused / predictable', 'More varied'),
   json: frame(
-    'JSON is a labelled lunchbox that keeps each piece of information in its own place.',
+    'JSON is a labeled lunchbox that keeps each piece of information in its own place.',
     'Builders use structured output when an app needs to read fields such as a title, date, or status. Asking for a supported schema can make a reply easier to validate and use than a free-form paragraph.',
     '“Book dentist is a high-priority task.”\nThe app must guess which words belong to each field.',
     '{\n  "title": "Book dentist",\n  "priority": "high"\n}',

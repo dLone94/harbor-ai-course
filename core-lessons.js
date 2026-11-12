@@ -41,7 +41,7 @@ export const coreLessons = [
     ],
     exam: question('A coding helper must fix a broken Save button. Which prompt gives a useful success condition?',
       ['Make the app feel modern and say when everything looks finished', 'Improve the save code using whichever changes seem most interesting', 'Make Save add the typed task and verify it appears after reload'], 2,
-      ['Appearance and a completion claim do not demonstrate that the Save button stores a task or that the task survives reopening.', 'An open-ended improvement request can miss the actual broken behaviour and gives no concrete check of the requested fix.', 'The prompt describes the action and a visible persistence check, so the proposed change can be judged against a concrete result.'])
+      ['Appearance and a completion claim do not demonstrate that the Save button stores a task or that the task survives reopening.', 'An open-ended improvement request can miss the actual broken behavior and gives no concrete check of the requested fix.', 'The prompt describes the action and a visible persistence check, so the proposed change can be judged against a concrete result.'])
   }),
   make({
     id: 'system-prompts', title: 'System prompts', chapter: 2, kind: 'text',
@@ -55,15 +55,15 @@ export const coreLessons = [
     aiExample: 'A support helper is instructed to use the supplied policy and say when evidence is missing; test it with a question the policy does not answer.',
     misconception: 'Telling the assistant to keep a secret is not a security boundary. Keep secrets out of prompts and enforce permissions in trusted software.',
     code: 'System: Explain unfamiliar terms in plain language.\nUser: What is an API?\nAssistant: An API is a way for programs to ask each other for things.',
-    terms: [{term: 'System instruction', meaning: 'A shared behaviour rule supplied by the application or service.'}, {term: 'User prompt', meaning: 'The current request from the person using the assistant.'}],
+    terms: [{term: 'System instruction', meaning: 'A shared behavior rule supplied by the application or service.'}, {term: 'User prompt', meaning: 'The current request from the person using the assistant.'}],
     source: 'https://platform.openai.com/docs/guides/text',
     questions: [
       question('You want a support assistant to explain unfamiliar terms in every answer. Where should the app put that instruction?',
         ['Only inside the first example answer shown to the user', 'Inside an API key that the assistant can read directly', 'In the shared instructions sent with the assistant’s requests'], 2,
-        ['An example shown once to a user does not ensure the instruction is supplied when the app makes later model requests.', 'An API key is a credential for access, not a place to store behaviour rules; it should not be exposed to the assistant.', 'Shared instructions set the intended behaviour across requests; the app should still test that the assistant follows them reliably.']),
+        ['An example shown once to a user does not ensure the instruction is supplied when the app makes later model requests.', 'An API key is a credential for access, not a place to store behavior rules; it should not be exposed to the assistant.', 'Shared instructions set the intended behavior across requests; the app should still test that the assistant follows them reliably.']),
       question('The system prompt says “never reveal private records.” What else must a real app do?',
         ['Check access in trusted code before reading or returning records', 'Assume the written instruction prevents every unwanted disclosure', 'Place all private records in every prompt so the model can choose'], 0,
-        ['Trusted permission checks limit which records can be retrieved and returned, even if a model misunderstands or ignores an instruction.', 'A model instruction can influence behaviour but cannot replace enforced permission checks on real private information.', 'Supplying unnecessary private records increases exposure; the app should retrieve only information the caller is allowed to access.'])
+        ['Trusted permission checks limit which records can be retrieved and returned, even if a model misunderstands or ignores an instruction.', 'A model instruction can influence behavior but cannot replace enforced permission checks on real private information.', 'Supplying unnecessary private records increases exposure; the app should retrieve only information the caller is allowed to access.'])
     ],
     exam: question('A policy assistant receives no policy document. Its instructions require evidence. Which response best follows that design?',
       ['Invent a likely policy and present it as the company rule', 'Explain that the policy is missing and ask for the relevant source', 'Quote a remembered policy from an unrelated company without saying so'], 1,
@@ -76,7 +76,7 @@ export const coreLessons = [
     steps: ['Send a prepared request with or without the example access badge.', 'Let the service check whether the key is accepted and the action is allowed.', 'Read the allowed response or the explanatory access error.'],
     visualCaption: 'An accepted key and allowed operation let a protected request proceed.',
     aiPrompt: 'Design an app connection that keeps the AI service key on the server, checks caller permission, and returns a clear message when the service rejects a request.',
-    aiUse: 'Codex or Claude Code can help implement server-side key handling and test missing-key and rejected-request behaviour without putting a real secret in the browser.',
+    aiUse: 'Codex or Claude Code can help implement server-side key handling and test missing-key and rejected-request behavior without putting a real secret in the browser.',
     learningOutcome: 'Explain what a service key does and choose a safe place for a real secret key.',
     aiExample: 'A browser sends its summarization request to your server; that server checks access and adds the private AI service key when contacting the provider.',
     misconception: 'A valid key is not an unlimited pass. Permissions, spending limits, rate limits, and request validation can still prevent the operation.',
@@ -86,7 +86,7 @@ export const coreLessons = [
     questions: [
       question('Where should a public website keep its private AI service key?',
         ['In the page source so the browser can attach it', 'In trusted server configuration used when making service requests', 'In the text of every prompt so the model can verify it'], 1,
-        ['Visitors can inspect downloaded page code and recover a key embedded there, even when the code is compressed or renamed.', 'Trusted server configuration keeps the service secret out of downloaded browser code while the server handles authorised requests.', 'A model prompt is not an authentication mechanism and is not an appropriate place to store or reveal a private service key.']),
+        ['Visitors can inspect downloaded page code and recover a key embedded there, even when the code is compressed or renamed.', 'Trusted server configuration keeps the service secret out of downloaded browser code while the server handles authorized requests.', 'A model prompt is not an authentication mechanism and is not an appropriate place to store or reveal a private service key.']),
       question('The teaching API returns 401 because no valid key was included. What does that result illustrate?',
         ['The requested summary must contain too many output tokens', 'The AI model cannot understand the words in the prompt', 'The service rejected the request because accepted authentication was missing'], 2,
         ['Token limits are a separate request constraint; this example specifically reports that the caller did not present an accepted credential.', 'A missing-credential response occurs before this teaching service processes the prompt, so it says nothing about understanding its text.', 'The missing or rejected badge stops the protected operation, illustrating why a service checks authentication before doing the requested work.'])
@@ -111,8 +111,8 @@ export const coreLessons = [
     source: 'https://arxiv.org/abs/1706.03762',
     questions: [
       question('In “The crane spread its wings,” which context most directly suggests a bird rather than a machine?',
-        ['The nearby phrase about spreading its wings', 'The fact that crane has five written letters', 'The presence of a full stop after the sentence'], 0,
-        ['The relationship between crane and wings supplies information about meaning; attention calculations can combine such contextual information.', 'The number of letters is the same for both meanings of crane and does not distinguish a bird from a lifting machine.', 'Punctuation helps structure text, but the full stop does not explain which meaning of crane is intended in this example.']),
+        ['The nearby phrase about spreading its wings', 'The fact that crane has five written letters', 'The presence of a period after the sentence'], 0,
+        ['The relationship between crane and wings supplies information about meaning; attention calculations can combine such contextual information.', 'The number of letters is the same for both meanings of crane and does not distinguish a bird from a lifting machine.', 'Punctuation helps structure text, but the period does not explain which meaning of crane is intended in this example.']),
       question('A lesson highlights links between words to explain self-attention. What should a learner conclude?',
         ['The model is consciously choosing to think about each highlighted word', 'The diagram illustrates weighted relationships rather than proving the model’s exact reasoning', 'A highlighted relationship guarantees that every generated answer is correct'], 1,
         ['Self-attention is a numerical calculation; familiar language about focus should not be taken as evidence that the model has awareness.', 'A simplified diagram helps explain how context can be combined, but it does not reveal or validate an actual model’s complete internal reasoning.', 'Useful relationships can still lead to an incorrect answer; a teaching diagram does not establish that the output matches reliable evidence.'])
@@ -149,7 +149,7 @@ export const coreLessons = [
   }),
   make({
     id: 'temperature', title: 'Temperature', chapter: 2, kind: 'text',
-    definition: 'Temperature is a generation setting that changes the relative chances of possible next tokens. Lower values usually concentrate choices on higher-probability options; higher values allow more variety. Supported ranges and behaviour vary by service, and neither a low nor a high value guarantees truth or a useful answer.',
+    definition: 'Temperature is a generation setting that changes the relative chances of possible next tokens. Lower values usually concentrate choices on higher-probability options; higher values allow more variety. Supported ranges and behavior vary by service, and neither a low nor a high value guarantees truth or a useful answer.',
     labels: ['Same prompt', 'Adjust variety', 'Compare wording'],
     steps: ['Ask for a friendly name for a task app using the same prompt.', 'Move the variety setting from focused to more adventurous.', 'Compare Task Helper with more varied names such as Task Garden or Pocket Comet.'],
     visualCaption: 'A variety setting changes the prepared names suggested for the same task app.',
@@ -175,17 +175,17 @@ export const coreLessons = [
   }),
   make({
     id: 'json', title: 'Structured output (JSON)', chapter: 1, kind: 'code',
-    definition: 'JSON is a text format for organised data, using named fields, lists, numbers, text, and values such as true or false. An AI app can request structured output so its code can read predictable fields. A schema describes the expected shape, but correct formatting does not establish that the contained information is true or safe to act on.',
+    definition: 'JSON is a text format for organized data, using named fields, lists, numbers, text, and values such as true or false. An AI app can request structured output so its code can read predictable fields. A schema describes the expected shape, but correct formatting does not establish that the contained information is true or safe to act on.',
     labels: ['Loose reply', 'Named fields', 'Validate'],
     steps: ['Start with an informal reply about the Send draft task.', 'Put the title and done status into named JSON fields.', 'Check that title is text and done is a true-or-false value.'],
     visualCaption: 'A task becomes named fields whose shape can be checked before use.',
     aiPrompt: 'Return a task with title as text and done as true or false. Use only the supplied note. Validate both the field types and whether the values match the note.',
     aiUse: 'Codex or Claude Code can help define a response schema and write checks that reject malformed fields before your app stores or acts on model output.',
-    learningOutcome: 'Recognise named JSON fields and distinguish valid structure from trustworthy content.',
+    learningOutcome: 'Recognize named JSON fields and distinguish valid structure from trustworthy content.',
     aiExample: 'A task extractor returns a title and completion status; the app checks the field types and source evidence before adding that task to the saved list.',
     misconception: 'Valid JSON is not proof of a correct answer. A perfectly formatted response can contain invented facts or values that should not trigger an action.',
     code: '{\n  "title": "Send draft",\n  "done": false\n}',
-    terms: [{term: 'JSON', meaning: 'A text format for representing organised information.'}, {term: 'Field', meaning: 'A named part of an object, such as title.'}, {term: 'Schema', meaning: 'Rules describing required fields and the types of values they may contain.'}, {term: 'Boolean', meaning: 'A value that is either true or false.'}],
+    terms: [{term: 'JSON', meaning: 'A text format for representing organized information.'}, {term: 'Field', meaning: 'A named part of an object, such as title.'}, {term: 'Schema', meaning: 'Rules describing required fields and the types of values they may contain.'}, {term: 'Boolean', meaning: 'A value that is either true or false.'}],
     source: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/JSON',
     questions: [
       question('Why ask a model to return a task as named JSON fields?',

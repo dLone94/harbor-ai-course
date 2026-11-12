@@ -3,10 +3,13 @@ import { lessons, chapters } from "./course.js";
 import { illustrations } from "./illustrations.js";
 import { conceptKinds, learningPaths, comparisonCards, reviewForPath, reviewIdFromHash } from "./learning.js";
 import { activityMarkup, mountActivity } from "./activities.js";
-import { freshState, loadState, saveState, freshReview } from "./state.js";
-import { missions, missionForLesson } from "./project-data.js";
-import { freshProject, loadProject, saveProject } from "./project-state.js";
-import { mountProject } from "./project.js";
+import { freshState, loadState, saveState, freshReview, KEY as COURSE_KEY } from "./state.js";
+import { levels, levelForLesson } from "./bughunt-data.js";
+import { freshHunt, loadHunt, saveHunt, HUNT_KEY } from "./bughunt-state.js";
+import { mountBugHunt } from "./bughunt.js";
+import { levels as trailLevels } from "./pytrail-data.js";
+import { freshTrail, loadTrail, saveTrail, TRAIL_KEY } from "./pytrail-state.js";
+import { mountPythonTrail } from "./pytrail.js";
 import { simpleTermMarkup, mountSimpleTerm } from "./simple-term-view.js";
 import { mcpLessonMarkup, mountMcpLesson } from "./mcp-lesson.js";
 import { reviewsMarkup, reviewMarkup, bindReview } from "./review-view.js";
@@ -14,6 +17,10 @@ import { frameworkMarkup, connectionsMarkup, pipelineMarkup, pipelineDetail } fr
 import { sandboxMarkup, mountSandbox } from "./micro-sandboxes.js";
 import { homeMarkup } from "./home-view.js";
 import { mountVoyage } from "./voyage.js";
+import { mountSparkTitle } from "./spark-title.js";
+import { mountLive } from "./live.js";
+import { mountBackdrop } from "./backdrop.js";
+import { setLanguage, preferredLanguage, isLanguage, currentLanguage, t } from "./i18n.js";
 const app = document.querySelector("#app");
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const byId = (id) => lessons.find((l) => l.id === id), pathById = (id) => learningPaths.find((p) => p.id === id) || learningPaths[0];
@@ -26,10 +33,10 @@ try {
   } };
 }
 let state = loadState(storage), diagram = null, activity = null, renderId = 0, visualId = 0, activeLesson = null, currentStep = 0, activeTab = "understand", search = "", topic = -1;
-let sandboxView = null, voyageView = null;
-let projectState = loadProject(storage), projectView = null, simpleView = null, returnMission = null, mcpView = null, currentReviewId = "all";
+let sandboxView = null, titleView = null, voyageView = null, voyageCovers = false, refocus = null, field = null, fieldRoute = "";
+let projectState = loadHunt(storage), trailState = loadTrail(storage), projectView = null, simpleView = null, returnLevel = null, mcpView = null, currentReviewId = "all";
 const media = matchMedia("(prefers-reduced-motion: reduce)"), isReduced = () => state.reduced || media.matches;
-const simpleLessonHref = (id) => `#lesson/${id}${returnMission ? `?mission=${returnMission.id}` : ""}`;
+const simpleLessonHref = (id) => `#lesson/${id}${returnLevel ? `?level=${returnLevel.id}` : ""}`;
 const completed = (id) => state.completed.includes(id), count = () => state.completed.filter((id) => byId(id)).length;
 function save() {
   const ok = saveState(storage, state);
@@ -37,7 +44,7 @@ function save() {
   return ok;
 }
 function saveBuild() {
-  const ok = saveProject(storage, projectState);
+  const ok = saveHunt(storage, projectState) && saveTrail(storage, trailState);
   document.querySelectorAll("[data-save-status]").forEach(el => el.textContent = ok ? "Saved on this browser" : "Storage unavailable · progress lasts for this visit");
   return ok;
 }
@@ -51,7 +58,7 @@ function motionUI() {
   b.disabled = media.matches;
   b.textContent = media.matches ? "Device: reduced motion" : state.reduced ? "Motion reduced" : "Reduce motion";
   const info = document.querySelector(".scene-intro");
-  if (info) info.textContent = isReduced() ? "Motion is reduced. Choose a step to explore, or press Play when you want to watch." : "Follow the moving example. Pause at any point or choose a step below the picture.";
+  if (info) info.textContent = isReduced() ? "Motion is reduced. Choose a step to explore, or press Play when you want to watch." : "Follow the moving example. Pause at any point or choose a step.";
 }
 function syncPlay() {
   const b = document.querySelector("#play");
@@ -61,7 +68,16 @@ function syncPlay() {
     b.textContent = unavailable ? "3D unavailable" : diagram?.playing ? "Pause animation" : "Play animation";
     b.setAttribute("aria-pressed", String(!!diagram?.playing));
     if (unavailable) document.querySelector("#camera-controls").hidden = true;
+    const focus = document.querySelector("#view-focus");
+    if (focus) focus.textContent = diagram?.focused ? "Show whole scene" : "Focus on this step";
   }
+}
+// The explanation card remembers how simple the learner wants it, across lessons.
+function mountTermCard(id) {
+  return mountSimpleTerm(document.querySelector(".simple-term-card"), id, {reduced: isReduced, lessonHref: simpleLessonHref, level: () => state.explainLevel, onLevel: (level) => {
+    state.explainLevel = level;
+    save();
+  }});
 }
 function stopVisual() {
   visualId++;
@@ -71,6 +87,8 @@ function stopVisual() {
 function dispose() {
   voyageView?.dispose();
   voyageView = null;
+  titleView?.dispose();
+  titleView = null;
   stopVisual();
   sandboxView?.dispose();
   sandboxView = null;
@@ -93,34 +111,60 @@ document.querySelector("#motion").onclick = () => {
   mcpView?.setReduced(isReduced());
   sandboxView?.setReduced(isReduced());
   voyageView?.setReduced(isReduced());
+  titleView?.setReduced(isReduced());
+  live.setReduced(isReduced());
+  backdrop.setReduced(isReduced());
+  field?.setReduced(isReduced());
   if (diagram) {
     isReduced() ? diagram.pause() : diagram.play();
     syncPlay();
   }
 };
-media.addEventListener("change", () => {
+// Chrome can drop this change event while a busy page is still loading,
+// so a once-a-second check backs it up; the work runs only when the setting changed.
+let deviceReduced = media.matches;
+const deviceMotionChanged = () => {
+  if (media.matches === deviceReduced) return;
+  deviceReduced = media.matches;
+  applyDeviceMotion();
+};
+media.addEventListener("change", deviceMotionChanged);
+setInterval(deviceMotionChanged, 1000);
+function applyDeviceMotion() {
   motionUI();
   projectView?.setReduced(isReduced());
   simpleView?.setReduced(isReduced());
   mcpView?.setReduced(isReduced());
   sandboxView?.setReduced(isReduced());
   voyageView?.setReduced(isReduced());
+  titleView?.setReduced(isReduced());
+  live.setReduced(isReduced());
+  backdrop.setReduced(isReduced());
+  field?.setReduced(isReduced());
   if (diagram) {
     isReduced() ? diagram.pause() : diagram.play();
     syncPlay();
   }
-});
+}
 function home() {
   return homeMarkup({notice: notice(), state, projectState, search, topic, catalog: catalogCards()});
 }
 function catalogCards() {
-  const found = lessons.filter((l) => (topic < 0 || l.chapter === topic) && [l.title, l.oneSentence, l.kind, conceptKinds[l.id].label, l.definition, ...(l.searchTerms || []), ...l.terms.map(term => term.term)].join(" ").toLowerCase().includes(search.toLowerCase().trim()));
-  return found.length ? found.map((l) => `<a class="lesson-link" href="#lesson/${l.id}" data-path="all"><span class="catalog-number" aria-hidden="true">${String(lessons.indexOf(l)+1).padStart(2,"0")}</span><div><span class="concept-kind">${esc(conceptKinds[l.id].label)}</span><h3>${esc(l.title)}</h3><p>${esc(l.oneSentence)}</p></div><span class="catalog-open" aria-hidden="true">${completed(l.id) ? "✓" : "+"}</span>${completed(l.id) ? '<span class="sr-only">Completed</span>' : ""}</a>`).join("") : '<p class="empty-state">No matching concept yet. Try another word or choose All concepts.</p>';
+  const found = lessons.filter((l) => {
+    const fields = [l.title, l.oneSentence, conceptKinds[l.id].label, conceptKinds[l.id].description, l.definition, ...l.terms.map(term => term.term)];
+    const words = [l.kind, ...fields, ...(l.searchTerms || []), ...(currentLanguage() === "en" ? [] : fields.map(t))];
+    return (topic < 0 || l.chapter === topic) && words.join(" ").toLowerCase().includes(search.toLowerCase().trim());
+  });
+  return found.length ? found.map((l) => `<a class="lesson-link" href="#lesson/${l.id}" data-path="all"><span class="catalog-number" aria-hidden="true">${String(lessons.indexOf(l)+1).padStart(2,"0")}</span><div><span class="concept-kind">${esc(conceptKinds[l.id].label)}</span><h3>${esc(l.title)}</h3><p>${esc(conceptKinds[l.id].description)}</p></div><span class="catalog-open" aria-hidden="true">${completed(l.id) ? "✓" : "+"}</span>${completed(l.id) ? '<span class="sr-only">Completed</span>' : ""}</a>`).join("") : '<p class="empty-state">No matching concept yet. Try another word or choose All concepts.</p>';
 }
 function updateCatalog() {
   document.querySelector("#catalog").innerHTML = catalogCards();
-  document.querySelector("#catalog-status").textContent = `${document.querySelectorAll(".lesson-link").length} concepts`;
+  catalogStatus();
   bindPathLinks();
+}
+function catalogStatus() {
+  const count = document.querySelectorAll(".lesson-link").length;
+  document.querySelector("#catalog-status").textContent = count ? (count === 1 ? "1 concept matches" : `${count} concepts match`) : "No match yet — try another word";
 }
 function bindPathLinks() {
   document.querySelectorAll("[data-path]").forEach((a) => a.onclick = () => {
@@ -132,39 +176,50 @@ function coursePath(l) {
   const p = pathById(state.learningPath);
   return p.lessonIds.includes(l.id) ? p : pathById("all");
 }
-function sidebar(l, p) {
-  return `<aside class="lesson-sidebar"><a class="back-link" href="#home">\u2190 Learning paths</a><label class="small" for="path-picker">Your path</label><select id="path-picker">${learningPaths.map((path) => `<option value="${path.id}" ${path.id === p.id ? "selected" : ""}>${esc(path.title)}</option>`).join("")}</select><div class="sidebar-progress"><span>${p.lessonIds.filter(completed).length} of ${p.lessonIds.length} completed</span><progress value="${p.lessonIds.filter(completed).length}" max="${p.lessonIds.length}" aria-label="Path completion"></progress></div><nav aria-label="Lessons in this path">${p.lessonIds.map((id, i) => `<a href="#lesson/${id}" ${id === l.id ? 'aria-current="page"' : ""}><span class="lesson-number">${completed(id) ? "\u2713" : String(i + 1).padStart(2, "0")}</span><span>${esc(byId(id).title)}</span></a>`).join("")}</nav><p class="small">Completion comes from your two-question check. Explore in any order.</p></aside><div class="mobile-lesson-nav"><a href="#home" aria-label="Back to learning paths">\u2190</a><label for="lesson-picker" class="sr-only">Choose a lesson</label><select id="lesson-picker">${p.lessonIds.map((id, i) => `<option value="${id}" ${id === l.id ? "selected" : ""}>${i + 1}/${p.lessonIds.length} \xB7 ${esc(byId(id).title)}</option>`).join("")}</select><span>${p.lessonIds.indexOf(l.id) + 1}/${p.lessonIds.length}</span></div>`;
+const routeLabels = {essentials: "Route / 01 · AI basics", "build-app": "Route / 02 · App-building", all: "All routes · Full course"};
+function sidebarProgress(p) {
+  const done = p.lessonIds.filter(completed).length;
+  return `<div class="sidebar-progress"><div><span>${done} of ${p.lessonIds.length}</span><span>${Math.round(done / p.lessonIds.length * 100)}%</span></div><progress value="${done}" max="${p.lessonIds.length}" aria-label="Path completion"></progress></div>`;
 }
-function missionLessonLink(l) {
-  const mission = returnMission || missionForLesson(l.id);
-  return mission ? `<a class="mission-lesson-link" href="#build/${mission.id}">${returnMission ? "← Back to your mission" : `Try it in mission ${missions.indexOf(mission)+1}: ${esc(mission.title)} →`}</a>` : "";
+function sidebar(l, p) {
+  return `<aside class="lesson-sidebar"><a class="back-link" href="#home">\u2190 All routes</a><p class="sidebar-route">${esc(routeLabels[p.id])}</p>${sidebarProgress(p)}<label class="sr-only" for="path-picker">Switch route</label><select id="path-picker">${learningPaths.map((path) => `<option value="${path.id}" ${path.id === p.id ? "selected" : ""}>${esc(path.title)}</option>`).join("")}</select><nav aria-label="Lessons in this path">${p.lessonIds.map((id, i) => `<a href="${simpleLessonHref(id)}" ${id === l.id ? 'aria-current="page"' : ""}><span class="lesson-number">${completed(id) ? "\u2713" : String(i + 1).padStart(2, "0")}</span><span>${esc(byId(id).title)}</span></a>`).join("")}</nav></aside><div class="mobile-lesson-nav"><a href="#home" aria-label="Back to all routes">\u2190</a><label for="lesson-picker" class="sr-only">Choose a lesson</label><select id="lesson-picker">${p.lessonIds.map((id, i) => `<option value="${id}" ${id === l.id ? "selected" : ""}>${i + 1}/${p.lessonIds.length} \xB7 ${esc(byId(id).title)}</option>`).join("")}</select><span>${p.lessonIds.indexOf(l.id) + 1}/${p.lessonIds.length}</span></div>`;
+}
+function missionLessonLink() {
+  return returnLevel ? `<a class="mission-lesson-link" href="#build/${returnLevel.id}">← Back to Bug Hunt</a>` : "";
+}
+function missionTryLink(l) {
+  const level = levelForLesson(l.id);
+  if (l.id === "python" && !returnLevel) return `<a class="mission-lesson-link mission-try-link" href="#python">Learn Python by playing: Python Trail →</a>`;
+  return level && !returnLevel ? `<a class="mission-lesson-link mission-try-link" href="#build/${level.id}">Try it in Bug Hunt level ${levels.indexOf(level)+1}: ${esc(level.title)} →</a>` : "";
 }
 function lessonPage(l) {
   if (l.id === "mcp") return mcpPage(l);
   const p = coursePath(l), i = p.lessonIds.indexOf(l.id), art = illustrations[l.id];
-  return `<main id="main" class="lesson-shell page" tabindex="-1">${sidebar(l, p)}<article class="lesson-main">${notice()}<header class="lesson-heading">${missionLessonLink(l)}<div class="eyebrow"><a href="#home">${esc(p.title)}</a><span>Lesson ${i + 1} / ${p.lessonIds.length}</span></div><div class="title-row"><h1>${esc(l.title)}</h1><span class="kind-badge">${esc(conceptKinds[l.id].label)}</span></div><p class="eyebrow">01 / The everyday idea</p><p class="lesson-summary">${esc(l.learning.hook)}</p><p class="learning-outcome"><span aria-hidden="true">\u25CE</span> <strong>You\u2019ll be able to:</strong> ${esc(l.learningOutcome || l.takeaway)}</p></header><div class="lesson-tabs" role="tablist" aria-label="Lesson sections">${[["understand", "01", "Understand"], ["watch", "02", "Watch it work"], ["practice", "03", "Try & check"]].map(([id, num, label], j) => `<button id="tab-${id}" role="tab" aria-selected="${j === 0}" aria-controls="panel-${id}" tabindex="${j === 0 ? "0" : "-1"}" data-tab="${id}"><span>${num}</span>${label}</button>`).join("")}</div>
-    <section id="panel-understand" class="lesson-panel" role="tabpanel" aria-labelledby="tab-understand" tabindex="0">${frameworkMarkup(l)}${sandboxMarkup(l.id)}<details class="lesson-more"><summary>${art.src ? "Explore the explanation, picture & useful words" : "Explore the explanation & useful words"}</summary><div class="lesson-more-content"><div class="${art.src ? "meaning-grid" : "meaning-copy"}"><div><p class="eyebrow">A closer look</p><h2>The idea in practice</h2><p>${esc(l.definition)}</p><aside class="example-card"><span class="eyebrow">In an AI coding task</span><h3>What this looks like in practice</h3><p>${esc(l.aiExample || l.aiUse)}</p><span class="example-label">A simplified example \xB7 no AI service is called</span></aside></div>${art.src ? simpleTermMarkup(l.id, {lessonHref: simpleLessonHref}) : ""}</div>${art.src ? `<figure class="picture-explainer"><div class="concept-picture"><img src="${art.src}" alt="${esc(art.alt)}" width="960" height="640" loading="eager"></div><figcaption><p class="eyebrow">Read the picture</p><h2 id="picture-title">${esc(art.caption)}</h2><p>${esc(art.explanation)}</p><ol class="picture-notes">${art.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ol></figcaption></figure>` : ""}<section class="useful-words"><h3>Useful words, explained</h3><dl>${l.terms.map((t) => `<div><dt>${esc(t.term)}</dt><dd>${esc(t.meaning)}</dd></div>`).join("")}</dl></section><aside class="remember"><span aria-hidden="true">\u21B3</span><div><strong>Keep this distinction in mind</strong><p>${esc(l.misconception)}</p></div></aside><details class="deep-dive"><summary>A little more detail & sources</summary><p>${esc(conceptKinds[l.id].description)}</p><p>${esc(l.example)}</p><pre><code>${esc(l.code)}</code></pre><p class="small">Example code to discuss with a coding assistant. It is not run by this page.</p><a href="${esc(l.source)}" target="_blank" rel="noopener noreferrer">Official concept documentation ${arrowUpRight}</a>${(l.codingSources || []).map((s) => `<a href="${esc(typeof s === "string" ? s : s.url)}" target="_blank" rel="noopener noreferrer">${esc(typeof s === "string" ? s.includes("anthropic") || s.includes("claude") ? "Claude Code documentation" : "Codex documentation" : s.label || s.title || "Coding assistant documentation")} ${arrowUpRight}</a>`).join("")}</details></div></details><div class="panel-next"><p>Got the idea? See the steps happen.</p><button class="primary" data-open-tab="watch">Watch it work \u2192</button></div></section>
-    <section id="panel-watch" class="lesson-panel" role="tabpanel" aria-labelledby="tab-watch" tabindex="0" hidden><div class="section-head"><div><p class="eyebrow">Follow the cause and effect</p><h2>${esc(l.title)}, in three steps</h2></div><span class="simulation-tag">Teaching simulation</span></div><p class="scene-intro"></p><div class="animation-card"><div class="animation-toolbar"><div class="actions"><button id="play" class="primary" disabled>Loading animation\u2026</button><button id="replay" class="quiet" disabled>Replay</button><button id="next-step" class="quiet" disabled>Next step \u2192</button></div><span id="step-label">Step 1 of 3</span></div><div id="diagram"><p class="loading-message" role="status">Preparing the example\u2026</p></div><details id="camera-controls" hidden><summary>Explore the 3D view</summary><div class="actions"><button class="quiet" id="view-left">Rotate left</button><button class="quiet" id="view-right">Rotate right</button><button class="quiet" id="view-reset">Reset view</button><button class="quiet" id="view-focus">Focus on this step</button></div></details></div><details class="text-steps"><summary>Read all three steps</summary><ol>${l.steps.map((s, j) => `<li><strong>${esc(l.labels[j])}</strong><p>${esc(s)}</p></li>`).join("")}</ol></details><div class="panel-next"><p>Now try making a choice yourself.</p><button class="primary" data-open-tab="practice">Try & check \u2192</button></div></section>
-    <section id="panel-practice" class="lesson-panel" role="tabpanel" aria-labelledby="tab-practice" tabindex="0" hidden><div class="section-head"><div><p class="eyebrow">Learn by doing</p><h2>One small experiment.</h2></div><span class="simulation-tag">Prepared sample data</span></div><div id="activity-container">${activityMarkup(l)}</div><section class="quick-check"><div class="section-head"><div><p class="eyebrow">Check your understanding</p><h2>What would you do?</h2></div><span class="small">2 questions \xB7 no time limit</span></div><div id="practice-container">${practiceMarkup(l)}</div><div id="mastery" aria-live="polite">${masteryMarkup(l)}</div><button class="text-button" data-reset-lesson>Reset this lesson\u2019s quiz</button></section><details class="prompt-card"><summary>Try a prompt in Codex or Claude Code</summary><p>You can use this in a project you control. Read the proposed edits and check the result.</p><label class="sr-only" for="ai-prompt">Prompt to copy</label><textarea id="ai-prompt" readonly rows="5">${esc(l.aiPrompt)}</textarea><div class="actions"><button id="copy-ai-prompt" class="quiet">Copy prompt</button><span id="copy-status" class="small" role="status"></span></div></details><div class="panel-next"><p data-save-status>Saved on this browser</p>${lessonNext(l,p)}</div></section>${connectionsMarkup(l, lessons, simpleLessonHref)}</article></main>`;
+  return `<main id="main" class="lesson-shell page" tabindex="-1">${sidebar(l, p)}<article class="lesson-main">${notice()}<header class="lesson-heading">${missionLessonLink()}<div class="eyebrow"><a href="#home">${esc(p.title)}</a><span>Lesson ${String(i + 1).padStart(2, "0")} / ${p.lessonIds.length}</span></div><div class="title-row"><h1>${esc(l.title)}</h1><span class="kind-badge">${esc(conceptKinds[l.id].label)}</span></div><p class="eyebrow">01 / The everyday idea</p><p class="lesson-summary">${esc(l.learning.hook)}</p><p class="learning-outcome"><span aria-hidden="true">\u25CE</span> <strong>You\u2019ll be able to:</strong> ${esc(l.learningOutcome || l.takeaway)}</p></header><div class="lesson-tabs" role="tablist" aria-label="Lesson sections">${[["understand", "01", "Understand"], ["watch", "02", "Watch it work"], ["practice", "03", "Try & check"]].map(([id, num, label], j) => `<button id="tab-${id}" role="tab" aria-selected="${j === 0}" aria-controls="panel-${id}" tabindex="${j === 0 ? "0" : "-1"}" data-tab="${id}"><span>${num}</span>${label}</button>`).join("")}</div>
+    <section id="panel-understand" class="lesson-panel" role="tabpanel" aria-labelledby="tab-understand" tabindex="0">${simpleTermMarkup(l.id, {lessonHref: simpleLessonHref, level: state.explainLevel})}${frameworkMarkup(l)}<section class="useful-words"><h3 class="sr-only">Useful words, explained</h3><dl>${l.terms.map((t) => `<div><dt>${esc(t.term)}</dt><dd>${esc(t.meaning)}</dd></div>`).join("")}</dl></section><aside class="remember"><span aria-hidden="true">\u21B3</span><div><strong>Keep this distinction in mind</strong><p>${esc(l.misconception)}</p></div></aside>${sandboxMarkup(l.id)}<details class="lesson-more"><summary>${art.src ? "A closer look, the picture & sources" : "A closer look & sources"}</summary><div class="lesson-more-content"><div class="meaning-copy"><div><p class="eyebrow">A closer look</p><h2>The idea in practice</h2><p>${esc(l.definition)}</p><aside class="example-card"><span class="eyebrow">In an AI coding task</span><h3>What this looks like in practice</h3><p>${esc(l.aiExample || l.aiUse)}</p><span class="example-label">A simplified example \xB7 no AI service is called</span></aside></div></div>${art.src ? `<figure class="picture-explainer"><div class="concept-picture"><img src="${art.src}" alt="${esc(art.alt)}" width="960" height="640" loading="lazy"></div><figcaption><p class="eyebrow">Read the picture</p><h2 id="picture-title">${esc(art.caption)}</h2><p>${esc(art.explanation)}</p><ol class="picture-notes">${art.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ol></figcaption></figure>` : ""}<details class="deep-dive"><summary>A little more detail & sources</summary><p>${esc(conceptKinds[l.id].description)}</p><p>${esc(l.example)}</p><pre><code>${esc(l.code)}</code></pre><p class="small">Example code to discuss with a coding assistant. It is not run by this page.</p><a href="${esc(l.source)}" target="_blank" rel="noopener noreferrer">Official concept documentation ${arrowUpRight}</a>${(l.codingSources || []).map((s) => `<a href="${esc(typeof s === "string" ? s : s.url)}" target="_blank" rel="noopener noreferrer">${esc(typeof s === "string" ? s.includes("anthropic") || s.includes("claude") ? "Claude Code documentation" : "Codex documentation" : s.label || s.title || "Coding assistant documentation")} ${arrowUpRight}</a>`).join("")}</details></div></details><div class="panel-next"><p>Got the idea? Watch it run through the network.</p><button class="primary" data-open-tab="watch">Watch it work \u2192</button></div></section>
+    <section id="panel-watch" class="lesson-panel" role="tabpanel" aria-labelledby="tab-watch" tabindex="0" hidden><div class="section-head"><div><p class="eyebrow">Follow the cause and effect</p><h2>${esc(l.title)}, in three steps</h2></div><span class="simulation-tag">Teaching simulation</span></div><p class="scene-intro"></p><div class="animation-card step-player"><div class="animation-toolbar"><div class="actions"><button id="prev-step" class="quiet" disabled>\u2190 Back</button><button id="next-step" class="primary" disabled>Next step \u2192</button><button id="play" class="quiet" disabled>Loading animation\u2026</button><button id="replay" class="quiet" disabled>Replay</button></div><span id="step-label">Step 1 of 3</span></div><div class="step-tabs" role="group" aria-label="Choose a step">${l.labels.map((label, j) => `<button type="button" data-step="${j}" aria-pressed="${j === 0}"><span class="step-dot">${j + 1}</span>${esc(label)}</button>`).join("")}</div><div class="step-body"><span class="step-kicker" id="step-kicker">Step 1 \xB7 ${esc(l.labels[0])}</span><strong class="step-text" id="step-text" aria-live="polite">${esc(l.steps[0])}</strong><div id="diagram"><p class="loading-message" role="status">Preparing the example\u2026</p></div><details id="camera-controls" hidden><summary>Explore the 3D view</summary><div class="actions"><button class="quiet" id="view-left">Rotate left</button><button class="quiet" id="view-right">Rotate right</button><button class="quiet" id="view-reset">Reset view</button><button class="quiet" id="view-focus">Focus on this step</button></div></details></div></div><p class="small step-note">Each step fires a fresh request through the network behind this page.</p><div class="panel-next"><p>Now make the call yourself.</p><button class="primary" data-open-tab="practice">Try &amp; check \u2192</button></div></section>
+    <section id="panel-practice" class="lesson-panel" role="tabpanel" aria-labelledby="tab-practice" tabindex="0" hidden><div class="section-head"><div><p class="eyebrow">Learn by doing</p><h2>One small experiment.</h2></div><span class="simulation-tag">Prepared sample data</span></div><div id="activity-container">${activityMarkup(l)}</div><section class="quick-check"><div class="section-head"><div><p class="eyebrow">Check your understanding</p><h2>What would you do?</h2></div><span class="small">2 questions \xB7 no time limit</span></div><div id="practice-container">${practiceMarkup(l)}</div><div id="mastery" aria-live="polite">${masteryMarkup(l)}</div><button class="text-button" data-reset-lesson>Reset this lesson\u2019s quiz</button></section><details class="prompt-card"><summary>Try a prompt in Codex or Claude Code</summary><p>You can use this in a project you control. Read the proposed edits and check the result.</p><label class="sr-only" for="ai-prompt">Prompt to copy</label><textarea id="ai-prompt" readonly rows="5">${esc(l.aiPrompt)}</textarea><div class="actions"><button id="copy-ai-prompt" class="quiet">Copy prompt</button><span id="copy-status" class="small" role="status"></span></div></details><div class="panel-next"><p data-save-status>Saved on this browser</p>${lessonNext(l,p)}</div></section>${connectionsMarkup(l, lessons, simpleLessonHref)}${missionTryLink(l)}</article></main>`;
 }
 const feedback = (q, choice) => q.optionFeedback?.[choice] || q.explanation;
 function lessonNext(l, p) {
   const i = p.lessonIds.indexOf(l.id), next = byId(p.lessonIds[i + 1]);
-  return next ? `<a class="primary" href="#lesson/${next.id}">Next: ${esc(next.title)} →</a>` : `<a class="primary" href="${reviewForPath(p.id).href}">${p.id === "all" ? "Try the full course review" : "Review this path"} →</a>`;
+  return next ? `<a class="primary" href="${simpleLessonHref(next.id)}">Next: ${esc(next.title)} →</a>` : `<a class="primary" href="${reviewForPath(p.id).href}">${p.id === "all" ? "Try the full course review" : "Review this path"} →</a>`;
 }
 function mcpPage(l) {
   const p = coursePath(l), i = p.lessonIds.indexOf(l.id);
-  return `<main id="main" class="lesson-shell page" tabindex="-1">${sidebar(l,p)}<article class="lesson-main mcp-pilot">${notice()}<header class="lesson-heading">${missionLessonLink(l)}<div class="eyebrow"><a href="#home">${esc(p.title)}</a><span>Lesson ${i+1} / ${p.lessonIds.length}</span></div><div class="title-row"><h1>MCP</h1><span class="kind-badge">Connecting AI to tools</span></div><p class="eyebrow">01 / The everyday idea</p><p class="lesson-summary">${esc(l.learning.hook)}</p><nav class="mcp-jumps" aria-label="In this lesson"><a href="#mcp-idea" data-pilot-jump="mcp-idea">1. Get the idea</a><a href="#mcp-compare" data-pilot-jump="mcp-compare">2. Tell them apart</a><a href="#mcp-practice" data-pilot-jump="mcp-practice">3. Try it</a></nav></header>${frameworkMarkup(l)}${mcpLessonMarkup()}<section id="mcp-practice" class="quick-check mcp-practice"><div class="section-head"><div><p class="eyebrow">03 / Make a choice</p><h2>Which piece does this job?</h2></div><span class="small">2 questions · no time limit</span></div><p>Imagine you are building an app with Codex or Claude Code. Choose the connection that fits the task.</p><div id="practice-container">${practiceMarkup(l)}</div><div id="mastery" aria-live="polite">${masteryMarkup(l)}</div><button class="text-button" data-reset-lesson>Reset this lesson’s quiz</button></section><details class="deep-dive"><summary>A little more detail & the source</summary><p>MCP stands for Model Context Protocol. A protocol is a shared set of rules for exchanging messages. An MCP server makes tools or information available to a compatible AI app. That server may use a service’s API behind the scenes, and a developer may use an SDK to build it.</p><p>Supporting MCP does not give an assistant access to everything. The connection needs to be set up, and permissions still apply.</p><a href="${esc(l.source)}" target="_blank" rel="noopener noreferrer">Official MCP documentation ${arrowUpRight}</a></details><div class="panel-next"><p data-save-status>Saved on this browser</p>${lessonNext(l,p)}</div>${connectionsMarkup(l, lessons, simpleLessonHref)}</article></main>`;
+  return `<main id="main" class="lesson-shell page" tabindex="-1">${sidebar(l,p)}<article class="lesson-main mcp-pilot">${notice()}<header class="lesson-heading">${missionLessonLink()}<div class="eyebrow"><a href="#home">${esc(p.title)}</a><span>Lesson ${String(i + 1).padStart(2, "0")} / ${p.lessonIds.length}</span></div><div class="title-row"><h1>MCP</h1><span class="kind-badge">Connecting AI to tools</span></div><p class="eyebrow">01 / The everyday idea</p><p class="lesson-summary">${esc(l.learning.hook)}</p>${simpleTermMarkup(l.id, {lessonHref: simpleLessonHref, level: state.explainLevel})}<nav class="mcp-jumps" aria-label="In this lesson"><a href="#mcp-idea" data-pilot-jump="mcp-idea">1. Get the idea</a><a href="#mcp-compare" data-pilot-jump="mcp-compare">2. Tell them apart</a><a href="#mcp-practice" data-pilot-jump="mcp-practice">3. Try it</a></nav></header>${frameworkMarkup(l)}${mcpLessonMarkup()}<section id="mcp-practice" class="quick-check mcp-practice"><div class="section-head"><div><p class="eyebrow">03 / Make a choice</p><h2>Which piece does this job?</h2></div><span class="small">2 questions · no time limit</span></div><p>Imagine you are building an app with Codex or Claude Code. Choose the connection that fits the task.</p><div id="practice-container">${practiceMarkup(l)}</div><div id="mastery" aria-live="polite">${masteryMarkup(l)}</div><button class="text-button" data-reset-lesson>Reset this lesson’s quiz</button></section><details class="deep-dive"><summary>A little more detail & the source</summary><p>MCP stands for Model Context Protocol. A protocol is a shared set of rules for exchanging messages. An MCP server makes tools or information available to a compatible AI app. That server may use a service’s API behind the scenes, and a developer may use an SDK to build it.</p><p>Supporting MCP does not give an assistant access to everything. The connection needs to be set up, and permissions still apply.</p><a href="${esc(l.source)}" target="_blank" rel="noopener noreferrer">Official MCP documentation ${arrowUpRight}</a></details><div class="panel-next"><p data-save-status>Saved on this browser</p>${lessonNext(l,p)}</div>${connectionsMarkup(l, lessons, simpleLessonHref)}${missionTryLink(l)}</article></main>`;
 }
 function bindMcp(l) {
   activeLesson = l;
   mcpView = mountMcpLesson(document.querySelector(".mcp-pilot"), {reduced: isReduced});
+  simpleView = mountTermCard(l.id);
   document.querySelector("#path-picker").onchange = (e) => {
     state.learningPath = e.target.value; save();
+    refocus = "#path-picker";
     const p = pathById(e.target.value);
     if (p.lessonIds.includes(l.id)) render(); else location.hash = `lesson/${p.lessonIds[0]}`;
   };
-  document.querySelector("#lesson-picker").onchange = e => location.hash = `lesson/${e.target.value}`;
+  document.querySelector("#lesson-picker").onchange = e => { refocus = "#lesson-picker"; location.hash = simpleLessonHref(e.target.value).slice(1); };
   document.querySelectorAll("[data-pilot-jump]").forEach(a => a.onclick = e => {
     e.preventDefault();
     const target = document.getElementById(a.dataset.pilotJump);
@@ -174,18 +229,24 @@ function bindMcp(l) {
   document.querySelector("[data-reset-lesson]").onclick = () => {
     delete state.answers[l.id]; state.completed = state.completed.filter(id => id !== l.id); save();
     document.querySelector("#practice-container").innerHTML = practiceMarkup(l);
-    document.querySelector("#mastery").innerHTML = masteryMarkup(l); bindPractice(l);
+    document.querySelector("#mastery").innerHTML = masteryMarkup(l); updateSidebar(l); bindPractice(l);
   };
 }
 function practiceMarkup(l) {
   return l.questions.map((q, i) => {
     const a = state.answers[l.id]?.[i], checked = a?.checked, right = a?.choice === q.answer;
-    return `<fieldset class="question-card" data-question="${i}"><legend><span class="question-number">0${i + 1}</span>${esc(q.prompt)}</legend><div class="answer-options">${q.options.map((o, j) => `<label class="answer-option ${checked && j === q.answer ? "correct" : ""} ${checked && j === a.choice && !right ? "incorrect" : ""}"><input type="radio" name="practice-${i}" value="${j}" ${a?.choice === j ? "checked" : ""} ${checked ? "disabled" : ""}><span>${esc(o)}</span>${checked && j === q.answer ? '<span class="answer-result">Correct answer</span>' : ""}</label>`).join("")}</div>${checked ? `<div class="feedback ${right ? "success" : "error"}" role="status"><strong>${right ? "That\u2019s right." : "A useful distinction."}</strong><p>${esc(feedback(q, a.choice))}</p>${!right ? `<p><strong>Better choice:</strong> ${esc(q.options[q.answer])}</p>` : ""}<details><summary>Why this works</summary><p>${esc(q.explanation)}</p></details></div>${!right ? `<button class="quiet" data-retry="${i}">Try this question again</button>` : ""}` : `<button class="primary" data-check="${i}" ${a?.choice === void 0 ? "disabled" : ""}>Check answer</button>`}</fieldset>`;
+    return `<fieldset class="question-card" data-question="${i}"><legend><span class="question-number">0${i + 1}</span>${esc(q.prompt)}</legend><div class="answer-options">${q.options.map((o, j) => `<label class="answer-option ${checked && j === q.answer ? "correct" : ""} ${checked && j === a.choice && !right ? "incorrect" : ""}"><input type="radio" name="practice-${i}" value="${j}" ${a?.choice === j ? "checked" : ""} ${checked ? "disabled" : ""}><span>${esc(o)}</span>${checked && j === q.answer ? '<span class="answer-result">Correct</span>' : ""}</label>`).join("")}</div>${checked ? `<div class="feedback ${right ? "success" : "error"}" role="status"><strong>${right ? "That\u2019s right." : "A useful distinction."}</strong><p>${esc(feedback(q, a.choice))}</p>${!right ? `<p><strong>Better choice:</strong> ${esc(q.options[q.answer])}</p>` : ""}<details><summary>Why this works</summary><p>${esc(q.explanation)}</p></details></div>${!right ? `<button class="quiet" data-retry="${i}">Try this question again</button>` : ""}` : `<button class="primary" data-check="${i}" ${a?.choice === void 0 ? "disabled" : ""}>Check answer</button>`}</fieldset>`;
   }).join("");
 }
 function masteryMarkup(l) {
   const done = l.questions.every((q, i) => state.answers[l.id]?.[i]?.checked && state.answers[l.id][i].choice === q.answer);
-  return done ? '<div class="mastery-badge">\u2713 <strong>Quick check complete.</strong> You\u2019ve completed this lesson.</div>' : completed(l.id) ? '<p class="small">\u2713 Previous lesson completion kept. Try the refreshed questions whenever you like.</p>' : '<p class="small">Answer both questions correctly to mark this lesson complete. Retrying is part of learning.</p>';
+  return done ? `<div class="mastery-badge">\u2713 <strong>Quick check complete</strong> \u2014 ${esc(l.title)} is now in your field notes.</div>` : completed(l.id) ? '<p class="small">\u2713 Previous lesson completion kept. Try the refreshed questions whenever you like.</p>' : '<p class="small">Answer both correctly to complete this lesson. Retrying is part of learning.</p>';
+}
+function updateSidebar(l) {
+  const p = coursePath(l), progress = document.querySelector(".sidebar-progress");
+  if (progress) progress.outerHTML = sidebarProgress(p);
+  const number = document.querySelector('.lesson-sidebar [aria-current="page"] .lesson-number');
+  if (number) number.textContent = completed(l.id) ? "\u2713" : String(p.lessonIds.indexOf(l.id) + 1).padStart(2, "0");
 }
 function bindPractice(l) {
   const box = document.querySelector("#practice-container");
@@ -199,10 +260,12 @@ function bindPractice(l) {
   box.querySelectorAll("[data-check]").forEach((b) => b.onclick = () => {
     const i = b.dataset.check;
     state.answers[l.id][i].checked = true;
+    field?.burst();
     if (l.questions.every((q, j) => state.answers[l.id]?.[j]?.checked && state.answers[l.id][j].choice === q.answer) && !completed(l.id)) state.completed.push(l.id);
     save();
     box.innerHTML = practiceMarkup(l);
     document.querySelector("#mastery").innerHTML = masteryMarkup(l);
+    updateSidebar(l);
     bindPractice(l);
     const target = box.querySelector(`[data-question="${i}"] .feedback`);
     target.tabIndex = -1;
@@ -218,6 +281,11 @@ function bindPractice(l) {
   });
 }
 async function openTab(id, focus = false) {
+  // Re-selecting the open tab keeps its paused animation and chosen step.
+  if (id === activeTab) {
+    if (focus) document.querySelector(`#tab-${id}`).focus({ preventScroll: true });
+    return;
+  }
   activeTab = id;
   simpleView?.dispose();
   simpleView = null;
@@ -232,27 +300,40 @@ async function openTab(id, focus = false) {
   if (scrollY > tabTop - 15) window.scrollTo(0, Math.max(0, tabTop - 15));
   if (id === "watch") await startVisual();
   else stopVisual();
-  if (id === "understand") simpleView = mountSimpleTerm(document.querySelector(".simple-term-card"), activeLesson.id, {reduced: isReduced, lessonHref: simpleLessonHref});
+  if (id === "understand") simpleView = mountTermCard(activeLesson.id);
   if (id === "practice" && !activity) activity = mountActivity(document.querySelector("#activity-container"), activeLesson, { reduced: isReduced });
+}
+// The step player shows the current step's name and text above the animation.
+function showStep(l, step) {
+  const label = document.querySelector("#step-label");
+  if (!label) return;
+  label.textContent = `Step ${step + 1} of 3`;
+  document.querySelector("#step-kicker").textContent = `Step ${step + 1} \xB7 ${l.labels[step]}`;
+  const text = document.querySelector("#step-text");
+  if (text.dataset.step !== String(step)) {
+    text.dataset.step = String(step);
+    text.textContent = l.steps[step];
+  }
+  document.querySelectorAll(".step-tabs [data-step]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.step) === step)));
 }
 async function startVisual() {
   stopVisual();
   const run = ++visualId, route = renderId, l = activeLesson, host = document.querySelector("#diagram");
   if (!host || !l) return;
   host.innerHTML = '<p class="loading-message" role="status">Preparing the example\u2026</p>';
-  ["play", "replay", "next-step"].forEach((id) => document.getElementById(id).disabled = true);
+  ["play", "replay", "next-step", "prev-step"].forEach((id) => document.getElementById(id).disabled = true);
   motionUI();
   try {
     const { mountDiagram } = await import("./diagrams.js");
     if (run !== visualId || route !== renderId || activeTab !== "watch") return;
     diagram = mountDiagram(host, l, { reduced: isReduced(), onStep: (step) => {
+      if (step !== currentStep) field?.burst();
       currentStep = step;
-      const label = document.querySelector("#step-label");
-      if (label) label.textContent = `Step ${step + 1} of 3`;
+      showStep(l, step);
       syncPlay();
     } });
     document.querySelector("#camera-controls").hidden = host.dataset.renderer !== "three" || !diagram?.rotate;
-    ["play", "replay", "next-step"].forEach((id) => document.getElementById(id).disabled = false);
+    ["play", "replay", "next-step", "prev-step"].forEach((id) => document.getElementById(id).disabled = false);
     syncPlay();
   } catch {
     if (run !== visualId || route !== renderId) return;
@@ -266,15 +347,16 @@ function bindLesson(l) {
   activeLesson = l;
   activeTab = "understand";
   sandboxView = mountSandbox(document.querySelector("#panel-understand"), l.id, {reduced: isReduced});
-  simpleView = mountSimpleTerm(document.querySelector(".simple-term-card"), l.id, {reduced: isReduced, lessonHref: simpleLessonHref});
+  simpleView = mountTermCard(l.id);
   document.querySelector("#path-picker").onchange = (e) => {
     state.learningPath = e.target.value;
     save();
+    refocus = "#path-picker";
     const p = pathById(e.target.value);
     if (p.lessonIds.includes(l.id)) render();
     else location.hash = `lesson/${p.lessonIds[0]}`;
   };
-  document.querySelector("#lesson-picker").onchange = (e) => location.hash = `lesson/${e.target.value}`;
+  document.querySelector("#lesson-picker").onchange = (e) => { refocus = "#lesson-picker"; location.hash = simpleLessonHref(e.target.value).slice(1); };
   const tabs = [...document.querySelectorAll("[data-tab]")];
   tabs.forEach((b, i) => {
     b.onclick = () => openTab(b.dataset.tab);
@@ -308,12 +390,23 @@ function bindLesson(l) {
     diagram?.step((currentStep + 1) % 3);
     syncPlay();
   };
+  document.querySelector("#prev-step").onclick = () => {
+    diagram?.step((currentStep + 2) % 3);
+    syncPlay();
+  };
+  document.querySelectorAll("[data-step]").forEach((b) => b.onclick = () => {
+    diagram?.step(Number(b.dataset.step));
+    syncPlay();
+  });
   document.querySelector("#view-left").onclick = () => diagram?.rotate?.(-1);
   document.querySelector("#view-right").onclick = () => diagram?.rotate?.(1);
-  document.querySelector("#view-reset").onclick = () => diagram?.resetView?.();
+  document.querySelector("#view-reset").onclick = () => {
+    diagram?.resetView?.();
+    syncPlay();
+  };
   document.querySelector("#view-focus").onclick = () => {
     diagram?.focusView?.(!diagram.focused);
-    document.querySelector("#view-focus").textContent = diagram?.focused ? "Show whole scene" : "Focus on this step";
+    syncPlay();
   };
   bindPractice(l);
   document.querySelector("[data-reset-lesson]").onclick = () => {
@@ -322,6 +415,7 @@ function bindLesson(l) {
     save();
     document.querySelector("#practice-container").innerHTML = practiceMarkup(l);
     document.querySelector("#mastery").innerHTML = masteryMarkup(l);
+    updateSidebar(l);
     bindPractice(l);
   };
   document.querySelector("#copy-ai-prompt").onclick = async () => {
@@ -337,13 +431,14 @@ function bindLesson(l) {
   };
 }
 function mapPage() {
-  return `<main id="main" class="page map-page" tabindex="-1">${notice()}<header class="page-heading"><p class="eyebrow">The big picture</p><h1>From your words<br><em>to useful action.</em></h1><p>Four stages connect the ideas behind modern AI. Open any concept to learn it, or select a stage to see its role.</p></header><p class="map-reading-note">This is a map of how the ideas relate. Real systems can loop between stages; pre-training and fine-tuning happen separately from answering a request. Checkmarks show lessons completed on this browser.</p>${pipelineMarkup(lessons, state.completed)}<div class="section-head"><div><p class="eyebrow">Similar names, different jobs</p><h2>Clear up the common mix-ups.</h2></div></div><div class="comparisons">${comparisonCards.map((c) => `<section class="comparison-card"><h3>${esc(c.title)}</h3><div>${c.items.map((item) => `<a href="#lesson/${item.lessonId}"><strong>${esc(item.name)} ${arrowUpRight}</strong><p>${esc(item.description)}</p></a>`).join("")}</div><p class="comparison-takeaway">${esc(c.takeaway)}</p></section>`).join("")}</div><a class="text-link" href="#home">← Back to the course</a></main>`;
+  return `<main id="main" class="page map-page" tabindex="-1">${notice()}<header class="page-heading"><p class="eyebrow">System map / 04 stages</p><h1>Follow the signal<br><em>end to end.</em></h1><p>Pick a stage — the matching layers light up in the network behind you. Open any concept to learn it.</p></header><p class="map-reading-note">A map of how the ideas relate. Real systems loop between stages, and pre-training and fine-tuning happen separately from answering a request.</p>${pipelineMarkup(lessons, state.completed)}<div class="section-head"><div><p class="eyebrow">Similar names, different jobs</p><h2>Clear up the common mix-ups.</h2></div></div><div class="comparisons">${comparisonCards.map((c) => `<section class="comparison-card"><h3>${esc(c.title)}</h3><div>${c.items.map((item) => `<a href="#lesson/${item.lessonId}"><strong>${esc(item.name)} ${arrowUpRight}</strong><p>${esc(item.description)}</p></a>`).join("")}</div><p class="comparison-takeaway">${esc(c.takeaway)}</p></section>`).join("")}</div></main>`;
 }
-let resetScope = "all";
+let resetScope = "all", resetReviewId = "all";
 function openReset(scope) {
   resetScope = scope;
+  resetReviewId = currentReviewId;
   document.querySelector("#reset-title").textContent = scope === "exam" ? "Clear this review’s answers?" : "Start fresh?";
-  document.querySelector("#reset-description").textContent = scope === "exam" ? "This clears only this review’s answers and result. Your completed lessons and other reviews will be kept." : "This clears lesson results, exam answers, guided project progress, and learning preferences on this browser.";
+  document.querySelector("#reset-description").textContent = scope === "exam" ? "This clears only this review’s answers and result. Your completed lessons and other reviews will be kept." : "This clears lesson results, review answers, Bug Hunt and Python Trail progress and your learning path on this browser. Your language and motion settings stay.";
   document.querySelector("#confirm-reset").textContent = scope === "exam" ? "Clear this review" : "Reset progress";
   document.querySelector("#reset-dialog").showModal();
 }
@@ -352,15 +447,18 @@ document.querySelector("#cancel-reset").onclick = () => document.querySelector("
 document.querySelector("#confirm-reset").onclick = () => {
   document.querySelector("#reset-dialog").close();
   if (resetScope === "exam") {
-    if (currentReviewId === "all") state.exam = freshReview();
-    else state.reviews[currentReviewId] = freshReview();
+    if (resetReviewId === "all") state.exam = freshReview();
+    else state.reviews[resetReviewId] = freshReview();
     save();
     render();
   } else {
-    state = freshState();
-    projectState = freshProject();
+    // Progress goes; how the learner reads and watches the app stays.
+    state = {...freshState(), language: state.language, reduced: state.reduced};
+    projectState = freshHunt();
+    trailState = freshTrail();
     saveBuild();
     save();
+    applyDeviceMotion();
     if (location.hash === "#home" || !location.hash) render();
     else location.hash = "home";
   }
@@ -368,16 +466,26 @@ document.querySelector("#confirm-reset").onclick = () => {
 function render(scroll = true) {
   renderId++;
   dispose();
-  const [hash, query = ""] = (location.hash.slice(1) || "home").split("?"), l = hash.startsWith("lesson/") ? byId(hash.split("/")[1]) : null;
-  returnMission = missions.find(m => m.id === new URLSearchParams(query).get("mission")) || null;
+  // The confirm dialog belongs to the page it was opened on.
+  if (document.querySelector("#reset-dialog").open) document.querySelector("#reset-dialog").close();
+  let [hash, query = ""] = (location.hash.slice(1) || "home").split("?");
+  const l = hash.startsWith("lesson/") ? byId(hash.split("/")[1]) : null;
+  const known = l || ["home", "map", "reviews", "build", "python"].includes(hash) || reviewIdFromHash(`#${hash}`) || hash.startsWith("build/") && levels.some((level) => `build/${level.id}` === hash) || hash.startsWith("python/") && trailLevels.some((level) => `python/${level.id}` === hash);
+  if (!known) {
+    hash = "home"; query = "";
+    history.replaceState(history.state, "", "#home");
+  }
+  returnLevel = levels.find(level => level.id === new URLSearchParams(query).get("level")) || null;
   if (l) {
     state.lastLesson = l.id;
     state.started = true;
     save();
     app.innerHTML = lessonPage(l);
     bindLesson(l);
+  } else if (hash === "python" || hash.startsWith("python/")) {
+    projectView = mountPythonTrail(app, {state: trailState, route: hash.split("/")[1] || "", onSave: saveBuild, reduced: isReduced});
   } else if (hash === "build" || hash.startsWith("build/")) {
-    projectView = mountProject(app, {state: projectState, route: hash.split("/")[1] || "", onSave: saveBuild, reduced: isReduced});
+    projectView = mountBugHunt(app, {state: projectState, route: hash.split("/")[1] || "", onSave: saveBuild, reduced: isReduced, explainLevel: () => state.explainLevel, onExplainLevel: (level) => { state.explainLevel = level; save(); }});
   } else if (reviewIdFromHash(`#${hash}`)) {
     currentReviewId = reviewIdFromHash(`#${hash}`);
     app.innerHTML = reviewMarkup(currentReviewId, state);
@@ -389,11 +497,18 @@ function render(scroll = true) {
     document.querySelectorAll("[data-stage]").forEach((b) => b.onclick = () => {
       document.querySelectorAll("[data-stage]").forEach((other) => other.setAttribute("aria-pressed", String(other === b)));
       document.querySelector("#pipeline-detail").innerHTML = pipelineDetail(Number(b.dataset.stage));
+      field?.setStage(Number(b.dataset.stage));
+      backdrop.setStage(Number(b.dataset.stage));
     });
   } else {
     app.innerHTML = home();
-    voyageView = mountVoyage(document.querySelector(".voyage"), {reduced: isReduced, chapters, lessons: pathById("all").lessonIds.map(byId).filter(Boolean).map((lesson) => ({id: lesson.id, title: lesson.title, hook: lesson.oneSentence, chapter: lesson.chapter}))});
-    document.querySelector("#catalog-status").textContent = `${document.querySelectorAll(".lesson-link").length} concepts to explore`;
+    // The voyage fills the window with its own picture, so the 3D field behind it rests meanwhile.
+    voyageView = mountVoyage(document.querySelector(".voyage"), {
+      reduced: isReduced, chapters,
+      lessons: pathById("all").lessonIds.map(byId).filter(Boolean).map((lesson) => ({id: lesson.id, title: lesson.title, hook: lesson.oneSentence, chapter: lesson.chapter})),
+      onCover: (on) => { voyageCovers = on; field?.setPaused(on || backdropOn); }
+    });
+    catalogStatus();
     document.querySelector("#search").oninput = (e) => {
       search = e.target.value;
       updateCatalog();
@@ -410,32 +525,134 @@ function render(scroll = true) {
     });
   }
   bindPathLinks();
+  // Long paths overflow the sticky sidebar; keep the open lesson visible in it.
+  const sidebarNav = document.querySelector(".lesson-sidebar"), currentItem = sidebarNav?.querySelector('[aria-current="page"]');
+  if (currentItem) sidebarNav.scrollTop = Math.max(0, currentItem.offsetTop - sidebarNav.clientHeight / 2);
   document.querySelector("#dismiss-update")?.addEventListener("click", () => {
     state.refreshedQuestions = false;
     state.expandedCourse = false;
     save();
+    document.querySelector("#main")?.focus({ preventScroll: true });
     document.querySelector(".update-notice").remove();
   });
   document.querySelectorAll(".topbar nav a").forEach((a) => {
-    const selected = a.hash === "#home" && (hash === "home" || !!l) || a.hash === "#reviews" && !!reviewIdFromHash(`#${hash}`) || a.hash === `#${hash}` || a.hash === "#build" && hash.startsWith("build/");
+    const selected = a.hash === "#home" && (hash === "home" || !!l) || a.hash === "#reviews" && !!reviewIdFromHash(`#${hash}`) || a.hash === `#${hash}` || a.hash === "#build" && routeName(hash) === "build";
     if (selected) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  document.title = l ? `${l.title} · Harbor` : hash.startsWith("build") ? "Build with AI · Harbor" : reviewIdFromHash(`#${hash}`) ? `${reviewForPath(currentReviewId).title} · Harbor` : hash === "reviews" ? "Your reviews · Harbor" : hash === "map" ? "How AI fits together · Harbor" : "Harbor — AI, explained.";
+  document.title = l ? `${l.title} · Harbor` : hash.startsWith("python") ? "Python Trail · Harbor" : routeName(hash) === "build" ? "Build with AI · Harbor" : reviewIdFromHash(`#${hash}`) ? `${reviewForPath(currentReviewId).title} · Harbor` : hash === "reviews" ? "Your reviews · Harbor" : hash === "map" ? "How AI fits together · Harbor" : "Harbor — AI, explained.";
   motionUI();
   save();
-  if (hash.startsWith("build")) saveBuild();
+  if (routeName(hash) === "build") saveBuild();
+  app.dataset.route = location.hash;
+  syncField(routeName(hash));
+  mountTitle();
+  const picker = refocus && document.querySelector(refocus);
+  refocus = null;
+  const moved = renderedHash !== null && renderedHash !== hash;
+  live.page({changed: moved});
+  renderedHash = hash;
+  // A page reached with Back or Forward carries the position the learner left it at; a new page has none.
   if (scroll) {
-    window.scrollTo(0, 0);
-    document.querySelector("#main")?.focus({ preventScroll: true });
+    if (moved || !picker) window.scrollTo(0, moved && history.state?.harborScroll || 0);
+    (picker || document.querySelector("#main"))?.focus({ preventScroll: true });
   }
 }
+// The scroll position is kept on the history entry, so Back, Forward and reload can restore it.
+let renderedHash = null, scrollTimer = 0;
+try { history.scrollRestoration = "manual"; } catch {}
+addEventListener("scroll", () => {
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => { try { history.replaceState({...history.state, harborScroll: scrollY}, ""); } catch {} }, 120);
+}, {passive: true});
+// Sparks, rising blocks, leaning cards and bursts of light for right answers: see live.js.
+const live = mountLive({reduced: isReduced, onReward: () => { field?.burst(); backdrop.burst(); }});
+// Build with AI, How it fits and Reviews have backdrops of their own (backdrop.js); the neural
+// field rests while one of them is showing.
+const backdrop = mountBackdrop(document.querySelector("#neural-field"), {reduced: isReduced});
+const backdropRoutes = new Set(["build", "map", "review"]);
+let backdropOn = false;
+// Away from Home, the page's main heading is drawn in particles. Games swap their heading without
+// a full render, so a heading that disappears hands over to whichever one replaced it.
+function mountTitle() {
+  titleView?.dispose();
+  titleView = null;
+  const heading = document.body.dataset.route === "home" ? null : document.querySelector("#main h1");
+  if (heading) titleView = mountSparkTitle(heading, {reduced: isReduced, onLost: () => { titleView = null; requestAnimationFrame(mountTitle); }});
+}
+// The neural field frames each route differently; stages light up on home and map.
+const routeName = (hash) => hash.startsWith("lesson/") ? "lesson" : hash === "build" || hash.startsWith("build/") || hash === "python" || hash.startsWith("python/") ? "build" : hash === "map" ? "map" : hash === "reviews" || reviewIdFromHash(`#${hash}`) ? "review" : "home";
+function syncField(route) {
+  document.body.dataset.route = route;
+  const wasOn = backdropOn;
+  backdropOn = backdropRoutes.has(route);
+  document.body.toggleAttribute("data-backdrop", backdropOn);
+  backdrop.setScene(backdropOn ? route : null);
+  backdrop.setStage(route === "map" ? 0 : -1);
+  if (wasOn && backdropOn && fieldRoute !== route) backdrop.burst();
+  if (!field) { fieldRoute = route; return; }
+  field.setPaused(voyageCovers || backdropOn);
+  field.setMode(route);
+  field.setStage(route === "home" || route === "map" ? 0 : -1);
+  if (fieldRoute && fieldRoute !== route) field.burst();
+  fieldRoute = route;
+}
+async function startField() {
+  const host = document.querySelector("#neural-field");
+  try {
+    const { mountNeuralField } = await import("./neural-field.js");
+    const stats = document.querySelector("[data-neural-stats]");
+    field = mountNeuralField(host, { direction: "field", reduced: isReduced, onStats: (text) => stats.textContent = text });
+    syncField(document.body.dataset.route || "home");
+    field.setPaused(voyageCovers || backdropOn);
+  } catch {
+    host.dataset.field = "unavailable";
+  }
+}
+function languageUI() {
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === currentLanguage())));
+}
+let wantedLanguage = null;
+document.querySelectorAll("[data-lang]").forEach((b) => b.onclick = async () => {
+  const wanted = b.dataset.lang;
+  if (wanted === (wantedLanguage ?? currentLanguage())) return;
+  wantedLanguage = wanted;
+  try { await setLanguage(wanted); } catch { /* the dictionary could not be downloaded: stay as we are */ }
+  if (wantedLanguage !== wanted) return;
+  wantedLanguage = null;
+  state.language = currentLanguage();
+  save();
+  languageUI();
+  simpleView?.repaint();
+  // The voyage draws its example question in the interface language, so Home is drawn again.
+  if (voyageView) render(false);
+});
 document.querySelector(".skip").onclick = (e) => {
   e.preventDefault();
   document.querySelector("#main").focus();
 };
 window.addEventListener("hashchange", () => render());
-render(false);
+window.addEventListener("storage", (event) => {
+  if (event.key !== null && event.key !== COURSE_KEY && event.key !== HUNT_KEY && event.key !== TRAIL_KEY) return;
+  // Updated in place: open pages keep working with the same objects, now holding the newer progress.
+  const language = state.language;
+  Object.assign(state, loadState(storage), {language});
+  Object.assign(projectState, loadHunt(storage));
+  // Stars from another tab are adopted; code being typed in this tab is left alone.
+  trailState.stars = loadTrail(storage).stars;
+  applyDeviceMotion();
+});
+function start() {
+  languageUI();
+  render(false);
+  if (history.state?.harborScroll) window.scrollTo(0, history.state.harborScroll);
+  // Paint the text first, then bring in the 3D layer.
+  requestAnimationFrame(() => setTimeout(startField, 0));
+}
+// A saved choice wins; otherwise follow the browser. Load the dictionary before the first paint.
+const startLanguage = isLanguage(state.language) ? state.language : preferredLanguage();
+if (startLanguage === "en") start();
+else setLanguage(startLanguage).catch(() => setLanguage("en")).finally(start);
 
 
 

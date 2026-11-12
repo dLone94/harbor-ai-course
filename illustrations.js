@@ -118,7 +118,7 @@ export const illustrations = {
     "caption": "Train your own small classifier with examples.",
     "explanation": "PyTorch helps the coding helper build a separate machine-learning experiment. This classifier learns to sort notes into Bug or Feature by comparing predictions with reviewed labels.",
     "notes": [
-      "Fix Save is a training example labelled Bug.",
+      "Fix Save is a training example labeled Bug.",
       "The wrong Feature prediction is compared with that label.",
       "Training adjusts learned numbers; a new note checks how well it learned."
     ]
@@ -367,12 +367,12 @@ export const illustrations = {
   },
   "open-weights": {
     "src": "./assets/illustrations/ai-open-weights.webp",
-    "alt": "Downloadable model files, licence and runtime checks beside a separate local Notes summarizer.",
+    "alt": "Downloadable model files, license and runtime checks beside a separate local Notes summarizer.",
     "caption": "Published model files come with conditions.",
-    "explanation": "Learned-number files can be downloaded for a separate model. Its licence and runtime requirements determine how it can be used in a Notes feature.",
+    "explanation": "Learned-number files can be downloaded for a separate model. Its license and runtime requirements determine how it can be used in a Notes feature.",
     "notes": [
       "These are learned model numbers, not the training dataset.",
-      "Check licence, compatible software and memory.",
+      "Check license, compatible software and memory.",
       "The local model is separate from the coding helper."
     ]
   },
@@ -384,7 +384,7 @@ export const illustrations = {
     "notes": [
       "The displayed numbers illustrate model parameters.",
       "Prediction uses the settings without changing them.",
-      "A separately labelled training step changes learned numbers."
+      "A separately labeled training step changes learned numbers."
     ]
   },
   "hallucinations": {

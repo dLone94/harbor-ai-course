@@ -5,7 +5,8 @@ import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {lessons} from '../course.js';
-import {missions} from '../project-data.js';
+import {levels} from '../bughunt-data.js';
+import {levels as trailLevels} from '../pytrail-data.js';
 import {reviewForPath} from '../learning.js';
 const {chromium}=await import(process.env.HARBOR_PLAYWRIGHT_MODULE?pathToFileURL(process.env.HARBOR_PLAYWRIGHT_MODULE).href:'playwright');
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -25,8 +26,8 @@ try{
  page.on('pageerror',error=>errors.push(`${page.url()}: ${error.stack||error.message}`));page.on('response',response=>{if(response.status()>=400)errors.push(`HTTP ${response.status()} ${response.url()}`)});
  const go=async hash=>{
   await page.goto(`${origin}/${hash}`);
-  const id=hash.split('/')[1],title=hash.startsWith('#lesson/')?lessons.find(lesson=>lesson.id===id)?.title:hash.startsWith('#build/')?missions.find(mission=>mission.id===id)?.title:hash==='#reviews'?'See what you remember.':hash.startsWith('#exam/')?reviewForPath(id).title:null;
-  const selector=hash==='#home'?'.home':hash==='#map'?'.map-page':hash==='#build'?'.project-page':hash.startsWith('#build/')?'.project-shell':hash==='#reviews'||hash.startsWith('#exam/')?'.exam-page':'.lesson-shell';
+  const id=hash.split('/')[1],title=hash.startsWith('#lesson/')?lessons.find(lesson=>lesson.id===id)?.title:hash.startsWith('#build/')?levels.find(level=>level.id===id)?.title:hash.startsWith('#python/')?trailLevels.find(level=>level.id===id)?.title:hash==='#reviews'?'See what stuck.':hash.startsWith('#exam/')?reviewForPath(id).title:null;
+  const selector=hash==='#home'?'.home':hash==='#map'?'.map-page':hash==='#build'?'.bh-map':hash.startsWith('#build/')?'.bh-page':hash==='#python'?'.pt-map-page':hash.startsWith('#python/')?'.bh-page':hash==='#reviews'||hash.startsWith('#exam/')?'.exam-page':'.lesson-shell';
   await page.waitForFunction(({hash,selector,title})=>location.hash===hash&&document.querySelector(`#main${selector}`)&&(!title||document.querySelector('#main h1')?.textContent.trim()===title),{hash,selector,title});
   await page.evaluate(()=>document.fonts.ready);
   assert.equal(await page.locator('#main').count(),1,'Exactly one rendered route');
@@ -76,17 +77,61 @@ try{
   const lessonLinks=await hero.locator('a[href^="#lesson/"]').evaluateAll(nodes=>nodes.map(node=>node.hash));
   assert(lessonLinks.length>lessons.length,'Voyage links the opening lesson, two step lessons and every lesson in the space');
   for(const href of lessonLinks)assert(lessons.some(lesson=>href===`#lesson/${lesson.id}`),href);
+  // A typed question replaces the example: its pieces become the tiles, and the example comes back on request.
+  await hero.locator('.voyage-dot[data-voyage-go="0"]').click();await page.waitForFunction(()=>document.querySelector('.voyage')?.dataset.step==='0');
+  assert.equal(await hero.getAttribute('data-question'),'example');
+  await hero.locator('#voyage-question').fill('Why is <b>sky</b> blue?');await hero.locator('#voyage-question').press('Enter');
+  await page.waitForFunction(()=>document.querySelector('.voyage')?.dataset.question==='typed',null,{timeout:30000});
+  assert.equal((await hero.locator('.voyage-tile-word').allTextContents()).join(''),'Whyis<b>sky</b>blue?','Typed text is shown as text, never as markup');
+  assert.equal(await hero.locator('.voyage-labels b').count(),0);
+  assert.equal(await page.locator('#main h1').count(),1);
+  await hero.locator('[data-voyage-reset]').click();
+  await page.waitForFunction(()=>document.querySelector('.voyage')?.dataset.question==='example',null,{timeout:30000});
+  assert.equal((await hero.locator('.voyage-tile-word').allTextContents()).join(' '),'How does AI actually work ?');
   const tour=hero.locator('[data-voyage-tour]');await tour.click();assert.equal(await tour.getAttribute('aria-pressed'),'true');
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.querySelector('.voyage')?.dataset.reduced==='true');
   assert.equal(await tour.getAttribute('aria-pressed'),'false','Reduced motion stops the tour');assert.equal(await tour.isVisible(),false);
   await hero.locator('.voyage-dot[data-voyage-go="1"]').click();await page.waitForFunction(()=>document.querySelector('.voyage')?.dataset.step==='1');
   await hero.locator('[data-voyage-beat="1"] a.voyage-link').click();await page.waitForURL('**/#lesson/tokens');
-  assert.equal(await page.evaluate(()=>document.body.classList.contains('has-voyage')),false,'Leaving home removes the header overlay');
+  await page.waitForFunction(()=>!document.body.classList.contains('has-voyage'),null,{timeout:5000}).catch(()=>assert.fail('Leaving home removes the header overlay'));
   await go('#home');await page.evaluate(()=>{window.__oldVoyage=document.querySelector('.voyage');location.hash='map'});await page.locator('.pipeline-stage').first().waitFor();
   const before=await page.evaluate(()=>scrollY);
   await page.evaluate(()=>window.__oldVoyage.querySelector('.voyage-dot[data-voyage-go="3"]').click());
   assert.equal(await page.evaluate(()=>scrollY),before,'Disposed voyage buttons must not scroll another page');
   await page.evaluate(()=>delete window.__oldVoyage);await page.emulateMedia({reducedMotion:'no-preference'});
+ });
+ await group('page titles form from particles, stay readable, follow new headings and respect reduced motion',async()=>{
+  await go('#lesson/tokens');
+  const title=page.locator('#main h1');await page.locator('.spark-canvas').waitFor({state:'attached'});
+  assert.equal(await title.textContent(),'Tokens','The real heading keeps its text');
+  await page.waitForFunction(()=>{const h=document.querySelector('#main h1');return h.classList.contains('spark-title')&&!h.classList.contains('is-forming')},null,{timeout:30000});
+  assert.equal(await page.locator('.spark-canvas').count(),1);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'The particle layer never widens the page');
+  await go('#build/double-add');await page.locator('.spark-canvas').waitFor({state:'attached'});
+  assert.equal(await page.locator('.spark-canvas').count(),1,'Leaving a page removes its particle layer');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await go('#home');assert.equal(await page.locator('.spark-canvas').count(),0,'Home has the voyage instead');
+  await page.emulateMedia({reducedMotion:'reduce'});await go('#map');await page.locator('#main h1').waitFor();
+  assert.equal(await page.locator('.spark-canvas').count(),0);assert.equal(await page.locator('#main h1.is-forming').count(),0);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+ });
+ await group('live layer: blocks rise in, presses spark without blocking clicks, and reduced motion turns it off',async()=>{
+  await go('#reviews');
+  const layer=page.locator('#live-layer');assert.equal(await layer.count(),1);assert.equal(await layer.getAttribute('aria-hidden'),'true');
+  assert.equal(await layer.evaluate(node=>getComputedStyle(node).pointerEvents),'none','The layer never takes clicks');
+  await page.waitForFunction(()=>document.querySelectorAll('#main .live-rise').length>0,null,{timeout:15000});
+  await page.locator('.topbar nav a[href="#map"]').click();await page.waitForURL('**/#map');
+  await page.waitForFunction(()=>document.querySelectorAll('#main .live-rise').length>0,null,{timeout:15000});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.emulateMedia({reducedMotion:'reduce'});await go('#reviews');await page.locator('#main h1').waitFor();
+  assert.equal(await page.locator('#main .live-rise').count(),0,'Nothing rises with reduced motion');
+  assert.equal(await layer.evaluate(node=>getComputedStyle(node).display),'none');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+ });
+ await group('Build with AI, How it fits and Reviews have their own backdrop; lessons and Home keep the neural field',async()=>{
+  for(const hash of ['#build','#map','#reviews']){await go(hash);assert.equal(await page.evaluate(()=>document.body.hasAttribute('data-backdrop')),true,`${hash} shows a backdrop`);assert.equal(await page.locator('.backdrop-canvas').evaluate(node=>getComputedStyle(node).pointerEvents),'none');}
+  assert.equal(await page.locator('#neural-field .backdrop-canvas').count(),1);
+  for(const hash of ['#lesson/tokens','#home']){await go(hash);assert.equal(await page.evaluate(()=>document.body.hasAttribute('data-backdrop')),false,`${hash} keeps the neural field`);}
  });
  await group('homepage navigation, featured links, catalog search and chapter filters remain useful',async()=>{
   await go('#home');
@@ -101,14 +146,15 @@ try{
   assert.deepEqual(selected.sort(),lessons.filter(lesson=>lesson.chapter===2).map(lesson=>lesson.id).sort());
   await page.locator('[data-topic="-1"]').click();assert.equal(await page.locator('.lesson-link').count(),lessons.length);
  });
- await group('all major screens and project phases fit phone, tablet and desktop widths',async()=>{
+ await group('all major screens and Bug Hunt levels fit phone, tablet and desktop widths',async()=>{
+  await page.evaluate(ids=>localStorage.setItem('harbor-bughunt-v1',JSON.stringify({version:1,started:true,last:ids[0],stars:Object.fromEntries(ids.map(id=>[id,3]))})),levels.map(level=>level.id));await page.reload();
   for(const width of [320,390,768,1440]){
    await page.setViewportSize({width,height:width>1000?1000:844});
    for(const [name,hash] of [['home','#home'],['api','#lesson/api'],['tokens','#lesson/tokens'],['mcp','#lesson/mcp'],['map','#map'],['build','#build'],['reviews','#reviews'],['exam','#exam/essentials']]){
     await go(hash);await bounds(`${width}: ${hash}`);if(width===390||width===1440){await page.mouse.move(0,0);if(['home','api','map'].includes(name))await page.screenshot({path:`${screenshots}/${name}-${width}-viewport.png`});await page.screenshot({path:`${screenshots}/${name}-${width}.png`,fullPage:true});}
     if(width===1440)await scanContrast(name);
    }
-   for(const mission of missions){await go(`#build/${mission.id}`);for(const phase of ['goal','watch','try','check']){await page.locator(`[data-phase="${phase}"]`).click();await bounds(`${width}: project ${mission.id}/${phase}`);if(width===1440)await scanContrast(`project-${mission.id}-${phase}`)}}
+   for(const level of levels){await go(`#build/${level.id}`);await bounds(`${width}: level ${level.id}`);if(width===1440)await scanContrast(`level-${level.id}`)}
    await go('#lesson/api');await page.locator('.lesson-more > summary').click();await bounds(`${width}: expanded explanation`);
    if(width===1440)await scanContrast('expanded-api');
    await page.getByRole('tab',{name:'Try & check'}).click();await bounds(`${width}: practice`);
@@ -119,28 +165,100 @@ try{
   const lesson=lessons.find(item=>item.id==='api');await page.locator(`[name="practice-0"][value="${(lesson.questions[0].answer+1)%3}"]`).check();await page.locator('[data-check="0"]').click();await scanContrast('incorrect-feedback');
   await page.locator('[data-retry="0"]').click();await page.locator(`[name="practice-0"][value="${lesson.questions[0].answer}"]`).check();await page.locator('[data-check="0"]').click();await scanContrast('correct-feedback');
   await page.locator('#reset-all').click();assert.equal(await page.locator('#reset-dialog').isVisible(),true);await scanContrast('reset-dialog');await page.locator('#cancel-reset').click();assert.equal(await page.locator('#reset-dialog').isVisible(),false);
-  await go('#build/idea');await page.locator('[data-project-term]').first().click();assert.equal(await page.locator('#project-term-dialog').isVisible(),true);await scanContrast('project-term-dialog');await page.locator('#close-project-term').click();
+  await go('#build/double-add');await page.locator('[data-project-term]').first().click();assert.equal(await page.locator('#project-term-dialog').isVisible(),true);await scanContrast('project-term-dialog');await page.locator('#close-project-term').click();
  });
- await group('a queued animation frame cannot rewind a replay below its first project step',async()=>{
-  await go('#build/idea');await page.locator('[data-phase="goal"]').click();
-  await page.evaluate(()=>{
-   const clock={request:window.requestAnimationFrame,cancel:window.cancelAnimationFrame,callbacks:new Map(),id:0};
-   window.__watchClock=clock;
-   window.requestAnimationFrame=callback=>{const id=++clock.id;clock.callbacks.set(id,callback);return id};
-   window.cancelAnimationFrame=id=>clock.callbacks.delete(id);
-  });
-  try{
-   await page.locator('[data-phase="watch"]').click();
-   await page.evaluate(()=>{const clock=window.__watchClock;clock.queuedAt=performance.now();document.querySelector('#project-replay').click()});
-   await page.evaluate(()=>{const clock=window.__watchClock,[id,callback]=[...clock.callbacks][0];clock.callbacks.delete(id);callback(clock.queuedAt-1)});
-   assert.equal(await page.locator('#project-step-title').innerText(),missions[0].steps[0].title);
-   assert.equal(await page.locator('#project-watch-scene').getAttribute('data-progress'),'0.000');
-   await page.locator('[data-watch-step="2"]').click();assert.equal(await page.locator('#project-step-title').innerText(),missions[0].steps[2].title);
-   await page.locator('[data-phase="goal"]').click();
-  }finally{await page.evaluate(()=>{const clock=window.__watchClock;window.requestAnimationFrame=clock.request;window.cancelAnimationFrame=clock.cancel;delete window.__watchClock})}
+ await group('Bug Hunt: find the bug, a weak report costs a star, a partial fix must be caught, and stars are saved',async()=>{
+  await page.setViewportSize({width:1440,height:1000});
+  await page.evaluate(()=>localStorage.removeItem('harbor-bughunt-v1'));await page.reload();
+  await go('#build');
+  assert.equal(await page.locator('.bh-tile.is-open').count(),1,'Only the first level is open');
+  await go('#build/empty-add');
+  assert.match(await page.locator('.bh-locked').innerText(),/Finish the level before this one/);
+  await bounds('locked level');await scanContrast('bughunt-locked-level');
+  const add=async title=>{await page.locator('#bh-app-host [data-act-form="add"] [name="value"]').fill(title);await page.locator('#bh-app-host [data-act-form="add"] button').click()};
+  const stars=()=>page.locator('.bh-hud .bh-stars').getAttribute('aria-label');
+  await go('#build/double-add');
+  await add('Buy milk');
+  await page.locator('.bh-msg-found').waitFor();
+  assert.equal(await page.locator('#bh-app-host .bh-list li').count(),2,'The bug shows two tasks');
+  // The pointer is still on Add: let its hover fade out so the scan never lands mid-transition.
+  await page.mouse.move(0,0);await page.waitForTimeout(400);
+  await scanContrast('bughunt-report');
+  const first=levels[0],weak=first.reports.findIndex(report=>!report.good),good=first.reports.findIndex(report=>report.good);
+  await page.locator(`[data-report="${weak}"]`).click();
+  assert.equal(await stars(),'2 of 3 stars','A report the AI cannot use costs a star');
+  assert.equal(await page.locator(`[data-report="${weak}"]`).isDisabled(),true);
+  await page.locator(`[data-report="${good}"]`).click();
+  assert.equal(await page.locator('[data-ship]').isDisabled(),true,'Test before deciding');
+  await add('Buy milk');
+  assert.equal(await page.locator('#bh-app-host .bh-list li').count(),1,'The fixed app adds one task');
+  await page.locator('[data-ship]').click();
+  await page.locator('.bh-done').waitFor();
+  await scanContrast('bughunt-done');
+  assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('harbor-bughunt-v1')))).stars['double-add'],2);
+  await go('#build/empty-add');
+  await add('');
+  await page.locator('.bh-msg-found').waitFor();
+  await page.locator(`[data-report="${levels[1].reports.findIndex(report=>report.good)}"]`).click();
+  await add('   ');
+  assert.match(await page.locator('#bh-app-host .bh-list').innerText(),/\(no name\)/,'The first fix still lets a blank task through');
+  await page.locator('[data-ship]').click();
+  assert.match(await page.locator('.bh-log').innerText(),/only spaces/,'Shipping a partial fix brings the user back');
+  await add('');await page.locator('[data-ship]').click();
+  await page.locator('.bh-done').waitFor();
+  assert.equal(await page.locator('.bh-done .bh-stars').getAttribute('aria-label'),'2 of 3 stars');
+  await go('#build');
+  assert.match(await page.locator('.bh-score').innerText(),/4 \/ 36/);
+ });
+ await group('Python Trail: tapped and typed code runs line by line, mistakes get plain words, and stars are saved',async()=>{
+  await page.evaluate(()=>localStorage.removeItem('harbor-pytrail-v1'));await page.reload();
+  for(const width of [320,390,1440]){
+   await page.setViewportSize({width,height:width>1000?1000:844});
+   await go('#python');await bounds(`${width}: python map`);
+   await go('#python/first-steps');await bounds(`${width}: tapped level`);
+  }
+  await scanContrast('pytrail-level');
+  await go('#python/turn-the-corner');
+  assert.match(await page.locator('.bh-locked').innerText(),/Finish the level before this one/);
+  await go('#python/first-steps');
+  await page.locator('[data-speed]').click();
+  // Two steps are not enough: the program ends before the flag.
+  await page.locator('[data-block="move()"]').click();await page.locator('[data-block="move()"]').click();
+  await page.locator('[data-run]').click();
+  await page.locator('.pt-message.is-bad').waitFor();
+  assert.match(await page.locator('.pt-message').innerText(),/not on the flag yet/);
+  await scanContrast('pytrail-failed');
+  await page.locator('[data-edit]').click();
+  await page.locator('[data-block="move()"]').click();
+  assert.equal(await page.locator('.pt-program .pt-line').count(),3);
+  await page.locator('[data-run]').click();
+  await page.locator('.pt-done').waitFor();
+  assert.equal(await page.locator('.pt-done .bh-stars').getAttribute('aria-label'),'3 of 3 stars');
+  await scanContrast('pytrail-done');
+  assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('harbor-pytrail-v1')))).stars['first-steps'],3);
+  // A typed level: a missing colon is explained with its line, then the fixed code works on both maps.
+  // Leave the level first: an open level saves the learner's code when the page goes away.
+  await go('#home');
+  await page.evaluate(ids=>localStorage.setItem('harbor-pytrail-v1',JSON.stringify({version:1,started:true,last:ids[0],stars:Object.fromEntries(ids.map(id=>[id,1])),code:{}})),trailLevels.map(level=>level.id));await page.reload();
+  for(const width of [320,1440]){await page.setViewportSize({width,height:844});await go('#python/many-or-few');await bounds(`${width}: typed level`)}
+  await go('#python/only-if');
+  const typed=trailLevels.find(level=>level.id==='only-if');
+  await page.locator('#pt-code').fill('for i in range(8)\n    move()');
+  await page.locator('[data-run]').click();
+  assert.match(await page.locator('.pt-message').innerText(),/^Line 1: This line needs a colon/);
+  assert.equal(await page.locator('.pt-line.is-error').count(),1);
+  await page.locator('[data-edit]').click();
+  await page.locator('#pt-code').fill(typed.solution);
+  await page.locator('[data-step]').click();await page.locator('[data-step]').click();
+  assert.equal(await page.locator('.pt-line.is-active .pt-num').innerText(),'2','Step shows the line about to run');
+  await page.locator('[data-speed]').click();
+  await page.locator('[data-run]').click();
+  await page.locator('.pt-done').waitFor({timeout:30000});
+  assert.match(await page.locator('.bh-version').innerText(),/Map 2 of 2/i,'The program was checked on the second map too');
+  assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('harbor-pytrail-v1')))).stars['only-if'],3);
  });
  const preview=await context.newPage();await preview.goto(`${origin}/#home`);await preview.evaluate(()=>localStorage.clear());await preview.reload();await preview.locator('.voyage').waitFor();await preview.evaluate(()=>document.fonts.ready);
- await preview.emulateMedia({reducedMotion:'reduce'});await preview.waitForFunction(()=>document.querySelector('.voyage')?.dataset.reduced==='true');
+ await preview.emulateMedia({reducedMotion:'reduce'});await preview.waitForFunction(()=>document.querySelector('.voyage')?.dataset.reduced==='true',null,{timeout:30000});
  for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,1250]]){await preview.setViewportSize({width,height});await preview.screenshot({path:`${screenshots}/preview-${name}.png`})}await preview.close();
  await writeFile(`${screenshots}/contrast-report.json`,JSON.stringify(contrastReport,null,2));
  await writeFile(`${screenshots}/runtime-report.json`,JSON.stringify({errors,externalRequests},null,2));

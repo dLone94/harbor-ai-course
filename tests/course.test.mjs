@@ -519,7 +519,7 @@ test('AI quizzes have balanced answer positions and useful explanatory feedback'
  const count=questions=>questions.reduce((sum,q)=>(sum[q.answer]++,sum),[0,0,0]);
  for(const questions of [lessons.flatMap(l=>l.questions),lessons.map(l=>l.exam)]){
   const positions=count(questions);
-  assert(Math.max(...positions)-Math.min(...positions)<=2,'Correct choices should not favour one answer position');
+  assert(Math.max(...positions)-Math.min(...positions)<=2,'Correct choices should not favor one answer position');
  }
  for(const l of lessons)for(const q of [...l.questions,l.exam]){
   assert(q.explanation.length>70,l.id+' feedback should explain the decision');
@@ -527,7 +527,7 @@ test('AI quizzes have balanced answer positions and useful explanatory feedback'
  }
 });
 
-test('Activities explain their local behaviour and assembled guides have clean punctuation',()=>{
+test('Activities explain their local behavior and assembled guides have clean punctuation',()=>{
  for(const lesson of lessons){
   const markup=activityMarkup(lesson);
   assert(markup.includes('Nothing is sent to an AI service or account.'));

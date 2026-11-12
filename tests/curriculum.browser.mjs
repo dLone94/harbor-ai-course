@@ -7,8 +7,7 @@ import {mkdir} from 'node:fs/promises';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {lessons} from '../course.js';
 import {learningPaths} from '../learning.js';
-import {missions, projectReview} from '../project-data.js';
-import {freshProject, loadProject} from '../project-state.js';
+import {loadHunt} from '../bughunt-state.js';
 
 const moduleName = process.env.HARBOR_PLAYWRIGHT_MODULE;
 const {chromium} = await import(moduleName ? pathToFileURL(moduleName).href : 'playwright');
@@ -30,15 +29,9 @@ const legacy = {
   exam:completeReview(lessons.slice(0,36).map(lesson => lesson.id)),
   reviews:{essentials:completeReview(legacyEssentials),'build-app':completeReview(legacyBuilding)}
 };
-const project = freshProject();
-project.started = true;
-project.lastMission = 'publish';
-for (const mission of missions) Object.assign(project.missions[mission.id], {
-  watched:true,watchStep:2,phase:'check',labDone:true,
-  answer:mission.question.answer,checked:true,completed:true
-});
-project.review = {answers:Object.fromEntries(projectReview.map((question,index)=>[index,question.answer])),submitted:true};
-const normalizedProject = loadProject({getItem:()=>JSON.stringify(project)});
+// Bug Hunt progress: two finished levels; the third is where the player stopped.
+const hunt = {version:1, started:true, last:'wrong-delete', stars:{'double-add':3,'empty-add':2}};
+const normalizedHunt = loadHunt({getItem:()=>JSON.stringify(hunt)});
 const server = spawn(process.execPath,['scripts/serve.mjs'],{cwd:root,env:{...process.env,PORT:String(port)},stdio:['ignore','pipe','pipe']});
 let serverOutput = '', browser;
 server.stdout.on('data',chunk=>serverOutput+=chunk);
@@ -69,6 +62,8 @@ try {
   page.setDefaultTimeout(8000);
   const go = async hash => {
     await page.goto(`${origin}/${hash}`);
+    // Same-document hash changes render on hashchange; wait for that render, not the old #main.
+    await page.waitForFunction(hash=>document.querySelector('#app')?.dataset.route===hash,hash);
     await page.locator('#main').waitFor();
   };
   const stored = key => page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
@@ -77,13 +72,13 @@ try {
     assert(widths.page<=widths.screen+1,`${label}: ${widths.page}px exceeds ${widths.screen}px viewport`);
   };
   await go('#home');
-  await page.evaluate(({legacy,project})=>{
+  await page.evaluate(({legacy,hunt})=>{
     localStorage.setItem('harbor-course-v1',JSON.stringify(legacy));
-    localStorage.setItem('harbor-build-v1',JSON.stringify(project));
-  },{legacy,project:normalizedProject});
+    localStorage.setItem('harbor-bughunt-v1',JSON.stringify(hunt));
+  },{legacy,hunt});
   await page.reload();
 
-  await group('v8.2 answers migrate by lesson, and guided project progress survives',async()=>{
+  await group('v8.2 answers migrate by lesson, and Bug Hunt stars survive',async()=>{
     const state = await stored('harbor-course-v1');
     assert.deepEqual(state.completed,['llm']);
     assert.deepEqual(state.answers.llm,savedLessonAnswer);
@@ -102,10 +97,12 @@ try {
     await page.reload();
     assert.equal(JSON.stringify(await stored('harbor-course-v1')),afterMigration,'A second load must not remigrate answers');
     await go('#build');
-    assert.match(await page.locator('.project-progress').innerText(),/5 of 5/);
-    await go('#build/review');
-    assert.match(await page.locator('.project-score').innerText(),/5\s*\/\s*5/);
-    assert.deepEqual(await stored('harbor-build-v1'),normalizedProject);
+    assert.match(await page.locator('.bh-score').innerText(),/5 \/ 36/);
+    assert.equal(await page.locator('.bh-tile.is-done').count(),2);
+    assert.equal(await page.locator('.bh-tile.is-open').count(),1);
+    await go('#build/wrong-delete');
+    await page.locator('#bh-app-host .bh-list').waitFor();
+    assert.deepEqual(await stored('harbor-bughunt-v1'),normalizedHunt);
   });
 
   await group('every lesson renders the four learning parts and valid connections',async()=>{
@@ -122,7 +119,8 @@ try {
         await page.locator('.lesson-more > summary').focus();
         await page.keyboard.press('Space');
         assert.notEqual(await page.locator('.lesson-more').getAttribute('open'),null,`${lesson.id}: keyboard opens deeper material`);
-        assert.equal(await page.locator('.lesson-more .useful-words').isVisible(),true);
+        assert.equal(await page.locator('.lesson-more .lesson-more-content').isVisible(),true);
+        assert.equal(await page.locator('#panel-understand > .useful-words').isVisible(),true,`${lesson.id}: useful words stay in view`);
         if(lesson.id==='api') {
           await page.locator('[data-simple-action="replay"]').click();
           await page.locator('[data-simple-action="next"]').click();
@@ -170,8 +168,8 @@ try {
     await key.focus();
     await page.keyboard.press('Space');
     assert.equal(await key.isChecked(),false);
-    await page.locator('[data-api-send]').click();
-    assert.equal(await page.locator('[data-api-send]').isDisabled(),true);
+    // Click and read in one step: the button is only disabled while the short animated request runs.
+    assert.equal(await page.locator('[data-api-send]').evaluate(button=>{button.click();return button.disabled}),true);
     await page.waitForFunction(()=>document.querySelector('[data-api-status]').textContent==='401 Unauthorized');
     assert.equal(JSON.parse(await page.locator('[data-api-response]').innerText()).error.code,'missing_api_key');
     assert.match(await page.locator('[data-api-explanation]').innerText(),/protect access/i);
@@ -278,7 +276,6 @@ try {
       await go(id==='all'?'#exam':'#exam/essentials');
       const ids=id==='all'?lessons.map(lesson=>lesson.id):pathIds(id);
       for(let index=0;index<ids.length;index++) {
-        if((await page.locator('.exam-index').getAttribute('open'))===null) await page.locator('.exam-index summary').click();
         await page.locator(`[data-exam-jump="${index}"]`).click();
         await page.locator(`[name="exam-answer"][value="${byId(ids[index]).exam.answer}"]`).check();
       }
@@ -295,13 +292,13 @@ try {
     assert.deepEqual(state.reviews['build-app'].answers,{});
     assert.equal(state.exam.submitted,true);
     assert.equal(state.reviews.essentials.submitted,true);
-    assert.deepEqual(await stored('harbor-build-v1'),normalizedProject);
+    assert.deepEqual(await stored('harbor-bughunt-v1'),normalizedHunt);
   });
 
   await group('mobile layouts keep lesson, map, review and project controls in bounds',async()=>{
     for(const width of [320,390]) {
       await page.setViewportSize({width,height:850});
-      for(const hash of ['#home','#map','#reviews','#lesson/api','#lesson/tokens','#lesson/temperature','#lesson/rag','#lesson/hallucinations','#lesson/json','#lesson/mcp','#build','#build/idea','#build/review','#exam/build-app']) {
+      for(const hash of ['#home','#map','#reviews','#lesson/api','#lesson/tokens','#lesson/temperature','#lesson/rag','#lesson/hallucinations','#lesson/json','#lesson/mcp','#build','#build/double-add','#build/wrong-delete','#exam/build-app']) {
         await go(hash);
         await noOverflow(`${width}: ${hash}`);
       }
@@ -328,6 +325,25 @@ try {
   await page.setViewportSize({width:390,height:850});
   await go('#lesson/api');
   await page.screenshot({path:`${screenshots}/api-mobile.png`,fullPage:true});
+  await group('Bulgarian translates the interface, survives reload and switches back to English',async()=>{
+    await page.setViewportSize({width:1280,height:900});
+    await go('#lesson/tokens');
+    const heading=()=>page.locator('.lesson-heading h1').innerText();
+    assert.equal(await heading(),'Tokens');
+    await page.locator('[data-lang="bg"]').click();
+    await page.waitForFunction(()=>document.documentElement.lang==='bg');
+    assert.match(await heading(),/[А-Яа-я]/);
+    assert.match(await page.locator('#tab-understand').innerText(),/Разбери/);
+    assert.match(await page.title(),/[А-Яа-я].* · Harbor$/);
+    assert.equal((await stored('harbor-course-v1')).language,'bg');
+    await page.reload();await page.waitForFunction(()=>document.documentElement.lang==='bg');
+    assert.match(await heading(),/[А-Яа-я]/);
+    assert.equal(await page.locator('[data-lang="bg"]').getAttribute('aria-pressed'),'true');
+    await page.locator('[data-lang="en"]').click();
+    await page.waitForFunction(()=>document.documentElement.lang==='en-US');
+    assert.equal(await heading(),'Tokens');
+    assert.match(await page.locator('#tab-understand').innerText(),/Understand/);
+  });
   assert.deepEqual(errors,[],'Browser runtime and HTTP errors');
   assert.deepEqual(externalRequests,[],'Simulations must make no external calls');
   console.log(`Passed ${groups.length} browser groups; no runtime/HTTP errors or external requests. Screenshots: ${screenshots}`);

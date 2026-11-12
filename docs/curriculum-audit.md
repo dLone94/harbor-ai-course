@@ -48,12 +48,12 @@ Seven lessons append after the original 36 in `core-lessons.js`:
 | Slug | Teaching focus | Important distinction |
 | --- | --- | --- |
 | `prompt` | Give the task, relevant information, and a checkable result | More words or confidence do not guarantee accuracy |
-| `system-prompts` | Shared role and behaviour instructions | Instructions are not enforced access controls |
+| `system-prompts` | Shared role and behavior instructions | Instructions are not enforced access controls |
 | `api-keys` | Identify a caller and check protected access | A secret key stays on a trusted server; valid credentials do not guarantee success |
 | `attention` | Combine weighted relationships within available context | Attention is calculation, not awareness or a trace of guaranteed reasoning |
 | `pretraining` | Broad learning before use versus answering now | Training changes learned weights; ordinary inference uses them |
 | `temperature` | Adjust sampling variety | Variety is separate from truth and exact repeatability |
-| `json` | Return named fields that software can validate | Valid shape does not prove valid facts or authorised actions |
+| `json` | Return named fields that software can validate | Valid shape does not prove valid facts or authorized actions |
 
 Each added lesson includes two authored practice questions, one exam question, explanations for every answer choice, a learning outcome, source references, a companion explanation, and specific three-stage visual captions. The new illustrations are accessible comparison diagrams with their own metadata, rather than unrelated reused artwork.
 

@@ -57,19 +57,19 @@ export const lessons = [
         "prompt": "Codex adds a Save button, but pressing it changes nothing. What should you ask it to inspect?",
         "options": [
           "The code connected to the button press",
-          "The style rule controlling the button colour",
+          "The style rule controlling the button color",
           "The saved notes shown when the page opens"
         ],
         "answer": 0,
         "explanation": "A click handler contains the instructions that should run when Save is pressed.",
         "optionFeedback": [
           "A click handler contains the instructions that should run when Save is pressed.",
-          "A colour rule changes appearance; it does not tell Save what action to perform.",
+          "A color rule changes appearance; it does not tell Save what action to perform.",
           "The opening list can be correct even when the Save button has no working click handler."
         ]
       },
       {
-        "prompt": "Claude Code changes the Save handler. Which check best verifies the requested screen behaviour?",
+        "prompt": "Claude Code changes the Save handler. Which check best verifies the requested screen behavior?",
         "options": [
           "Review the changed handler without opening the page",
           "Confirm the page loads without a startup error",
@@ -100,7 +100,7 @@ export const lessons = [
       ]
     },
     "analogy": "An AI coding helper wires the Notes app Save button to instructions that add a note.",
-    "whyItMatters": "Connect visible controls to useful app behaviour.",
+    "whyItMatters": "Connect visible controls to useful app behavior.",
     "takeaway": "JavaScript gives a website instructions for responding to your actions.",
     "terms": [
       {
@@ -316,10 +316,10 @@ export const lessons = [
         "The card returns to its starting position"
       ],
       "answer": 1,
-      "explanation": "A stable scene followed by resumed motion verifies the control's intended behaviour.",
+      "explanation": "A stable scene followed by resumed motion verifies the control's intended behavior.",
       "optionFeedback": [
         "The label is useful feedback, but does not prove the scene actually stopped changing.",
-        "A stable scene followed by resumed motion verifies the control's intended behaviour.",
+        "A stable scene followed by resumed motion verifies the control's intended behavior.",
         "Returning to the start demonstrates resetting, which is different from pausing in place."
       ]
     },
@@ -424,14 +424,14 @@ export const lessons = [
       "prompt": "The new React note appears, but disappears after reopening the app. What needs attention?",
       "options": [
         "How the app saves notes and loads them on reopening",
-        "How the note component chooses its border colour",
+        "How the note component chooses its border color",
         "How many times the screen redraws after each click"
       ],
       "answer": 0,
       "explanation": "Temporary React state needs a separate saving and loading process to survive reopening.",
       "optionFeedback": [
         "Temporary React state needs a separate saving and loading process to survive reopening.",
-        "Colour changes do not retain note data after the current session ends.",
+        "Color changes do not retain note data after the current session ends.",
         "Redrawing the current state does not make it persistent across sessions."
       ]
     },
@@ -509,9 +509,9 @@ export const lessons = [
           "The title of the project in package.json"
         ],
         "answer": 0,
-        "explanation": "The route determines which page is prepared for that address. A correctly labelled link can still open the wrong page.",
+        "explanation": "The route determines which page is prepared for that address. A correctly labeled link can still open the wrong page.",
         "optionFeedback": [
-          "The route determines which page is prepared for that address. A correctly labelled link can still open the wrong page.",
+          "The route determines which page is prepared for that address. A correctly labeled link can still open the wrong page.",
           "Spacing can improve navigation appearance, but does not determine the destination page.",
           "A project title is not the mapping from /settings to its screen."
         ]
@@ -543,7 +543,7 @@ export const lessons = [
       "explanation": "Directly opening both addresses verifies the pages visitors actually receive.",
       "optionFeedback": [
         "Directly opening both addresses verifies the pages visitors actually receive.",
-        "A link can be labelled correctly while pointing to a missing or wrong page.",
+        "A link can be labeled correctly while pointing to a missing or wrong page.",
         "Files are necessary evidence, but their names alone do not verify working routes."
       ]
     },
@@ -625,7 +625,7 @@ export const lessons = [
         "optionFeedback": [
           "TypeScript can catch text such as yes where the declared type expects true or false.",
           "The type checker does not observe whether a person completed the actual task.",
-          "Duplicate saving is application behaviour; this particular error concerns the value's type."
+          "Duplicate saving is application behavior; this particular error concerns the value's type."
         ]
       },
       {
@@ -656,7 +656,7 @@ export const lessons = [
       "optionFeedback": [
         "True is a boolean, but it can still be the wrong value for an unfinished task.",
         "A valid type does not establish that the value accurately describes the real situation.",
-        "Saving and restoring are behaviours to test separately; passing types does not verify them."
+        "Saving and restoring are behaviors to test separately; passing types does not verify them."
       ]
     },
     "analogy": "The helper catches done:'yes' where a task record expects a true/false value.",
@@ -764,11 +764,11 @@ export const lessons = [
         "Report or reject blank titles using a tested rule"
       ],
       "answer": 2,
-      "explanation": "An explicit rule makes invalid rows visible and gives you a behaviour to test.",
+      "explanation": "An explicit rule makes invalid rows visible and gives you a behavior to test.",
       "optionFeedback": [
         "Counting all rows can hide invalid records instead of handling them correctly.",
         "A default may be an agreed feature, but silently inventing titles changes the source information.",
-        "An explicit rule makes invalid rows visible and gives you a behaviour to test."
+        "An explicit rule makes invalid rows visible and gives you a behavior to test."
       ]
     },
     "analogy": "The helper writes a Python script that imports a small notes CSV into clean records.",
@@ -876,11 +876,11 @@ export const lessons = [
         "The code storing and later retrieving the record"
       ],
       "answer": 2,
-      "explanation": "Tracing the save and read operations checks the missing behaviour behind the endpoint.",
+      "explanation": "Tracing the save and read operations checks the missing behavior behind the endpoint.",
       "optionFeedback": [
         "A title can pass its input check while the later saving operation fails.",
         "A well-formatted reply does not prove information reached lasting storage.",
-        "Tracing the save and read operations checks the missing behaviour behind the endpoint."
+        "Tracing the save and read operations checks the missing behavior behind the endpoint."
       ]
     },
     "analogy": "The helper adds a Python /notes entrance that checks a request before saving a note.",
@@ -1047,7 +1047,7 @@ export const lessons = [
     "tagline": "An SDK supplies ready-made code for working with a service or platform.",
     "definition": "SDK means software development kit. It is ready-made code and guidance for using a platform. A coding-agent SDK can let a developer’s script start a task and read its result.",
     "steps": [
-      "A short script calls a labelled SDK run function with the coding task. A script requests Add a Notes page and test it.",
+      "A short script calls a labeled SDK run function with the coding task. A script requests Add a Notes page and test it.",
       "The toolkit's message fields populate and a coding-task request reaches the configured agent. The SDK handles supported request details.",
       "Changed-file and test-result cards arrive; an unavailable-service alternative is shown as an error. Return the agent's result to the script."
     ],
@@ -1125,7 +1125,7 @@ export const lessons = [
       }
     ],
     "visualGuide": [
-      "A short script calls a labelled SDK run function with the coding task.",
+      "A short script calls a labeled SDK run function with the coding task.",
       "The toolkit's message fields populate and a coding-task request reaches the configured agent.",
       "Changed-file and test-result cards arrive; an unavailable-service alternative is shown as an error."
     ],
@@ -1167,7 +1167,7 @@ export const lessons = [
     "misconception": "Training and using a model are different jobs. Good results on practice notes alone do not establish that the classifier handles new notes well.",
     "code": "prediction = model(note_input)\nloss = compare(prediction, correct_label)\nloss.backward()\noptimizer.step()",
     "labels": [
-      "Try a labelled example",
+      "Try a labeled example",
       "Measure the error",
       "Adjust and test"
     ],
@@ -1183,7 +1183,7 @@ export const lessons = [
         "answer": 2,
         "explanation": "Comparing prediction and target provides an error signal to guide a training update.",
         "optionFeedback": [
-          "Explanation length does not measure the classifier's error on the labelled example.",
+          "Explanation length does not measure the classifier's error on the labeled example.",
           "Confidence alone cannot tell training that this prediction should have been Bug.",
           "Comparing prediction and target provides an error signal to guide a training update."
         ]
@@ -1192,13 +1192,13 @@ export const lessons = [
         "prompt": "Claude Code’s experiment gets every practice note right. What is the useful next check?",
         "options": [
           "Run the same training examples in a different order",
-          "Check labelled examples excluded from training",
+          "Check labeled examples excluded from training",
           "Increase training time before measuring new examples"
         ],
         "answer": 1,
         "explanation": "Held-out examples test whether learned patterns work beyond the practice data.",
         "optionFeedback": [
-          "Reordering familiar examples still measures performance on cases the model practised.",
+          "Reordering familiar examples still measures performance on cases the model practiced.",
           "Held-out examples test whether learned patterns work beyond the practice data.",
           "More training might help or overfit; new examples are needed to measure general usefulness."
         ]
@@ -1438,9 +1438,9 @@ export const lessons = [
       "answer": 1,
       "explanation": "The failure supplies evidence for a targeted correction and a fresh verification.",
       "optionFeedback": [
-        "Comments can explain code, but changing them does not repair observed behaviour.",
+        "Comments can explain code, but changing them does not repair observed behavior.",
         "The failure supplies evidence for a targeted correction and a fresh verification.",
-        "Another reading can help diagnose the issue, but cannot override the failed behaviour check."
+        "Another reading can help diagnose the issue, but cannot override the failed behavior check."
       ]
     },
     "analogy": "The language model drafts a Save-button change from a plain-language request.",
@@ -1856,7 +1856,7 @@ export const lessons = [
         "explanation": "Retrieving the actual evidence lets the model base its answer on this project's implementation.",
         "optionFeedback": [
           "A function's name is a clue, but does not establish where this implementation saves data.",
-          "Another app's design may differ from the current project and cannot establish its behaviour.",
+          "Another app's design may differ from the current project and cannot establish its behavior.",
           "Retrieving the actual evidence lets the model base its answer on this project's implementation."
         ]
       },
@@ -1918,7 +1918,7 @@ export const lessons = [
     "aiUse": "Codex or Claude Code can inspect relevant files before answering. This also explains a retrieval feature they can help build, without claiming every internal search uses a vector database.",
     "pictureCaption": "A coding helper looks up the project's storage documentation before explaining how Save works.",
     "pictureGuide": [
-      "Search for Save storage behaviour.",
+      "Search for Save storage behavior.",
       "Put the documented storage passage beside the question.",
       "Explain Save and link to the supporting file."
     ],
@@ -2312,14 +2312,14 @@ export const lessons = [
         "prompt": "Claude Code explains a patch but has not edited a file. Has it completed a request to fix the app?",
         "options": [
           "No, it must apply the requested edit and verify it",
-          "Yes, a complete explanation fulfils a request for a fix",
+          "Yes, a complete explanation fulfills a request for a fix",
           "Yes, a proposed patch is equivalent to the saved file"
         ],
         "answer": 0,
         "explanation": "The task asks for a working change; explanation alone has not changed or checked the app.",
         "optionFeedback": [
           "The task asks for a working change; explanation alone has not changed or checked the app.",
-          "An explanation fulfils an explanation request, but this request specifically asks for a repair.",
+          "An explanation fulfills an explanation request, but this request specifically asks for a repair.",
           "A proposed patch can remain text until a tool or person actually applies it."
         ]
       }
@@ -2389,7 +2389,7 @@ export const lessons = [
     "chapter": 3,
     "kind": "training",
     "tagline": "Fine-tuning uses extra training to adapt an existing model’s learned settings.",
-    "definition": "Fine-tuning is additional training of an already-trained model using selected examples. It changes learned settings to adapt behaviour. A separate code-review experiment might use example reviews to learn a consistent Summary and Tests format.",
+    "definition": "Fine-tuning is additional training of an already-trained model using selected examples. It changes learned settings to adapt behavior. A separate code-review experiment might use example reviews to learn a consistent Summary and Tests format.",
     "steps": [
       "Reviewed examples pair code changes with desired Summary and Tests replies.",
       "Additional training changes the separate model's learned numbers.",
@@ -2428,9 +2428,9 @@ export const lessons = [
           "Check only that the training job finished without errors"
         ],
         "answer": 0,
-        "explanation": "New cases help show whether the adapted behaviour transfers beyond familiar examples.",
+        "explanation": "New cases help show whether the adapted behavior transfers beyond familiar examples.",
         "optionFeedback": [
-          "New cases help show whether the adapted behaviour transfers beyond familiar examples.",
+          "New cases help show whether the adapted behavior transfers beyond familiar examples.",
           "Practice examples can receive high scores through memorization without proving general improvement.",
           "A completed training job can still yield a model that performs poorly on new work."
         ]
@@ -2461,7 +2461,7 @@ export const lessons = [
       },
       {
         "term": "Curated example",
-        "meaning": "An example selected and checked for the intended behaviour."
+        "meaning": "An example selected and checked for the intended behavior."
       },
       {
         "term": "Overfitting",
@@ -2605,7 +2605,7 @@ export const lessons = [
       }
     ],
     "learningOutcome": "Explain what a commit records and why a branch helps isolate an experiment.",
-    "aiExample": "Ask a coding helper to show the diff for a colour-theme change and record only that reviewed change in a commit."
+    "aiExample": "Ask a coding helper to show the diff for a color-theme change and record only that reviewed change in a commit."
   },
   {
     "id": "github",
@@ -2648,14 +2648,14 @@ export const lessons = [
         "prompt": "Codex prepares a pull request. What makes it useful to review?",
         "options": [
           "A detailed title without the underlying file changes",
-          "A screenshot with no explanation of behaviour or checks",
+          "A screenshot with no explanation of behavior or checks",
           "A clear purpose, inspectable diff, and relevant check results"
         ],
         "answer": 2,
         "explanation": "These let a reviewer understand the change, inspect it, and assess the supporting evidence.",
         "optionFeedback": [
           "The title gives context, but a reviewer needs to inspect the actual changes.",
-          "A screenshot helps appearance review but leaves code behaviour and verification unclear.",
+          "A screenshot helps appearance review but leaves code behavior and verification unclear.",
           "These let a reviewer understand the change, inspect it, and assess the supporting evidence."
         ]
       }
@@ -2764,9 +2764,9 @@ export const lessons = [
           "Yes, if the installation completed without an error"
         ],
         "answer": 0,
-        "explanation": "Installation supplies reusable code; the app still needs correct use of it and behaviour checks.",
+        "explanation": "Installation supplies reusable code; the app still needs correct use of it and behavior checks.",
         "optionFeedback": [
-          "Installation supplies reusable code; the app still needs correct use of it and behaviour checks.",
+          "Installation supplies reusable code; the app still needs correct use of it and behavior checks.",
           "A dependency entry establishes availability, not a working animated preview.",
           "A successful install verifies installation, not the correctness of the application's graphics."
         ]
@@ -2845,7 +2845,7 @@ export const lessons = [
     ],
     "example": "Codex or Claude Code can help prepare deployment settings and verify the actual published Notes app when the necessary account access is available.",
     "misconception": "A successful local build does not prove deployment succeeded. Hosting the website does not automatically host a model running separately on your laptop.",
-    "code": "Reviewed source → build → published deployment\nOpen the actual address → check the intended behaviour.",
+    "code": "Reviewed source → build → published deployment\nOpen the actual address → check the intended behavior.",
     "labels": [
       "Provide the project",
       "Build and publish",
@@ -2872,7 +2872,7 @@ export const lessons = [
         "prompt": "Claude Code opens the deployed page, but Save fails there. What should it investigate?",
         "options": [
           "Re-read the previous successful local build log",
-          "Check only the homepage title and its colours",
+          "Check only the homepage title and its colors",
           "Trace the hosted Save action and its required services"
         ],
         "answer": 2,
@@ -2955,7 +2955,7 @@ export const lessons = [
       "Meeting ideas appears in the input and the pointer presses Save.",
       "A visible Meeting ideas card appears so the person can see the result."
     ],
-    "example": "Codex or Claude Code can build this interface and check whether the controls and result messages match the app’s actual behaviour.",
+    "example": "Codex or Claude Code can build this interface and check whether the controls and result messages match the app’s actual behavior.",
     "misconception": "A visible Saved message is not proof that the note was stored. The screen should reflect the actual result from the work behind it.",
     "code": "Input → Save control → request → actual feedback\nVisible controls are the frontend.",
     "labels": [
@@ -3035,7 +3035,7 @@ export const lessons = [
     ],
     "oneSentence": "The frontend is the visible, interactive part of an app.",
     "aiPrompt": "Build a clear Notes frontend with a title input, Save button, note list, and honest error feedback. Check keyboard use and a phone-sized layout.",
-    "aiUse": "Codex or Claude Code can build this interface and check whether the controls and result messages match the app’s actual behaviour.",
+    "aiUse": "Codex or Claude Code can build this interface and check whether the controls and result messages match the app’s actual behavior.",
     "pictureCaption": "The helper builds the Notes app's visible input, Save button and note cards.",
     "pictureGuide": [
       "Add input, Save and note list.",
@@ -3177,7 +3177,7 @@ export const lessons = [
     "steps": [
       "A terminal starts the server and shows its listening address. Run the web-server program.",
       "The address-bar request enters the running server's request list. Browser asks for /notes.",
-      "A response reaches the browser; valid page loads and alternate error remains clearly labelled. Return Notes files or a page-not-found error."
+      "A response reaches the browser; valid page loads and alternate error remains clearly labeled. Return Notes files or a page-not-found error."
     ],
     "example": "Codex or Claude Code can start the Notes preview server and inspect whether it actually receives and answers a request.",
     "misconception": "Starting a process does not prove the intended page is reachable. A server error response is also different from a connection that never reaches the server.",
@@ -3255,7 +3255,7 @@ export const lessons = [
     "visualGuide": [
       "A terminal starts the server and shows its listening address.",
       "The address-bar request enters the running server's request list.",
-      "A response reaches the browser; valid page loads and alternate error remains clearly labelled."
+      "A response reaches the browser; valid page loads and alternate error remains clearly labeled."
     ],
     "oneSentence": "A server receives requests and returns replies to other programs.",
     "aiPrompt": "Start this project’s Notes preview server. Report its actual address, open /notes, and explain any response error instead of assuming startup means success.",
@@ -3320,14 +3320,14 @@ export const lessons = [
         "prompt": "Claude Code retrieves note-7 with the wrong title. What should be investigated?",
         "options": [
           "The saved values and how the query selects note-7",
-          "The colour applied to the note's title",
+          "The color applied to the note's title",
           "Whether the response contains validly formatted text"
         ],
         "answer": 0,
         "explanation": "The wrong stored value or wrong selected record can explain the incorrect title.",
         "optionFeedback": [
           "The wrong stored value or wrong selected record can explain the incorrect title.",
-          "A colour change would not explain why a different text value was returned.",
+          "A color change would not explain why a different text value was returned.",
           "Well-formatted text can still be the wrong record or title for this request."
         ]
       }
@@ -3399,7 +3399,7 @@ export const lessons = [
     "tagline": "Cloud services provide computing or storage through a network.",
     "definition": "Cloud services run on real computers and provide storage or computing over a network. A Notes app can use remote storage so an authorized laptop and phone can retrieve the same saved note.",
     "steps": [
-      "A laptop saves Meeting ideas through a network path to a labelled remote service. Send a note from laptop to real remote computers.",
+      "A laptop saves Meeting ideas through a network path to a labeled remote service. Send a note from laptop to real remote computers.",
       "The phone's allowed request crosses the network and reads the saved record. An authorized phone asks for the note.",
       "Laptop and phone display the matching note; an offline request remains waiting or errors honestly. Open the same note on both devices."
     ],
@@ -3477,7 +3477,7 @@ export const lessons = [
       }
     ],
     "visualGuide": [
-      "A laptop saves Meeting ideas through a network path to a labelled remote service.",
+      "A laptop saves Meeting ideas through a network path to a labeled remote service.",
       "The phone's allowed request crosses the network and reads the saved record.",
       "Laptop and phone display the matching note; an offline request remains waiting or errors honestly."
     ],
@@ -3733,10 +3733,10 @@ export const lessons = [
     "chapter": 2,
     "kind": "openweights",
     "tagline": "Open-weight releases make learned model settings available under their terms.",
-    "definition": "An open-weight model makes its learned numerical settings obtainable. Suitable software and hardware can run a release. Its licence still governs use, and weights alone do not reveal all training data or establish full open-source status.",
+    "definition": "An open-weight model makes its learned numerical settings obtainable. Suitable software and hardware can run a release. Its license still governs use, and weights alone do not reveal all training data or establish full open-source status.",
     "steps": [
       "A software download finishes for an identified model release. Get the published learned-number files.",
-      "Licence, compatible software and memory requirements are checked beside the files. Read licence and runtime requirements.",
+      "License, compatible software and memory requirements are checked beside the files. Read license and runtime requirements.",
       "The user's app sends notes to the separate local model and receives a summary. Use suitable local software to summarize notes."
     ],
     "example": "Codex or Claude Code can help integrate a separate downloadable model into your Notes app. This does not imply their own underlying models have open weights.",
@@ -3752,7 +3752,7 @@ export const lessons = [
       {
         "prompt": "You ask Codex to integrate a downloadable model. What should be checked before using it?",
         "options": [
-          "Its licence, compatible runtime, and computing needs",
+          "Its license, compatible runtime, and computing needs",
           "Only whether the download button is visible",
           "Only whether the model name includes the word open"
         ],
@@ -3804,7 +3804,7 @@ export const lessons = [
         "meaning": "Learned numerical settings of a model."
       },
       {
-        "term": "Licence",
+        "term": "License",
         "meaning": "The terms defining allowed use of a release."
       },
       {
@@ -3814,16 +3814,16 @@ export const lessons = [
     ],
     "visualGuide": [
       "A software download finishes for an identified model release.",
-      "Licence, compatible software and memory requirements are checked beside the files.",
+      "License, compatible software and memory requirements are checked beside the files.",
       "The user's app sends notes to the separate local model and receives a summary."
     ],
     "oneSentence": "Open-weight releases make learned model settings available under their terms.",
-    "aiPrompt": "Explain how a separate open-weight model could summarize Notes. Check its licence and runtime requirements; do not assume the coding assistant itself is open-weight.",
+    "aiPrompt": "Explain how a separate open-weight model could summarize Notes. Check its license and runtime requirements; do not assume the coding assistant itself is open-weight.",
     "aiUse": "Codex or Claude Code can help integrate a separate downloadable model into your Notes app. This does not imply their own underlying models have open weights.",
     "pictureCaption": "The helper can integrate a separately published model release into the Notes app after checking its terms.",
     "pictureGuide": [
       "Get the published learned-number files.",
-      "Read licence and runtime requirements.",
+      "Read license and runtime requirements.",
       "Use suitable local software to summarize notes."
     ],
     "codingSources": [
@@ -3837,7 +3837,7 @@ export const lessons = [
       }
     ],
     "learningOutcome": "Distinguish obtainable model weights from usage rights and running requirements.",
-    "aiExample": "Ask a coding helper to check a downloadable model's licence and memory needs before adding it as a separate local feature."
+    "aiExample": "Ask a coding helper to check a downloadable model's license and memory needs before adding it as a separate local feature."
   },
   {
     "id": "parameters",
@@ -3996,11 +3996,11 @@ export const lessons = [
           "Yes, repeating the answer counts as an independent test"
         ],
         "answer": 1,
-        "explanation": "A claim about working behaviour needs evidence from the relevant code and actual checks.",
+        "explanation": "A claim about working behavior needs evidence from the relevant code and actual checks.",
         "optionFeedback": [
           "Consistent generated wording can repeat the same unsupported assumption.",
-          "A claim about working behaviour needs evidence from the relevant code and actual checks.",
-          "Repeating text does not execute the program or independently measure its behaviour."
+          "A claim about working behavior needs evidence from the relevant code and actual checks.",
+          "Repeating text does not execute the program or independently measure its behavior."
         ]
       }
     ],
@@ -4087,7 +4087,7 @@ const searchAliases = {
   'system-prompts': ['system prompt', 'system instructions', 'developer instructions', 'house rules'],
   api: ['application programming interface', 'API key', 'request', 'response', 'HTTP'],
   'api-keys': ['API key', 'authentication', 'access token', 'credential', '401', '403'],
-  tokens: ['tokenization', 'tokenisation', 'tokenizer', 'tokeniser', 'text splitting'],
+  tokens: ['tokenization', 'tokenization', 'tokenizer', 'tokenizer', 'text splitting'],
   context: ['context window', 'context length', 'memory', 'working space'],
   embeddings: ['meaning maps', 'semantic search', 'vectors', 'similarity'],
   parameters: ['weights', 'model weights', 'learned settings'],

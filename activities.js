@@ -10,6 +10,7 @@ const code = value => '<code class="hands-on-code">' + escape(value) + '</code>'
 const list = notes => '<ul class="hands-on-list">' + notes.map(item => '<li>' + escape(item) + '</li>').join('') + '</ul>';
 const result = (heading, explanation) => ({heading, explanation});
 const press = (root, action, value) => root.querySelector('[data-activity-action="' + action + '"]')?.setAttribute('aria-pressed', String(value));
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const disable = (root, action, value) => {const control = root.querySelector('[data-activity-action="' + action + '"]'); if (control) control.disabled = value;};
 export function compareModelChecks(tested){
  const earlier=Object.keys(tested.earlier).sort(),newer=Object.keys(tested.newer).sort();
@@ -40,7 +41,7 @@ const instructions = {
     act:(s,a)=>{if(a==='read'){s.reading=true;s.done=false;}if(a==='other')s.other++;if(a==='ready'&&s.reading){s.reading=false;s.done=true;}},
     sync:(root,s)=>disable(root,'ready',!s.reading),
     view:s=>({
-      stage:flow(card('File task',s.reading?'Waiting for the notes file':s.done?'Notes file received':'Not started'),card('Other ready work',s.other+' requests handled'),card('Reply',s.done?'Send the notes file':'Wait for the file result','','hands-on-card-accent')),
+      stage:flow(card('File task',s.reading?'Waiting for the notes file':s.done?'Notes file received':'Not started'),card('Other ready work',s.other+(s.other===1?' request handled':' requests handled')),card('Reply',s.done?'Send the notes file':'Wait for the file result','','hands-on-card-accent')),
       ...result(s.reading ? 'The file can wait while other work continues.':s.done?'The waiting result is ready.':'Try two jobs.',
         s.reading ? 'Node.js can handle other ready work while a file operation waits. Press Handle another request to see that separate job finish.':s.done?'Now the file task can continue and send its reply. Waiting for an operation does not have to block every other task.':'The service can handle ready requests while another operation waits for its result.')
     })
@@ -64,7 +65,7 @@ const instructions = {
     controls:()=>button('apples','Add a bug note')+button('bread','Add a feature note'),
     act:(s,a)=>{if(a==='apples')s.apples++;if(a==='bread')s.bread++;},
     view:s=>({
-      stage:flow(card('Note component','Bug notes','Notes added: '+s.apples),card('Note component','Feature notes','Notes added: '+s.bread),card('Total component',(s.apples+s.bread)+' notes','Same layout, new information','hands-on-card-accent')),
+      stage:flow(card('Note component','Bug notes','Notes added: '+s.apples),card('Note component','Feature notes','Notes added: '+s.bread),card('Total component',plural(s.apples+s.bread,'note','notes'),'Same layout, new information','hands-on-card-accent')),
       ...result('The screen reflects its current information.',
         'React calls reusable screen pieces components. The note count is state: information that changes while you use the app. Updating it changes what the screen shows.')
     })
@@ -87,7 +88,7 @@ const instructions = {
     instruction:'The AI wrote code expecting a numeric note limit. Check 12, “twelve”, and “12” before accepting the change.',
     initial:()=>({checked:false,value:'number'}),
     controls:()=>select('value','Value in the code',[['number','12 — a number'],['word','“twelve” — text'],['quoted','“12” — text']])+button('check','Check the value'),
-    act:(s,a,c)=>{if(a==='check'){s.checked=true;s.value=c.value;}},
+    act:(s,a,c)=>{if(a==='change'){s.value=c.value;s.checked=false;}if(a==='check'){s.checked=true;s.value=c.value;}},
     view:s=>({
       stage:flow(card('Expected kind','Number'),card('Chosen code value',s.value==='number'?'12':s.value==='word'?'“twelve”':'“12”'),card('Check',!s.checked?'Not checked':s.value==='number'?'Kinds match':'Wrong kind of value','','hands-on-card-accent')),
       ...result(!s.checked?'Choose a value to check.':s.value==='number'?'12 is a number.':'The quotes make this text.',
@@ -101,7 +102,7 @@ const instructions = {
     controls:()=>'<label class="hands-on-field">Project notes<textarea rows="5" data-activity-control="text">Bug: the Save button does not respond.\n\nFeature: add search to the notes page.\n\nCheck: run the project’s tests after editing.</textarea></label>'+button('run','Run the steps'),
     act:(s,a,c)=>{if(a==='run')s.sections=c.text.trim()?c.text.trim().split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean):[];},
     view:s=>({
-      stage:flow(card('Step 1','Read the text'),card('Step 2','Split at blank lines'),card('Step 3',s.sections===null?'Collect the sections':s.sections.length+' sections collected','','hands-on-card-accent'))+(s.sections?.length?list(s.sections):''),
+      stage:flow(card('Step 1','Read the text'),card('Step 2','Split at blank lines'),card('Step 3',s.sections===null?'Collect the sections':plural(s.sections.length,'section collected','sections collected'),'','hands-on-card-accent'))+(s.sections?.length?list(s.sections):''),
       ...result(s.sections===null?'The instructions are ready.':s.sections.length?'Your text was processed.':'There was no text to read.',
         'A Python program can follow instructions like these. Here, each blank line starts a new section. The rule you write determines the result.')
     })
@@ -146,7 +147,7 @@ const instructions = {
     title:'Train a tiny issue classifier',
     instruction:'The AI coding assistant could write a PyTorch training script. Here, correct the sample issue classifier, then test a new bug report.',
     initial:()=>({bugScore:35,tries:0,tested:false}),
-    controls:()=>button('feedback','Practise: correct label is bug')+button('test','Try a new bug report'),
+    controls:()=>button('feedback','Practice: correct label is bug')+button('test','Try a new bug report'),
     act:(s,a)=>{if(a==='feedback'){s.bugScore=Math.min(95,s.bugScore+15);s.tries++;s.tested=false;}if(a==='test')s.tested=true;},
     view:s=>({
       stage:flow(card('Known example','Bug report','Correct label: bug'),card('Sample model',s.bugScore<=50?'Guess: feature':'Guess: bug','Practice examples: '+s.tries),card('New test report',!s.tested?'Not tested yet':s.bugScore<=50?'Guessed feature — incorrect':'Guessed bug — correct','','hands-on-card-accent'))+'<div class="hands-on-meter"><span>Illustrative bug score: '+s.bugScore+'/100</span><meter min="0" max="100" value="'+s.bugScore+'">'+s.bugScore+'</meter></div>',
@@ -159,7 +160,7 @@ const instructions = {
     instruction:'The coding assistant can help you set up an app that calls Ollama. Install its supported sample model, then ask about a code change.',
     initial:()=>({installed:false,asked:false}),
     controls:()=>button('install','Install the sample model')+button('ask','Ask on this laptop'),
-    act:(s,a)=>{if(a==='install')s.installed=true;if(a==='ask')s.asked=true;},
+    act:(s,a)=>{if(a==='install'){s.installed=true;s.asked=false;}if(a==='ask')s.asked=true;},
     view:s=>({
       stage:flow(card('Laptop','Your computer'),card('Model software',s.installed?'Downloaded and ready':'Not installed'),card('Chat',!s.asked?'No question sent':s.installed?'Prepared example reply':'Model needs installing','','hands-on-card-accent')),
       ...result(!s.asked?(s.installed?'The sample model is ready.':'A model must be set up first.'):s.installed?'The laptop can use its installed model.':'There is no installed model to answer.',
@@ -241,7 +242,7 @@ const instructions = {
     act:(s,a,c)=>{if(a==='change')s.query=c.query;},
     view:s=>{
       const vectors={dinner:[0.9,0.1,0.1],garden:[0.1,0.9,0.1],travel:[0.1,0.1,0.9]}, q=vectors[s.query];
-      const subjects=[['Save-button bug',[0.88,0.12,0.1]],['Interface colours',[0.1,0.9,0.1]],['Publishing the website',[0.1,0.1,0.9]]];
+      const subjects=[['Save-button bug',[0.88,0.12,0.1]],['Interface colors',[0.1,0.9,0.1]],['Publishing the website',[0.1,0.1,0.9]]];
       const similarity=v=>Math.round(100*q.reduce((n,x,i)=>n+x*v[i],0)/(Math.hypot(...q)*Math.hypot(...v)));
       return {
         stage:'<div class="hands-on-similarity">'+subjects.map(([label,v])=>'<div><strong>'+escape(label)+'</strong><span>'+similarity(v)+'/100</span><meter min="0" max="100" value="'+similarity(v)+'">'+similarity(v)+'</meter></div>').join('')+'</div>'+code('Illustrative query numbers: ['+q.join(', ')+']'),
@@ -257,7 +258,7 @@ const instructions = {
     controls:()=>check('vegetarian','Current-release notes only')+button('search','Search project notes'),
     act:(s,a,c)=>{if(a==='search'){s.searched=true;s.vegetarian=c.vegetarian;}},
     view:s=>({
-      stage:flow(card('Query','Save-button bug'),card('Filter',s.vegetarian?'Current release only':'All project releases'),card('Matches',!s.searched?'Not searched':s.vegetarian?'1 matching note':'2 matching notes','','hands-on-card-accent'))+(s.searched?'<div class="hands-on-results">'+card('Project-note match','Search result limit','Current release · Save-button issue')+(!s.vegetarian?card('Project-note match','Old Save-button issue','Old release · Archived issue'):'')+'</div>':''),
+      stage:flow(card('Query','Save-button bug'),card('Filter',s.vegetarian?'Current release only':'All project releases'),card('Matches',!s.searched?'Not searched':s.vegetarian?'1 matching note':'2 matching notes','','hands-on-card-accent'))+(s.searched?'<div class="hands-on-results">'+card('Project-note match','Current Save-button issue','Current release · Open issue')+(!s.vegetarian?card('Project-note match','Old Save-button issue','Old release · Archived issue'):'')+'</div>':''),
       ...result(s.searched?(s.vegetarian?'The filter narrowed the collection.':'Both related project notes were returned.'):'Choose which records can match.',
         'A vector database finds similar stored number lists and returns their notes with useful details. A category filter narrows the eligible records; it does not write the final answer.')
     })
@@ -294,30 +295,30 @@ const instructions = {
     })
   },
   finetuning:{
-    title:'Practise a reply style, then test a new case',
-    instruction:'Choose a style and train the sample model on examples. Then test a question it did not practise.',
+    title:'Practice a reply style, then test a new case',
+    instruction:'Choose a style and train the sample model on examples. Then test a question it did not practice.',
     initial:()=>({style:'original',trained:false,tested:false}),
     controls:()=>select('style','Desired reply style',[['short','Short and clear'],['friendly','Warm and friendly']])+button('train','Train on the examples')+button('test','Test a new question'),
     act:(s,a,c)=>{if(a==='train'){s.style=c.style;s.trained=true;s.tested=false;}if(a==='test')s.tested=true;},
     view:s=>({
       stage:flow(card('Practice example','How does this click handler work?','Sample reply: It runs after a click.'),card('Learned style',s.trained?s.style==='short'?'Short and clear':'Warm and friendly':'Original style'),card('New test question','How does this search handler work?',s.tested?(s.style==='short'?'It filters the notes.':s.style==='friendly'?'Happy to explain: it filters matching notes.':'The function updates the displayed notes by comparing their text with your search input.'):'Not tested yet','hands-on-card-accent')),
-      ...result(s.tested?'Compare the reply on a new case.':s.trained?'The sample response style changed.':'Extra practice can adapt behaviour.',
+      ...result(s.tested?'Compare the reply on a new case.':s.trained?'The sample response style changed.':'Extra practice can adapt behavior.',
         'These are prepared examples from a separate AI explanation model. Fine-tuning changes learned settings through additional training. Testing a new question checks more than memorizing a practice answer.')
     })
   },
   git:{
     title:'Record a code change on a separate branch',
     instruction:'The AI proposed a Save-handler change. Choose an experiment branch, record the intended code, and compare it before combining.',
-    initial:()=>({branch:'main',main:'original',experiment:null,commits:1}),
+    initial:()=>({branch:'main',main:'original',experiment:null,commits:1,ahead:false}),
     controls:()=>select('branch','Working branch',[['main','Main'],['experiment','Experiment']])+select('change','Handler change',[['original','Original handler'],['save','Add the Save handler'],['validate','Check the title before saving']])+button('save','Save a commit')+button('merge','Merge experiment into main'),
     act:(s,a,c)=>{
       if(a==='change'&&c.branch!==s.branch){s.branch=c.branch;if(s.branch==='experiment'&&s.experiment===null)s.experiment=s.main;}
-      if(a==='save'){s.branch=c.branch;if(s.branch==='experiment')s.experiment=c.change;else s.main=c.change;s.commits++;}
-      if(a==='merge'&&s.experiment!==null){s.main=s.experiment;s.commits++;}
+      if(a==='save'){s.branch=c.branch;if(s.branch==='experiment'){s.experiment=c.change;s.ahead=true;}else s.main=c.change;s.commits++;}
+      if(a==='merge'&&s.ahead){s.main=s.experiment;s.commits++;s.ahead=false;}
     },
-    sync:(r,s)=>disable(r,'merge',s.experiment===null),
+    sync:(r,s)=>disable(r,'merge',!s.ahead),
     view:s=>({
-      stage:flow(card('Main version',({original:'Original handler',save:'Save handler added',validate:'Title check added'}[s.main]),'Recorded main code'),card('Experiment',s.experiment===null?'No branch yet':({original:'Original handler',save:'Save handler added',validate:'Title check added'}[s.experiment]),'Separate line of work'),card('Recorded history',s.commits+' commits','Current branch: '+s.branch,'hands-on-card-accent'))+code('Main: '+({original:'// Save has no handler yet',save:'onSave(() => addNote(title))',validate:'onSave(() => validateAndSave(title))'}[s.main])+'\nExperiment: '+(s.experiment===null?'not created':({original:'// Save has no handler yet',save:'onSave(() => addNote(title))',validate:'onSave(() => validateAndSave(title))'}[s.experiment]))),
+      stage:flow(card('Main version',({original:'Original handler',save:'Save handler added',validate:'Title check added'}[s.main]),'Recorded main code'),card('Experiment',s.experiment===null?'No branch yet':({original:'Original handler',save:'Save handler added',validate:'Title check added'}[s.experiment]),'Separate line of work'),card('Recorded history',plural(s.commits,'commit','commits'),'Current branch: '+s.branch,'hands-on-card-accent'))+code('Main: '+({original:'// Save has no handler yet',save:'onSave(() => addNote(title))',validate:'onSave(() => validateAndSave(title))'}[s.main])+'\nExperiment: '+(s.experiment===null?'not created':({original:'// Save has no handler yet',save:'onSave(() => addNote(title))',validate:'onSave(() => validateAndSave(title))'}[s.experiment]))),
       ...result('An experiment can stay separate until you combine it.',
         'A commit records chosen project changes. A branch gives the code experiment a separate line of work, and a merge combines it. This prepared example records code choices locally; it does not upload or publish a real project.')
     })
@@ -330,7 +331,7 @@ const instructions = {
     act:(s,a,c)=>{if(a==='push'){s.proposal=c.change;s.approved=false;s.merged=false;}if(a==='approve'&&s.proposal)s.approved=true;if(a==='merge'&&s.approved){s.main=s.proposal;s.merged=true;}},
     sync:(r,s)=>{disable(r,'approve',!s.proposal||s.approved);disable(r,'merge',!s.approved||s.merged);},
     view:s=>({
-      stage:flow(card('Online proposal',s.proposal?({save:'Save-handler patch',validate:'Title-check patch'}[s.proposal]):'Nothing uploaded'),card('Review',s.approved?'Approved after review':'Not approved'),card('Online main',({original:'Original handler',save:'Save handler added',validate:'Title check added'}[s.main]),s.merged?'Accepted change combined':'Original version','hands-on-card-accent'))+(s.proposal?code('Prepared diff:\n+ '+(s.proposal==='save'?'onSave(() => addNote(title))':'onSave(() => validateAndSave(title))')+'\nReview the intended change before combining it.'):'') ,
+      stage:flow(card('Online proposal',s.proposal?({save:'Save-handler patch',validate:'Title-check patch'}[s.proposal]):'Nothing uploaded'),card('Review',s.approved?'Approved after review':'Not approved'),card('Online main',({original:'Original handler',save:'Save handler added',validate:'Title check added'}[s.main]),s.main!=='original'?'Accepted change combined':'Original version','hands-on-card-accent'))+(s.proposal?code('Prepared diff:\n+ '+(s.proposal==='save'?'onSave(() => addNote(title))':'onSave(() => validateAndSave(title))')+'\nReview the intended change before combining it.'):'') ,
       ...result(s.merged?'The reviewed change is now in the project.':s.proposal?'Uploading and approving are separate steps.':'Start with a proposed change.',
         'GitHub can store uploaded Git versions and support pull-request reviews. Merging updates the project; a connected hosting workflow can then publish a website separately.')
     })
@@ -402,7 +403,7 @@ Object.assign(instructions,{
  database:{
   title:'Save a note and find it by its id',
   instruction:'The AI wrote note-storage code. Save note-7, clear the displayed result, and retrieve the same record. Editing the form alone does not change saved data.',
-  initial:()=>({records:{},action:null,id:'',saved:null,error:null}),
+  initial:()=>({records:Object.create(null),action:null,id:'',saved:null,error:null}),
   controls:()=>input('id','Note id','note-7')+input('title','Note title','Meeting ideas')+button('save','Save this note')+button('clear','Clear the displayed result')+button('fetch','Find the saved note'),
   act:(s,a,c)=>{
    if(a==='clear'){s.action='clear';s.saved=null;s.error=null;}
@@ -412,11 +413,12 @@ Object.assign(instructions,{
      const title=c.title.trim();
      if(!key||!title)s.error='Use a note id and a nonblank title.';
      else{s.records[key]={id:s.id,title};s.saved=s.records[key];}
-    }else{s.saved=s.records[key]||null;}
+    }else if(!key)s.error='Type a note id to find.';
+    else{s.saved=s.records[key]||null;}
    }
   },
   view:s=>({
-   stage:'<div class="hands-on-settings-store"><span>Saved note records · '+Object.keys(s.records).length+' records</span>'+list(Object.values(s.records).map(r=>r.id+' — '+r.title))+'</div>'+flow(card('Query id',s.id||'note-7'),card('Operation',s.action==='save'?'Save record':s.action==='fetch'?'Find by id':s.action==='clear'?'Display cleared':'Choose save or find'),card('Result',s.error||(!s.action?'No operation yet':s.action==='clear'?'No record currently displayed':s.saved?(s.action==='save'?'Saved: ':'Retrieved: ')+s.saved.title:'No saved note with that id'),'','hands-on-card-accent')),
+   stage:'<div class="hands-on-settings-store"><span>Saved note records · '+plural(Object.keys(s.records).length,'record','records')+'</span>'+list(Object.values(s.records).map(r=>r.id+' — '+r.title))+'</div>'+flow(card('Query id',s.id||(s.action==='save'||s.action==='fetch'?'No id typed':'note-7')),card('Operation',s.action==='save'?'Save record':s.action==='fetch'?'Find by id':s.action==='clear'?'Display cleared':'Choose save or find'),card('Result',s.error||(!s.action?'No operation yet':s.action==='clear'?'No record currently displayed':s.saved?(s.action==='save'?'Saved: ':'Retrieved: ')+s.saved.title:'No saved note with that id'),'','hands-on-card-accent')),
    ...result(s.error?'The record needs valid details.':s.action==='save'&&s.saved?'The database stored the note.':s.action==='fetch'&&s.saved?'You read the same saved record.':s.action==='fetch'?'Nothing matched that id.':s.action==='clear'?'The display cleared; the stored record remains.':'Try finding before saving.',
     'A database keeps organized records that programs can find and update. This simulation finds an exact id. Clearing the display or editing the form does not overwrite a stored record; Save performs that operation.')
   })
@@ -468,29 +470,29 @@ Object.assign(instructions,{
   }
  },
  'open-weights':{
-  title:'Use published model numbers under a licence',
-  instruction:'Get the sample model files, read their licence, and check whether your planned use is allowed.',
+  title:'Use published model numbers under a license',
+  instruction:'Get the sample model files, read their license, and check whether your planned use is allowed.',
   initial:()=>({downloaded:false,read:false,ran:false,error:null}),
-  controls:()=>select('purpose','Your planned use',[['personal','Personal learning'],['commercial','Commercial product']])+check('computer','Suitable computer and model software available',true)+button('download','Get the published files')+button('licence','Read the sample licence')+button('run','Try running the sample'),
-  act:(s,a,c)=>{if(a==='change')return;s.error=null;if(a==='download')s.downloaded=true;if(a==='licence')s.read=true;if(a==='run'){
+  controls:()=>select('purpose','Your planned use',[['personal','Personal learning'],['commercial','Commercial product']])+check('computer','Suitable computer and model software available',true)+button('download','Get the published files')+button('license','Read the sample license')+button('run','Try running the sample'),
+  act:(s,a,c)=>{if(a==='change')return;s.error=null;if(a==='download')s.downloaded=true;if(a==='license')s.read=true;if(a==='run'){
    s.ran=false;
    if(!s.downloaded)s.error='Get the model files first';
-   else if(!s.read)s.error='Read the licence first';
-   else if(c.purpose==='commercial')s.error='Sample licence does not allow commercial use';
+   else if(!s.read)s.error='Read the license first';
+   else if(c.purpose==='commercial')s.error='Sample license does not allow commercial use';
    else if(!c.computer)s.error='A suitable computer and model software are needed';
    else s.ran=true;
   }},
   view:s=>({
-   stage:flow(card('Model files',s.downloaded?'Learned numbers downloaded':'Not downloaded','Example numbers: 0.8, 0.2, −0.1'),card('Sample licence',s.read?'Personal learning allowed; commercial use not allowed':'Not read'),card('Your computer',s.ran?'Prepared model reply: The handler saves a note':s.error||'Not running','','hands-on-card-accent')),
-   ...result(s.error|| (s.ran?'The permitted sample use can run locally.':s.read?'The licence has conditions.':'Published weights are learned model numbers.'),
-    'Open weights means the trained number files are available. It does not automatically supply training data or source code, grant every use, or make a model easy to run. Real licences and computing requirements vary; this licence is an invented example.')
+   stage:flow(card('Model files',s.downloaded?'Learned numbers downloaded':'Not downloaded','Example numbers: 0.8, 0.2, −0.1'),card('Sample license',s.read?'Personal learning allowed; commercial use not allowed':'Not read'),card('Your computer',s.ran?'Prepared model reply: The handler saves a note':s.error||'Not running','','hands-on-card-accent')),
+   ...result(s.error|| (s.ran?'The permitted sample use can run locally.':s.read?'The license has conditions.':'Published weights are learned model numbers.'),
+    'Open weights means the trained number files are available. It does not automatically supply training data or source code, grant every use, or make a model easy to run. Real licenses and computing requirements vary; this license is an invented example.')
   })
  },
  parameters:{
   title:'Separate using numbers from changing them',
-  instruction:'Use a separate Bug-or-Feature note classifier on Fix Save. Then try a labelled training example and compare its learned numbers.',
+  instruction:'Use a separate Bug-or-Feature note classifier on Fix Save. Then try a labeled training example and compare its learned numbers.',
   initial:()=>({numbers:[0.4,0.7,-0.2],predictions:0,trains:0,last:null}),
-  controls:()=>button('predict','Classify Fix Save')+button('train','Train on a labelled issue example'),
+  controls:()=>button('predict','Classify Fix Save')+button('train','Train on a labeled issue example'),
   act:(s,a)=>{if(a==='predict'){s.predictions++;s.last='prediction';}if(a==='train'){s.trains++;s.numbers=s.numbers.map((n,i)=>Number((n+[.1,-.05,.02][i]).toFixed(2)));s.last='training';}},
   view:s=>({
    stage:'<div class="hands-on-parameter-row">'+s.numbers.map((n,i)=>card('Illustrative parameter '+(i+1),n.toFixed(2))).join('')+'</div>'+flow(card('New note text','Fix Save'),card('Use of separate model',s.predictions+' predictions made'),card('Learning',s.trains+' training updates','','hands-on-card-accent')),
@@ -542,7 +544,7 @@ Object.assign(instructions,{
   act:(s,a,c)=>{if(a==='change')s.included=c.included;},
   view:s=>({
    stage:flow(card('Standing instruction',s.included?'Explain unfamiliar terms simply.':'No extra teaching instruction'),card('User request','What does API mean?'),card('Prepared reply',s.included?'An API is an agreed way for one program to ask another for help.':'API stands for Application Programming Interface.','','hands-on-card-accent')),
-   ...result(s.included?'The same request gets a more helpful explanation.':'Try adding a standing instruction.', 'System instructions guide a model’s role and behaviour across requests. This example is prepared, not guaranteed model behaviour. Instructions do not replace permissions, validation, or other security checks.')
+   ...result(s.included?'The same request gets a more helpful explanation.':'Try adding a standing instruction.', 'System instructions guide a model’s role and behavior across requests. This example is prepared, not guaranteed model behavior. Instructions do not replace permissions, validation, or other security checks.')
   })
  },
  'api-keys':{
@@ -572,7 +574,8 @@ Object.assign(instructions,{
   instruction:'Train a tiny pretend model on one example, then use its learned setting without updating it.',
   initial:()=>({trained:0,used:false}),
   controls:()=>button('train','Practice on the training example')+button('use','Answer a new request'),
-  act:(s,a)=>{if(a==='train'){s.trained=Math.min(3,s.trained+1);s.used=false;}if(a==='use')s.used=true;},
+  act:(s,a)=>{if(a==='train'&&s.trained<3){s.trained++;s.used=false;}if(a==='use')s.used=true;},
+  sync:(r,s)=>disable(r,'train',s.trained>=3),
   view:s=>({
    stage:flow(card('Training example','The sun rises in the → east'),card('One invented setting',(0.42+s.trained*.06).toFixed(2),s.trained?'Changed during training':'Before extra practice'),card('Current action',s.used?'Inference: use the setting':s.trained?'Training: update the setting':'Choose a training or answering step','','hands-on-card-accent')),
    ...result(s.used?'Answering kept the learned setting unchanged.':s.trained?'Training changed the learned setting.':'Watch when the number changes.', 'Pre-training learns broad patterns from many examples. This tiny numerical example only shows the distinction: training adjusts learned settings; ordinary inference uses them. One answer does not automatically retrain the model.')
@@ -586,7 +589,7 @@ Object.assign(instructions,{
   act:(s,a,c)=>{if(a==='change'){s.creative=c.creative;s.index=0;}if(a==='next')s.index=(s.index+1)%3;},
   view:s=>({
    stage:flow(card('Same request','Name a friendly task app.'),card('Setting',s.creative?'Higher temperature':'Lower temperature'),card('Prepared answer',s.creative?['Task Garden','Tomorrow Sprout','Pocket Comet'][s.index]:'Task Helper','','hands-on-card-accent')),
-   ...result(s.creative?'Broader choices can produce more variety.':'Favoured choices produce a steadier sample.', 'Temperature changes how strongly likely next pieces of text are favoured. These hand-written examples illustrate variety, not a real model’s probabilities. Lower temperature does not ensure accuracy or perfectly identical output.')
+   ...result(s.creative?'Broader choices can produce more variety.':'Favored choices produce a steadier sample.', 'Temperature changes how strongly likely next pieces of text are favored. These hand-written examples illustrate variety, not a real model’s probabilities. Lower temperature does not ensure accuracy or perfectly identical output.')
   })
  },
  json:{
@@ -670,9 +673,9 @@ export const activityCases = Object.freeze([
   {id:'temperature',steps:[clickCase('next','Task Helper'),checkCase('creative',true,'Task Garden'),clickCase('next','Tomorrow Sprout')]},
   {id:'json',steps:[clickCase('validate','Shape passes'),selectCase('sample','wrong','Not checked'),clickCase('validate','Wrong shape'),selectCase('sample','prose','Not checked'),clickCase('validate','Invalid JSON')]},
   {id:'javascript',steps:[clickCase('ring','Note created')]},
-  {id:'nodejs',steps:[clickCase('read','Waiting for the notes file'),clickCase('other','1 requests handled'),clickCase('ready','Notes file received')]},
+  {id:'nodejs',steps:[clickCase('read','Waiting for the notes file'),clickCase('other','1 request handled'),clickCase('ready','Notes file received')]},
   {id:'threejs',steps:[{action:'range',selector:'[data-activity-control="angle"]',value:'45',expect:'Viewpoint 45°'},checkCase('light',false,'light off')]},
-  {id:'react',steps:[clickCase('apples','1 notes'),clickCase('bread','2 notes')]},
+  {id:'react',steps:[clickCase('apples','1 note'),clickCase('bread','2 notes')]},
   {id:'nextjs',steps:[clickCase('notePages','Save-button bug note'),clickCase('shopping','App settings')]},
   {id:'typescript',steps:[selectCase('value','quoted','Choose a value'),clickCase('check','Wrong kind of value')]},
   {id:'python',steps:[clickCase('run','3 sections collected')]},
@@ -702,7 +705,7 @@ export const activityCases = Object.freeze([
   {id:'cloud',steps:[clickCase('open','Save the note remotely first'),clickCase('upload','remote computers hold the saved note'),clickCase('open','Both devices'),checkCase('network',false,'Both devices'),clickCase('open','No network connection')]},
   {id:'frontier-model',steps:[clickCase('test','Run the same challenges'),selectCase('model','newer','Run the same challenges'),selectCase('task','check','Run the same challenges'),clickCase('test','Run the same challenges'),selectCase('task','plan','Run the same challenges'),clickCase('test','Run the same challenges'),selectCase('model','earlier','Run the same challenges'),selectCase('task','check','Run the same challenges'),clickCase('test','Newer sample leads'),clickCase('newcase','new case is not verified')]},
   {id:'multimodal',steps:[clickCase('inspect','Need a screenshot'),checkCase('photo',true,'Need a screenshot'),clickCase('inspect','Save appears missing — check'),selectCase('model','text','Save appears missing — check'),clickCase('inspect','Unsupported input format')]},
-  {id:'open-weights',steps:[clickCase('run','Get the model files first'),clickCase('download','Learned numbers downloaded'),clickCase('run','Read the licence first'),clickCase('licence','Personal learning allowed'),selectCase('purpose','commercial','Personal learning allowed'),clickCase('run','does not allow commercial'),selectCase('purpose','personal','does not allow commercial'),clickCase('run','Prepared model reply: The handler saves a note')]},
+  {id:'open-weights',steps:[clickCase('run','Get the model files first'),clickCase('download','Learned numbers downloaded'),clickCase('run','Read the license first'),clickCase('license','Personal learning allowed'),selectCase('purpose','commercial','Personal learning allowed'),clickCase('run','does not allow commercial'),selectCase('purpose','personal','does not allow commercial'),clickCase('run','Prepared model reply: The handler saves a note')]},
   {id:'parameters',steps:[clickCase('predict','numbers stayed the same'),clickCase('train','Training changed'),clickCase('predict','0.50')]},
   {id:'hallucinations',steps:[clickCase('verify','Mismatch: the test failed'),selectCase('answer','twenty','Not checked'),clickCase('verify','Matches the actual failure')]}
 ]);

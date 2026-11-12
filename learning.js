@@ -38,11 +38,11 @@ export const conceptKinds = {
   parameters: {label: 'Learned numerical settings', description: 'Numbers learned during training that affect a model’s calculations.'},
   hallucinations: {label: 'Plausible but unsupported replies', description: 'Generated information can sound convincing while being false or unsupported.'},
   prompt: {label: 'Your request to AI', description: 'The instructions and useful information you give a model for a task.'},
-  'system-prompts': {label: 'App-wide instructions', description: 'Instructions supplied by the app to guide the model’s role and behaviour.'},
+  'system-prompts': {label: 'App-wide instructions', description: 'Instructions supplied by the app to guide the model’s role and behavior.'},
   'api-keys': {label: 'Service access credentials', description: 'Secret credentials a service uses to identify a caller and check access.'},
   attention: {label: 'Connections within a message', description: 'A model calculation that weighs how pieces of the available text relate to one another.'},
   pretraining: {label: 'Learning before use', description: 'Initial training that adjusts a model’s settings using many examples.'},
-  temperature: {label: 'Response variety setting', description: 'A setting that changes how strongly generation favours more likely next pieces of text.'},
+  temperature: {label: 'Response variety setting', description: 'A setting that changes how strongly generation favors more likely next pieces of text.'},
   json: {label: 'Structured information format', description: 'A text format with named fields that software can read and check.'}
 };
 
@@ -129,8 +129,8 @@ export const comparisonCards = [
     id: 'training-inference-rag',
     title: 'Training, inference, or RAG?',
     items: [
-      {name: 'Training', description: 'Reviewed Bug/Feature examples change a separate classifier’s learned settings. A coding helper can write that experiment.', lessonId: 'pytorch'},
-      {name: 'Inference', description: 'Use an already-trained model to generate a new Save proposal without automatically changing its learned settings.', lessonId: 'inference'},
+      {name: 'Training', description: 'Reviewed Bug/Feature examples change a separate classifier’s learned settings.', lessonId: 'pytorch'},
+      {name: 'Inference', description: 'Use an already-trained model to generate a new Save proposal without changing its learned settings.', lessonId: 'inference'},
       {name: 'RAG', description: 'Find the actual storage documentation and supply it before generating an explanation of Save.', lessonId: 'rag'}
     ],
     takeaway: 'Training changes learned settings. Inference uses them. RAG supplies looked-up information for an inference request.'
