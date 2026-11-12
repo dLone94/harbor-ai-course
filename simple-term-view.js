@@ -3,15 +3,13 @@ import {simpleTerms} from './simple-terms.js';
 import {lessons} from './course.js';
 import {explainLevels} from './eli5.js';
 import {explanations} from './explanations.js';
-import {currentLanguage} from './i18n.js';
-import {drawScene} from './scenes/index.js';
+import {mountTermStage} from './term-stage.js';
 const titles=Object.fromEntries(lessons.map(lesson=>[lesson.id,lesson.title]));
 const levelById=Object.fromEntries(explainLevels.map(level=>[level.id,level]));
 // The learner chooses how simple the explanation is; without a choice the card uses the simple level.
 export const explanationFor=(id,level)=>explanations[id]?.[levelById[level]?level:'simple'];
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// The picture is an everyday scene of the term, drawn in scenes/: a function of stage (0–2) and progress (0–1).
-const draw=(id,stage,progress)=>drawScene(id,stage,progress,{lang:currentLanguage()});
+// The picture shows the term's own mechanism in three steps, drawn with particles of light (term-stage.js).
 
 const questionTitle=id=>{
  if(['tokens','context','embeddings','vector-db','agents','open-weights','parameters','hallucinations','prompt','system-prompts'].includes(id))return `What are ${titles[id].toLowerCase()}?`;
@@ -32,17 +30,18 @@ function levelPicker(id,level){
 export function simpleTermMarkup(id,{lessonHref=defaultLessonHref,level}={}){
  const term=simpleTerms[id];if(!term)return '';
  const chosen=levelById[level]?level:null;
- return `<aside class="simple-term-card" data-simple-term="${esc(id)}" aria-label="${esc(titles[id])} explained simply"><p class="simple-term-kicker">${esc(chosen?levelById[chosen].kicker:'In simple words')}</p><h3>${esc(questionTitle(id))}</h3>${chosen?levelPicker(id,chosen):''}<p class="simple-term-meaning" aria-live="polite">${esc(explanationFor(id,chosen))}</p>${comparisonMarkup(id,term.comparisons,lessonHref,chosen==='five')}<p class="simple-term-example"${chosen==='five'?' hidden':''}><strong>In an app</strong>${esc(term.example)}</p><div class="simple-term-window"><div class="simple-window-top"><span>Watch it happen</span><span class="simple-step-count">1 / 3</span></div><svg viewBox="0 0 320 195" role="img" aria-label="${esc(term.steps.join(' '))}"><g class="simple-term-drawing" aria-hidden="true">${draw(id,0,1)}</g></svg><p class="simple-term-caption" aria-live="off">${esc(term.steps[0])}</p></div><div class="simple-term-actions"><button type="button" data-simple-action="play" aria-pressed="false">Play</button><button type="button" data-simple-action="replay">Replay</button><button type="button" data-simple-action="next">Next step</button></div><span class="simple-term-announcement" role="status" aria-live="polite"></span></aside>`;
+ return `<aside class="simple-term-card" data-simple-term="${esc(id)}" aria-label="${esc(titles[id])} explained simply"><p class="simple-term-kicker">${esc(chosen?levelById[chosen].kicker:'In simple words')}</p><h3>${esc(questionTitle(id))}</h3>${chosen?levelPicker(id,chosen):''}<p class="simple-term-meaning" aria-live="polite">${esc(explanationFor(id,chosen))}</p>${comparisonMarkup(id,term.comparisons,lessonHref,chosen==='five')}<p class="simple-term-example"${chosen==='five'?' hidden':''}><strong>In an app</strong>${esc(term.example)}</p><div class="simple-term-window"><div class="simple-window-top"><span>Watch it happen</span><span class="simple-step-count">1 / 3</span></div><div class="term-stage" role="img" aria-label="${esc(term.steps.join(' '))}" data-step="0"><canvas aria-hidden="true"></canvas><div class="term-stage-labels" aria-hidden="true" data-no-translate></div></div><p class="simple-term-caption" aria-live="off">${esc(term.steps[0])}</p></div><div class="simple-term-actions"><button type="button" data-simple-action="play" aria-pressed="false">Play</button><button type="button" data-simple-action="replay">Replay</button><button type="button" data-simple-action="next">Next step</button></div><span class="simple-term-announcement" role="status" aria-live="polite"></span></aside>`;
 }
 
 export function mountSimpleTerm(container,id,{reduced=()=>false,lessonHref=defaultLessonHref,level,onLevel=()=>{}}={}){
  if(!simpleTerms[id]||!container)return {dispose(){},setReduced(){},repaint(){}};
  const term=simpleTerms[id];let disposed=false,motionReduced=Boolean(reduced()),playing=!motionReduced,userPaused=false,completeFrame=motionReduced,visible=true,raf=0,last=0,lastPaint=0,t=0,stage=-1;
  const content=document.createElement('div');content.innerHTML=simpleTermMarkup(id,{lessonHref,level:level?.()});container.classList.add('simple-term-card');container.dataset.simpleTerm=id;container.replaceChildren(...content.firstElementChild.childNodes);
- const drawing=container.querySelector('.simple-term-drawing'),caption=container.querySelector('.simple-term-caption'),count=container.querySelector('.simple-step-count'),play=container.querySelector('[data-simple-action="play"]'),announcement=container.querySelector('.simple-term-announcement');
+ let stageView=mountTermStage(container.querySelector('.term-stage'),id);
+ const caption=container.querySelector('.simple-term-caption'),count=container.querySelector('.simple-step-count'),play=container.querySelector('[data-simple-action="play"]'),announcement=container.querySelector('.simple-term-announcement');
  const paint=()=>{
   if(disposed)return;const current=Math.min(2,Math.floor(t*3)),p=completeFrame?1:t*3-current;
-  drawing.innerHTML=draw(id,current,p);container.dataset.simpleStage=String(current);container.dataset.simpleAnimation=playing?'playing':'paused';
+  stageView.set(current,p,playing&&!completeFrame);container.dataset.simpleStage=String(current);container.dataset.simpleAnimation=playing?'playing':'paused';
   if(current!==stage){stage=current;caption.textContent=term.steps[stage];count.textContent=`${stage+1} / 3`}
   play.textContent=playing?'Pause':'Play';play.setAttribute('aria-pressed',String(playing));
  };
@@ -74,9 +73,9 @@ export function mountSimpleTerm(container,id,{reduced=()=>false,lessonHref=defau
  const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting!==false;stop();schedule()},{rootMargin:'30px'});observer.observe(container);
  document.addEventListener('visibilitychange',visibility);container.addEventListener('click',click);container.addEventListener('change',changeLevel);paint();schedule();
  return {
-  // Some pictures choose their words by language, so a paused card is redrawn after a language switch.
-  repaint(){paint()},
+  // The picture's words follow the interface language, so it is built again after a language switch.
+  repaint(){if(disposed)return;const host=container.querySelector('.term-stage'),old=host.querySelector('canvas');stageView.dispose();old.replaceWith(old.cloneNode());stageView=mountTermStage(host,id);stage=-1;paint()},
   setReduced(value){motionReduced=Boolean(value);stop();if(motionReduced){playing=false;completeFrame=true}else if(!userPaused){playing=true;completeFrame=false}paint();schedule()},
-  dispose(){if(disposed)return;disposed=true;stop();observer.disconnect();document.removeEventListener('visibilitychange',visibility);container.removeEventListener('click',click);container.removeEventListener('change',changeLevel)}
+  dispose(){if(disposed)return;disposed=true;stop();stageView.dispose();observer.disconnect();document.removeEventListener('visibilitychange',visibility);container.removeEventListener('click',click);container.removeEventListener('change',changeLevel)}
  };
 }
