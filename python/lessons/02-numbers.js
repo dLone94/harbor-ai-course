@@ -112,6 +112,110 @@ print(round(7.8))`,
         'Brackets go first. Put the whole sum in brackets: `(4 + 8 + 9) / 3`.'
       ],
       after: 'Nothing was wrong with the way the code was written, so Python gave no error. It just calculated something different from what was meant. Brackets make the order clear.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Four answers with 20 and 5',
+      task: [
+        'Show four lines with the numbers 20 and 5: first 20 plus 5, then 20 minus 5, then 20 times 5, then 20 divided by 5.',
+        '`25`',
+        '`15`',
+        '`100`',
+        '`4.0`',
+        'Let Python do every calculation.'
+      ],
+      starter: `# Plus, minus, times and divided by, with 20 and 5
+`,
+      solution: `print(20 + 5)
+print(20 - 5)
+print(20 * 5)
+print(20 / 5)`,
+      mustUse: ['+', '-', '*', '/'],
+      hints: [
+        'Each line is one `print()` with a calculation inside, like `print(20 + 5)`. Times is `*` and divided by is `/`.',
+        'The four lines are `print(20 + 5)`, `print(20 - 5)`, `print(20 * 5)` and `print(20 / 5)`.'
+      ],
+      after: 'The calculation stands inside the brackets of `print()`, so Python works it out first and then shows the result. The last line shows `4.0` and not `4`, because `/` always gives a number with a decimal point.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Seconds in a day',
+      task: [
+        'A day has 24 hours, an hour has 60 minutes and a minute has 60 seconds. Show how many seconds there are in a day, like this:',
+        '`Seconds in a day: 86400`',
+        'Do not type 86400 yourself. Let Python multiply.'
+      ],
+      starter: `# 24 hours, 60 minutes in an hour, 60 seconds in a minute
+`,
+      solution: `print("Seconds in a day:", 24 * 60 * 60)`,
+      mustUse: ['*'],
+      hints: [
+        'You can multiply three numbers in one go: `24 * 60 * 60`. The text and the calculation go in one `print()` with a comma between them.',
+        'The line is `print("Seconds in a day:", 24 * 60 * 60)`.'
+      ],
+      after: 'Writing `24 * 60 * 60` instead of 86400 shows a reader where the number comes from: hours times minutes times seconds. Python does the multiplying, so no mistake can slip in from doing it in your head.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Teams for a game',
+      task: [
+        '23 children want to play a game. A team has 5 players. Show how many full teams they can make and how many children are left over:',
+        '`Teams: 4`',
+        '`Left over: 3`',
+        'Use `//` for the teams and `%` for the children who are left over.'
+      ],
+      starter: `# 23 children, 5 players in a team
+`,
+      solution: `print("Teams:", 23 // 5)
+print("Left over:", 23 % 5)`,
+      mustUse: ['//', '%'],
+      hints: [
+        'How many whole times does 5 fit into 23? That is `23 // 5`. What is left over after that is `23 % 5`.',
+        'The two lines are `print("Teams:", 23 // 5)` and `print("Left over:", 23 % 5)`.'
+      ],
+      after: 'A team with a part of a child does not exist, so `/` is the wrong sign here: it would give 4.6. `//` keeps only the whole teams, and `%` tells you how many children did not fit.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Change from a 20 euro note',
+      task: [
+        'A sandwich costs 4 euros and a juice costs 3 euros. You buy both for yourself and both for a friend, and you pay with a 20 euro note. Show the change you get back:',
+        '`Change: 6`',
+        'Write the whole calculation in one line, with the numbers 20, 4, 3 and 2. Let Python work it out.'
+      ],
+      starter: `# Sandwich 4, juice 3, for 2 people. You pay with 20
+`,
+      solution: `print("Change:", 20 - (4 + 3) * 2)`,
+      mustUse: ['-', '*'],
+      hints: [
+        'One lunch costs `4 + 3`. Two lunches cost that sum times 2. Brackets make Python do the sum first: `(4 + 3) * 2`.',
+        'Take the cost away from the 20 euros: `print("Change:", 20 - (4 + 3) * 2)`.'
+      ],
+      after: 'The brackets in `20 - (4 + 3) * 2` make Python add `4 + 3` first. Without them Python would do `3 * 2` first, because times goes before plus and minus, and the change would come out wrong.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Flour for cookies',
+      task: [
+        'A recipe uses 250 grams of flour for 12 cookies. Show how much flour one cookie needs, rounded to 2 digits after the point. Then show how much flour 30 cookies need, rounded to a whole number.',
+        '`One cookie: 20.83`',
+        '`30 cookies: 625`'
+      ],
+      starter: `# 250 grams of flour make 12 cookies
+`,
+      solution: `print("One cookie:", round(250 / 12, 2))
+print("30 cookies:", round(250 / 12 * 30))`,
+      mustUse: ['round', '/', '*'],
+      hints: [
+        'Flour for one cookie is `250 / 12`. For 30 cookies, multiply that by 30. Each calculation goes inside `round()`.',
+        'The lines are `print("One cookie:", round(250 / 12, 2))` and `print("30 cookies:", round(250 / 12 * 30))`. With no second number, `round()` gives a whole number.'
+      ],
+      after: '`round(250 / 12, 2)` works from the inside out: first the division, then the rounding to 2 digits, then `print()` shows it. In the second line `round()` has no second number, so it gives a whole number: 625 and not `625.0`.'
     }
   ],
   recap: [

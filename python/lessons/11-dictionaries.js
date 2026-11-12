@@ -188,6 +188,137 @@ print("Total:", total)`,
         'Inside the loop: `print(item, "costs", price)` and `total += price`. After the loop, not pushed in: `print("Total:", total)`.'
       ],
       after: 'You combined a dictionary, a loop over its pairs and a running total. The same loop would work for a price list with a hundred items.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Goals of two players',
+      task: [
+        'Make a dictionary named `goals` with two pairs: the key `"Mia"` with the value 4 and the key `"Leo"` with the value 2.',
+        'Then print three lines: the goals of Mia, the goals of Leo and the whole dictionary. The output should be exactly:',
+        '`4`',
+        '`2`',
+        '`{\'Mia\': 4, \'Leo\': 2}`'
+      ],
+      starter: `# Make the dictionary goals, then print three lines
+`,
+      solution: `goals = {"Mia": 4, "Leo": 2}
+print(goals["Mia"])
+print(goals["Leo"])
+print(goals)`,
+      mustUse: ['goals['],
+      hints: [
+        'A dictionary stands in curly brackets. Each pair is `key: value` with a colon, and a comma separates the pairs. To read a value, write its key in square brackets after the name of the dictionary.',
+        'The first line is `goals = {"Mia": 4, "Leo": 2}`. Then come `print(goals["Mia"])`, `print(goals["Leo"])` and `print(goals)`.'
+      ],
+      after: 'In `goals["Mia"]` the square brackets hold the key, and Python hands back the value that is saved for it. You look things up by name, so you do not need to know at which place the pair stands.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Songs you played',
+      task: [
+        'Make a dictionary `plays` that holds how often you played two songs: the key `"Yesterday"` with the value 3 and the key `"Imagine"` with the value 5.',
+        'Then you listen some more. Add 2 to the value of `"Imagine"`, and add a new song with the key `"Hello"` and the value 1. Print the number of songs with `len()`, and the new value of `"Imagine"`.',
+        'The output should be exactly:',
+        '`Songs: 3`',
+        '`Imagine: 7`'
+      ],
+      starter: `# Make plays, change it, then print two lines
+`,
+      solution: `plays = {"Yesterday": 3, "Imagine": 5}
+plays["Imagine"] += 2
+plays["Hello"] = 1
+print("Songs:", len(plays))
+print("Imagine:", plays["Imagine"])`,
+      mustUse: ['plays[', 'len'],
+      hints: [
+        'A value in a dictionary behaves like a variable, so `+=` works on it. A line with a new key in square brackets and `=` adds a pair.',
+        'After the first line write `plays["Imagine"] += 2` and `plays["Hello"] = 1`. Then `print("Songs:", len(plays))` and `print("Imagine:", plays["Imagine"])`.'
+      ],
+      after: '`plays["Imagine"] += 2` reads the old value, adds 2 and saves the result under the same key. `plays["Hello"] = 1` uses a key that was not there yet, so Python adds a pair and `len(plays)` grows to 3.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Is it on the menu?',
+      task: [
+        'The dictionary `menu` holds the dishes of a small restaurant and their prices. Ask `Dish: ` and check whether the answer is a key of the dictionary.',
+        'If it is, print the dish and its price. If the person types `pizza`, the output is:',
+        '`pizza costs 9`',
+        'If it is not, print a line like this one, which is the output for `fish`:',
+        '`Sorry, no fish`'
+      ],
+      starter: `menu = {"soup": 4, "pizza": 9, "tea": 2, "cake": 3}
+# Ask for a dish and look it up
+`,
+      solution: `menu = {"soup": 4, "pizza": 9, "tea": 2, "cake": 3}
+dish = input("Dish: ")
+if dish in menu:
+    print(dish, "costs", menu[dish])
+else:
+    print("Sorry, no", dish)`,
+      cases: [{inputs: ['pizza']}, {inputs: ['fish']}, {inputs: ['tea']}],
+      hints: [
+        'Save the answer in a variable. `dish in menu` is True when the dictionary has that key. Put it into an `if`, with an `else` for the other case.',
+        'Write `dish = input("Dish: ")`, then `if dish in menu:` with `print(dish, "costs", menu[dish])` under it, then `else:` with `print("Sorry, no", dish)` under it.'
+      ],
+      after: 'The check `dish in menu` comes before `menu[dish]`, because reading a key that is not there stops the program with an error. In the square brackets stands the variable `dish` without quotes, so Python looks up whatever the person typed.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Who ran 10 laps or more?',
+      task: [
+        'The dictionary `laps` holds how many laps each runner ran. Go through all the pairs with a loop and print a line only for the runners with 10 laps or more.',
+        'After the loop, print how many runners are in the dictionary. The output should be exactly:',
+        '`Ana ran 12 laps`',
+        '`Cleo ran 15 laps`',
+        '`Runners: 4`'
+      ],
+      starter: `laps = {"Ana": 12, "Ben": 8, "Cleo": 15, "Dan": 9}
+# Print the runners with 10 laps or more
+`,
+      solution: `laps = {"Ana": 12, "Ben": 8, "Cleo": 15, "Dan": 9}
+for name, count in laps.items():
+    if count >= 10:
+        print(name, "ran", count, "laps")
+print("Runners:", len(laps))`,
+      mustUse: ['for', 'if'],
+      hints: [
+        '`laps.items()` hands out the pairs one by one, so the loop needs two variables: one for the name and one for the number. Inside the loop, an `if` decides whether the line is printed.',
+        'Write `for name, count in laps.items():`, under it `if count >= 10:`, and under that `print(name, "ran", count, "laps")`. After the loop, at the left edge: `print("Runners:", len(laps))`.'
+      ],
+      after: 'The loop line has two variables because `.items()` hands out two things on every turn: the key goes to `name` and the value to `count`. The `if` is inside the loop, so the question is asked again for every runner.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Count the weather',
+      task: [
+        'The list `days` holds the weather of five days. Count how many times each kind of weather appears. Start with an empty dictionary named `counts` and use `.get()` inside a loop.',
+        'Then print three lines: the whole dictionary, the number of sun days and the number of snow days. There was no snow, so read that number with `.get()` and the default value 0.',
+        'The output should be exactly:',
+        '`{\'sun\': 3, \'rain\': 1, \'cloud\': 1}`',
+        '`Sun days: 3`',
+        '`Snow days: 0`'
+      ],
+      starter: `days = ["sun", "rain", "sun", "cloud", "sun"]
+# Count each kind of weather in a dictionary
+`,
+      solution: `days = ["sun", "rain", "sun", "cloud", "sun"]
+counts = {}
+for day in days:
+    counts[day] = counts.get(day, 0) + 1
+print(counts)
+print("Sun days:", counts["sun"])
+print("Snow days:", counts.get("snow", 0))`,
+      mustUse: ['for', '.get('],
+      hints: [
+        'The counting line reads the count so far with `counts.get(day, 0)`, adds 1 and saves the result under the same key. For the last line, `counts["snow"]` would stop with an error, because that key is not there.',
+        'Write `counts = {}` and `for day in days:` with `counts[day] = counts.get(day, 0) + 1` inside. After the loop: `print(counts)`, `print("Sun days:", counts["sun"])` and `print("Snow days:", counts.get("snow", 0))`.'
+      ],
+      after: '`counts.get(day, 0)` gives 0 the first time a kind of weather shows up, so `+ 1` always has a number to add to. The same default saves the last line: `"snow"` is not a key, and `.get("snow", 0)` answers 0 where square brackets would stop with an error.'
     }
   ],
   recap: [

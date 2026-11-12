@@ -167,6 +167,113 @@ print(f"Each person pays {bill / people:.2f}")`,
         'The last line is `print(f"Each person pays {bill / people:.2f}")`. The division goes inside the curly brackets, and `:.2f` comes right after it.'
       ],
       after: 'This program has the shape of many real programs: ask, calculate, show. In the lesson about numbers, 47 and 3 were fixed in the code. Now the same program works for any bill and any group.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Good morning to a pet',
+      task: [
+        'Write a program that asks for the name of a pet and then says good morning to it.',
+        'When the answer is Bella, it prints exactly:',
+        '`Good morning, Bella`',
+        'You can word the question any way you like. The check also tries another name.'
+      ],
+      starter: `# Ask for the name of the pet, then greet it
+`,
+      solution: `pet = input("What is your pet called? ")
+print("Good morning,", pet)`,
+      cases: [{inputs: ['Bella']}, {inputs: ['Max']}],
+      hints: [
+        '`input()` shows your question and gives back what the person typed. Save that answer in a variable, for example `pet`, and use the variable in the `print()` line.',
+        'Two lines are enough: `pet = input("What is your pet called? ")` and then `print("Good morning,", pet)`.'
+      ],
+      after: '`input()` stands on the right of `=`, so Python asks first and then saves the answer under the name `pet`. The `print()` line uses that name and not a fixed word, which is why the program works for any pet.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Eggs for two cakes',
+      task: [
+        'You want to bake two cakes. Write a program that asks how many eggs one cake needs and prints how many eggs you need for two cakes.',
+        'When the answer is 3, it prints exactly:',
+        '`Eggs for two cakes: 6`'
+      ],
+      starter: `# Ask for the eggs of one cake, then double them
+`,
+      solution: `eggs = int(input("Eggs for one cake? "))
+print("Eggs for two cakes:", eggs * 2)`,
+      cases: [{inputs: ['3']}, {inputs: ['5']}],
+      hints: [
+        'What `input()` gives back is text, even when the person types a digit. You want to calculate with the answer, so it has to become a whole number first. Which command does that?',
+        'Wrap the `input()` in `int()`: `eggs = int(input("Eggs for one cake? "))`. The second line is `print("Eggs for two cakes:", eggs * 2)`.'
+      ],
+      after: '`int()` is wrapped around `input()` because Python works from the inside out: first it asks, then it turns the typed text into a number. Without `int()` the answer would stay the text `"3"`, and `"3" * 2` gives `33`, not 6.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'How far did you run?',
+      task: [
+        'You run laps around a park. Write a program that asks for the length of one lap in kilometers and then for the number of laps. The length may have a decimal point.',
+        'Then it prints the whole distance. When the answers are 2.5 and 3, it prints exactly:',
+        '`Distance: 7.5 km`'
+      ],
+      starter: `# Ask for the lap length, then for the laps
+`,
+      solution: `lap = float(input("Length of one lap in km? "))
+laps = int(input("How many laps? "))
+print("Distance:", lap * laps, "km")`,
+      cases: [{inputs: ['2.5', '3']}, {inputs: ['1.5', '4']}],
+      hints: [
+        'Use `float()` for the length, because it may have a decimal point, and `int()` for the number of laps. The distance is the length times the laps.',
+        'After the two questions, give `print()` three things with commas between them: `print("Distance:", lap * laps, "km")`.'
+      ],
+      after: 'The length gets `float()` because an answer such as 2.5 has a decimal point, and `int()` would stop the program there. Laps are counted in whole numbers, so `int()` fits them.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Pocket money per day',
+      task: [
+        'Write a program that asks how much pocket money you get in a week. It prints how much that is for each of the 7 days, with 2 digits after the point.',
+        'When the answer is 10, it prints exactly:',
+        '`Per day: 1.43`',
+        'The check also tries the answer 21. Then the output must be `Per day: 3.00`, so use `:.2f` in an f-string.'
+      ],
+      starter: `# Ask for the money of one week, show one day
+`,
+      solution: `money = float(input("Pocket money per week? "))
+print(f"Per day: {money / 7:.2f}")`,
+      cases: [{inputs: ['10']}, {inputs: ['21']}],
+      hints: [
+        'One day is the money of the week divided by 7. To show 2 digits after the point, put the division inside the curly brackets of an f-string, with `:.2f` right after it.',
+        'Line 1 is `money = float(input("Pocket money per week? "))`. Line 2 is `print(f"Per day: {money / 7:.2f}")`.'
+      ],
+      after: 'In `{money / 7:.2f}` the part before the colon is the value and the part after it says how to show it. That is why 3.0 appears as `3.00` and 1.4285714 appears as `1.43`.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'A city trip',
+      task: [
+        'Plan a city trip. Write a program that asks three questions in this order: the city, the number of nights, and the price of the hotel for one night.',
+        'It prints two lines. The hotel cost is the number of nights times the price, shown with 2 digits after the point. When the answers are Rome, 3 and 65, it prints exactly:',
+        '`Trip to Rome: 3 nights`',
+        '`Hotel: 195.00 euros`'
+      ],
+      starter: `# Ask for the city, the nights and the price
+`,
+      solution: `city = input("Which city? ")
+nights = int(input("How many nights? "))
+price = float(input("Price for one night? "))
+print(f"Trip to {city}: {nights} nights")
+print(f"Hotel: {nights * price:.2f} euros")`,
+      cases: [{inputs: ['Rome', '3', '65']}, {inputs: ['Paris', '2', '80.5']}],
+      hints: [
+        'Think about what you do with each answer. The city is only shown, so it stays text. Nights are counted in whole numbers, so use `int()`. The price may have a decimal point, so use `float()`.',
+        'The two print lines are `print(f"Trip to {city}: {nights} nights")` and `print(f"Hotel: {nights * price:.2f} euros")`.'
+      ],
+      after: 'The city stays text because you only show it, and the nights and the price become numbers because you multiply them. `:.2f` comes after the whole multiplication inside the curly brackets, so it shapes the result and not one of the two numbers.'
     }
   ],
   recap: [

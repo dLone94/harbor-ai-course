@@ -166,6 +166,117 @@ print(f"Initials: {first[0]}{last[0]}")`,
         'The two lines are `print(f"Name: {first} {last}")` and `print(f"Initials: {first[0]}{last[0]}")`. In the second one the curly brackets touch, so the letters stand side by side.'
       ],
       after: 'You used four things from this lesson together: text in variables, a changed copy from `.title()`, one letter picked with `[0]`, and an f-string to build the lines.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Join two words',
+      task: [
+        'Make two variables: `color` with the text `"red"` and `animal` with the text `"panda"`. Join them with `+` and show:',
+        '`red panda`',
+        'Remember the space between the two words.'
+      ],
+      starter: `# Join the color and the animal, with a space between
+`,
+      solution: `color = "red"
+animal = "panda"
+print(color + " " + animal)`,
+      mustUse: ['color', 'animal', '+'],
+      hints: [
+        'Text in a variable needs quotes: `color = "red"`. When you join with `+`, Python adds no space, so the space is a small text of its own: `" "`.',
+        'After the two variables, write `print(color + " " + animal)`.'
+      ],
+      after: 'In `color + " " + animal` the `+` glues three texts together: the color, a space and the animal. The names have no quotes, so Python uses their values, and the space has quotes, because it is text you typed yourself.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'How long is the song?',
+      task: [
+        'Make a variable `song` with the text `"Yesterday"` and a variable `minutes` with the number 2. Join the pieces to show:',
+        '`Yesterday lasts 2 minutes`',
+        'Use `+` and `str()` this time, not commas.'
+      ],
+      starter: `# Join text and a number with + and str()
+`,
+      solution: `song = "Yesterday"
+minutes = 2
+print(song + " lasts " + str(minutes) + " minutes")`,
+      mustUse: ['str', '+'],
+      hints: [
+        '`+` can only join text with text. The variable `minutes` holds a number, so turn it into text first with `str(minutes)`.',
+        'The last line is `print(song + " lasts " + str(minutes) + " minutes")`. The spaces are inside the quotes.'
+      ],
+      after: '`str(minutes)` turns the number 2 into the text `"2"`, and then `+` can join it with the other texts. The spaces are typed inside `" lasts "` and `" minutes"`, because `+` never adds a space.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Points in a game',
+      task: [
+        'A player called Nia has 40 points in a game. Make a variable `player` with the text `"Nia"` and a variable `points` with the number 40. Then use f-strings to show:',
+        '`Nia has 40 points.`',
+        '`Double points: 80.`',
+        'Do not type 80 yourself. Calculate it inside the curly brackets.'
+      ],
+      starter: `# Show the player and the points with f-strings
+`,
+      solution: `player = "Nia"
+points = 40
+print(f"{player} has {points} points.")
+print(f"Double points: {points * 2}.")`,
+      mustUse: ['f"', 'player', 'points'],
+      hints: [
+        'Start with `player = "Nia"` and `points = 40`. An f-string has an `f` before the first quote, and the names go in curly brackets.',
+        'The two lines are `print(f"{player} has {points} points.")` and `print(f"Double points: {points * 2}.")`.'
+      ],
+      after: 'The `f` before the quote tells Python to look for curly brackets in the text and to put values in their place. Inside `{points * 2}` Python calculates first and then drops the result into the sentence.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'A team banner',
+      task: [
+        'Make a variable `team` with the text `"blue tigers"`, in small letters. Then show three lines made from that variable: the name in capital letters, the name with a capital first letter in every word, and the number of characters in it.',
+        '`BLUE TIGERS`',
+        '`Blue Tigers`',
+        '`Characters: 11`'
+      ],
+      starter: `# Show the team name in three ways
+`,
+      solution: `team = "blue tigers"
+print(team.upper())
+print(team.title())
+print("Characters:", len(team))`,
+      mustUse: ['team', 'upper', 'title', 'len'],
+      hints: [
+        '`.upper()` and `.title()` come after the variable, with a dot: `team.upper()`. `len()` goes around it: `len(team)`.',
+        'After `team = "blue tigers"`, the lines are `print(team.upper())`, `print(team.title())` and `print("Characters:", len(team))`.'
+      ],
+      after: '`team.upper()` and `team.title()` each hand back a changed copy for `print()` to show, and `team` itself stays in small letters. `len(team)` gives 11 and not 10, because the space is a character too.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'A luggage tag',
+      task: [
+        'You fly to Lisbon and your bag needs a tag. Make a variable `city` with the text `"lisbon"`, in small letters. Then show these two lines, built from the variable:',
+        '`City: Lisbon`',
+        '`Code: LN6`',
+        'The code is the first and the last letter of the city in capital letters, followed by the number of letters. Do not type the letters or the 6 yourself.'
+      ],
+      starter: `# Make a luggage tag from the name of the city
+`,
+      solution: `city = "lisbon"
+code = city[0] + city[-1]
+print(f"City: {city.title()}")
+print(f"Code: {code.upper()}{len(city)}")`,
+      mustUse: ['[0]', '[-1]', 'len'],
+      hints: [
+        'The first letter is `city[0]` and the last is `city[-1]`. Join the two and save them: `code = city[0] + city[-1]`. Then `code.upper()` gives capital letters and `len(city)` counts the letters.',
+        'The two lines are `print(f"City: {city.title()}")` and `print(f"Code: {code.upper()}{len(city)}")`.'
+      ],
+      after: '`city[0]` and `city[-1]` pick the first and the last letter whatever the city is, so the same lines make a tag for any name. In the last line the two pairs of curly brackets touch, so the letters and the number stand side by side with no space.'
     }
   ],
   recap: [

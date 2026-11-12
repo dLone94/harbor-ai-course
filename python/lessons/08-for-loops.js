@@ -174,6 +174,127 @@ print("Long words:", count)`,
         'Under the `if`, pushed in with 8 spaces, write `count += 1`. After the loop, at the left edge, write `print("Long words:", count)`.'
       ],
       after: 'You put three things together: a loop, a decision and a counter. Most programs that work through data are built from these same pieces.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Feed every pet',
+      task: [
+        'Make a list named `pets` with the names `"Bella"`, `"Max"` and `"Coco"`. Use a `for` loop to print one line for each pet. After the loop, print one last line.',
+        'The output should be:',
+        '`Time to feed Bella`',
+        '`Time to feed Max`',
+        '`Time to feed Coco`',
+        '`All pets are fed.`'
+      ],
+      starter: `# Make the list, then loop over it
+`,
+      solution: `pets = ["Bella", "Max", "Coco"]
+for pet in pets:
+    print("Time to feed", pet)
+print("All pets are fed.")`,
+      mustUse: ['for'],
+      hints: [
+        'The loop line is `for pet in pets:`. The line that should run for every pet is pushed in under it. The last line is not pushed in.',
+        'Under `for pet in pets:` write `print("Time to feed", pet)` with 4 spaces in front. Then, at the left edge, write `print("All pets are fed.")`.'
+      ],
+      after: '`for pet in pets:` hands each name in turn to the variable `pet`, and the pushed-in `print()` runs once for each of them. The last `print()` is at the left edge, so it waits until the loop is finished and runs once.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Laps around the track',
+      task: [
+        'One lap around a running track is 400 meters. Print how far you have run after each of 4 laps. Use a `for` loop with `range()` and let Python do the multiplying.',
+        'The output should be:',
+        '`Lap 1 done: 400 meters`',
+        '`Lap 2 done: 800 meters`',
+        '`Lap 3 done: 1200 meters`',
+        '`Lap 4 done: 1600 meters`'
+      ],
+      starter: `# Print one line for each lap, from 1 to 4
+`,
+      solution: `for lap in range(1, 5):
+    print("Lap", lap, "done:", lap * 400, "meters")`,
+      mustUse: ['for', 'range'],
+      hints: [
+        'The laps are the numbers 1 to 4. `range()` stops before its end number, so you need `range(1, 5)`. The distance is the lap number times 400.',
+        'The loop is `for lap in range(1, 5):`. Under it, pushed in, write `print("Lap", lap, "done:", lap * 400, "meters")`.'
+      ],
+      after: '`range(1, 5)` hands the loop the numbers 1, 2, 3 and 4, one for each turn, so `lap` is a number you can multiply. The end number is never used, which is why 4 laps need a 5 there.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Save a little more every day',
+      task: [
+        'You save 1 euro on day 1, 2 euros on day 2, 3 euros on day 3 and so on, for 30 days. How much do you have at the end?',
+        'Use a running total: a variable that starts at 0 and grows inside a `for` loop over `range()`. Print the result once, after the loop:',
+        '`Saved after 30 days: 465`'
+      ],
+      starter: `# Add up the numbers 1 to 30 with a loop
+`,
+      solution: `total = 0
+for day in range(1, 31):
+    total += day
+print("Saved after 30 days:", total)`,
+      mustUse: ['for', 'range'],
+      hints: [
+        'Before the loop, write `total = 0`. The loop needs the numbers 1 to 30, so it is `for day in range(1, 31):`. Inside it, add the number of the day to the total.',
+        'Inside the loop, pushed in, write `total += day`. After the loop, at the left edge, write `print("Saved after 30 days:", total)`.'
+      ],
+      after: '`total = 0` stands before the loop, so it runs once, and `total += day` is pushed in, so it runs 30 times and adds a bigger number each time. The `print()` is back at the left edge, so it shows only the final amount.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Count a letter',
+      task: [
+        'How many times is the letter a in the word banana? Save the word in a variable and go through it letter by letter with a `for` loop. Count the letters that are equal to `"a"`.',
+        'Print the result like this:',
+        '`Letter a: 3`'
+      ],
+      starter: `# Count the letter a in the word banana
+`,
+      solution: `word = "banana"
+count = 0
+for letter in word:
+    if letter == "a":
+        count += 1
+print("Letter a:", count)`,
+      mustUse: ['for', 'if'],
+      hints: [
+        'A `for` loop over a text gives you one letter on each turn. Start a counter at 0 before the loop, and inside the loop ask `if letter == "a":`.',
+        'Under the `if`, pushed in with 8 spaces, write `count += 1`. After the loop, at the left edge, write `print("Letter a:", count)`.'
+      ],
+      after: 'The `if` is inside the loop, so Python asks the question again for every letter, and `count += 1` runs only for the letters that pass. Six letters go through the loop and three of them are equal to `"a"`.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Souvenirs for 10 euros or less',
+      task: [
+        'A shop sells souvenirs, and their prices are already in the list. You buy every souvenir that costs 10 euros or less.',
+        'Go through the prices with a `for` loop and collect the ones you pay in a new list, which starts empty. After the loop, print that list and what you pay in total:',
+        '`You buy: [8, 5, 10]`',
+        '`You pay: 23`'
+      ],
+      starter: `prices = [12, 8, 45, 5, 30, 10]
+# Collect the prices up to 10, then add them up
+`,
+      solution: `prices = [12, 8, 45, 5, 30, 10]
+cheap = []
+for price in prices:
+    if price <= 10:
+        cheap.append(price)
+print("You buy:", cheap)
+print("You pay:", sum(cheap))`,
+      mustUse: ['for', 'if', 'append'],
+      hints: [
+        'Make an empty list before the loop: `cheap = []`. Inside the loop, an `if` checks `price <= 10`, and `.append()` adds that price to the new list. `sum()` adds up a list of numbers.',
+        'Under `if price <= 10:` write `cheap.append(price)` with 8 spaces in front. After the loop come `print("You buy:", cheap)` and `print("You pay:", sum(cheap))`.'
+      ],
+      after: '`cheap = []` stands before the loop, so the list is made once and then only grows. `cheap.append(price)` is under the `if`, so only the prices that pass get in, and `<=` lets the souvenir for exactly 10 euros in too.'
     }
   ],
   recap: [

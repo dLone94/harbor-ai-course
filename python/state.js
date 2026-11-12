@@ -8,13 +8,15 @@ const isRecord = (value) => value !== null && typeof value === 'object' && !Arra
 export const codeKey = (lesson, index) => `${lesson.id}:${index}`;
 
 export function freshPython() {
-  return {version: VERSION, started: false, last: lessons[0].id, at: {}, done: Object.fromEntries(lessons.map((lesson) => [lesson.id, []])), code: {}};
+  return {version: VERSION, started: false, last: lessons[0].id, pieces: true, at: {}, done: Object.fromEntries(lessons.map((lesson) => [lesson.id, []])), code: {}};
 }
 
 function normalize(raw) {
   const result = freshPython();
   if (!isRecord(raw) || raw.version !== VERSION) return result;
   result.started = raw.started === true;
+  // The piece-by-piece box is shown unless the learner hid it.
+  result.pieces = raw.pieces !== false;
   if (lessons.some((lesson) => lesson.id === raw.last)) result.last = raw.last;
   for (const lesson of lessons) {
     const count = lesson.steps.length, done = isRecord(raw.done) && Array.isArray(raw.done[lesson.id]) ? raw.done[lesson.id] : [];

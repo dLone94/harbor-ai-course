@@ -14,5 +14,6 @@ import projects from './lessons/12-projects.js';
 
 export const lessons = [print, numbers, variables, text, input, decisions, lists, forLoops, whileLoops, functions, dictionaries, projects];
 export const totalSteps = lessons.reduce((sum, lesson) => sum + lesson.steps.length, 0);
-export const KIND_LABEL = {learn: 'Learn', predict: 'Read code', write: 'Write code', fix: 'Fix the bug'};
-export const kindOf = (step) => step.kind === 'write' && step.fix ? 'fix' : step.kind;
+export const KIND_LABEL = {learn: 'Learn', predict: 'Read code', write: 'Write code', fix: 'Fix the bug', practice: 'Practice'};
+// A practice step is an exercise of the practice set at the end of a lesson: short programs typed from scratch.
+export const kindOf = (step) => step.practice ? 'practice' : step.kind === 'write' && step.fix ? 'fix' : step.kind;

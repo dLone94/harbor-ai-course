@@ -9,6 +9,7 @@ import {simpleTerms} from '../simple-terms.js';
 import {lessons as pythonLessons, KIND_LABEL} from '../python/lessons.js';
 import {MESSAGES} from '../python/runner.js';
 import {SAY} from '../python/narrate.js';
+import {PIECES} from '../python/explain.js';
 import {drawScene} from '../scenes/index.js';
 import {strings, patterns} from '../locales/bg.js';
 import {freshState, loadState} from '../state.js';
@@ -86,6 +87,7 @@ test('The Python course has Bulgarian for every lesson text, hint, sentence abou
   }
   for (const label of Object.values(KIND_LABEL)) assertBulgarian(label, 'python step kind');
   for (const [id, text] of Object.entries(SAY)) { assertBulgarian(text, `python sentence ${id}`); assert.deepEqual(pieces(t(text)), pieces(text), `python sentence ${id}: the {pieces} changed`); }
+  for (const [id, text] of Object.entries(PIECES)) { assertBulgarian(text, `python piece ${id}`); assert.deepEqual(pieces(t(text)), pieces(text), `python piece ${id}: the {pieces} changed`); }
   for (const [id, text] of Object.entries(MESSAGES)) {
     const filled = text.replace(/\{(\w+)\}/g, (whole, name) => ({expected: '2', got: '3', length: '3', index: '5', count: '2'}[name] || 'walk'));
     assert(cyrillic.test(t(filled)), `no Bulgarian for message ${id}: ${text}`);
@@ -96,6 +98,7 @@ test('The Python course has Bulgarian for every lesson text, hint, sentence abou
   assert.equal(t('Lesson 2 of 12'), 'Урок 2 от 12');
   assert.equal(t('Step 3: Write two lines yourself (done)'), `Стъпка 3: ${t('Write two lines yourself')} (готово)`);
   assert.equal(t('Continue with lesson 4'), 'Продължи с урок 4');
+  assert.equal(t('Line 3, piece by piece'), 'Ред 3, част по част');
 });
 
 test('Assembled labels translate their numbers and titles', () => {

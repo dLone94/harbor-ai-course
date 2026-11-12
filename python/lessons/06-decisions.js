@@ -208,6 +208,143 @@ else:
         'The line is `if temperature >= 15 and rain == "no":`. Put the first print under it, then `else:` with the second print under that.'
       ],
       after: 'With `and`, both conditions must be `True`, so cold weather or rain alone is enough to keep you inside. The answer about rain is text, which is why you compare it with `"no"` in quotes.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Is the water boiling?',
+      task: [
+        'Water boils at 100 degrees. Write a program that asks how hot the water in the pot is. When the answer is 100 or more, it prints a line about that. The last line is printed every time.',
+        'For the answer 100, and for anything above it:',
+        '`The water is boiling.`',
+        '`Check finished.`',
+        'For a lower answer, such as 80:',
+        '`Check finished.`'
+      ],
+      starter: `# Ask how hot the water is, then check it
+`,
+      solution: `degrees = int(input("How hot is the water? "))
+if degrees >= 100:
+    print("The water is boiling.")
+print("Check finished.")`,
+      cases: [{inputs: ['100']}, {inputs: ['80']}, {inputs: ['120']}],
+      mustUse: ['if'],
+      hints: [
+        'You need one `if` with a comparison: is the number 100 or more? Only the line about boiling belongs to the `if`. The line that is printed every time must not be pushed in.',
+        'Line 2 is `if degrees >= 100:`. Under it, pushed in with 4 spaces, comes `print("The water is boiling.")`. The last `print()` starts at the left edge.'
+      ],
+      after: 'The first `print()` is pushed in, so it belongs to the `if` and runs only when the condition is `True`, while the second one starts at the left edge and runs every time. The sign is `>=` and not `>`, so that exactly 100 counts as boiling too.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Enough money for the game?',
+      task: [
+        'A board game costs 15 euros. Write a program that asks how much money you have and tells you whether that is enough.',
+        'For 15 euros or more, such as the answer 20:',
+        '`You can buy the game.`',
+        'For less than 15 euros, such as the answer 9:',
+        '`Keep saving.`'
+      ],
+      starter: `# Ask for your money, then compare it with 15
+`,
+      solution: `money = int(input("How much money do you have? "))
+if money >= 15:
+    print("You can buy the game.")
+else:
+    print("Keep saving.")`,
+      cases: [{inputs: ['20']}, {inputs: ['9']}, {inputs: ['15']}],
+      hints: [
+        'There are two possible outputs, so you need `if` and `else`. The condition asks whether `money` is 15 or more.',
+        'After the question, write `if money >= 15:` with the first `print()` pushed in under it. Then write `else:` at the left edge, with the second `print()` pushed in under it.'
+      ],
+      after: '`else:` has no condition of its own, because it takes every case that the `if` did not take. That is why exactly one of the two `print()` lines runs, whatever the answer is.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'The traffic light',
+      task: [
+        'Write a program that asks for the color of a traffic light and says what to do. Use `if`, `elif` and `else`.',
+        'For the answer green:',
+        '`Go.`',
+        'For the answer yellow:',
+        '`Slow down.`',
+        'For any other answer, such as red:',
+        '`Stop.`'
+      ],
+      starter: `# Ask for the color, then say what to do
+`,
+      solution: `color = input("Which color is the light? ")
+if color == "green":
+    print("Go.")
+elif color == "yellow":
+    print("Slow down.")
+else:
+    print("Stop.")`,
+      cases: [{inputs: ['green']}, {inputs: ['yellow']}, {inputs: ['red']}],
+      mustUse: ['elif'],
+      hints: [
+        'The answer is a word, so it needs no `int()`. Compare it with a text in quotes, like `color == "green"`, and remember the two equals signs.',
+        'The three checks are `if color == "green":`, then `elif color == "yellow":`, then `else:`. Each one has its own `print()` pushed in under it.'
+      ],
+      after: '`color == "green"` has two equals signs because it asks a question, and `"green"` is in quotes because the answer from `input()` is text. The `else` at the end catches every other answer, so an unknown color means stop.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Is it the weekend?',
+      task: [
+        'Write a program that asks which day it is. On Saturday and on Sunday there is no school. Join the two checks with `or` in one `if` line.',
+        'For the answer Saturday, and also for Sunday:',
+        '`No school today.`',
+        'For any other answer, such as Monday:',
+        '`School day.`'
+      ],
+      starter: `# Ask for the day, then check for the weekend
+`,
+      solution: `day = input("Which day is it? ")
+if day == "Saturday" or day == "Sunday":
+    print("No school today.")
+else:
+    print("School day.")`,
+      cases: [{inputs: ['Saturday']}, {inputs: ['Sunday']}, {inputs: ['Monday']}],
+      mustUse: ['or'],
+      hints: [
+        '`or` joins two complete comparisons. Each side needs its own `day ==`, so `day == "Saturday" or "Sunday"` is not enough.',
+        'Line 2 is `if day == "Saturday" or day == "Sunday":`. Under it comes the first `print()`, then `else:` with the second `print()` under it.'
+      ],
+      after: '`or` gives `True` when at least one side is `True`, so either day leads to the first `print()`. Both sides are complete questions with `day ==` in them, because Python does not guess what a lone `"Sunday"` should be compared with.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Who won the match?',
+      task: [
+        'Write a program that asks for the goals of the home team and then for the goals of the away team. It prints who won and by how many goals, or that nobody won.',
+        'For the answers 3 and 1:',
+        '`The home team wins by 2.`',
+        'For the answers 0 and 2:',
+        '`The away team wins by 2.`',
+        'For two equal answers, such as 1 and 1:',
+        '`It is a tie.`'
+      ],
+      starter: `# Ask for both scores, then compare them
+`,
+      solution: `home = int(input("Goals of the home team? "))
+away = int(input("Goals of the away team? "))
+if home > away:
+    print(f"The home team wins by {home - away}.")
+elif away > home:
+    print(f"The away team wins by {away - home}.")
+else:
+    print("It is a tie.")`,
+      cases: [{inputs: ['3', '1']}, {inputs: ['0', '2']}, {inputs: ['1', '1']}],
+      hints: [
+        'One number can be bigger than the other, smaller, or equal to it. That makes three cases: `if home > away:`, then `elif away > home:`, then `else:` for the tie.',
+        'An f-string puts the difference right before the dot: `print(f"The home team wins by {home - away}.")`. In the `elif` block the subtraction is the other way around: `{away - home}`.'
+      ],
+      after: 'The `else` needs no condition: when neither team has more goals, the two numbers must be equal. In each block the bigger number comes first in the subtraction, so the difference is never below zero.'
     }
   ],
   recap: [
