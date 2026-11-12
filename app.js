@@ -1,5 +1,5 @@
 import {arrowUpRight} from './ui-icons.js';
-import { lessons } from "./course.js";
+import { lessons, chapters } from "./course.js";
 import { illustrations } from "./illustrations.js";
 import { conceptKinds, learningPaths, comparisonCards, reviewForPath, reviewIdFromHash } from "./learning.js";
 import { activityMarkup, mountActivity } from "./activities.js";
@@ -16,7 +16,7 @@ import { reviewsMarkup, reviewMarkup, bindReview } from "./review-view.js";
 import { frameworkMarkup, connectionsMarkup, pipelineMarkup, pipelineDetail } from "./learning-view.js";
 import { sandboxMarkup, mountSandbox } from "./micro-sandboxes.js";
 import { homeMarkup } from "./home-view.js";
-import { mountSignalAtlas } from "./signal-atlas.js";
+import { mountVoyage } from "./voyage.js";
 import { setLanguage, preferredLanguage, isLanguage, currentLanguage, t } from "./i18n.js";
 const app = document.querySelector("#app");
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -30,7 +30,7 @@ try {
   } };
 }
 let state = loadState(storage), diagram = null, activity = null, renderId = 0, visualId = 0, activeLesson = null, currentStep = 0, activeTab = "understand", search = "", topic = -1;
-let sandboxView = null, atlasView = null, refocus = null, field = null, fieldRoute = "";
+let sandboxView = null, voyageView = null, voyageCovers = false, refocus = null, field = null, fieldRoute = "";
 let projectState = loadHunt(storage), trailState = loadTrail(storage), projectView = null, simpleView = null, returnLevel = null, mcpView = null, currentReviewId = "all";
 const media = matchMedia("(prefers-reduced-motion: reduce)"), isReduced = () => state.reduced || media.matches;
 const simpleLessonHref = (id) => `#lesson/${id}${returnLevel ? `?level=${returnLevel.id}` : ""}`;
@@ -82,8 +82,8 @@ function stopVisual() {
   diagram = null;
 }
 function dispose() {
-  atlasView?.dispose();
-  atlasView = null;
+  voyageView?.dispose();
+  voyageView = null;
   stopVisual();
   sandboxView?.dispose();
   sandboxView = null;
@@ -105,7 +105,7 @@ document.querySelector("#motion").onclick = () => {
   simpleView?.setReduced(isReduced());
   mcpView?.setReduced(isReduced());
   sandboxView?.setReduced(isReduced());
-  atlasView?.setReduced(isReduced());
+  voyageView?.setReduced(isReduced());
   field?.setReduced(isReduced());
   if (diagram) {
     isReduced() ? diagram.pause() : diagram.play();
@@ -128,7 +128,7 @@ function applyDeviceMotion() {
   simpleView?.setReduced(isReduced());
   mcpView?.setReduced(isReduced());
   sandboxView?.setReduced(isReduced());
-  atlasView?.setReduced(isReduced());
+  voyageView?.setReduced(isReduced());
   field?.setReduced(isReduced());
   if (diagram) {
     isReduced() ? diagram.pause() : diagram.play();
@@ -490,7 +490,12 @@ function render(scroll = true) {
     });
   } else {
     app.innerHTML = home();
-    atlasView = mountSignalAtlas(document.querySelector(".signal-atlas"), {reduced: isReduced, onStage: (index) => field?.setStage(index)});
+    // The voyage fills the window with its own picture, so the 3D field behind it rests meanwhile.
+    voyageView = mountVoyage(document.querySelector(".voyage"), {
+      reduced: isReduced, chapters,
+      lessons: pathById("all").lessonIds.map(byId).filter(Boolean).map((lesson) => ({id: lesson.id, title: lesson.title, hook: lesson.oneSentence, chapter: lesson.chapter})),
+      onCover: (on) => { voyageCovers = on; field?.setPaused(on); }
+    });
     catalogStatus();
     document.querySelector("#search").oninput = (e) => {
       search = e.target.value;
@@ -501,11 +506,11 @@ function render(scroll = true) {
       document.querySelectorAll("[data-topic]").forEach((other) => other.setAttribute("aria-pressed", String(other === b)));
       updateCatalog();
     });
-    document.querySelector("[data-browse]").onclick = (e) => {
+    document.querySelectorAll("[data-browse]").forEach((link) => link.onclick = (e) => {
       e.preventDefault();
       document.querySelector("#concepts").scrollIntoView({ block: "start" });
       document.querySelector("#search").focus({ preventScroll: true });
-    };
+    });
   }
   bindPathLinks();
   // Long paths overflow the sticky sidebar; keep the open lesson visible in it.
@@ -563,6 +568,7 @@ async function startField() {
     const stats = document.querySelector("[data-neural-stats]");
     field = mountNeuralField(host, { direction: "field", reduced: isReduced, onStats: (text) => stats.textContent = text });
     syncField(document.body.dataset.route || "home");
+    field.setPaused(voyageCovers);
   } catch {
     host.dataset.field = "unavailable";
   }
@@ -582,6 +588,8 @@ document.querySelectorAll("[data-lang]").forEach((b) => b.onclick = async () => 
   save();
   languageUI();
   simpleView?.repaint();
+  // The voyage draws its example question in the interface language, so Home is drawn again.
+  if (voyageView) render(false);
 });
 document.querySelector(".skip").onclick = (e) => {
   e.preventDefault();

@@ -1,4 +1,4 @@
-/* Harbor Neural: glass surfaces over a full-page three.js field. Loaded last, after signal-atlas.css. */
+/* Harbor Neural: glass surfaces over a full-page three.js field. Loaded after the page styles. The homepage voyage (voyage.css) brings its own night sky. */
 :root {
   --glass: rgba(17,21,21,.62);
   --glass-strong: rgba(17,21,21,.7);
@@ -54,7 +54,7 @@ a.primary:hover, button.primary:not(:disabled):hover { background: #ffce83; bord
 /* Glass surfaces. */
 .studio-path, .spotlight, .build-blueprint, .lesson-link, .learning-status, .pipeline-stage,
 .comparison-card, .question-card, .review-choice, .review-card, .mission-card, .lesson-sidebar, .animation-card,
-.comparison-input, .micro-sandbox, .signal-atlas-console, .simple-term-card, .exam-card, .project-overview-note,
+.comparison-input, .micro-sandbox, .simple-term-card, .exam-card, .project-overview-note,
 .lesson-more, .prompt-card, .hands-on, .useful-words dl > div {
   background: var(--glass); border: 1px solid var(--glass-line); border-radius: 16px;
   backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
@@ -66,39 +66,7 @@ progress::-webkit-progress-value { box-shadow: 0 0 10px #f4b860; }
 .eyebrow { color: var(--n-eyebrow); }
 
 /* ---------- Home ---------- */
-.neural-home .studio-meta { padding-top: 26px; font: 10px/1.6 'Harbor Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--n-muted); }
-.neural-home .studio-meta i { box-shadow: 0 0 0 4px rgba(244,184,96,.12), 0 0 12px #f4b860; }
-.neural-home .studio-hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 40px; min-height: 640px; padding: 30px 0 60px; }
-.neural-home .studio-hero-copy > .eyebrow { font: 10px/1.6 'Harbor Mono', monospace; letter-spacing: .14em; color: var(--n-eyebrow); margin: 0 0 28px; }
-.neural-home .studio-hero h1 { font-size: clamp(56px, 6.6vw, 96px); font-weight: 500; line-height: 1.02; letter-spacing: -.068em; margin: 0 0 30px; text-wrap: balance; }
-.neural-home .studio-hero h1 em, .build-studio h2 em, .page-heading h1 em, .project-hero h1 em { font-style: normal; color: #f4b860; text-shadow: 0 0 40px rgba(244,184,96,.35); }
-.neural-home .studio-hero-description { font-size: 17px; line-height: 1.8; color: var(--n-body); max-width: 470px; margin: 0 0 34px; }
-.neural-home .studio-hero .primary, .neural-home .studio-hero .quiet { min-height: 52px; padding: 0 24px; border-radius: 999px; font-size: 13px; gap: 14px; }
-.neural-home .studio-hero .primary svg { width: 20px; height: 20px; }
-.neural-home .studio-hero .quiet { color: #f0eee6; font-weight: 650; background: rgba(16,19,19,.45); border: 1px solid rgba(240,238,230,.2); }
-.hero-stats { display: flex; gap: 28px; margin: 44px 0 0; padding-top: 22px; border-top: 1px solid rgba(240,238,230,.1); max-width: 470px; }
-.hero-stats div { margin: 0; }
-.hero-stats dt { font-size: 26px; font-weight: 500; letter-spacing: -.04em; line-height: 1.1; color: #f0eee6; }
-.hero-stats dd { margin: 0; font: 9px/1.5 'Harbor Mono', monospace; letter-spacing: .12em; color: var(--n-muted); }
-
-/* Signal Console */
-.signal-atlas-console { justify-self: end; width: 100%; max-width: 430px; overflow: hidden; border-color: rgba(240,238,230,.1); box-shadow: 0 30px 80px -30px rgba(0,0,0,.8); padding: 0; }
-.signal-atlas-console .atlas-topline { display: flex; justify-content: space-between; align-items: center; margin: 0; padding: 14px 18px; border-bottom: 1px solid rgba(240,238,230,.08); font: 9px/1.5 'Harbor Mono', monospace; letter-spacing: .14em; color: var(--n-muted); }
-.signal-atlas-console .atlas-topline > span:first-child { display: flex; align-items: center; gap: 8px; color: #e4e6dd; }
-.signal-atlas-console .atlas-topline i { width: 5px; height: 5px; border-radius: 50%; background: #f4b860; box-shadow: none; }
-.signal-atlas-console .atlas-stages { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 8px; margin: 0; border: 0; }
-.signal-atlas-console .atlas-stages button { display: flex; gap: 14px; align-items: center; width: 100%; min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #c3c8c1; font: 600 14px 'Harbor Sans', sans-serif; text-align: left; }
-.signal-atlas-console .atlas-stages button:hover { background: rgba(240,238,230,.05); color: #f0eee6; }
-.signal-atlas-console .atlas-stages button[aria-pressed=true] { border-color: rgba(244,184,96,.55); background: rgba(244,184,96,.12); color: #f4b860; }
-.signal-atlas-console .atlas-stages button::after, .signal-atlas-console .atlas-stage-line, .signal-atlas-console .atlas-stage-dot { display: none; }
-.signal-atlas-console .atlas-stage-number { font: 10px 'Harbor Mono', monospace; opacity: .8; color: inherit; }
-.signal-atlas-console .atlas-stage-name { flex: 1; }
-.signal-atlas-console .atlas-stage-layers { font: 9px 'Harbor Mono', monospace; letter-spacing: .1em; opacity: .75; }
-.signal-atlas-console .atlas-reading { padding: 16px 20px 20px; margin: 0; border-top: 1px solid rgba(240,238,230,.08); min-height: 0; max-width: none; }
-.signal-atlas-console .atlas-reading-label { font: 9px/1.5 'Harbor Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--n-eyebrow); margin: 0 0 8px; }
-.signal-atlas-console h2 { font-size: 22px; line-height: 1.3; letter-spacing: -.035em; margin: 0 0 8px; font-weight: 500; color: #f0eee6; }
-.signal-atlas-console [data-atlas-copy] { margin: 0 0 6px; color: var(--n-secondary); font-size: 13px; line-height: 1.7; max-width: none; }
-.signal-atlas-console [data-atlas-lesson] { display: inline-flex; align-items: center; gap: 12px; min-height: 40px; font-size: 12px; font-weight: 650; color: #f4b860; }
+.build-studio h2 em, .page-heading h1 em, .project-hero h1 em { font-style: normal; color: #f4b860; text-shadow: 0 0 40px rgba(244,184,96,.35); }
 
 /* Progress strip */
 .neural-home .learning-status { grid-template-columns: auto minmax(160px, 1fr) auto auto; gap: 36px; padding: 22px 26px; border-radius: 14px; background: rgba(17,21,21,.6); border-top: 1px solid var(--glass-line); border-bottom: 1px solid var(--glass-line); }
@@ -439,8 +407,6 @@ footer { padding-bottom: 70px; }
   .local-pill { display: none; }
 }
 @media (max-width: 900px) {
-  .neural-home .studio-hero { grid-template-columns: 1fr; min-height: 0; padding-top: 20px; }
-  .signal-atlas-console { justify-self: stretch; max-width: none; }
   .neural-home .learning-status { grid-template-columns: 1fr; gap: 14px; }
   .neural-home .build-studio { grid-template-columns: 1fr; gap: 36px; }
   .neural-home .paths, .neural-home .build-studio { grid-template-columns: 1fr; }
@@ -453,8 +419,6 @@ footer { padding-bottom: 70px; }
   .topbar nav { border-radius: 14px; }
   .topbar nav a { padding: 0 10px; font-size: 11px; }
   .neural-hud { display: none; }
-  .neural-home .studio-hero h1 { font-size: clamp(44px, 13vw, 56px); }
-  .hero-stats { gap: 18px; flex-wrap: wrap; }
   .neural-home .paths, .neural-home .spotlight-grid, .neural-home .studio-catalog .catalog, .pipeline-flow, .review-choices { grid-template-columns: minmax(0, 1fr); }
   .neural-home .studio-path { padding: 24px 20px 0; }
   .neural-home .studio-path progress { width: calc(100% + 40px); margin-left: -20px; }
