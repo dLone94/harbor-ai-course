@@ -29,7 +29,7 @@ h1 { line-height: 1.08; }
 h2 { line-height: 1.2; }
 em { color: var(--teal); }
 button, input, select, textarea { border-radius: 6px; }
-button, a, summary, input, select, textarea { -webkit-tap-highlight-color: #f4b86020; }
+button, a, summary, input, select, textarea { -webkit-tap-highlight-color: #a9b6ff20; }
 button, a { transition: background-color .18s, border-color .18s, color .18s; }
 button, select, textarea, input:not([type=radio]):not([type=checkbox]):not([type=range]) {
   background-color: var(--studio-deep);
