@@ -12,7 +12,7 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<
 const pad = (n) => String(n).padStart(2, '0');
 export const starsMarkup = (n, extra = '') => `<span class="bh-stars${extra ? ` ${extra}` : ''}" role="img" aria-label="${n} of 3 stars">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>`;
 // Build with AI holds two games; this switch sits at the top of both level maps.
-export const gameSwitch = (current) => `<nav class="game-switch" aria-label="Games in Build with AI">${[['hunt', '#build', 'Bug Hunt', 'Find bugs and check AI fixes'], ['python', '#python', 'Python Trail', 'Learn Python with a robot']].map(([id, href, name, about]) => `<a href="${href}"${id === current ? ' aria-current="page"' : ''}><strong>${name}</strong><span>${about}</span></a>`).join('')}</nav>`;
+export const gameSwitch = (current) => `<nav class="game-switch" aria-label="Parts of Build with AI">${[['hunt', '#build', 'Bug Hunt', 'Find bugs and check AI fixes'], ['python', '#python', 'Learn Python', 'Read and write real code, step by step']].map(([id, href, name, about]) => `<a href="${href}"${id === current ? ' aria-current="page"' : ''}><strong>${name}</strong><span>${about}</span></a>`).join('')}</nav>`;
 const phases = [['hunt', 'Find the bug'], ['report', 'Report it'], ['verify', 'Check the fix']];
 
 function freshPlay(level) {

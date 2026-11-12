@@ -6,7 +6,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {lessons} from '../course.js';
 import {levels} from '../bughunt-data.js';
-import {levels as trailLevels} from '../pytrail-data.js';
+import {lessons as pythonLessons} from '../python/lessons.js';
 import {reviewForPath} from '../learning.js';
 const {chromium}=await import(process.env.HARBOR_PLAYWRIGHT_MODULE?pathToFileURL(process.env.HARBOR_PLAYWRIGHT_MODULE).href:'playwright');
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -26,8 +26,8 @@ try{
  page.on('pageerror',error=>errors.push(`${page.url()}: ${error.stack||error.message}`));page.on('response',response=>{if(response.status()>=400)errors.push(`HTTP ${response.status()} ${response.url()}`)});
  const go=async hash=>{
   await page.goto(`${origin}/${hash}`);
-  const id=hash.split('/')[1],title=hash.startsWith('#lesson/')?lessons.find(lesson=>lesson.id===id)?.title:hash.startsWith('#build/')?levels.find(level=>level.id===id)?.title:hash.startsWith('#python/')?trailLevels.find(level=>level.id===id)?.title:hash==='#reviews'?'See what stuck.':hash.startsWith('#exam/')?reviewForPath(id).title:null;
-  const selector=hash==='#home'?'.home':hash==='#map'?'.map-page':hash==='#build'?'.bh-map':hash.startsWith('#build/')?'.bh-page':hash==='#python'?'.pt-map-page':hash.startsWith('#python/')?'.bh-page':hash==='#reviews'||hash.startsWith('#exam/')?'.exam-page':'.lesson-shell';
+  const id=hash.split('/')[1],title=hash.startsWith('#lesson/')?lessons.find(lesson=>lesson.id===id)?.title:hash.startsWith('#build/')?levels.find(level=>level.id===id)?.title:hash.startsWith('#python/')?pythonLessons.find(lesson=>lesson.id===id)?.title:hash==='#reviews'?'See what stuck.':hash.startsWith('#exam/')?reviewForPath(id).title:null;
+  const selector=hash==='#home'?'.home':hash==='#map'?'.map-page':hash==='#build'?'.bh-map':hash.startsWith('#build/')?'.bh-page':hash==='#python'?'.py-home':hash.startsWith('#python/')?'.py-page':hash==='#reviews'||hash.startsWith('#exam/')?'.exam-page':'.lesson-shell';
   await page.waitForFunction(({hash,selector,title})=>location.hash===hash&&document.querySelector(`#main${selector}`)&&(!title||document.querySelector('#main h1')?.textContent.trim()===title),{hash,selector,title});
   await page.evaluate(()=>document.fonts.ready);
   assert.equal(await page.locator('#main').count(),1,'Exactly one rendered route');
@@ -210,52 +210,76 @@ try{
   await go('#build');
   assert.match(await page.locator('.bh-score').innerText(),/4 \/ 36/);
  });
- await group('Python Trail: tapped and typed code runs line by line, mistakes get plain words, and stars are saved',async()=>{
-  await page.evaluate(()=>localStorage.removeItem('harbor-pytrail-v1'));await page.reload();
+ await group('Learn Python: an idea is stepped through line by line, a guess is checked, written code is run and compared, and progress is saved',async()=>{
+  await page.evaluate(()=>localStorage.removeItem('harbor-python-v1'));await page.reload();
   for(const width of [320,390,1440]){
    await page.setViewportSize({width,height:width>1000?1000:844});
-   await go('#python');await bounds(`${width}: python map`);
-   await go('#python/first-steps');await bounds(`${width}: tapped level`);
+   await go('#python');await bounds(`${width}: python lessons`);
+   await go('#python/print');await bounds(`${width}: python learn step`);
   }
-  await scanContrast('pytrail-level');
-  await go('#python/turn-the-corner');
-  assert.match(await page.locator('.bh-locked').innerText(),/Finish the level before this one/);
-  await go('#python/first-steps');
-  await page.locator('[data-speed]').click();
-  // Two steps are not enough: the program ends before the flag.
-  await page.locator('[data-block="move()"]').click();await page.locator('[data-block="move()"]').click();
-  await page.locator('[data-run]').click();
-  await page.locator('.pt-message.is-bad').waitFor();
-  assert.match(await page.locator('.pt-message').innerText(),/not on the flag yet/);
-  await scanContrast('pytrail-failed');
-  await page.locator('[data-edit]').click();
-  await page.locator('[data-block="move()"]').click();
-  assert.equal(await page.locator('.pt-program .pt-line').count(),3);
-  await page.locator('[data-run]').click();
-  await page.locator('.pt-done').waitFor();
-  assert.equal(await page.locator('.pt-done .bh-stars').getAttribute('aria-label'),'3 of 3 stars');
-  await scanContrast('pytrail-done');
-  assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('harbor-pytrail-v1')))).stars['first-steps'],3);
-  // A typed level: a missing colon is explained with its line, then the fixed code works on both maps.
-  // Leave the level first: an open level saves the learner's code when the page goes away.
+  await scanContrast('python-learn');
+  // Step through the example: each press runs one line, says what it did and shows the output so far.
+  await page.locator('.py-lab [data-step]').click();
+  await page.locator('[data-next]').click();
+  assert.equal(await page.locator('.py-listing .is-active .py-num').innerText(),'1');
+  assert.match(await page.locator('.py-told').first().innerText(),/Shows\s+Hello!\s+in the output/);
+  assert.equal(await page.locator('.py-output span').count(),1);
+  await scanContrast('python-stepping');
+  await page.locator('[data-next]').click();
+  assert.match(await page.locator('.py-live').innerText(),/The program is finished/);
+  await page.locator('[data-prev]').click();
+  assert.equal(await page.locator('.py-output span').count(),1,'Back one line takes the output back too');
+  // A "what does it print" question: a wrong answer asks to read again, the right one explains why.
+  await page.locator('.py-nav [data-go]').last().click();
+  await page.locator('.py-options').waitFor();
+  assert.equal(await page.locator('.py-lab [data-step]').count(),0,'The code cannot be run before answering');
+  await page.locator('[data-option="1"]').click();
+  assert.match(await page.locator('.py-miss').innerText(),/Not that one/);
+  await page.locator('[data-option="0"]').click();
+  assert.match(await page.locator('.py-feedback').innerText(),/Correct/);
+  assert.equal(await page.locator('.py-lab [data-step]').count(),1,'After answering, the code can be run to check');
+  await scanContrast('python-predict');
+  // An exercise: nothing printed, a small slip, a mistake with its line, then the right answer.
+  await page.locator('.py-nav [data-go]').last().click();
+  await page.locator('#py-code').waitFor();
+  for(const width of [320,1440]){await page.setViewportSize({width,height:844});await bounds(`${width}: python write step`)}
+  await page.locator('[data-check]').click();
+  assert.match(await page.locator('.py-verdict').innerText(),/printed nothing/);
+  await page.locator('#py-code').fill('print("Good morning")\nprint("time to code")');
+  await page.locator('[data-check]').click();
+  assert.match(await page.locator('.py-verdict').innerText(),/capital and small letters/);
+  assert.equal(await page.locator('.py-compare .is-diff').count(),2);
+  await bounds('python compare');await scanContrast('python-compare');
+  await page.locator('#py-code').fill('print("Good morning")\nprnt("Time to code")');
+  await page.locator('[data-check]').click();
+  assert.match(await page.locator('.py-error').innerText(),/Python stopped on line 2[\s\S]*Did you mean “print”/i);
+  assert.equal(await page.locator('.py-gutter .is-error').innerText(),'2');
+  await scanContrast('python-error');
+  await page.locator('[data-hint]').click();
+  assert.equal(await page.locator('.py-hints li').count(),1);
+  assert.equal(await page.locator('[data-solution]').count(),1,'After two failed tries a solution is offered');
+  // The code typed is kept across a reload, even right after typing.
+  await page.locator('#py-code').fill('print("Good morning")\nprint("Time to code")');
+  await page.reload();await page.locator('#py-code').waitFor();
+  assert.equal(await page.locator('#py-code').inputValue(),'print("Good morning")\nprint("Time to code")');
+  await page.locator('[data-check]').click();
+  assert.match(await page.locator('.py-verdict.is-good').innerText(),/Correct/);
+  await scanContrast('python-correct');
+  assert.deepEqual((await page.evaluate(()=>JSON.parse(localStorage.getItem('harbor-python-v1')))).done.print,[0,1,2]);
+  // A program with variables shows its memory; one that asks a question lets the learner type the answer.
   await go('#home');
-  await page.evaluate(ids=>localStorage.setItem('harbor-pytrail-v1',JSON.stringify({version:1,started:true,last:ids[0],stars:Object.fromEntries(ids.map(id=>[id,1])),code:{}})),trailLevels.map(level=>level.id));await page.reload();
-  for(const width of [320,1440]){await page.setViewportSize({width,height:844});await go('#python/many-or-few');await bounds(`${width}: typed level`)}
-  await go('#python/only-if');
-  const typed=trailLevels.find(level=>level.id==='only-if');
-  await page.locator('#pt-code').fill('for i in range(8)\n    move()');
-  await page.locator('[data-run]').click();
-  assert.match(await page.locator('.pt-message').innerText(),/^Line 1: This line needs a colon/);
-  assert.equal(await page.locator('.pt-line.is-error').count(),1);
-  await page.locator('[data-edit]').click();
-  await page.locator('#pt-code').fill(typed.solution);
-  await page.locator('[data-step]').click();await page.locator('[data-step]').click();
-  assert.equal(await page.locator('.pt-line.is-active .pt-num').innerText(),'2','Step shows the line about to run');
-  await page.locator('[data-speed]').click();
-  await page.locator('[data-run]').click();
-  await page.locator('.pt-done').waitFor({timeout:30000});
-  assert.match(await page.locator('.bh-version').innerText(),/Map 2 of 2/i,'The program was checked on the second map too');
-  assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('harbor-pytrail-v1')))).stars['only-if'],3);
+  await page.evaluate(()=>localStorage.removeItem('harbor-python-v1'));
+  await go('#python/input');
+  await page.locator('.py-lab [data-run]').click();
+  await page.locator('#py-answer').fill('Mira');await page.locator('.py-ask button').click();
+  assert.match(await page.locator('.py-output').innerText(),/Mira/);
+  assert.match(await page.locator('.py-memory').innerText(),/'Mira'[\s\S]*text/);
+  for(const width of [320,1440]){await page.setViewportSize({width,height:844});await bounds(`${width}: python memory`)}
+  await scanContrast('python-memory');
+  // The summary lists what the lesson taught and which steps are still open.
+  await page.locator('.py-steps [data-go]').last().click();
+  assert.match(await page.locator('.py-summary').innerText(),/What this lesson taught/);
+  await bounds('python summary');await scanContrast('python-summary');
  });
  const preview=await context.newPage();await preview.goto(`${origin}/#home`);await preview.evaluate(()=>localStorage.clear());await preview.reload();await preview.locator('.voyage').waitFor();await preview.evaluate(()=>document.fonts.ready);
  await preview.emulateMedia({reducedMotion:'reduce'});await preview.waitForFunction(()=>document.querySelector('.voyage')?.dataset.reduced==='true',null,{timeout:30000});
