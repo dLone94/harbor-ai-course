@@ -115,6 +115,6 @@ h1.voyage-title { font-size: clamp(38px, 5.2vw, 84px); line-height: 1.02; letter
 /* No WebGL: the same four steps as an ordinary stacked page. */
 .voyage--static .voyage-track { height: auto; }
 .voyage--static .voyage-stage { position: relative; height: auto; padding: calc(var(--voyage-lift) + 56px) 0 72px; }
-.voyage--static .voyage-canvas, .voyage--static .voyage-labels, .voyage--static .voyage-rail, .voyage--static .voyage-hint, .voyage--static .voyage-card { display: none; }
+.voyage--static .voyage-canvas, .voyage--static .voyage-labels, .voyage--static .voyage-rail, .voyage--static .voyage-hint, .voyage--static .voyage-card, .voyage--static [data-voyage-go] { display: none; }
 .voyage--static .voyage-copy { position: relative; left: auto; right: auto; top: auto; bottom: auto; transform: none; width: auto; max-width: 640px; margin: 0 clamp(20px, 5vw, 76px); gap: 56px; }
 .voyage--static .voyage-beat { grid-area: auto; opacity: 1; visibility: visible; }
