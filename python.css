@@ -1,0 +1,177 @@
+/* Learn Python: a lesson list, and lessons made of small steps beside a code panel.
+   Shares the hero and page frame with Bug Hunt (bughunt.css). */
+.game-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 620px; margin: 28px 0 0; }
+.game-switch a { display: grid; gap: 2px; padding: 12px 16px; border-radius: 14px; border: 1px solid rgba(242,244,251,.12); background: rgba(9,11,24,.55); color: #c3c8d6; }
+.game-switch a:hover { border-color: rgba(169,182,255,.55); color: #f2f4fb; }
+.game-switch a[aria-current=page] { border-color: rgba(169,182,255,.75); background: rgba(28,32,64,.72); color: #cfc6ff; }
+.game-switch strong { font-size: 15px; font-weight: 650; color: #f2f4fb; }
+.game-switch a[aria-current=page] strong { color: #cfc6ff; }
+.game-switch span { font-size: 12px; color: #a9b0c8; }
+.bh-map .game-switch + .bh-hero { padding-top: 34px; }
+.bh-foot > span:last-child { display: inline-flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.neural-home .build-python { margin: 18px 0 0; font-size: 14px; }
+
+/* The lesson list */
+.py-list-title { margin: 8px 0 4px; font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+.py-list-note { margin: 0 0 16px; color: #a9b0c8; font-size: 14px; }
+.py-lessons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.py-lesson { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 86px; padding: 14px 18px; border-radius: 16px; border: 1px solid rgba(242,244,251,.1); background: rgba(14,17,34,.66); color: #f2f4fb; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.py-lesson:hover { border-color: rgba(169,182,255,.6); }
+.py-lesson-num { font: 12px 'Harbor Mono', monospace; color: #a9b6ff; }
+.py-lesson-text { display: grid; gap: 3px; }
+.py-lesson-text strong { font-size: 16px; font-weight: 600; line-height: 1.35; }
+.py-lesson-text span { font-size: 13px; line-height: 1.5; color: #a9b0c8; }
+.py-lesson-state { display: grid; gap: 3px; justify-items: end; white-space: nowrap; }
+.py-lesson-count { font: 11px 'Harbor Mono', monospace; color: #a9b0c8; }
+.py-lesson-go { font-size: 13px; font-weight: 650; color: #cfc6ff; }
+.py-lesson.is-done { border-color: rgba(178,209,183,.4); }
+.py-lesson.is-done .py-lesson-go { color: #b2d1b7; }
+.py-lesson.is-going { border-color: rgba(169,182,255,.55); box-shadow: 0 0 30px -14px rgba(169,182,255,.7); }
+
+/* Steps of a lesson */
+.py-page .bh-head { padding-bottom: 4px; }
+.py-steps ol { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; }
+.py-page .py-dot { display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(242,244,251,.18); background: rgba(9,11,24,.55); color: #c3c8d6; font: 600 13px 'Harbor Mono', monospace; cursor: pointer; }
+.py-page .py-dot:hover { border-color: rgba(169,182,255,.7); color: #f2f4fb; background: rgba(9,11,24,.55); }
+.py-page .py-dot.is-write, .py-page .py-dot.is-fix { border-style: dashed; }
+.py-page .py-dot.is-done { border-style: solid; border-color: rgba(178,209,183,.5); background: rgba(178,209,183,.14); color: #b2d1b7; }
+.py-page .py-dot[aria-current=step] { border-style: solid; border-color: #a9b6ff; background: #a9b6ff; color: #0b0d1c; }
+.py-step { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 20px; align-items: start; }
+.py-talk, .py-lab, .py-summary { padding: 22px; gap: 14px; align-content: start; }
+.py-talk h2, .py-summary h2 { margin: 0; font-size: clamp(22px, 2.4vw, 30px); font-weight: 600; letter-spacing: -.03em; line-height: 1.2; }
+.py-talk h2:focus, .py-summary h2:focus { outline: none; }
+.py-talk p, .py-summary p { margin: 0; font-size: 16px; line-height: 1.7; color: #dfe3f0; }
+.py-kind { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0; font: 10px/1.6 'Harbor Mono', monospace !important; letter-spacing: .14em; text-transform: uppercase; color: #a9b0c8 !important; }
+.py-kind span:first-child { padding: 3px 10px; border-radius: 999px; background: rgba(169,182,255,.16); color: #cfc6ff; }
+.py-kind.is-write span:first-child, .py-kind.is-fix span:first-child { background: rgba(178,209,183,.16); color: #b2d1b7; }
+.py-kind.is-predict span:first-child { background: rgba(159,216,230,.14); color: #9fd8e6; }
+.py-page code { font-family: 'Harbor Mono', monospace; }
+.py-talk p code, .py-summary li code, .py-hints code, .py-verdict p code, .py-told code, .py-typed code, .py-ask code, .py-scope code {
+  padding: 1px 6px; border-radius: 6px; background: rgba(169,182,255,.13); border: 1px solid rgba(169,182,255,.2); color: #e6e9ff; font-size: .9em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.py-talk .py-sample { margin: -6px 0 0; padding: 10px 14px; border-left: 3px solid #a9b6ff; border-radius: 0 10px 10px 0; background: #05060d; color: #f2f4fb; font: 14px/1.7 'Harbor Mono', monospace; overflow-x: auto; }
+.py-try { padding: 12px 14px; border-radius: 12px; background: rgba(28,32,64,.6); border: 1px solid rgba(169,182,255,.3); font-size: 15px !important; }
+.py-try strong { color: #cfc6ff; }
+.py-ask-line { font-weight: 600; color: #f2f4fb !important; }
+.py-quiet { margin: 0; font-size: 14px !important; line-height: 1.6; color: #a9b0c8 !important; }
+.py-label { margin: 0 0 6px; display: block; font: 10px/1.6 'Harbor Mono', monospace !important; letter-spacing: .12em; text-transform: uppercase; color: #a9b0c8 !important; }
+
+/* Predict: the possible outputs */
+.py-options { display: grid; gap: 8px; }
+.py-page .py-option { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(242,244,251,.18); background: #05060d; color: #f2f4fb; text-align: left; cursor: pointer; }
+.py-page .py-option:hover:not(:disabled) { border-color: rgba(169,182,255,.8); background: #0b0e1f; color: #f2f4fb; }
+.py-option pre { margin: 0; overflow-x: auto; font: 14px/1.6 'Harbor Mono', monospace; }
+.py-option-letter { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(242,244,251,.22); font: 600 12px 'Harbor Mono', monospace; color: #c3c8d6; }
+.py-option-mark { font-weight: 700; }
+.py-page .py-option.is-right { border-color: rgba(178,209,183,.8); background: rgba(43,54,46,.6); opacity: 1; }
+.py-page .py-option.is-right .py-option-mark { color: #b2d1b7; }
+.py-page .py-option.is-wrong { border-color: rgba(240,138,152,.5); opacity: .7; cursor: not-allowed; }
+.py-page .py-option.is-wrong .py-option-mark { color: #f6b9c1; }
+.py-page .py-option:disabled:not(.is-right):not(.is-wrong) { opacity: .55; cursor: default; }
+.py-feedback:empty, .py-live:empty, .py-io:empty { display: none; }
+.py-miss { padding: 10px 14px; border-radius: 12px; background: rgba(66,28,34,.6); border: 1px solid rgba(240,138,152,.5); color: #fbd9de !important; font-size: 15px !important; }
+.py-miss:focus, .py-verdict:focus, .py-error:focus, .py-solution:focus, .py-hints li:focus { outline: none; }
+
+/* Write: what the check does, hints, a solution */
+.py-typed { font-size: 14px !important; color: #c3c8d6 !important; }
+.py-then { color: #a9b0c8; font-size: 13px; }
+.py-hints { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.py-hints li { padding: 10px 13px; border-radius: 12px; background: rgba(43,54,46,.55); border: 1px solid rgba(178,209,183,.35); color: #dfe8df; font-size: 15px; line-height: 1.6; }
+.py-show-solution { justify-self: start; }
+.py-solution { display: grid; gap: 8px; padding: 14px; border-radius: 12px; border: 1px dashed rgba(242,244,251,.25); }
+.py-solution .quiet { justify-self: start; min-height: 40px; padding: 0 14px; }
+
+/* The code panel */
+.py-block, .py-listing, .py-editor, .py-output, .py-compare pre { border-radius: 12px; background: #05060d; border: 1px solid rgba(242,244,251,.12); }
+.py-block { margin: 0; padding: 12px 14px; overflow-x: auto; font: 14px/1.75 'Harbor Mono', monospace; color: #f2f4fb; }
+.py-listing { list-style: none; margin: 0; padding: 6px; display: grid; max-height: 460px; overflow: auto; }
+.py-listing li { display: flex; align-items: baseline; gap: 12px; min-height: 28px; padding: 1px 10px; border-radius: 7px; border: 1px solid transparent; }
+.py-listing code { font-size: 14px; line-height: 1.75; color: #f2f4fb; white-space: pre; }
+.py-num { flex: none; width: 20px; font: 11px 'Harbor Mono', monospace; color: #8f97b3; text-align: right; user-select: none; }
+.py-listing li.is-active { background: rgba(169,182,255,.2); border-color: rgba(169,182,255,.75); }
+.py-listing li.is-active .py-num { color: #cfc6ff; }
+.py-listing li.is-error { background: rgba(240,138,152,.16); border-color: rgba(240,138,152,.7); }
+.py-c { color: #8f97b3; font-style: italic; } .py-s { color: #b2d1b7; } .py-n { color: #9fd8e6; } .py-k { color: #cfc6ff; } .py-f { color: #a9b6ff; }
+.py-editor { display: grid; grid-template-columns: auto minmax(0, 1fr); overflow: hidden; }
+.py-editor:focus-within { outline: 2px solid #cfc6ff; outline-offset: 2px; }
+.py-gutter { display: grid; align-content: start; padding: 12px 0 12px 12px; font: 11px/24.5px 'Harbor Mono', monospace; color: #8f97b3; text-align: right; user-select: none; }
+.py-gutter span { min-width: 20px; padding-right: 2px; }
+.py-gutter span.is-error { color: #f6b9c1; font-weight: 700; }
+.py-page textarea.py-area { display: block; width: 100%; margin: 0; padding: 12px 14px 12px 12px; border: 0; border-radius: 0; background: transparent; color: #f2f4fb; font: 14px/24.5px 'Harbor Mono', monospace; tab-size: 4; resize: none; white-space: pre; overflow-x: auto; overflow-y: hidden; outline: none; }
+.py-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.py-page .py-controls button { min-height: 46px; padding: 0 18px; }
+.py-page .py-controls button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* What happened: the sentence for the line, errors, the verdict */
+.py-live { display: grid; gap: 8px; }
+.py-told { display: flex; gap: 12px; align-items: baseline; margin: 0; padding: 12px 14px; border-radius: 12px; background: rgba(28,32,64,.72); border: 1px solid rgba(169,182,255,.45); color: #f2f4fb; font-size: 15px; line-height: 1.65; }
+.py-told p { margin: 0; }
+.py-told-line { flex: none; padding: 2px 9px; border-radius: 999px; background: #a9b6ff; color: #0b0d1c; font: 700 11px 'Harbor Mono', monospace; white-space: nowrap; }
+.py-told.is-end { background: rgba(43,54,46,.55); border-color: rgba(178,209,183,.45); color: #dfe8df; }
+.py-error, .py-verdict { display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; }
+.py-error p, .py-verdict p { margin: 0; font-size: 15px; line-height: 1.6; }
+.py-error { background: rgba(66,28,34,.6); border: 1px solid rgba(240,138,152,.5); color: #fbd9de; }
+.py-error-where, .py-verdict-title { font: 700 11px/1.6 'Harbor Mono', monospace !important; letter-spacing: .12em; text-transform: uppercase; }
+.py-error-where { color: #f6b9c1; }
+.py-error-tip { font-size: 13px !important; color: #e9c3c9; }
+.py-verdict.is-good { background: rgba(43,54,46,.6); border: 1px solid rgba(178,209,183,.5); color: #e6efe6; }
+.py-verdict.is-good .py-verdict-title { color: #b2d1b7; }
+.py-verdict.is-bad, .py-verdict.is-close { background: rgba(14,17,34,.8); border: 1px solid rgba(240,138,152,.5); color: #f2f4fb; }
+.py-verdict.is-close { border-color: rgba(169,182,255,.6); }
+.py-verdict.is-bad .py-verdict-title { color: #f6b9c1; }
+.py-verdict.is-close .py-verdict-title { color: #cfc6ff; }
+.py-verdict .actions { margin-top: 4px; }
+.py-verdict .primary { min-height: 46px; padding: 0 18px; }
+.py-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.py-compare pre { margin: 0; padding: 10px 12px; overflow-x: auto; font: 13px/1.7 'Harbor Mono', monospace; color: #f2f4fb; }
+.py-compare span { display: block; min-height: 1.7em; }
+.py-compare span.is-diff { background: rgba(240,138,152,.2); box-shadow: -12px 0 0 rgba(240,138,152,.2), 12px 0 0 rgba(240,138,152,.2); }
+.py-ask { display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; background: rgba(28,32,64,.72); border: 1px solid rgba(169,182,255,.6); }
+.py-ask label { font-size: 15px; color: #f2f4fb; }
+.py-ask-row { display: flex; gap: 8px; }
+.py-page .py-ask input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(242,244,251,.25); background: #05060d; color: #f2f4fb; font: 15px 'Harbor Mono', monospace; }
+.py-page .py-ask button { min-height: 46px; padding: 0 18px; }
+
+/* Output and memory */
+/* Stacked, so long values (a list, a dictionary) have the whole width. */
+.py-io { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.py-box { min-width: 0; }
+.py-output { margin: 0; padding: 10px 14px; max-height: 260px; overflow: auto; font: 14px/1.7 'Harbor Mono', monospace; color: #f2f4fb; }
+.py-output span { display: block; min-height: 1.7em; }
+.py-output span.is-new { background: rgba(169,182,255,.2); box-shadow: -14px 0 0 rgba(169,182,255,.2), 14px 0 0 rgba(169,182,255,.2); }
+.py-output b { color: #9fd8e6; font-weight: 600; }
+.py-memory { width: 100%; border-collapse: separate; border-spacing: 0 4px; }
+.py-memory th, .py-memory td { padding: 7px 10px; background: #05060d; border-top: 1px solid rgba(242,244,251,.12); border-bottom: 1px solid rgba(242,244,251,.12); text-align: left; vertical-align: baseline; font-weight: 400; }
+.py-memory th { width: 84px; border-left: 1px solid rgba(242,244,251,.12); border-radius: 10px 0 0 10px; white-space: nowrap; }
+.py-memory th code { color: #cfc6ff; font-size: 14px; }
+.py-memory td code { color: #f2f4fb; font-size: 14px; overflow-wrap: anywhere; }
+.py-memory .py-kind-cell { border-right: 1px solid rgba(242,244,251,.12); border-radius: 0 10px 10px 0; font-size: 12px; color: #a9b0c8; text-align: right; white-space: nowrap; }
+.py-memory tr.is-new th, .py-memory tr.is-new td { background: rgba(28,32,64,.9); border-color: rgba(169,182,255,.6); }
+.py-scope { margin: 6px 0 0; font-size: 12px; color: #a9b0c8; }
+
+/* Moving on, and the summary */
+.py-nav { display: flex; justify-content: space-between; gap: 10px; margin: 18px 0 0; }
+.py-page .py-nav button { min-height: 48px; padding: 0 20px; }
+.py-page .py-nav button:disabled { opacity: .4; cursor: not-allowed; }
+.py-summary { max-width: 860px; }
+.py-recap { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.py-recap li { padding: 12px 14px 12px 40px; position: relative; border-radius: 12px; background: rgba(9,11,24,.6); border: 1px solid rgba(242,244,251,.1); font-size: 16px; line-height: 1.6; color: #e6e9f5; }
+.py-recap li::before { content: '✓'; position: absolute; left: 15px; color: #b2d1b7; font-weight: 700; }
+.py-open { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.py-all-done { color: #b2d1b7 !important; font-weight: 600; }
+.py-summary .actions { flex-wrap: wrap; gap: 8px; }
+.py-summary .primary, .py-summary .quiet { min-height: 48px; padding: 0 20px; }
+.py-page > .text-link { display: inline-block; margin-top: 24px; }
+
+@media (max-width: 980px) {
+  .py-step { grid-template-columns: minmax(0, 1fr); }
+  .py-lessons { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .game-switch { grid-template-columns: minmax(0, 1fr); }
+  .py-talk, .py-lab, .py-summary { padding: 16px; }
+  .py-lesson { grid-template-columns: auto minmax(0, 1fr); }
+  .py-lesson-state { grid-column: 2; grid-auto-flow: column; justify-content: space-between; justify-items: start; }
+  .py-compare { grid-template-columns: minmax(0, 1fr); }
+  .py-told { flex-direction: column; gap: 6px; }
+  .py-page .py-nav button { padding: 0 14px; }
+}

@@ -65,7 +65,7 @@ void main(){
 }`;
 const FRAGMENT = `
 precision mediump float; varying vec3 vCol; varying float vA;
-void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = smoothstep(1., 0., d); a = a * a * a; gl_FragColor = vec4(vCol * a * vA, 1.); }`;
+void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = smoothstep(1., 0., d); a = a * a * a; vec3 c = vCol * a * vA; gl_FragColor = vec4(c, max(c.r, max(c.g, c.b))); }`;
 // Finishing passes: light trails (each frame keeps a fading copy of the last), then a two-size glow.
 const QUAD_VERTEX = 'attribute vec2 aPos; varying vec2 vUv; void main(){ vUv = aPos * .5 + .5; gl_Position = vec4(aPos, 0., 1.); }';
 const TRAIL_FRAGMENT = 'precision mediump float; varying vec2 vUv; uniform sampler2D uTex, uPrev; uniform float uKeep; void main(){ gl_FragColor = vec4(max(texture2D(uTex, vUv).rgb, texture2D(uPrev, vUv).rgb * uKeep), 1.); }';
@@ -76,7 +76,7 @@ void main(){ vec3 c = texture2D(uTex, vUv).rgb * .227;
   c += (texture2D(uTex, vUv + uDir * 3.23).rgb + texture2D(uTex, vUv - uDir * 3.23).rgb) * .07;
   gl_FragColor = vec4(c, 1.); }`;
 const FINAL_FRAGMENT = `precision mediump float; varying vec2 vUv; uniform sampler2D uTex, uGlowA, uGlowB; uniform vec3 uGlow;
-void main(){ vec3 c = texture2D(uTex, vUv).rgb + texture2D(uGlowA, vUv).rgb * uGlow.x + texture2D(uGlowB, vUv).rgb * uGlow.y; gl_FragColor = vec4(1. - exp(-c * uGlow.z), 1.); }`;
+void main(){ vec3 c = texture2D(uTex, vUv).rgb + texture2D(uGlowA, vUv).rgb * uGlow.x + texture2D(uGlowB, vUv).rgb * uGlow.y; c = 1. - exp(-c * uGlow.z); gl_FragColor = vec4(c, max(c.r, max(c.g, c.b))); }`;
 
 const PALETTE = [[.80, .86, 1], [.55, .48, 1], [.24, .84, .96], [.71, .95, .42], [1, .48, .76], [1, .78, .34], [.36, .55, 1], [.37, .92, .83], [.77, .71, .99], [.99, .64, .69]];
 const PIECE_COLORS = [1, 2, 3, 4, 5, 6], GUESS_COLORS = [5, 3, 4], CHAPTER_COLORS = [7, 6, 8, 5, 9];
@@ -140,7 +140,9 @@ function createEngine(root, {lessons, chapters, isReduced, lift, signal}) {
   const track = root.querySelector('.voyage-track'), stage = root.querySelector('.voyage-stage'), canvas = root.querySelector('.voyage-canvas'), labels = root.querySelector('.voyage-labels');
   const copy = root.querySelector('.voyage-copy'), card = root.querySelector('.voyage-card'), hint = root.querySelector('.voyage-hint'), tourButton = root.querySelector('[data-voyage-tour]');
   const form = root.querySelector('[data-voyage-ask]'), input = form?.querySelector('input'), resetButton = root.querySelector('[data-voyage-reset]');
-  const gl = canvas.getContext('webgl', {antialias: false, alpha: false, powerPreference: 'high-performance'});
+  // The canvas is transparent where nothing glows, so the page's own gradient shows through
+  // without a CSS blend mode (those are slow and can flicker on phones).
+  const gl = canvas.getContext('webgl', {antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance'});
   if (!gl) return null;
   const compile = (type, source) => { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s; };
   const link = (vertex, fragment, bind) => { const p = gl.createProgram(); gl.attachShader(p, compile(gl.VERTEX_SHADER, vertex)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fragment)); bind(p); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); return p; };
@@ -150,7 +152,7 @@ function createEngine(root, {lessons, chapters, isReduced, lift, signal}) {
   const U = {}; ['uBeat', 'uTime', 'uIntro', 'uSpread', 'uScale', 'uSize', 'uDpr', 'uAspect', 'uF', 'uDof', 'uOffset', 'uPtr', 'uRot', 'uAlpha', 'uSz', 'uPulse', 'uWin'].forEach(name => { U[name] = gl.getUniformLocation(program, name); });
   gl.uniform3fv(gl.getUniformLocation(program, 'uPal[0]'), new Float32Array(PALETTE.flat()));
   gl.uniform4f(U.uAlpha, .95, .6, .55, .6); gl.uniform4f(U.uSz, 1.35, 1.05, 1, 1.2);
-  gl.disable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 1);
+  gl.disable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
 
   // Finishing passes. If the device cannot provide render targets, or turns out to be slow,
   // the particles are drawn straight to the screen instead.
@@ -322,7 +324,7 @@ function createEngine(root, {lessons, chapters, isReduced, lift, signal}) {
   tourButton?.addEventListener('click', () => { const on = !touring; setTour(on); if (on) goTo((shown + 1) % 4); }, {signal});
   // any scrolling the reader does themselves ends the tour
   ['wheel', 'touchstart', 'keydown'].forEach(type => window.addEventListener(type, event => { if (touring && event.target !== tourButton) setTour(false); }, {signal, passive: true}));
-  stage.addEventListener('pointermove', event => { const r = stage.getBoundingClientRect(); pointerX = ((event.clientX - r.left) / r.width) * 2 - 1; pointerY = 1 - ((event.clientY - r.top) / r.height) * 2; inside = true; }, {signal});
+  stage.addEventListener('pointermove', event => { if (event.pointerType !== 'mouse') return; const r = stage.getBoundingClientRect(); pointerX = ((event.clientX - r.left) / r.width) * 2 - 1; pointerY = 1 - ((event.clientY - r.top) / r.height) * 2; inside = true; }, {signal});
   stage.addEventListener('pointerleave', () => { inside = false; }, {signal});
   const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => { visible = entries[entries.length - 1].isIntersecting; }) : null;
   observer?.observe(root);
@@ -337,6 +339,11 @@ function createEngine(root, {lessons, chapters, isReduced, lift, signal}) {
   };
   form?.addEventListener('submit', event => { event.preventDefault(); ask(input.value); if (window.matchMedia?.('(pointer: coarse)').matches) input.blur(); }, {signal});
   resetButton?.addEventListener('click', () => { input.value = ''; ask(''); }, {signal});
+  // A phone's keyboard scrolls the page to show the field. The story holds its step meanwhile,
+  // and the page goes back to where it was when typing ends.
+  let typing = false, typedFrom = 0;
+  input?.addEventListener('focus', () => { typing = true; typedFrom = window.scrollY; setTour(false); }, {signal});
+  input?.addEventListener('blur', () => { if (!typing) return; typing = false; if (Math.abs(window.scrollY - typedFrom) > 4) window.scrollTo({top: typedFrom, behavior: 'auto'}); }, {signal});
 
   const frame = now => {
     if (stopped) return; frameId = requestAnimationFrame(frame);
@@ -348,7 +355,7 @@ function createEngine(root, {lessons, chapters, isReduced, lift, signal}) {
     if (fine && intro >= 1) { slow = elapsed > .045 ? slow + 1 : 0; if (slow > 45) plain(); }
     if (fine && (!post || post.now.w !== canvas.width || post.now.h !== canvas.height)) sizeTargets(canvas.width, canvas.height);
     // Where the story is, from the scroll position. It rests on each step and glides between them.
-    const raw = clamp(-track.getBoundingClientRect().top / span(), 0, 1) * 3, floor = Math.min(2, Math.floor(raw)), goal = floor + smooth(clamp((raw - floor - .12) / .76, 0, 1));
+    const raw = typing ? shown : clamp(-track.getBoundingClientRect().top / span(), 0, 1) * 3, floor = Math.min(2, Math.floor(raw)), goal = floor + smooth(clamp((raw - floor - .12) / .76, 0, 1));
     if (reduced) { beat = clamp(Math.round(raw), 0, 3); intro = 1; } else { beat += (goal - beat) * Math.min(1, dt * 4.5); intro = Math.min(1, intro + dt / (playedIntro ? 1.2 : 2.6)); }
     if (intro >= 1) playedIntro = true;
     // A new question: fly out, rebuild while everything is scattered, fly back in.
@@ -371,10 +378,12 @@ function createEngine(root, {lessons, chapters, isReduced, lift, signal}) {
     let scale = Math.min(.56, halfW * .18), centerY = h / 2 + top / 2, answerY = 0;
     if (!wide) {
       let textTop = 0, half = 0; copies.forEach((node, i) => { textTop += weight(i) * (copy.offsetTop + node.offsetTop); half += weight(i) * EXTENT[i]; });
-      answerY = textTop - 76; const gap = Math.max(60, textTop - top - 76 * weight(2)), widest = ((halfW * .9) / 2.7) * (1 - .2 * weight(3)), fits = (gap / 2 - 10) / (half * F / 6 * h / 2);
+      // On a short phone the text is tall: the shape then keeps at least a quarter of the free height
+      // and may reach over the top of the text, which has a dark veil behind it.
+      answerY = textTop - 62; const gap = Math.max((h - top) * .26, textTop - top - 62 * weight(2)), widest = ((halfW * .84) / 2.7) * (1 - .2 * weight(3)), fits = (gap / 2 - 10) / (half * F / 6 * h / 2);
       scale = Math.min(widest, Math.max(fits, widest * .5)); centerY = top + gap / 2;
     }
-    const ox = wide ? halfW * .4 : 0, oy = (1 - 2 * centerY / h) * halfH;
+    const ox = wide ? halfW * .4 : -halfW * .05, oy = (1 - 2 * centerY / h) * halfH;
 
     // The model step's loop.
     const {example, items, nodes, outputs} = scene, steps = example.steps, thinking = !reduced && !waiting && away === 0 && weight(2) > .55;

@@ -6,9 +6,9 @@ import {explanations} from '../explanations.js';
 import {explainLevels} from '../eli5.js';
 import {levels, worlds} from '../bughunt-data.js';
 import {simpleTerms} from '../simple-terms.js';
-import {levels as trailLevels, worlds as trailWorlds} from '../pytrail-data.js';
-import {MESSAGES} from '../pytrail-python.js';
-import {WORLD_MESSAGES} from '../pytrail-world.js';
+import {lessons as pythonLessons, KIND_LABEL} from '../python/lessons.js';
+import {MESSAGES} from '../python/runner.js';
+import {SAY} from '../python/narrate.js';
 import {drawScene} from '../scenes/index.js';
 import {strings, patterns} from '../locales/bg.js';
 import {freshState, loadState} from '../state.js';
@@ -69,23 +69,33 @@ test('Every picture caption and picture label has a Bulgarian translation', () =
   }
 });
 
-test('Python Trail levels, hints and every error message have Bulgarian', () => {
-  for (const world of trailWorlds) { assertBulgarian(world.title, world.id); assertBulgarian(world.blurb, world.id); }
-  for (const level of trailLevels) {
-    const comments = (level.starter || []).filter((line) => line.trim().startsWith('#')).map((line) => line.trim().slice(2));
-    // An idea named after a Python word (if, not) keeps that word.
-    for (const text of [level.title, level.goal, level.idea.text, ...comments, ...(/^[a-z]+$/.test(level.idea.title) ? [] : [level.idea.title])]) assertBulgarian(text, `trail ${level.id}`);
-    // A hint may be only code (the same in every language); otherwise it needs a translation.
-    for (const hint of level.hints) assert(t(hint) !== hint || !/[a-z]{3} [a-z]{3}/.test(hint.replace(/[a-z_]+\(\)?/g, '')), `trail ${level.id} hint: ${hint}`);
+test('The Python course has Bulgarian for every lesson text, hint, sentence about a line and error message', () => {
+  // Code marked with `backticks` must be the same code in both languages.
+  const bits = (text) => text.split('`').filter((part, i) => i % 2).sort();
+  const pieces = (text) => (text.match(/\{\w+\}/g) || []).sort();
+  const check = (text, where) => { assertBulgarian(text, where); assert.deepEqual(bits(t(text)), bits(text), `${where}: the code inside \`…\` changed in “${text.slice(0, 50)}”`); };
+  const sample = (text) => /^`[^`]+`$/.test(text);
+  for (const lesson of pythonLessons) {
+    for (const text of [lesson.title, lesson.goal, ...lesson.recap]) check(text, `python ${lesson.id}`);
+    lesson.steps.forEach((step, i) => {
+      const where = `python ${lesson.id} step ${i + 1}`;
+      for (const text of [step.title, ...(step.text || []), ...(step.task || []), ...(step.hints || []), step.why, step.after, step.tryIt].filter((item) => item !== undefined && !sample(item))) check(text, where);
+      // Comment lines are shown in the learner's language (python/view.js localCode).
+      for (const code of [step.code, step.starter].filter(Boolean)) for (const line of code.split('\n')) { const comment = /^\s*# (.+)$/.exec(line); if (comment) assertBulgarian(comment[1], `${where} comment`); }
+    });
   }
-  for (const text of [...Object.values(MESSAGES), ...Object.values(WORLD_MESSAGES)]) {
-    const filled = text.replace(/\{(\w+)\}/g, (whole, name) => ({expected: '2', got: '3', length: '3', index: '5'}[name] || 'walk'));
-    assert(cyrillic.test(t(filled)), `no Bulgarian for: ${text}`);
-    assert(cyrillic.test(t(`Line 3: ${filled}`)), `no Bulgarian with a line number for: ${text}`);
-    assert(t(`Line 3: ${filled}`).startsWith('Ред 3: '));
+  for (const label of Object.values(KIND_LABEL)) assertBulgarian(label, 'python step kind');
+  for (const [id, text] of Object.entries(SAY)) { assertBulgarian(text, `python sentence ${id}`); assert.deepEqual(pieces(t(text)), pieces(text), `python sentence ${id}: the {pieces} changed`); }
+  for (const [id, text] of Object.entries(MESSAGES)) {
+    const filled = text.replace(/\{(\w+)\}/g, (whole, name) => ({expected: '2', got: '3', length: '3', index: '5', count: '2'}[name] || 'walk'));
+    assert(cyrillic.test(t(filled)), `no Bulgarian for message ${id}: ${text}`);
+    assert(t(filled).includes('walk') === filled.includes('walk'), `message ${id}: the learner’s own word must be kept`);
   }
-  assert.equal(t('I don’t know the name “mov”. Did you mean “move”?'), 'Не познавам името „mov“. Може би имаше предвид „move“?');
-  assert.equal(t('Map 2 of 2'), 'Карта 2 от 2');
+  assert.equal(t('I don’t know the name “prnt”. Did you mean “print”?'), 'Не познавам името „prnt“. Може би имаше предвид „print“?');
+  assert.equal(t('Python stopped on line 3'), 'Python спря на ред 3');
+  assert.equal(t('Lesson 2 of 12'), 'Урок 2 от 12');
+  assert.equal(t('Step 3: Write two lines yourself (done)'), `Стъпка 3: ${t('Write two lines yourself')} (готово)`);
+  assert.equal(t('Continue with lesson 4'), 'Продължи с урок 4');
 });
 
 test('Assembled labels translate their numbers and titles', () => {
