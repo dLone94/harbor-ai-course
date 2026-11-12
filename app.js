@@ -18,6 +18,7 @@ import { sandboxMarkup, mountSandbox } from "./micro-sandboxes.js";
 import { homeMarkup } from "./home-view.js";
 import { mountVoyage } from "./voyage.js";
 import { mountSparkTitle } from "./spark-title.js";
+import { mountLive } from "./live.js";
 import { setLanguage, preferredLanguage, isLanguage, currentLanguage, t } from "./i18n.js";
 const app = document.querySelector("#app");
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -110,6 +111,7 @@ document.querySelector("#motion").onclick = () => {
   sandboxView?.setReduced(isReduced());
   voyageView?.setReduced(isReduced());
   titleView?.setReduced(isReduced());
+  live.setReduced(isReduced());
   field?.setReduced(isReduced());
   if (diagram) {
     isReduced() ? diagram.pause() : diagram.play();
@@ -134,6 +136,7 @@ function applyDeviceMotion() {
   sandboxView?.setReduced(isReduced());
   voyageView?.setReduced(isReduced());
   titleView?.setReduced(isReduced());
+  live.setReduced(isReduced());
   field?.setReduced(isReduced());
   if (diagram) {
     isReduced() ? diagram.pause() : diagram.play();
@@ -543,6 +546,7 @@ function render(scroll = true) {
   const picker = refocus && document.querySelector(refocus);
   refocus = null;
   const moved = renderedHash !== null && renderedHash !== hash;
+  live.page({changed: moved});
   renderedHash = hash;
   // A page reached with Back or Forward carries the position the learner left it at; a new page has none.
   if (scroll) {
@@ -557,6 +561,8 @@ addEventListener("scroll", () => {
   clearTimeout(scrollTimer);
   scrollTimer = setTimeout(() => { try { history.replaceState({...history.state, harborScroll: scrollY}, ""); } catch {} }, 120);
 }, {passive: true});
+// Sparks, rising blocks, leaning cards and bursts of light for right answers: see live.js.
+const live = mountLive({reduced: isReduced, onReward: () => field?.burst()});
 // Away from Home, the page's main heading is drawn in particles. Games swap their heading without
 // a full render, so a heading that disappears hands over to whichever one replaced it.
 function mountTitle() {

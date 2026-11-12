@@ -115,6 +115,19 @@ try{
   assert.equal(await page.locator('.spark-canvas').count(),0);assert.equal(await page.locator('#main h1.is-forming').count(),0);
   await page.emulateMedia({reducedMotion:'no-preference'});
  });
+ await group('live layer: blocks rise in, presses spark without blocking clicks, and reduced motion turns it off',async()=>{
+  await go('#reviews');
+  const layer=page.locator('#live-layer');assert.equal(await layer.count(),1);assert.equal(await layer.getAttribute('aria-hidden'),'true');
+  assert.equal(await layer.evaluate(node=>getComputedStyle(node).pointerEvents),'none','The layer never takes clicks');
+  await page.waitForFunction(()=>document.querySelectorAll('#main .live-rise').length>0,null,{timeout:15000});
+  await page.locator('.topbar nav a[href="#map"]').click();await page.waitForURL('**/#map');
+  await page.waitForFunction(()=>document.querySelectorAll('#main .live-rise').length>0,null,{timeout:15000});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.emulateMedia({reducedMotion:'reduce'});await go('#reviews');await page.locator('#main h1').waitFor();
+  assert.equal(await page.locator('#main .live-rise').count(),0,'Nothing rises with reduced motion');
+  assert.equal(await layer.evaluate(node=>getComputedStyle(node).display),'none');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+ });
  await group('homepage navigation, featured links, catalog search and chapter filters remain useful',async()=>{
   await go('#home');
   assert.equal(await page.locator('.topbar nav a').count(),4);
