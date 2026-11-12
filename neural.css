@@ -27,7 +27,8 @@ body[data-route="map"] .neural-veil { background: rgba(11,14,14,.35); }
 .neural-live i { width: 6px; height: 6px; border-radius: 50%; background: #f4b860; box-shadow: 0 0 10px #f4b860; animation: neural-blink 1.6s infinite; }
 #neural-field[data-field="unavailable"] .neural-hud { display: none; }
 @keyframes neural-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-.skip, .topbar, #app, footer { position: relative; z-index: 1; }
+/* The skip link keeps its own fixed position (style.css), so it adds no gap above the header. */
+.topbar, #app, footer { position: relative; z-index: 1; }
 
 /* Shared chrome: sticky glass topbar, pill navigation, local pill. */
 .topbar { position: sticky; top: 0; z-index: 10; max-width: none; min-height: 76px; padding: 16px 40px;

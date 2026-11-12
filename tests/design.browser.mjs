@@ -77,6 +77,17 @@ try{
   const lessonLinks=await hero.locator('a[href^="#lesson/"]').evaluateAll(nodes=>nodes.map(node=>node.hash));
   assert(lessonLinks.length>lessons.length,'Voyage links the opening lesson, two step lessons and every lesson in the space');
   for(const href of lessonLinks)assert(lessons.some(lesson=>href===`#lesson/${lesson.id}`),href);
+  // A typed question replaces the example: its pieces become the tiles, and the example comes back on request.
+  await hero.locator('.voyage-dot[data-voyage-go="0"]').click();await page.waitForFunction(()=>document.querySelector('.voyage')?.dataset.step==='0');
+  assert.equal(await hero.getAttribute('data-question'),'example');
+  await hero.locator('#voyage-question').fill('Why is <b>sky</b> blue?');await hero.locator('#voyage-question').press('Enter');
+  await page.waitForFunction(()=>document.querySelector('.voyage')?.dataset.question==='typed',null,{timeout:30000});
+  assert.equal((await hero.locator('.voyage-tile-word').allTextContents()).join(''),'Whyis<b>sky</b>blue?','Typed text is shown as text, never as markup');
+  assert.equal(await hero.locator('.voyage-labels b').count(),0);
+  assert.equal(await page.locator('#main h1').count(),1);
+  await hero.locator('[data-voyage-reset]').click();
+  await page.waitForFunction(()=>document.querySelector('.voyage')?.dataset.question==='example',null,{timeout:30000});
+  assert.equal((await hero.locator('.voyage-tile-word').allTextContents()).join(' '),'How does AI actually work ?');
   const tour=hero.locator('[data-voyage-tour]');await tour.click();assert.equal(await tour.getAttribute('aria-pressed'),'true');
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.querySelector('.voyage')?.dataset.reduced==='true');
   assert.equal(await tour.getAttribute('aria-pressed'),'false','Reduced motion stops the tour');assert.equal(await tour.isVisible(),false);
