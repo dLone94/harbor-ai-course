@@ -1,5 +1,5 @@
 import {arrowUpRight} from './ui-icons.js';
-import { lessons } from "./course.js";
+import { lessons, chapters } from "./course.js";
 import { illustrations } from "./illustrations.js";
 import { conceptKinds, learningPaths, comparisonCards, reviewForPath, reviewIdFromHash } from "./learning.js";
 import { activityMarkup, mountActivity } from "./activities.js";
@@ -13,7 +13,7 @@ import { reviewsMarkup, reviewMarkup, bindReview } from "./review-view.js";
 import { frameworkMarkup, connectionsMarkup, pipelineMarkup, pipelineDetail } from "./learning-view.js";
 import { sandboxMarkup, mountSandbox } from "./micro-sandboxes.js";
 import { homeMarkup } from "./home-view.js";
-import { mountSignalAtlas } from "./signal-atlas.js";
+import { mountVoyage } from "./voyage.js";
 const app = document.querySelector("#app");
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const byId = (id) => lessons.find((l) => l.id === id), pathById = (id) => learningPaths.find((p) => p.id === id) || learningPaths[0];
@@ -26,7 +26,7 @@ try {
   } };
 }
 let state = loadState(storage), diagram = null, activity = null, renderId = 0, visualId = 0, activeLesson = null, currentStep = 0, activeTab = "understand", search = "", topic = -1;
-let sandboxView = null, atlasView = null;
+let sandboxView = null, voyageView = null;
 let projectState = loadProject(storage), projectView = null, simpleView = null, returnMission = null, mcpView = null, currentReviewId = "all";
 const media = matchMedia("(prefers-reduced-motion: reduce)"), isReduced = () => state.reduced || media.matches;
 const simpleLessonHref = (id) => `#lesson/${id}${returnMission ? `?mission=${returnMission.id}` : ""}`;
@@ -69,8 +69,8 @@ function stopVisual() {
   diagram = null;
 }
 function dispose() {
-  atlasView?.dispose();
-  atlasView = null;
+  voyageView?.dispose();
+  voyageView = null;
   stopVisual();
   sandboxView?.dispose();
   sandboxView = null;
@@ -92,7 +92,7 @@ document.querySelector("#motion").onclick = () => {
   simpleView?.setReduced(isReduced());
   mcpView?.setReduced(isReduced());
   sandboxView?.setReduced(isReduced());
-  atlasView?.setReduced(isReduced());
+  voyageView?.setReduced(isReduced());
   if (diagram) {
     isReduced() ? diagram.pause() : diagram.play();
     syncPlay();
@@ -104,7 +104,7 @@ media.addEventListener("change", () => {
   simpleView?.setReduced(isReduced());
   mcpView?.setReduced(isReduced());
   sandboxView?.setReduced(isReduced());
-  atlasView?.setReduced(isReduced());
+  voyageView?.setReduced(isReduced());
   if (diagram) {
     isReduced() ? diagram.pause() : diagram.play();
     syncPlay();
@@ -392,7 +392,7 @@ function render(scroll = true) {
     });
   } else {
     app.innerHTML = home();
-    atlasView = mountSignalAtlas(document.querySelector(".signal-atlas"), {reduced: isReduced});
+    voyageView = mountVoyage(document.querySelector(".voyage"), {reduced: isReduced, chapters, lessons: pathById("all").lessonIds.map(byId).filter(Boolean).map((lesson) => ({id: lesson.id, title: lesson.title, hook: lesson.oneSentence, chapter: lesson.chapter}))});
     document.querySelector("#catalog-status").textContent = `${document.querySelectorAll(".lesson-link").length} concepts to explore`;
     document.querySelector("#search").oninput = (e) => {
       search = e.target.value;
@@ -403,11 +403,11 @@ function render(scroll = true) {
       document.querySelectorAll("[data-topic]").forEach((other) => other.setAttribute("aria-pressed", String(other === b)));
       updateCatalog();
     });
-    document.querySelector("[data-browse]").onclick = (e) => {
+    document.querySelectorAll("[data-browse]").forEach((link) => link.onclick = (e) => {
       e.preventDefault();
       document.querySelector("#concepts").scrollIntoView({ block: "start" });
       document.querySelector("#search").focus({ preventScroll: true });
-    };
+    });
   }
   bindPathLinks();
   document.querySelector("#dismiss-update")?.addEventListener("click", () => {
