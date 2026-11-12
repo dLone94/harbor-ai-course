@@ -120,6 +120,109 @@ print("Total:", 5 + 7)`,
         'For the last line, give `print()` two things with a comma between them: the text `"Total:"` and the sum `5 + 7`.'
       ],
       after: 'Text in quotes is shown as it is. A sum without quotes is worked out first. With a comma you can put both on one line.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Two lines about a cat',
+      task: ['Write a program that shows these two lines:', '`My cat is Luna`', '`She sleeps all day`'],
+      starter: `# Show the two lines about the cat
+`,
+      solution: `print("My cat is Luna")
+print("She sleeps all day")`,
+      hints: [
+        'Each line of output is one `print()` with the words in quotes, like `print("My cat is Luna")`.',
+        'Write `print("My cat is Luna")` and under it `print("She sleeps all day")`. Check the capital letters.'
+      ],
+      after: '`print` is the instruction, the brackets hold what it should show, and the quotes say that the words are text. Two lines of output need two `print()` lines, because each one ends its line.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Pages read this weekend',
+      task: [
+        'You read 12 pages on Saturday and 9 pages on Sunday. Show a line of text, and under it how many pages that is together:',
+        '`Pages this weekend`',
+        '`21`',
+        'Do not type 21 yourself. Let Python add the two numbers.'
+      ],
+      starter: `# Show the text, then the sum of 12 and 9
+`,
+      solution: `print("Pages this weekend")
+print(12 + 9)`,
+      mustUse: ['+'],
+      hints: [
+        'The first line is text, so it goes in quotes. The second line is a sum, and a sum has no quotes.',
+        'The second line is `print(12 + 9)`. Without quotes Python works out the sum and shows the result.'
+      ],
+      after: '`print(12 + 9)` has no quotes, so Python sees two numbers, adds them and shows 21. With quotes it would show the characters `12 + 9` as they are.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'A shopping note',
+      task: [
+        'Write a shopping note of three lines:',
+        '`Shopping note`',
+        '`6 eggs`',
+        '`2 lemons`',
+        'In lines 2 and 3, give `print()` two things with a comma between them: first the number without quotes, then the word in quotes.'
+      ],
+      starter: `# Show the shopping note
+`,
+      solution: `print("Shopping note")
+print(6, "eggs")
+print(2, "lemons")`,
+      mustUse: [','],
+      hints: [
+        'A comma inside the brackets lets one `print()` show two things on one line: `print(6, "eggs")`.',
+        'The three lines are `print("Shopping note")`, `print(6, "eggs")` and `print(2, "lemons")`. Python puts the space between the number and the word.'
+      ],
+      after: 'In `print(6, "eggs")` the comma separates two things: the number 6 and the text `"eggs"`. Python shows them on one line and adds the space itself, so you do not type a space inside the quotes.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'The final score',
+      task: [
+        'The Lions scored 3 goals and the Tigers scored 2. Show the score and the number of goals in the match:',
+        '`Lions 3 Tigers 2`',
+        '`Goals in the match: 5`',
+        'Do not type 5 yourself. Let Python add `3 + 2` in the second line.'
+      ],
+      starter: `# Show the score, then all the goals together
+`,
+      solution: `print("Lions", 3, "Tigers", 2)
+print("Goals in the match:", 3 + 2)`,
+      mustUse: ['+'],
+      hints: [
+        'The first line can be four things with commas between them: a team, its goals, the other team, its goals. The second line is a text and a sum.',
+        'Write `print("Lions", 3, "Tigers", 2)` and then `print("Goals in the match:", 3 + 2)`.'
+      ],
+      after: 'In `print("Goals in the match:", 3 + 2)` the comma splits the line into a text, which is shown as it is, and a sum, which is worked out first. That is why the words and the colon stay inside the quotes and `3 + 2` stays outside.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'A fruit salad recipe',
+      task: [
+        'A fruit salad needs 2 apples and 3 bananas. Show these three lines:',
+        '`Fruit salad`',
+        '`Apples and bananas: 2 + 3`',
+        '`That makes 5 pieces`',
+        'Line 2 shows the sum as text. In line 3, do not type 5 yourself. Let Python add, with a text before the sum and a text after it.'
+      ],
+      starter: `# Show the title, the sum as text, then the answer
+`,
+      solution: `print("Fruit salad")
+print("Apples and bananas: 2 + 3")
+print("That makes", 2 + 3, "pieces")`,
+      mustUse: ['+'],
+      hints: [
+        'Line 2 is one text, so everything goes inside the quotes, `2 + 3` too. Line 3 gives `print()` three things with commas between them.',
+        'Line 3 is `print("That makes", 2 + 3, "pieces")`: a text, then the sum without quotes, then another text.'
+      ],
+      after: 'The same characters `2 + 3` do two different jobs here. Inside quotes they are text and are shown as written, and outside quotes they are a sum that Python works out before `print()` shows it.'
     }
   ],
   recap: [

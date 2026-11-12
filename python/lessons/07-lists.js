@@ -184,6 +184,145 @@ print("Average:", sum(marks) / len(marks))`,
         'The average is the sum divided by the number of marks. The last line is `print("Average:", sum(marks) / len(marks))`.'
       ],
       after: 'Your three lines work for any list of marks, long or short, because `len()` counts the items for you. Division with `/` always gives a decimal number, which is why the average shows as `70.0`.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Three sports',
+      task: [
+        'Make a list named `sports` with these three items, in this order: `"football"`, `"tennis"`, `"swimming"`. Then print the whole list, the first item, and the number of items.',
+        'The output should be:',
+        "`['football', 'tennis', 'swimming']`",
+        '`football`',
+        '`3`',
+        'Get the first item and the number from the list. Do not type them again.'
+      ],
+      starter: `# Make the list, then print three things
+`,
+      solution: `sports = ["football", "tennis", "swimming"]
+print(sports)
+print(sports[0])
+print(len(sports))`,
+      mustUse: ['sports', '[0]', 'len'],
+      hints: [
+        'A list is written in square brackets with commas between the items, and each text has its own quotes. The first item is at position 0, and `len()` counts the items.',
+        'Line 1 is `sports = ["football", "tennis", "swimming"]`. Then come `print(sports)`, `print(sports[0])` and `print(len(sports))`.'
+      ],
+      after: 'The square brackets in line 1 make the list, and the square brackets in `sports[0]` pick one item out of it. `[0]` is the first item because positions start at 0, while `len()` counts the normal way and gives 3.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'A change of travel plans',
+      task: [
+        'Your trip goes through three cities. Start with the list `stops = ["Rome", "Paris", "Vienna"]`.',
+        'Then the plan changes. Replace Paris with Madrid by using its position, and add Lisbon at the end with `.append()`. Print the list and the last stop:',
+        "`['Rome', 'Madrid', 'Vienna', 'Lisbon']`",
+        '`Last stop: Lisbon`'
+      ],
+      starter: `# Start with the three stops, then change them
+`,
+      solution: `stops = ["Rome", "Paris", "Vienna"]
+stops[1] = "Madrid"
+stops.append("Lisbon")
+print(stops)
+print("Last stop:", stops[-1])`,
+      mustUse: ['[1]', 'append'],
+      hints: [
+        'Paris is the second item, so its position is 1. To replace an item, write its position on the left of `=`. `.append()` adds a new item at the end.',
+        'The two changes are `stops[1] = "Madrid"` and `stops.append("Lisbon")`. The last line is `print("Last stop:", stops[-1])`.'
+      ],
+      after: '`stops[1] = "Madrid"` names one position on the left of `=`, so only that box gets a new value and the other items stay. `stops[-1]` always means the last item, and after the `.append()` that is Lisbon.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Tidy up the playlist',
+      task: [
+        'A playlist has four songs. Start with the list `playlist = ["Hello", "Yellow", "Happy", "Believer"]`.',
+        'Take out the song `"Yellow"` with `.remove()`. Then take out the last song with `.pop()` and save it in a variable, because that song is played now. Print these three lines:',
+        '`Now playing: Believer`',
+        "`['Hello', 'Happy']`",
+        '`Songs left: 2`'
+      ],
+      starter: `# Start with the four songs, then take two out
+`,
+      solution: `playlist = ["Hello", "Yellow", "Happy", "Believer"]
+playlist.remove("Yellow")
+song = playlist.pop()
+print("Now playing:", song)
+print(playlist)
+print("Songs left:", len(playlist))`,
+      mustUse: ['remove', 'pop', 'len'],
+      hints: [
+        '`.remove("Yellow")` looks for that value and takes it out. `.pop()` takes out the last item and hands it to you, so you can save it: `song = playlist.pop()`.',
+        'After the two changes come three prints: `print("Now playing:", song)`, `print(playlist)` and `print("Songs left:", len(playlist))`.'
+      ],
+      after: '`.remove()` needs the value in its brackets, because it has to know what to look for. `.pop()` needs nothing there, because it always takes the last item, and `song =` in front of it keeps what was taken out.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Pack the school bag',
+      task: [
+        'Your school bag is a list. Start with `bag = ["pencil", "ruler", "eraser"]`. Then ask the user what they need for school.',
+        'Check with `in` whether the thing is in the bag. When it is not, put it in with `.append()`. At the end, always print the bag.',
+        'For the answer ruler:',
+        '`Already packed: ruler`',
+        "`['pencil', 'ruler', 'eraser']`",
+        'For the answer glue:',
+        '`Now packed: glue`',
+        "`['pencil', 'ruler', 'eraser', 'glue']`"
+      ],
+      starter: `# Make the bag, ask for a thing, check the bag
+`,
+      solution: `bag = ["pencil", "ruler", "eraser"]
+thing = input("What do you need? ")
+if thing in bag:
+    print("Already packed:", thing)
+else:
+    bag.append(thing)
+    print("Now packed:", thing)
+print(bag)`,
+      cases: [{inputs: ['ruler']}, {inputs: ['glue']}],
+      mustUse: ['in', 'append'],
+      hints: [
+        '`thing in bag` is a question with the answer `True` or `False`, so it can stand right after `if`. The `.append()` belongs in the `else` block.',
+        'The check is `if thing in bag:` with the first `print()` under it. Under `else:` come two pushed-in lines: `bag.append(thing)` and the second `print()`. The line `print(bag)` starts at the left edge.'
+      ],
+      after: '`thing in bag` looks through the whole list for you and answers `True` or `False`. The `.append()` is pushed in under `else`, so the list grows only when the thing was missing, and `print(bag)` is at the left edge, so it runs in both cases.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'A new high score?',
+      task: [
+        'The scores of a game are kept in a list. Start with `scores = [120, 95, 140]`. Ask the user for their new score and add it to the list as a number.',
+        'Print the scores in order from small to big. Then compare the new score with the biggest score in the list.',
+        'For the answer 150:',
+        '`[95, 120, 140, 150]`',
+        '`That is a new high score.`',
+        'For the answer 100:',
+        '`[95, 100, 120, 140]`',
+        '`High score to beat: 140`'
+      ],
+      starter: `# Add the new score, sort, then compare
+`,
+      solution: `scores = [120, 95, 140]
+new_score = int(input("Your new score? "))
+scores.append(new_score)
+print(sorted(scores))
+if new_score == max(scores):
+    print("That is a new high score.")
+else:
+    print("High score to beat:", max(scores))`,
+      cases: [{inputs: ['150']}, {inputs: ['100']}],
+      mustUse: ['append', 'sorted'],
+      hints: [
+        'The new score must be a number, so wrap the `input()` in `int()`, then `.append()` it to the list. `sorted()` gives the list in order, and `max()` gives the biggest item.',
+        'After `scores.append(new_score)` comes `print(sorted(scores))`. The check is `if new_score == max(scores):`. The `else` block prints `"High score to beat:"` and `max(scores)`.'
+      ],
+      after: 'The new score is appended first, so `max(scores)` looks at it together with the old scores, and when the two are equal, nobody was better. `sorted()` only shows the list in order and leaves `scores` as it was.'
     }
   ],
   recap: [

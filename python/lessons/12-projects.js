@@ -304,6 +304,210 @@ print("Average:", total / len(marks))`,
         'Part 2: set `passed = 0` and `total = 0`, then `for name, mark in marks.items():`. Inside: `print(f"{name}: {mark} {result(mark)}")`, then `total += mark`, then `if result(mark) == "pass":` with `passed += 1`. Part 3: `print("Passed:", passed)` and `print("Average:", total / len(marks))`.'
       ],
       after: 'You wrote a program of about 20 lines with a function, a dictionary, a loop, a counter, a running total and an f-string. These few patterns are what most programs are made of. With them you can read and write real Python.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'How many even numbers?',
+      task: [
+        'The list `numbers` is given. Count how many of the numbers are even. A number is even when dividing it by 2 leaves nothing over, so `number % 2 == 0` is True for it.',
+        'The plan is already written as comments. The output should be exactly:',
+        '`Even numbers: 4`'
+      ],
+      starter: `numbers = [4, 7, 10, 3, 8, 15, 6]
+
+# 1. Start a counter at 0
+
+# 2. Count the even numbers with a loop
+
+# 3. Print the counter
+`,
+      solution: `numbers = [4, 7, 10, 3, 8, 15, 6]
+
+# 1. Start a counter at 0
+even = 0
+
+# 2. Count the even numbers with a loop
+for number in numbers:
+    if number % 2 == 0:
+        even += 1
+
+# 3. Print the counter
+print("Even numbers:", even)`,
+      mustUse: ['for', 'if'],
+      hints: [
+        'This is the counter pattern: a variable that starts at 0, a `for` loop over the list, and an `if` inside the loop that adds 1 only for the even numbers.',
+        'Write `even = 0`, then `for number in numbers:` with `if number % 2 == 0:` and `even += 1` inside. After the loop: `print("Even numbers:", even)`.'
+      ],
+      after: '`even = 0` stands before the loop, so it runs once, at the start. `even += 1` stands under the `if`, so it runs only for the numbers that pass the test `number % 2 == 0`.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'The longest word',
+      task: [
+        'The list `words` is given. Find the longest word with a loop: remember the longest word seen so far, and replace it whenever a longer one comes.',
+        'After the loop, print the word and its number of letters. The output should be exactly:',
+        '`Longest word: mandarin`',
+        '`Letters: 8`'
+      ],
+      starter: `words = ["kiwi", "banana", "fig", "mandarin", "plum"]
+
+# 1. Start with an empty text as the longest word
+
+# 2. Keep every word that is longer than the longest
+
+# 3. Print the longest word and its number of letters
+`,
+      solution: `words = ["kiwi", "banana", "fig", "mandarin", "plum"]
+
+# 1. Start with an empty text as the longest word
+longest = ""
+
+# 2. Keep every word that is longer than the longest
+for word in words:
+    if len(word) > len(longest):
+        longest = word
+
+# 3. Print the longest word and its number of letters
+print("Longest word:", longest)
+print("Letters:", len(longest))`,
+      mustUse: ['for', 'if'],
+      hints: [
+        'Start with `longest = ""`, a text with 0 letters, so the first word is sure to be longer. Inside the loop, compare `len(word)` with `len(longest)`.',
+        'The loop is `for word in words:` with `if len(word) > len(longest):` and `longest = word` inside. After the loop: `print("Longest word:", longest)` and `print("Letters:", len(longest))`.'
+      ],
+      after: '`longest` remembers the best word so far, and `longest = word` replaces it only when the `if` finds a longer one. It is the same idea as the best player in the score board: compare every item with the best so far.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'A bill with a tip',
+      task: [
+        'The list `prices` holds what four friends ate in a restaurant. Add up the prices with a loop. If the food costs more than 25 euros, the tip is 10 percent of it: `food * 10 / 100`. If not, the tip is 0.',
+        'Print three lines with f-strings and `:.2f`, so that every amount has two digits after the point. The output should be exactly:',
+        '`Food: 30.50`',
+        '`Tip: 3.05`',
+        '`To pay: 33.55`'
+      ],
+      starter: `prices = [8.5, 12, 3.2, 6.8]
+
+# 1. Add up the prices with a loop
+
+# 2. The tip: 10 percent if the food costs over 25
+
+# 3. Print the food, the tip and what to pay
+`,
+      solution: `prices = [8.5, 12, 3.2, 6.8]
+
+# 1. Add up the prices with a loop
+food = 0
+for price in prices:
+    food += price
+
+# 2. The tip: 10 percent if the food costs over 25
+if food > 25:
+    tip = food * 10 / 100
+else:
+    tip = 0
+
+# 3. Print the food, the tip and what to pay
+print(f"Food: {food:.2f}")
+print(f"Tip: {tip:.2f}")
+print(f"To pay: {food + tip:.2f}")`,
+      mustUse: ['for', 'if'],
+      hints: [
+        'Part 1 is a running total: `food = 0`, then a loop that adds every price. Part 2 is an `if` with an `else`, and both branches give the variable `tip` a value.',
+        'Part 2: `if food > 25:` with `tip = food * 10 / 100`, then `else:` with `tip = 0`. Part 3: `print(f"Food: {food:.2f}")`, `print(f"Tip: {tip:.2f}")` and `print(f"To pay: {food + tip:.2f}")`.'
+      ],
+      after: 'Both branches of the `if` give `tip` a value, so the print lines after it can use `tip` in every case. `:.2f` inside the curly brackets shows each amount with two digits after the point, the way money is written.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Celsius to Fahrenheit',
+      task: [
+        'You travel to a country that measures temperature in Fahrenheit. The list `celsius` holds four temperatures in degrees Celsius. To turn Celsius into Fahrenheit, multiply by 9, divide by 5 and add 32.',
+        'Part 1: write a function `to_fahrenheit` with one parameter that returns the result of that calculation. Part 2: go through the list and print one line for every temperature, using your function. Part 3: print the warmest temperature in Fahrenheit, using `max()` and your function again.',
+        'The output should be exactly:',
+        '`0 C is 32.0 F`',
+        '`10 C is 50.0 F`',
+        '`25 C is 77.0 F`',
+        '`35 C is 95.0 F`',
+        '`Warmest: 95.0 F`'
+      ],
+      starter: `celsius = [0, 10, 25, 35]
+
+# 1. A function that turns Celsius into Fahrenheit
+
+# 2. Print one line for every temperature
+
+# 3. Print the warmest one in Fahrenheit
+`,
+      solution: `celsius = [0, 10, 25, 35]
+
+# 1. A function that turns Celsius into Fahrenheit
+def to_fahrenheit(degrees):
+    return degrees * 9 / 5 + 32
+
+# 2. Print one line for every temperature
+for degrees in celsius:
+    print(degrees, "C is", to_fahrenheit(degrees), "F")
+
+# 3. Print the warmest one in Fahrenheit
+print("Warmest:", to_fahrenheit(max(celsius)), "F")`,
+      mustUse: ['def', 'return', 'for'],
+      hints: [
+        'The function needs two lines: the `def` line with one parameter, and a `return` line with the calculation `degrees * 9 / 5 + 32`. The loop then calls the function once for each item of the list.',
+        'Part 1: `def to_fahrenheit(degrees):` with `return degrees * 9 / 5 + 32` under it. Part 2: `for degrees in celsius:` with `print(degrees, "C is", to_fahrenheit(degrees), "F")` inside. Part 3: `print("Warmest:", to_fahrenheit(max(celsius)), "F")`.'
+      ],
+      after: 'The calculation is written once, inside the function, and the program uses it five times: four times in the loop and once for the warmest temperature. The results end in `.0` because `/` always gives a decimal number.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'A stock check',
+      task: [
+        'A small shop keeps its stock in the dictionary `stock`: the name of each thing and how many are left. Go through all the pairs with a loop.',
+        'If the number is 0, print that the item is sold out. If it is less than 5, print that it is low, with the number. In both cases, also add the name to a list named `to_order`. For 5 or more, do nothing.',
+        'After the loop, print the list and how many items are in it. The output should be exactly:',
+        '`milk is low: 2`',
+        '`bread is sold out`',
+        '`rice is low: 4`',
+        '`Order: [\'milk\', \'bread\', \'rice\']`',
+        '`Items to order: 3`'
+      ],
+      starter: `stock = {"milk": 2, "bread": 0, "eggs": 30, "rice": 4}
+
+# 1. An empty list for the things to order
+
+# 2. Check every item: sold out, low, or fine
+
+# 3. Print the list and how many items are in it
+`,
+      solution: `stock = {"milk": 2, "bread": 0, "eggs": 30, "rice": 4}
+
+# 1. An empty list for the things to order
+to_order = []
+
+# 2. Check every item: sold out, low, or fine
+for item, count in stock.items():
+    if count == 0:
+        print(item, "is sold out")
+        to_order.append(item)
+    elif count < 5:
+        print(item, "is low:", count)
+        to_order.append(item)
+
+# 3. Print the list and how many items are in it
+print("Order:", to_order)
+print("Items to order:", len(to_order))`,
+      mustUse: ['for', 'if', 'append'],
+      hints: [
+        'Start with `to_order = []`. The loop is `for item, count in stock.items():`. Inside it, check `count == 0` first and `count < 5` in an `elif`, because 0 is also less than 5 and only the first branch that is True runs.',
+        'Under `if count == 0:` write `print(item, "is sold out")` and `to_order.append(item)`. Under `elif count < 5:` write `print(item, "is low:", count)` and `to_order.append(item)`. After the loop: `print("Order:", to_order)` and `print("Items to order:", len(to_order))`.'
+      ],
+      after: 'The order of the checks matters: `count == 0` comes first, because 0 would also pass `count < 5` and Python takes only the first branch that is True. There is no `else`, so the items with 5 or more are skipped without a word.'
     }
   ],
   recap: [

@@ -218,6 +218,134 @@ print(price_with_tax(19.99))`,
         'The last line of the function rounds and returns the result: `return round(total, 2)`. Here your function uses another function, `round`.'
       ],
       after: 'The first test gives only the price, so the default of 20 percent is used. The second test gives its own percent. One function now handles every price and every tax.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Write the function square',
+      task: [
+        'Write a function named `square` with one parameter `n`. It returns the number multiplied by itself.',
+        'The two lines under your code call your function and print what it gives back. The output should be:',
+        '`9`',
+        '`100`'
+      ],
+      starter: `# Write the function square here
+`,
+      solution: `def square(n):
+    return n * n`,
+      tests: `print(square(3))
+print(square(10))`,
+      mustUse: ['def', 'return'],
+      hints: [
+        'The first line is `def square(n):`. The line under it is pushed in and starts with `return`.',
+        'The whole function is two lines: `def square(n):` and under it, pushed in by 4 spaces, `return n * n`.'
+      ],
+      after: '`def square(n):` gives the recipe a name and one parameter. `return n * n` hands the result back to the line that called the function, which is why `print(square(3))` has a 9 to show.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'A function that shouts',
+      task: [
+        'Write a function `shout` with one parameter `word`. It returns the same text in capital letters, with `"!"` joined to the end.',
+        'The two lines under your code test it. The output should be:',
+        '`GOAL!`',
+        '`WE WON!`'
+      ],
+      starter: `# Write the function shout here
+`,
+      solution: `def shout(word):
+    return word.upper() + "!"`,
+      tests: `print(shout("goal"))
+print(shout("we won"))`,
+      mustUse: ['def', 'return'],
+      hints: [
+        '`.upper()` gives a text in capital letters, and `+` joins two texts. Do both in the `return` line.',
+        'The function is `def shout(word):` and under it, pushed in, `return word.upper() + "!"`.'
+      ],
+      after: '`word` gets its value from the call, so `word.upper() + "!"` works for any text. The function returns the new text and does not print it, so the line that called it decides what happens with it.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Hours and minutes as minutes',
+      task: [
+        'Write a function `total_minutes` with two parameters: `hours` and `minutes`. It returns the whole time in minutes. One hour has 60 minutes.',
+        'The three lines under your code test it. The last one adds two results together. The output should be:',
+        '`90`',
+        '`125`',
+        '`105`'
+      ],
+      starter: `# Write the function total_minutes here
+`,
+      solution: `def total_minutes(hours, minutes):
+    return hours * 60 + minutes`,
+      tests: `print(total_minutes(1, 30))
+print(total_minutes(2, 5))
+print(total_minutes(0, 45) + total_minutes(1, 0))`,
+      mustUse: ['def', 'return'],
+      hints: [
+        'Two parameters stand in the brackets of `def` with a comma between them. The arguments are matched in order: the first one goes to `hours` and the second one to `minutes`.',
+        'The function is `def total_minutes(hours, minutes):` and under it, pushed in, `return hours * 60 + minutes`.'
+      ],
+      after: 'The arguments are matched in order, so in `total_minutes(1, 30)` the 1 goes to `hours` and the 30 to `minutes`. The last test adds two results, and that only works because `return` hands a number back: a function that only prints would hand back `None`.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Pasta for everyone',
+      task: [
+        'Write a function `pasta_grams` with two parameters: `people` and `per_person`. The parameter `per_person` has the default value 100.',
+        'The function returns how many grams of pasta to cook: the number of people times the grams for one person.',
+        'The three lines under your code test it. The output should be:',
+        '`400`',
+        '`500`',
+        '`100`'
+      ],
+      starter: `# Write the function pasta_grams here
+`,
+      solution: `def pasta_grams(people, per_person=100):
+    return people * per_person`,
+      tests: `print(pasta_grams(4))
+print(pasta_grams(4, 125))
+print(pasta_grams(1))`,
+      mustUse: ['def', 'return'],
+      hints: [
+        'A default value is written in the `def` line with `=`, like this: `per_person=100`. The parameter with the default comes last in the brackets.',
+        'The function is `def pasta_grams(people, per_person=100):` and under it, pushed in, `return people * per_person`.'
+      ],
+      after: '`per_person=100` in the `def` line is the value that is used when a call gives only one argument, as in `pasta_grams(4)`. The call `pasta_grams(4, 125)` gives its own value, and that one wins over the default.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Points for a football team',
+      task: [
+        'A football team gets 3 points for a win, 1 point for a draw and 0 points for a loss. Write a function `points` with one parameter `results`: a list of texts like `"win"`, `"draw"` and `"loss"`.',
+        'The function goes through the list, adds up the points and returns the total. The three lines under your code test it. The output should be:',
+        '`4`',
+        '`10`',
+        '`0`'
+      ],
+      starter: `# Write the function points here
+`,
+      solution: `def points(results):
+    total = 0
+    for result in results:
+        if result == "win":
+            total += 3
+        elif result == "draw":
+            total += 1
+    return total`,
+      tests: `print(points(["win", "draw", "loss"]))
+print(points(["win", "win", "draw", "win"]))
+print(points(["loss", "loss"]))`,
+      mustUse: ['def', 'return'],
+      hints: [
+        'Inside the function, use the running total pattern: `total = 0`, then a `for` loop over `results` with an `if` for `"win"` and an `elif` for `"draw"`. The `return` comes after the loop.',
+        'Under `def points(results):` write `total = 0` and `for result in results:`. Inside the loop: `if result == "win":` with `total += 3`, then `elif result == "draw":` with `total += 1`. The last line is `return total`, pushed in by 4 spaces only.'
+      ],
+      after: '`return total` is pushed in by 4 spaces, so it belongs to the function but not to the loop: it runs after the last turn. Pushed in under the `for`, it would end the function on the first turn, because `return` leaves a function at once.'
     }
   ],
   recap: [

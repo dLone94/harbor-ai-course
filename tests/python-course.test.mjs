@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {lessons, totalSteps, kindOf, KIND_LABEL} from '../python/lessons.js';
 import {trace, printed, checkStep, casesOf, usesPiece, bareCode, withTests} from '../python/check.js';
 import {narrate, SAY} from '../python/narrate.js';
+import {explainLine, firstCodeLine, PIECES} from '../python/explain.js';
 import {PYTHON_KEY, freshPython, loadPython, savePython, codeKey, markDone, stepsDone, lessonDone, allDone, lessonsDone, nextLesson} from '../python/state.js';
 
 const each = (kind) => lessons.flatMap((lesson) => lesson.steps.map((step, i) => ({lesson, step, i, where: `${lesson.id} step ${i + 1}`})).filter((item) => !kind || item.step.kind === kind));
@@ -17,7 +18,13 @@ test('Lessons are complete: every one has a goal, a summary and a mix of reading
     assert.match(lesson.id, /^[a-z][a-z-]*$/, lesson.id);
     assert(lesson.title.length > 4 && lesson.goal.length > 15, `${lesson.id} needs a title and a goal`);
     assert(lesson.recap.length >= 3 && lesson.recap.length <= 6, `${lesson.id} summary has 3 to 6 lines`);
-    assert(lesson.steps.length >= 6 && lesson.steps.length <= 10, `${lesson.id} has 6 to 10 steps`);
+    const main = lesson.steps.filter((step) => !step.practice), practice = lesson.steps.filter((step) => step.practice);
+    assert(main.length >= 6 && main.length <= 10, `${lesson.id} has 6 to 10 lesson steps`);
+    // Every lesson ends with a practice set: five short programs written from an almost empty editor.
+    assert.equal(practice.length, 5, `${lesson.id} has five practice steps`);
+    assert(lesson.steps.slice(main.length).every((step) => step.practice), `${lesson.id}: practice comes last`);
+    for (const step of practice) { assert.equal(kindOf(step), 'practice'); assert(step.kind === 'write' && !step.fix, `${lesson.id}: practice is for writing`); assert(step.solution.split('\n').filter((line) => line.trim() && !line.trim().startsWith('#')).length <= 12, `${lesson.id}: “${step.title}” is a short program`); }
+    assert.equal(new Set(lesson.steps.map((step) => step.title)).size, lesson.steps.length, `${lesson.id}: step titles differ`);
     assert.equal(lesson.steps[0].kind, 'learn', `${lesson.id} starts by explaining`);
     for (const kind of ['learn', 'predict', 'write']) assert(lesson.steps.some((step) => step.kind === kind), `${lesson.id} needs a ${kind} step`);
     for (const line of lesson.recap) assert(balanced(line), `${lesson.id} summary: unbalanced backticks`);
@@ -67,6 +74,38 @@ test('Every exercise: the solution passes, the starter does not, and required pi
     // An exercise with input() must be checked with typed answers, and more than once if it decides something.
     if (/\binput\(/.test(bareCode(step.solution))) for (const item of casesOf(step)) assert(item.inputs.length > 0, `${where}: needs typed answers`);
   }
+});
+
+test('Every line of the course can be explained piece by piece', () => {
+  // No line of any example, starter or solution leaves a piece without a sentence.
+  let lines = 0;
+  for (const {step, where} of each()) for (const code of [step.code, step.starter, step.solution, step.tests].filter(Boolean)) for (const line of code.split('\n')) {
+    const pieces = explainLine(line);
+    if (line.trim()) { lines++; assert(pieces.length > 0, `${where}: nothing to say about: ${line}`); }
+    for (const piece of pieces) { assert(piece.text && PIECES[piece.id] === piece.text, `${where}: piece ${piece.id} of “${line}” has no sentence`); assert(piece.codes.length >= 1 && piece.codes[0] === piece.code); }
+  }
+  assert(lines > 800, 'the whole course was read');
+  const ids = (line) => explainLine(line).map((piece) => piece.id);
+  const codes = (line) => explainLine(line).map((piece) => piece.codes.join(' '));
+  assert.deepEqual(ids('print("Hello!")'), ['b-print', 'callBrackets', 'text']);
+  assert.deepEqual(codes('print("Total:", 5 + 7)'), ['print', '( )', '"Total:"', ',', '5 7', '+'], 'Pieces of one kind share a sentence');
+  assert.deepEqual(ids('print("Total:", 5 + 7)'), ['b-print', 'callBrackets', 'text', 'commaPrint', 'numberInt', 'plus']);
+  assert.deepEqual(ids('age = int(input("How old are you? "))'), ['assignName', 'assign', 'b-int', 'callBrackets', 'b-input', 'text']);
+  assert.deepEqual(ids('    total += price'), ['indent', 'useName', 'addTo']);
+  assert.deepEqual(ids('for name in names:'), ['w-for', 'loopName', 'forIn', 'useName', 'blockColon']);
+  assert.deepEqual(ids('if "kiwi" not in fruits and count >= 2:'), ['w-if', 'text', 'notIn', 'useName', 'w-and', 'largerEqual', 'numberInt', 'blockColon']);
+  assert.deepEqual(ids('def greet(name, greeting="Hello"):'), ['w-def', 'defName', 'defBrackets', 'param', 'commaParams', 'paramDefault', 'text', 'blockColon']);
+  assert.deepEqual(ids('prices = {"tea": 2.2}'), ['assignName', 'assign', 'dictBraces', 'text', 'dictColon', 'numberFloat']);
+  assert.deepEqual(ids('print(fruits[0], word[1:3], prices["tea"])'), ['b-print', 'callBrackets', 'useName', 'indexBrackets', 'numberInt', 'commaPrint', 'sliceBrackets', 'keyBrackets', 'text']);
+  assert.deepEqual(ids('names.append(name.title())'), ['useName', 'dot', 'm-append', 'callBrackets', 'm-title', 'callEmpty']);
+  assert.deepEqual(explainLine('print(f"Total: {total:.2f}")').map((piece) => [piece.id, piece.values.n ?? '']), [['b-print', ''], ['callBrackets', ''], ['fstring', ''], ['decimals', '2']]);
+  assert.deepEqual(ids('print("a", "b", sep="-")'), ['b-print', 'callBrackets', 'text', 'commaPrint', 'setting']);
+  assert.deepEqual(ids('big = area((2 + 3) * 4)'), ['assignName', 'assign', 'callOwn', 'callBrackets', 'groupBrackets', 'numberInt', 'plus', 'times']);
+  assert.deepEqual(ids('# a note'), ['comment']);
+  assert.deepEqual([ids(''), ids('   ')], [[], []]);
+  // Half-typed lines never break it: the box follows the learner while they type.
+  for (const line of ['print(', 'print("Hel', 'x = ', 'for i in', 'if x >', 'd = {"a":', 'f"{', 'name.', 'print(a[', ')))', '= = =', 'def (', 'x +=']) assert(Array.isArray(explainLine(line)), line);
+  assert.deepEqual([firstCodeLine('# note\n\nprint(1)'), firstCodeLine(''), firstCodeLine('x = 1')], [3, 1, 1]);
 });
 
 test('The checker explains what is wrong in a useful way', () => {
@@ -133,6 +172,7 @@ function memoryStorage(initial = {}) {
 }
 
 test('Progress keeps finished steps, the place in each lesson and exercise code, and survives bad storage', () => {
+  assert.equal(freshPython().pieces, true, 'The piece-by-piece box starts switched on');
   for (const raw of [null, '{', '[]', JSON.stringify({version: 9})]) assert.deepEqual(loadPython(memoryStorage(raw === null ? {} : {[PYTHON_KEY]: raw})), freshPython());
   assert.deepEqual(loadPython({getItem() { throw new Error('blocked'); }}), freshPython());
   const state = freshPython(), [first, second] = lessons, write = first.steps.findIndex((step) => step.kind === 'write'), learn = first.steps.findIndex((step) => step.kind === 'learn');
@@ -140,12 +180,13 @@ test('Progress keeps finished steps, the place in each lesson and exercise code,
   assert.equal(markDone(state, first, 2), true); assert.equal(markDone(state, first, 2), false); markDone(state, first, 0);
   assert.deepEqual(state.done[first.id], [0, 2]);
   state.done[first.id].push(99, -1, 2); state.done.unknown = [0];
-  state.at[first.id] = first.steps.length; state.at[second.id] = 999; state.started = true; state.last = second.id;
+  state.at[first.id] = first.steps.length; state.at[second.id] = 999; state.started = true; state.last = second.id; state.pieces = false;
   state.code[codeKey(first, write)] = 'print(1)'; state.code[codeKey(first, learn)] = 'print(2)'; state.code['unknown:0'] = 'x'; state.code[codeKey(second, second.steps.findIndex((step) => step.kind === 'write'))] = 'x'.repeat(5000);
   const storage = memoryStorage();
   assert.equal(savePython(storage, state), true);
   const loaded = loadPython(storage);
   assert.deepEqual(loaded.done[first.id], [0, 2]);
+  assert.equal(loaded.pieces, false, 'Hiding the piece-by-piece box is remembered');
   assert.deepEqual(loaded.at, {[first.id]: first.steps.length});
   assert.deepEqual(loaded.code, {[codeKey(first, write)]: 'print(1)'}, 'Only exercise code of a sensible size is kept');
   assert.deepEqual([stepsDone(loaded, first), lessonDone(loaded, first), allDone(loaded), lessonsDone(loaded)], [2, false, 2, 0]);

@@ -79,7 +79,7 @@ Levels unlock in order and keep the best stars (up to 36). Each level links to t
 
 ## Build with AI: Learn Python
 
-**Learn Python** (`#python`) teaches reading and writing Python from zero. Twelve lessons go from `print()` to small programs of 10 to 20 lines: numbers, variables, text, `input()`, `if` / `elif` / `else`, lists, `for`, `while`, functions, dictionaries, and a last lesson that combines them. Nothing is locked.
+**Learn Python** (`#python`) teaches reading and writing Python from zero. Twelve lessons (175 steps) go from `print()` to small programs of 10 to 20 lines: numbers, variables, text, `input()`, `if` / `elif` / `else`, lists, `for`, `while`, functions, dictionaries, and a last lesson that combines them. Nothing is locked.
 
 Each lesson is a row of small steps of three kinds:
 
@@ -87,8 +87,11 @@ Each lesson is a row of small steps of three kinds:
 - **Read code.** “What does this code print?” with the mistakes beginners really make as the wrong answers. After answering, the code can be run to see why.
 - **Write code** (or **Fix the bug**). A small task in an editor with line numbers. “Run and check” runs the program and compares what it printed with what the solution prints, side by side, and says what kind of difference it found (nothing printed, only capital letters, only spaces, too few lines…). Two hints, then a solution, are always available.
 
+Every lesson ends with a **practice set**: five short programs typed from an almost empty editor, from a warm-up to one that combines the lesson's ideas. The solution can be read there, but not filled in with a button.
+
 The panel beside every step is the heart of the course. **Step through it** runs one line per press (and can go back): the line is highlighted, one sentence says what it did (“Saves 'Ana' under the name name.”, “The condition is False, so the indented lines under it are skipped.”, “Jumps into the function area with w = 3, h = 4.”), the **Output** box shows what has been printed so far and the **Memory** box shows every variable with its value and kind. A program that calls `input()` asks the learner to type the answer.
 
+- **Piece by piece.** A box under the code explains every part of one line and why it is written there (“`print` The instruction for showing something in the output.”, “`( )` Brackets right after a name mean: do it now…”, “`=` Saves the value on its right under the name on its left. It does not mean “is equal to”.”). It follows the line that just ran while stepping, the line that is tapped in an example, and the line under the cursor while typing. `python/explain.js` builds it from the line itself, so it also works for the learner's own code.
 - **Plain-word mistakes.** Errors name the line and say what to do (“This line needs a colon “:” at the end.”, “I don’t know the name “prnt”. Did you mean “print”?”). Nothing says “SyntaxError”.
 - **How it runs.** The site forbids `eval` and downloads from elsewhere, so `python/runner.js` is a small Python interpreter written for the course: a tokenizer with indentation, a parser and a step-by-step evaluator for everyday Python (ints and floats that print like Python's, f-strings, text and list methods, slices, tuples, dictionaries, default and named arguments, `input`). While it runs it reports what each line did and the variables after it. `python/check.js` runs a program once and keeps every moment (which is what makes stepping back possible) and checks exercises; `python/narrate.js` turns a moment into a sentence.
 - **Lessons are data.** `python/lessons/*.js` hold the steps; the format is described at the top of `01-print.js`. `tests/python-course.test.mjs` runs every example, proves that the marked answer of each question is what the code really prints, and that every solution passes its own check while the starter code does not.
@@ -116,7 +119,7 @@ Older question revisions retain valid completed lessons and preferences while cl
 - `micro-sandboxes.js` and its stylesheet own the new local simulations.
 - `activities.js` implements the 43 prepared practice activities. `lesson-visuals.js` supplies 27 SVG explanations in the same dark palette; `diagrams.js` provides the remaining Three.js views.
 - `illustrations.js` describes local pictures and comparison illustrations. `simple-terms.js` supplies each term's comparisons, app example and the three captions of its picture; `simple-term-view.js` displays the explanation card and the term pop-ups in Bug Hunt.
-- `scenes/` holds the **Watch it happen** pictures: one everyday scene per term (a waiter for API, save points for Git, a lunchbox for JSON), drawn as SVG in the Harbor colors with the small kit in `scenes/kit.js`. Each scene is a pure function of stage (0–2) and progress (0–1); `scenes/index.js` collects them by lesson id. Pictures use almost no words, so they need little translation.
+- `term-scenes.js` describes the **Watch it happen** pictures: for each of the 43 terms, three steps of its own mechanism (text splitting into tokens, a request travelling between programs, a network, clusters of meaning) as simple marks on a 320 × 195 board. `term-stage.js` draws those marks with particles of light, in the same style as the homepage story, and morphs them from step to step; words sit on top as ordinary text. It is a drawing, not a live AI or service call.
 - `app.js` owns routing and lesson controls; `state.js` validates, migrates, and saves course progress. The `bughunt*` modules own the Bug Hunt game and its separate saved stars.
 
 ## Deployment

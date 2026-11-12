@@ -221,10 +221,17 @@ try{
    await go('#python/print');await bounds(`${width}: python learn step`);
   }
   await scanContrast('python-learn');
+  // Piece by piece: the box explains every part of a line, and follows the line that is tapped.
+  assert.deepEqual(await page.locator('.py-piece-list dt').allInnerTexts(),['print','( )','"Hello!"']);
+  assert.match(await page.locator('.py-piece-list dd').first().innerText(),/instruction for showing something/);
+  await page.locator('.py-listing li[data-line="2"]').click();
+  assert.match(await page.locator('.py-pieces .py-label').innerText(),/Line 2, piece by piece/i);
+  assert.match(await page.locator('.py-piece-list dt').last().innerText(),/I am learning Python/);
   // Step through the example: each press runs one line, says what it did and shows the output so far.
   await page.locator('.py-lab [data-step]').click();
   await page.locator('[data-next]').click();
   assert.equal(await page.locator('.py-listing .is-active .py-num').innerText(),'1');
+  assert.match(await page.locator('.py-pieces .py-label').innerText(),/Line 1, piece by piece/i,'While stepping, the pieces of the line that just ran are shown');
   assert.match(await page.locator('.py-told').first().innerText(),/Shows\s+Hello!\s+in the output/);
   assert.equal(await page.locator('.py-output span').count(),1);
   await scanContrast('python-stepping');
@@ -253,6 +260,9 @@ try{
   await page.locator('#py-code').fill('print("Good morning")\nprint("time to code")');
   await page.locator('[data-check]').click();
   assert.match(await page.locator('.py-verdict').innerText(),/capital and small letters/i);
+  // While typing, the box explains the line the cursor is on.
+  assert.match(await page.locator('.py-pieces .py-label').innerText(),/Line 2, piece by piece/i);
+  assert.deepEqual(await page.locator('.py-piece-list dt').allInnerTexts(),['print','( )','"time to code"']);
   assert.equal(await page.locator('.py-compare .is-diff').count(),2);
   await bounds('python compare');await scanContrast('python-compare');
   await page.locator('#py-code').fill('print("Good morning")\nprnt("Time to code")');
@@ -281,6 +291,24 @@ try{
   assert.match(await page.locator('.py-memory').innerText(),/'Mira'[\s\S]*text/);
   for(const width of [320,1440]){await resized(width);await bounds(`${width}: python memory`)}
   await scanContrast('python-memory');
+  // Every lesson ends with a practice set: short programs typed from scratch, with no button that fills in the answer.
+  await go('#python/print');
+  assert.equal(await page.locator('.py-steps .py-dot.is-practice').count(),5);
+  await page.locator('.py-steps .py-dot.is-practice').first().click();
+  assert.match(await page.locator('.py-kind').innerText(),/Practice/i);
+  for(const width of [320,1440]){await resized(width);await bounds(`${width}: python practice step`)}
+  await page.locator('[data-check]').click();await page.locator('[data-check]').click();
+  await page.locator('[data-solution]').click();
+  assert.equal(await page.locator('.py-solution').count(),1);
+  assert.equal(await page.locator('[data-use-solution]').count(),0,'A practice step is typed by the learner');
+  await scanContrast('python-practice');
+  // The piece-by-piece box can be hidden, and stays hidden.
+  await page.locator('.py-pieces [data-pieces]').click();
+  assert.equal(await page.locator('.py-piece-list').count(),0);
+  await page.reload();await page.locator('.py-lab').waitFor();
+  assert.equal(await page.locator('.py-piece-list').count(),0);
+  await page.locator('.py-pieces [data-pieces]').click();
+  assert.equal(await page.locator('.py-piece-list').count(),1);
   // The summary lists what the lesson taught and which steps are still open.
   await page.locator('.py-steps [data-go]').last().click();
   assert.match(await page.locator('.py-summary').innerText(),/What this lesson taught/i);

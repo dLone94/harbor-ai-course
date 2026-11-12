@@ -4,6 +4,7 @@
 import {lessons, totalSteps, KIND_LABEL, kindOf} from './lessons.js';
 import {trace, checkStep, casesOf, withTests} from './check.js';
 import {narrate} from './narrate.js';
+import {explainLine, firstCodeLine} from './explain.js';
 import {freshPython, codeKey, stepsDone, lessonDone, allDone, lessonsDone, nextLesson, markDone} from './state.js';
 import {gameSwitch} from '../bughunt.js';
 import {t} from '../i18n.js';
@@ -61,7 +62,7 @@ function homePage(state) {
       <ol class="bh-howto">
         <li><b>1</b><span><strong>Read the idea</strong>A few short sentences. You need no earlier knowledge.</span></li>
         <li><b>2</b><span><strong>Watch it run</strong>Step through the code. See what each line does and what the computer remembers.</span></li>
-        <li><b>3</b><span><strong>Try it yourself</strong>Guess what code prints, then write your own. Hints and solutions are always there.</span></li>
+        <li><b>3</b><span><strong>Try it yourself</strong>Guess what code prints, then write your own. Every lesson ends with five short programs to type yourself.</span></li>
       </ol></header>
     <section aria-labelledby="py-lessons-title"><h2 id="py-lessons-title" class="py-list-title">The lessons</h2><p class="py-list-note">They build on each other, so going in order is easiest. Nothing is locked.</p>
       <ol class="py-lessons">${lessons.map(card).join('')}</ol></section>
@@ -88,7 +89,8 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
     state.at[lesson.id] = index;
     const done = step && state.done[lesson.id].includes(index), write = step?.kind === 'write';
     ui = {wrong: [], solved: Boolean(done), revealed: false, hints: 0, fails: 0, solution: false};
-    lab = step && {source: write ? state.code[key()] ?? starterOf(step) : localCode(step.code), editable: write, mode: 'idle', run: null, at: -1, inputs: [], ask: null, verdict: null};
+    lab = step && {source: write ? state.code[key()] ?? starterOf(step) : localCode(step.code), editable: write, mode: 'idle', run: null, at: -1, inputs: [], ask: null, verdict: null, focus: 1};
+    if (lab) lab.focus = firstCodeLine(lab.source);
     onSave();
   }
   const finish = (i = index) => { if (markDone(state, lesson, i)) onSave(); };
@@ -119,8 +121,8 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
   function listing() {
     const lines = programOf().split('\n'), moment = lab.mode === 'step' ? lab.run.moments[lab.at] : null, bad = lab.mode !== 'idle' && !waiting() && lab.run.error && (lab.mode === 'ran' || atEnd()) ? lab.run.error.line : 0;
     return `<ol class="py-listing" aria-label="The code">${lines.map((line, i) => {
-      const flag = bad === i + 1 && (!moment || moment.error) ? 'is-error' : moment?.line === i + 1 ? 'is-active' : '';
-      return `<li class="${flag}"><span class="py-num" aria-hidden="true">${i + 1}</span><code>${colour(line) || ' '}</code></li>`;
+      const flag = bad === i + 1 && (!moment || moment.error) ? 'is-error' : moment?.line === i + 1 ? 'is-active' : lab.mode !== 'step' && state.pieces && lab.focus === i + 1 ? 'is-focus' : '';
+      return `<li class="${flag}" data-line="${i + 1}"><span class="py-num" aria-hidden="true">${i + 1}</span><code>${colour(line) || ' '}</code></li>`;
     }).join('')}</ol>`;
   }
   const gutter = () => { const bad = lab.mode === 'ran' && lab.run.error && !lab.ask ? lab.run.error.line : 0; return lab.source.split('\n').map((line, i) => `<span${bad === i + 1 ? ' class="is-error"' : ''}>${i + 1}</span>`).join(''); };
@@ -203,6 +205,21 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
       ${usesMemory ? `<div class="py-box"><p class="py-label">Memory</p>${vars.length ? `${local.length ? `<p class="py-scope"><span>Inside the function</span> <code>${esc(moment?.fn || '')}</code></p>${table(local)}<p class="py-scope"><span>The main program</span></p>` : ''}${table(global)}` : '<p class="py-quiet">Nothing saved yet.</p>'}</div>` : ''}`;
   }
 
+  // ---- Markup: one line, piece by piece ----
+  // Which line is explained: the one that just ran while stepping, otherwise the one the learner clicked or is typing.
+  function piecesMarkup() {
+    if (!state.pieces) return '<button type="button" class="text-button" data-pieces>Explain each piece of a line</button>';
+    const lines = programOf().split('\n'), stepping = lab.mode === 'step';
+    const number = stepping ? (lab.run.moments[lab.at]?.line || 0) : Math.min(lines.length, Math.max(1, lab.focus));
+    const text = number ? lines[number - 1] ?? '' : '', pieces = number ? explainLine(text) : [];
+    const move = stepping ? '' : `<span class="py-pieces-move"><button type="button" class="quiet" data-piece-line="-1" aria-label="Explain the line above" ${number <= 1 ? 'disabled' : ''}>↑</button><button type="button" class="quiet" data-piece-line="1" aria-label="Explain the line below" ${number >= lines.length ? 'disabled' : ''}>↓</button></span>`;
+    const body = !number ? '<p class="py-quiet">Press “Next line”. Every piece of the line that runs is explained here.</p>'
+      : !pieces.length ? '<p class="py-quiet">This line is empty.</p>'
+      : `<pre class="py-block" data-no-translate><code>${colour(text.trim())}</code></pre><dl class="py-piece-list">${pieces.map((piece) => `<div><dt>${piece.codes.map((code) => `<code>${esc(code)}</code>`).join(' ')}</dt><dd data-no-translate>${fill(piece.text, piece.values)}</dd></div>`).join('')}</dl>`;
+    return `<div class="py-pieces-head"><p class="py-label">${number ? `Line ${number}, piece by piece` : 'Piece by piece'}</p>${move}<button type="button" class="text-button" data-pieces>Hide</button></div>${body}
+      ${stepping || lab.editable ? '' : '<p class="py-quiet py-pieces-tip">Tap another line of the code to see its pieces.</p>'}`;
+  }
+
   // ---- Markup: the step ----
   function talkMarkup() {
     const kind = kindOf(step), head = `<p class="py-kind is-${kind}"><span>${KIND_LABEL[kind]}</span> <span class="py-kind-count">Step ${index + 1} of ${steps.length}</span></p><h2 id="py-step-title" tabindex="-1">${esc(step.title)}</h2>`;
@@ -221,13 +238,14 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
       ${cases.length ? `<p class="py-typed"><span>${cases.length > 1 ? 'Your program is checked more than once. When it asks for input, the check types:' : 'When your program asks for input, the check types:'}</span> ${cases.map((item) => item.inputs.map((value) => `<code>${esc(value)}</code>`).join(' ')).join(' <span class="py-then">then</span> ')}</p>` : ''}
       ${step.tests ? `<p class="py-typed"><span>To check your code, these lines are added after it:</span></p>${block(step.tests)}` : ''}
       ${ui.hints ? `<ul class="py-hints">${step.hints.slice(0, ui.hints).map((hint) => `<li data-no-translate><span aria-hidden="true">💡</span> ${rich(hint)}</li>`).join('')}</ul>` : ''}
-      ${ui.solution ? `<div class="py-solution" tabindex="-1"><p class="py-label">One way to solve it</p>${block(step.solution)}<p class="py-quiet">Compare it with your code. Typing it yourself helps you remember it.</p><button type="button" class="quiet" data-use-solution>Put this in the editor</button></div>`
+      ${ui.solution ? `<div class="py-solution" tabindex="-1"><p class="py-label">One way to solve it</p>${block(step.solution)}${step.practice ? '<p class="py-quiet">Read it, then type it yourself without copying. Practice steps are for your own typing.</p>' : '<p class="py-quiet">Compare it with your code. Typing it yourself helps you remember it.</p><button type="button" class="quiet" data-use-solution>Put this in the editor</button>'}</div>`
         : ui.fails >= 2 || ui.hints >= step.hints.length ? '<button type="button" class="text-button py-show-solution" data-solution>Stuck? Show a solution</button>' : ''}`;
   }
   function dots() {
     const item = (i) => { const done = state.done[lesson.id].includes(i), kind = kindOf(steps[i]);
       return `<li><button type="button" class="py-dot is-${kind}${done ? ' is-done' : ''}" data-go="${i}" ${i === index ? 'aria-current="step"' : ''} aria-label="Step ${i + 1}: ${esc(steps[i].title)}${done ? ' (done)' : ''}">${done ? '✓' : i + 1}</button></li>`; };
-    return `<nav class="py-steps" aria-label="Steps of this lesson"><ol>${steps.map((s, i) => item(i)).join('')}<li><button type="button" class="py-dot is-summary" data-go="${steps.length}" ${index === steps.length ? 'aria-current="step"' : ''}>Summary</button></li></ol></nav>`;
+    const firstPractice = steps.findIndex((s) => s.practice);
+    return `<nav class="py-steps" aria-label="Steps of this lesson"><ol>${steps.map((s, i) => `${i === firstPractice ? '<li class="py-dots-gap" aria-hidden="true">Practice</li>' : ''}${item(i)}`).join('')}<li><button type="button" class="py-dot is-summary" data-go="${steps.length}" ${index === steps.length ? 'aria-current="step"' : ''}>Summary</button></li></ol></nav>`;
   }
   function summaryMarkup() {
     const open = steps.map((s, i) => i).filter((i) => !state.done[lesson.id].includes(i)), next = lessons[lessons.indexOf(lesson) + 1];
@@ -240,7 +258,7 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
     const n = lessons.indexOf(lesson) + 1, last = index === steps.length - 1;
     const body = !step ? summaryMarkup() : `<div class="py-step">
         <section class="bh-panel py-talk" aria-labelledby="py-step-title">${talkMarkup()}</section>
-        <section class="bh-panel py-lab" aria-label="Code and output"><div class="py-code">${codeMarkup()}</div><div class="py-controls">${controlsMarkup()}</div><div class="py-live" role="status">${liveMarkup()}</div><div class="py-io">${ioMarkup()}</div></section>
+        <section class="bh-panel py-lab" aria-label="Code and output"><div class="py-code">${codeMarkup()}</div><div class="py-controls">${controlsMarkup()}</div><div class="py-live" role="status">${liveMarkup()}</div><div class="py-pieces">${piecesMarkup()}</div><div class="py-io">${ioMarkup()}</div></section>
       </div>
       <nav class="py-nav" aria-label="Move between steps"><button type="button" class="quiet" data-go="${index - 1}" ${index ? '' : 'disabled'}>← Back</button>
         <button type="button" class="${ui.solved || step.kind === 'learn' ? 'primary' : 'quiet'}" data-go="${index + 1}">${ui.solved || step.kind === 'learn' ? (last ? 'Finish the lesson →' : 'Next step →') : 'Skip for now →'}</button></nav>`;
@@ -261,6 +279,7 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
     else { const side = labBox.querySelector('.py-gutter'); if (side) side.innerHTML = gutter(); }
     labBox.querySelector('.py-controls').innerHTML = controlsMarkup();
     labBox.querySelector('.py-live').innerHTML = liveMarkup();
+    labBox.querySelector('.py-pieces').innerHTML = piecesMarkup();
     labBox.querySelector('.py-io').innerHTML = ioMarkup();
     const list = labBox.querySelector('.py-listing'), active = list?.querySelector('.is-active, .is-error');
     if (active && list.scrollHeight > list.clientHeight) list.scrollTop = active.offsetTop - list.clientHeight / 2;
@@ -286,10 +305,21 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
   function bindLab() {
     const on = (selector, handler) => host.querySelectorAll(`.py-lab ${selector}`).forEach((button) => button.onclick = handler);
     const area = host.querySelector('#py-code');
+    // Only the piece-by-piece box is drawn again, so typing is never interrupted.
+    const showPieces = () => { const box = host.querySelector('.py-pieces'); box.innerHTML = piecesMarkup(); bindPieces(); host.querySelectorAll('.py-listing li').forEach((item) => item.classList.toggle('is-focus', lab.mode !== 'step' && state.pieces && Number(item.dataset.line) === lab.focus && !item.classList.contains('is-error'))); };
+    const lineAtCursor = () => area.value.slice(0, area.selectionStart).split('\n').length;
+    const bindPieces = () => {
+      on('[data-pieces]', () => { state.pieces = !state.pieces; onSave(); showPieces(); host.querySelector('.py-pieces [data-pieces]')?.focus({preventScroll: true}); });
+      on('[data-piece-line]', (event) => { const by = Number(event.currentTarget.dataset.pieceLine), count = programOf().split('\n').length; lab.focus = Math.min(count, Math.max(1, lab.focus + by)); showPieces(); (host.querySelector(`.py-pieces [data-piece-line="${by}"]:not(:disabled)`) || host.querySelector('.py-pieces [data-piece-line]:not(:disabled)'))?.focus({preventScroll: true}); });
+    };
+    bindPieces();
+    host.querySelectorAll('.py-lab .py-listing li').forEach((item) => item.onclick = () => { if (lab.mode === 'step') return; lab.focus = Number(item.dataset.line); showPieces(); });
     if (area) {
       area.onkeydown = onKey;
+      area.onkeyup = area.onclick = () => { const at = lineAtCursor(); if (at !== lab.focus) { lab.focus = at; showPieces(); } };
       area.oninput = () => {
         lab.source = area.value; remember();
+        lab.focus = lineAtCursor(); showPieces();
         area.rows = Math.max(5, lab.source.split('\n').length + 1);
         // The marked line belongs to the code as it was: typing clears it.
         if (lab.mode === 'ran' && lab.run.error) { lab.mode = 'idle'; lab.verdict = null; host.querySelector('.py-live').innerHTML = ''; }
@@ -308,7 +338,7 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
     on('[data-end]', () => { lab.at = lastMoment(); done(); refresh(); settle('#py-answer', '.py-error', '[data-step]'); });
     on('[data-stop]', () => { lab.mode = 'idle'; lab.verdict = null; refresh(); settle('#py-code', '[data-step]'); });
     on('[data-edit]', () => { lab.editable = true; lab.mode = 'idle'; refresh('#py-code'); });
-    on('[data-restore]', () => { lab.source = step.kind === 'write' ? starterOf(step) : localCode(step.code); lab.editable = step.kind === 'write'; lab.mode = 'idle'; lab.verdict = null; remember(); refresh(step.kind === 'write' ? '#py-code' : '[data-step]'); });
+    on('[data-restore]', () => { lab.source = step.kind === 'write' ? starterOf(step) : localCode(step.code); lab.focus = firstCodeLine(lab.source); lab.editable = step.kind === 'write'; lab.mode = 'idle'; lab.verdict = null; remember(); refresh(step.kind === 'write' ? '#py-code' : '[data-step]'); });
     on('[data-hint]', () => { ui.hints = Math.min(step.hints.length, ui.hints + 1); repaintTalk('.py-hints li:last-child'); host.querySelector('.py-controls').innerHTML = controlsMarkup(); bindLab(); });
     on('[data-go]', (event) => go(Number(event.currentTarget.dataset.go)));
     const form = host.querySelector('[data-ask]');

@@ -177,6 +177,121 @@ print("Together:", each * friends)`,
         'Save that sum in a fourth variable: `each = ticket + popcorn`. Then print `"Each pays:"` with `each`, and `"Together:"` with `each * friends`.'
       ],
       after: 'This is how most programs begin: save the facts under clear names at the top, then calculate with the names. If the ticket price changes, you change one line.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'A variable for the pages',
+      task: [
+        'A book has 120 pages. Make a variable called `pages` with the value 120. Then show it with a text in front:',
+        '`Pages: 120`',
+        'Use the variable in `print()`. Do not type 120 a second time.'
+      ],
+      starter: `# Save 120 under the name pages, then show it
+`,
+      solution: `pages = 120
+print("Pages:", pages)`,
+      mustUse: ['pages'],
+      hints: [
+        'A variable is made with the name, then `=`, then the value: `pages = 120`. That line must come before the `print()` line.',
+        'The second line is `print("Pages:", pages)`. The name has no quotes, so Python shows the value in the box.'
+      ],
+      after: '`pages = 120` saves the number under the name, and the name always stands on the left of `=`. In the second line `"Pages:"` is in quotes, so it is text, and `pages` has no quotes, so Python looks up its value.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Pizza slices',
+      task: [
+        'A pizza has 8 slices and you eat 3 of them. Make two variables: `slices` with the value 8 and `eaten` with the value 3. Then show how many slices are left:',
+        '`Left: 5`',
+        'Do not type 5 yourself. Let Python work it out from the two variables with a minus sign.'
+      ],
+      starter: `# A pizza has 8 slices and you eat 3
+`,
+      solution: `slices = 8
+eaten = 3
+print("Left:", slices - eaten)`,
+      mustUse: ['slices', 'eaten', '-'],
+      hints: [
+        'Start with two lines: `slices = 8` and `eaten = 3`. What is left is the first value minus the second.',
+        'The last line is `print("Left:", slices - eaten)`.'
+      ],
+      after: 'In `slices - eaten` Python replaces each name with its value, so it calculates 8 minus 3. The names make the line readable: anyone can see what is taken away from what.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Count your steps',
+      task: [
+        'A step counter shows 2000 steps in the morning. During the day you walk 3500 more.',
+        'Make a variable `steps` with the value 2000 and show it. Then add 3500 to the same variable with `+=` and show it again:',
+        '`Morning: 2000`',
+        '`Evening: 5500`'
+      ],
+      starter: `# 2000 steps in the morning, 3500 more during the day
+`,
+      solution: `steps = 2000
+print("Morning:", steps)
+steps += 3500
+print("Evening:", steps)`,
+      mustUse: ['steps', '+='],
+      hints: [
+        'You need four lines: make `steps`, show it, change it, show it again. The line that changes it is `steps += 3500`.',
+        'Write `steps = 2000`, then `print("Morning:", steps)`, then `steps += 3500`, then `print("Evening:", steps)`.'
+      ],
+      after: '`steps += 3500` takes the old value, adds 3500 and saves the result under the same name. Both `print()` lines use the name `steps`, but they show different numbers, because each one shows the value at the moment it runs.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'The ticket price goes up',
+      task: [
+        'A bus ticket costs 2 euros and you buy 3 tickets. Later the price goes up to 3 euros.',
+        'Make the variables `price` and `tickets`. Show what the tickets cost, then give `price` its new value and show the cost again:',
+        '`Before: 6`',
+        '`After: 9`',
+        'Let Python multiply both times.'
+      ],
+      starter: `# 3 bus tickets: first 2 euros each, later 3 euros each
+`,
+      solution: `price = 2
+tickets = 3
+print("Before:", price * tickets)
+price = 3
+print("After:", price * tickets)`,
+      mustUse: ['price', 'tickets', '*'],
+      hints: [
+        'The cost is `price * tickets`. To change the price, save a new value under the same name: `price = 3`.',
+        'After `price = 2` and `tickets = 3`, write `print("Before:", price * tickets)`, then `price = 3`, then `print("After:", price * tickets)`.'
+      ],
+      after: 'Both `print()` lines hold the same sum, `price * tickets`, but `price = 3` stands between them. Python works out a sum with the values the names have at that moment, so the second answer is different.'
+    },
+    {
+      kind: 'write',
+      practice: true,
+      title: 'Homework time',
+      task: [
+        'Your homework is 45 minutes of math and 40 minutes of reading. Make the variables `math` and `reading`, and a third variable `total` that is the sum of the two.',
+        'Then show the total, and how many whole hours and left over minutes that is:',
+        '`Minutes: 85`',
+        '`Hours: 1`',
+        '`Left over: 25`'
+      ],
+      starter: `# Math 45 minutes, reading 40. One hour is 60 minutes
+`,
+      solution: `math = 45
+reading = 40
+total = math + reading
+print("Minutes:", total)
+print("Hours:", total // 60)
+print("Left over:", total % 60)`,
+      mustUse: ['total', '//', '%'],
+      hints: [
+        'Save the sum once: `total = math + reading`. Then use `total` in all three `print()` lines. The whole hours are `total // 60`.',
+        'The three lines are `print("Minutes:", total)`, `print("Hours:", total // 60)` and `print("Left over:", total % 60)`.'
+      ],
+      after: '`total = math + reading` does the sum once and saves the answer, so the three lines below it can all use the name `total`. If one of the times changes, you change one number at the top and all three lines follow.'
     }
   ],
   recap: [

@@ -501,3 +501,18 @@ body[data-backdrop] .backdrop-canvas { opacity: 1; }
 body[data-backdrop] #neural-field canvas:not(.backdrop-canvas) { opacity: 0; }
 body[data-backdrop] .neural-hud { display: none; }
 body[data-backdrop] .neural-veil { background: linear-gradient(180deg, rgba(5,6,13,.34) 0%, rgba(5,6,13,.12) 100%); }
+
+/* ---------- Term stage (term-stage.js): each lesson's "Watch it happen" picture, in particles ---------- */
+.term-stage { position: relative; aspect-ratio: 320 / 195; overflow: hidden; container-type: inline-size; background: radial-gradient(120% 100% at 70% 38%, #111838 0%, #080b1a 55%, #05060d 100%); }
+.term-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.term-stage-labels { position: absolute; inset: 0; pointer-events: none; }
+.term-lab { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; opacity: 0; transition: opacity .5s ease; font: 600 max(3.1cqw, 10px)/1.1 'Geist', 'Harbor Sans', system-ui, sans-serif; color: #f2f4fb; text-shadow: 0 0 6px rgba(4,5,10,.95), 0 0 2px rgba(4,5,10,.9); }
+.term-stage[data-step="0"] .term-lab[data-step="0"], .term-stage[data-step="1"] .term-lab[data-step="1"], .term-stage[data-step="2"] .term-lab[data-step="2"] { opacity: 1; }
+.term-lab--tile, .term-lab--code { font-family: 'Harbor Mono', ui-monospace, monospace; font-weight: 500; font-size: max(2.7cqw, 9px); }
+.term-lab--box { transform: translate(0, -50%); font: 400 max(2.3cqw, 8.5px)/1 'Harbor Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; opacity: 0; }
+.term-lab--name { font-weight: 500; font-size: max(2.8cqw, 9.5px); }
+.term-lab[data-c="1"] { color: #cfc6ff; } .term-lab[data-c="2"] { color: #9be9fb; } .term-lab[data-c="3"] { color: #cdf59a; }
+.term-lab[data-c="4"] { color: #ffb8dc; } .term-lab[data-c="5"] { color: #ffdc93; } .term-lab[data-c="6"] { color: #bccbff; }
+/* Without WebGL the words alone carry the picture: tiles get an outline of their own. */
+.term-stage--plain .term-lab--tile { padding: .5em .7em; border: 1px solid currentColor; border-radius: 6px; }
+body.reduced .term-lab { transition: none; }
