@@ -55,7 +55,7 @@ export function mountNeuralField(host, {direction = 'field', reduced = () => fal
   R.setPixelRatio(PR); R.setClearColor(0x000000, 0);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(46, 1, .1, 500), world = new THREE.Group();
   scene.add(world);
-  const IVORY = new THREE.Color('#f0eee6'), AMBER = new THREE.Color('#f4b860'), TEAL = new THREE.Color('#9ebeb1');
+  const IVORY = new THREE.Color('#f2f4fb'), AMBER = new THREE.Color('#a9b6ff'), TEAL = new THREE.Color('#3dd6f5');
   const ADD = THREE.AdditiveBlending;
   const pick = arr => arr[(Math.random() * arr.length) | 0];
 
@@ -131,27 +131,27 @@ export function mountNeuralField(host, {direction = 'field', reduced = () => fal
     for (let i = 0; i < nd; i++) { const r = 30 + Math.random() * 70, th = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1); arr.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * .6, r * Math.sin(ph) * Math.sin(th)], i * 3); }
     dust = addPts(dG, mat);
   } else { // Direction "lattice": floor grid, layer frames, sweeping scan plane
-    const grid = new THREE.GridHelper(220, 88, 0x3d4744, 0x1f2624); grid.position.y = -15; grid.material.transparent = true; grid.material.opacity = .55; world.add(grid);
+    const grid = new THREE.GridHelper(220, 88, 0x3d4744, 0x171b33); grid.position.y = -15; grid.material.transparent = true; grid.material.opacity = .55; world.add(grid);
     const frameMat = new THREE.LineBasicMaterial({color: 0x8a948f, transparent: true, opacity: .22});
     counts.forEach((n, l) => { const side = Math.ceil(Math.sqrt(n)), h = (side - 1) / 2 * 2.3 + 1.6, x = LX(l);
       world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([[-h, -h], [h, -h], [h, h], [-h, h], [-h, -h]].map(([y, z]) => new THREE.Vector3(x, y, z))), frameMat)); });
     const sg = new THREE.PlaneGeometry(30, 30);
-    scan = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({color: 0xf4b860, transparent: true, opacity: .05, side: THREE.DoubleSide, blending: ADD, depthWrite: false}));
+    scan = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({color: 0xa9b6ff, transparent: true, opacity: .05, side: THREE.DoubleSide, blending: ADD, depthWrite: false}));
     scan.rotation.y = Math.PI / 2; world.add(scan);
-    scan.add(new THREE.LineSegments(new THREE.EdgesGeometry(sg), new THREE.LineBasicMaterial({color: 0xf4b860, transparent: true, opacity: .6})));
+    scan.add(new THREE.LineSegments(new THREE.EdgesGeometry(sg), new THREE.LineBasicMaterial({color: 0xa9b6ff, transparent: true, opacity: .6})));
   }
 
   // Shockwave rings on burst.
-  const rings = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(.96, 1, 96), new THREE.MeshBasicMaterial({color: 0xf4b860, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: ADD, depthWrite: false}));
+  const rings = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(.96, 1, 96), new THREE.MeshBasicMaterial({color: 0xa9b6ff, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: ADD, depthWrite: false}));
     m.rotation.y = Math.PI / 2; m.position.x = LX(0); world.add(m); return {m, t: 1}; });
   let ringI = 0, kick = 0;
 
   // Word tokens drift into the first layer and light it up.
   const mkWord = w => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
     g.font = '34px "Harbor Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = 'rgba(244,184,96,.16)'; const tw = g.measureText(w).width + 28; g.fillRect(128 - tw / 2, 10, tw, 44);
-    g.strokeStyle = 'rgba(244,184,96,.7)'; g.lineWidth = 2; g.strokeRect(128 - tw / 2, 10, tw, 44);
-    g.fillStyle = '#f0eee6'; g.fillText(w, 128, 33); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+    g.fillStyle = 'rgba(169,182,255,.16)'; const tw = g.measureText(w).width + 28; g.fillRect(128 - tw / 2, 10, tw, 44);
+    g.strokeStyle = 'rgba(169,182,255,.7)'; g.lineWidth = 2; g.strokeRect(128 - tw / 2, 10, tw, 44);
+    g.fillStyle = '#f2f4fb'; g.fillText(w, 128, 33); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
   const texCache = {}, tex = w => texCache[w] || (texCache[w] = mkWord(w));
   const toks = Array.from({length: B ? 10 : 14}, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex(pick(WORDS)), transparent: true, depthWrite: false, blending: ADD, opacity: 0}));
     s.scale.set(4, 1, 1); world.add(s); return {s, x: 0, y: 0, z: 0, v: 0}; });

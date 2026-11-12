@@ -1,7 +1,7 @@
-.teaching-diagram { background:#0f1413; color:#f0eee6; }
-.teaching-diagram .teaching-viewport { height:auto; min-height:0; padding:16px 20px 5px; background:#0f1413; overflow:hidden; }
-.teaching-status { display:flex; align-items:center; gap:8px; max-width:700px; margin:auto; color:#a3aaa4; font:600 11px/1.4 system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; }
-.teaching-status-dot { width:6px; height:6px; border-radius:50%; background:#f4b860; flex:none; }
+.teaching-diagram { background:#0a0d1a; color:#f2f4fb; }
+.teaching-diagram .teaching-viewport { height:auto; min-height:0; padding:16px 20px 5px; background:#0a0d1a; overflow:hidden; }
+.teaching-status { display:flex; align-items:center; gap:8px; max-width:700px; margin:auto; color:#a9b0c8; font:600 11px/1.4 system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; }
+.teaching-status-dot { width:6px; height:6px; border-radius:50%; background:#a9b6ff; flex:none; }
 .teaching-status.is-paused .teaching-status-dot { background:#8c7760; }
 .teaching-simulation { margin-left:auto; color:#8f968f; font-size:10px; text-align:right; }
 .teaching-svg { width:100%; height:auto; max-width:700px; display:block; margin:8px auto 0; overflow:visible; font-family:'Harbor Sans',system-ui,sans-serif; font-weight:550; }

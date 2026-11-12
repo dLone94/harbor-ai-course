@@ -17,6 +17,7 @@ import { frameworkMarkup, connectionsMarkup, pipelineMarkup, pipelineDetail } fr
 import { sandboxMarkup, mountSandbox } from "./micro-sandboxes.js";
 import { homeMarkup } from "./home-view.js";
 import { mountVoyage } from "./voyage.js";
+import { mountSparkTitle } from "./spark-title.js";
 import { setLanguage, preferredLanguage, isLanguage, currentLanguage, t } from "./i18n.js";
 const app = document.querySelector("#app");
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -30,7 +31,7 @@ try {
   } };
 }
 let state = loadState(storage), diagram = null, activity = null, renderId = 0, visualId = 0, activeLesson = null, currentStep = 0, activeTab = "understand", search = "", topic = -1;
-let sandboxView = null, voyageView = null, voyageCovers = false, refocus = null, field = null, fieldRoute = "";
+let sandboxView = null, titleView = null, voyageView = null, voyageCovers = false, refocus = null, field = null, fieldRoute = "";
 let projectState = loadHunt(storage), trailState = loadTrail(storage), projectView = null, simpleView = null, returnLevel = null, mcpView = null, currentReviewId = "all";
 const media = matchMedia("(prefers-reduced-motion: reduce)"), isReduced = () => state.reduced || media.matches;
 const simpleLessonHref = (id) => `#lesson/${id}${returnLevel ? `?level=${returnLevel.id}` : ""}`;
@@ -84,6 +85,8 @@ function stopVisual() {
 function dispose() {
   voyageView?.dispose();
   voyageView = null;
+  titleView?.dispose();
+  titleView = null;
   stopVisual();
   sandboxView?.dispose();
   sandboxView = null;
@@ -106,6 +109,7 @@ document.querySelector("#motion").onclick = () => {
   mcpView?.setReduced(isReduced());
   sandboxView?.setReduced(isReduced());
   voyageView?.setReduced(isReduced());
+  titleView?.setReduced(isReduced());
   field?.setReduced(isReduced());
   if (diagram) {
     isReduced() ? diagram.pause() : diagram.play();
@@ -129,6 +133,7 @@ function applyDeviceMotion() {
   mcpView?.setReduced(isReduced());
   sandboxView?.setReduced(isReduced());
   voyageView?.setReduced(isReduced());
+  titleView?.setReduced(isReduced());
   field?.setReduced(isReduced());
   if (diagram) {
     isReduced() ? diagram.pause() : diagram.play();
@@ -534,6 +539,7 @@ function render(scroll = true) {
   if (routeName(hash) === "build") saveBuild();
   app.dataset.route = location.hash;
   syncField(routeName(hash));
+  mountTitle();
   const picker = refocus && document.querySelector(refocus);
   refocus = null;
   const moved = renderedHash !== null && renderedHash !== hash;
@@ -551,6 +557,14 @@ addEventListener("scroll", () => {
   clearTimeout(scrollTimer);
   scrollTimer = setTimeout(() => { try { history.replaceState({...history.state, harborScroll: scrollY}, ""); } catch {} }, 120);
 }, {passive: true});
+// Away from Home, the page's main heading is drawn in particles. Games swap their heading without
+// a full render, so a heading that disappears hands over to whichever one replaced it.
+function mountTitle() {
+  titleView?.dispose();
+  titleView = null;
+  const heading = document.body.dataset.route === "home" ? null : document.querySelector("#main h1");
+  if (heading) titleView = mountSparkTitle(heading, {reduced: isReduced, onLost: () => { titleView = null; requestAnimationFrame(mountTitle); }});
+}
 // The neural field frames each route differently; stages light up on home and map.
 const routeName = (hash) => hash.startsWith("lesson/") ? "lesson" : hash === "build" || hash.startsWith("build/") || hash === "python" || hash.startsWith("python/") ? "build" : hash === "map" ? "map" : hash === "reviews" || reviewIdFromHash(`#${hash}`) ? "review" : "home";
 function syncField(route) {

@@ -2,7 +2,7 @@
 // Colors follow the dark Harbor look: ivory text, amber for the action, a deep amber tint for highlights.
 // A shared clock keeps the visible action, caption, and accessible controls in sync.
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ink='#f0eee6', teal='#f4b860', lime='#4a3a18', muted='#a3aaa4', red='#f08a98', paper='#1f2624';
+const ink='#f2f4fb', teal='#a9b6ff', lime='#2a2f66', muted='#a9b0c8', red='#f08a98', paper='#171b33';
 const ease = n => {n=Math.max(0,Math.min(1,n));return n*n*(3-2*n)};
 const mix=(a,b,p)=>a+(b-a)*ease(p);
 const rect=(x,y,w,h,fill=paper,stroke='#46524d',r=12,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" ${extra}/>`;
@@ -26,7 +26,7 @@ const scenes={
  },
  context(s,p){
   const t=stageProgress(s,p,0),files=stageProgress(s,p,1),reply=stageProgress(s,p,2);
-  return text(28,38,'Limited working space',23)+rect(26,63,368,206,'#1f2624','#5f6c66',17)+
+  return text(28,38,'Limited working space',23)+rect(26,63,368,206,'#171b33','#5f6c66',17)+
    fade(t,card(mix(-330,40,t),77,340,45,'Task: fix Save','','#26312e'))+
    fade(files,card(mix(410,40,files),133,163,55,'app.js','','#22332f')+card(mix(410,215,files),133,165,55,'Save test','','#22332f'))+
    rect(40,200,340,55,'#2e2c1d','#8a6f34',10,'stroke-dasharray="5 5"')+
@@ -69,8 +69,8 @@ const scenes={
  frontend(s,p){
   const assembled=stageProgress(s,p,0),clicked=stageProgress(s,p,1),saved=stageProgress(s,p,2);
   return rect(42,25,336,255,paper,'#647069',16)+text(64,61,'My notes',24)+
-   fade(assembled,rect(62,79,294,52,'#232b29')+text(77,112,s>0?'Meeting ideas':'Write a note…',20,s>0?ink:muted)+rect(62,145,102,46,clicked>.65?teal:lime,teal)+text(113,174,'Save',19,clicked>.65?'#1f2624':ink,'middle'))+
-   (s===1?path(`M ${mix(291,145,p)} ${mix(234,181,p)} l 0 24 7 -6 5 11 7 -3 -6 -11 10 -2 Z`,ink,'fill="#1f2624"'):'')+
+   fade(assembled,rect(62,79,294,52,'#232b29')+text(77,112,s>0?'Meeting ideas':'Write a note…',20,s>0?ink:muted)+rect(62,145,102,46,clicked>.65?teal:lime,teal)+text(113,174,'Save',19,clicked>.65?'#171b33':ink,'middle'))+
+   (s===1?path(`M ${mix(291,145,p)} ${mix(234,181,p)} l 0 24 7 -6 5 11 7 -3 -6 -11 10 -2 Z`,ink,'fill="#171b33"'):'')+
    fade(saved,card(62,mix(266,207,saved),294,51,'Meeting ideas','','#26312e'))+foot('You see controls, take action, see feedback.');
  },
  database(s,p){
@@ -95,7 +95,7 @@ const scenes={
   return pill(27,15,366,'Text → a list of learned numbers','#26312e')+
    rect(27,66,366,222,paper,'#46524d',18)+
    fade(encoded,circle(mix(70,119,encoded),mix(90,132,encoded),10,teal)+text(53,107,'Fix Save button',18)+circle(309,133,10,muted)+text(255,106,'New layout',17,muted))+
-   (s>0?circle(qx,qy,11,lime,'stroke="#f4b860" stroke-width="3"')+text(qx, qy+31,'repair Save',19,teal,'middle'):'')+
+   (s>0?circle(qx,qy,11,lime,'stroke="#a9b6ff" stroke-width="3"')+text(qx, qy+31,'repair Save',19,teal,'middle'):'')+
    fade(matched,line(119,143,131,163,teal,'stroke-dasharray="4 4"')+pill(55,240,309,'Nearby meaning → candidate match',lime))+
    foot('A sketch of many dimensions, not real distances.');
  },
@@ -130,7 +130,7 @@ const scenes={
    card(27,59,366,72,'− Save has no handler','+ Save calls addNote',staged>.5?'#2a322c':paper)+(s===0?line(42,124,mix(42,375,p),124,teal):'')+
    line(58,194,350,194,'#55615c')+circle(58,194,12,teal)+text(58,229,'Before',16,muted,'middle')+
    fade(committed,circle(mix(58,191,committed),194,13,teal)+text(191,229,'Fix Save',18,teal,'middle'))+
-   fade(branched,path(`M 191 194 Q 226 194 250 159 L ${mix(250,345,branched)} ${mix(159,149,branched)}`,teal)+circle(mix(191,345,branched),mix(194,149,branched),13,lime,'stroke="#f4b860" stroke-width="3"')+text(323,121,'Experiment',17,teal,'middle'))+
+   fade(branched,path(`M 191 194 Q 226 194 250 159 L ${mix(250,345,branched)} ${mix(159,149,branched)}`,teal)+circle(mix(191,345,branched),mix(194,149,branched),13,lime,'stroke="#a9b6ff" stroke-width="3"')+text(323,121,'Experiment',17,teal,'middle'))+
    foot('Review the diff → commit → try a branch.');
  },
  npm(s,p){
@@ -252,7 +252,7 @@ export function mountTeachingDiagram(container,lesson,{reduced=false,onStep=()=>
  const status=document.createElement('div');status.className='teaching-status';
  status.innerHTML='<span class="teaching-status-dot" aria-hidden="true"></span><span class="scene-mode"></span><span class="teaching-simulation">Illustrated example</span>';
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 420 348');svg.setAttribute('role','img');svg.setAttribute('aria-label',lesson.title+': a simplified animated explanation. '+lesson.labels.join('. '));svg.classList.add('teaching-svg');
- svg.innerHTML='<defs><marker id="lv-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M 0 0 L 7 3.5 L 0 7 Z" fill="#f4b860"/></marker></defs><g class="teaching-drawing" aria-hidden="true"></g>';
+ svg.innerHTML='<defs><marker id="lv-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M 0 0 L 7 3.5 L 0 7 Z" fill="#a9b6ff"/></marker></defs><g class="teaching-drawing" aria-hidden="true"></g>';
  const drawing=svg.querySelector('.teaching-drawing');viewport.append(status,svg);
  const steps=document.createElement('div');steps.className='scene-story-steps';steps.setAttribute('role','group');steps.setAttribute('aria-label','Choose a step in the explanation');
  steps.innerHTML=lesson.labels.map((label,i)=>`<button type="button" data-scene-step="${i}" aria-pressed="${i===0}"><span aria-hidden="true">${i+1}</span><strong>${escape(label)}</strong></button>`).join('');
