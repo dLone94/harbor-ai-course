@@ -270,11 +270,20 @@ try{
   assert.match(await page.locator('.py-error').innerText(),/Python stopped on line 2[\s\S]*Did you mean “print”/i);
   assert.equal(await page.locator('.py-gutter .is-error').innerText(),'2');
   await scanContrast('python-error');
+  // A mistake in how the code is written is found before anything runs, and the page says so.
+  await page.locator('#py-code').fill('print("Good morning")\nprint("Time to code"');
+  await page.locator('[data-check]').click();
+  assert.match(await page.locator('.py-error').innerText(),/no line has run yet/i);
   await page.locator('[data-hint]').click();
   assert.equal(await page.locator('.py-hints li').count(),1);
   assert.equal(await page.locator('[data-solution]').count(),1,'After two failed tries a solution is offered');
   // The code typed is kept across a reload, even right after typing.
-  await page.locator('#py-code').fill('print("Good morning")\nprint("Time to code")');
+  // Curly quotes, as phone and Mac keyboards type them, are turned into the plain ones Python reads.
+  await page.locator('#py-code').fill('print(“Good morning”)\nprint(‘Time to code’)');
+  assert.equal(await page.locator('#py-code').inputValue(),'print("Good morning")\nprint(\'Time to code\')');
+  await page.locator('#py-code').fill('');await page.locator('#py-code').pressSequentially('print(“Good morning”)');
+  await page.locator('#py-code').press('Enter');await page.locator('#py-code').pressSequentially('print("Time to code")');
+  assert.equal(await page.locator('#py-code').inputValue(),'print("Good morning")\nprint("Time to code")');
   await page.reload();await page.locator('#py-code').waitFor();
   assert.equal(await page.locator('#py-code').inputValue(),'print("Good morning")\nprint("Time to code")');
   await page.locator('[data-check]').click();

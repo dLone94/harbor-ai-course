@@ -166,7 +166,7 @@ print("Pets:", len(ages))`,
       kind: 'write',
       title: 'A price list with a total',
       task: [
-        'The dictionary `prices` is given. Use a loop to print one line for every item, and add up the prices while you go. After the loop, print the total.',
+        'The dictionary `prices` is given. Use a `for` loop to print one line for every item, and add up the prices while you go. After the loop, print the total.',
         'The output should be exactly:',
         '`egg costs 0.5`',
         '`bread costs 2`',
@@ -206,7 +206,7 @@ print("Total:", total)`,
 print(goals["Mia"])
 print(goals["Leo"])
 print(goals)`,
-      mustUse: ['goals['],
+      mustUse: ['goals'],
       hints: [
         'A dictionary stands in curly brackets. Each pair is `key: value` with a colon, and a comma separates the pairs. To read a value, write its key in square brackets after the name of the dictionary.',
         'The first line is `goals = {"Mia": 4, "Leo": 2}`. Then come `print(goals["Mia"])`, `print(goals["Leo"])` and `print(goals)`.'
@@ -284,7 +284,7 @@ for name, count in laps.items():
     if count >= 10:
         print(name, "ran", count, "laps")
 print("Runners:", len(laps))`,
-      mustUse: ['for', 'if'],
+      mustUse: ['if'],
       hints: [
         '`laps.items()` hands out the pairs one by one, so the loop needs two variables: one for the name and one for the number. Inside the loop, an `if` decides whether the line is printed.',
         'Write `for name, count in laps.items():`, under it `if count >= 10:`, and under that `print(name, "ran", count, "laps")`. After the loop, at the left edge: `print("Runners:", len(laps))`.'
@@ -313,7 +313,7 @@ for day in days:
 print(counts)
 print("Sun days:", counts["sun"])
 print("Snow days:", counts.get("snow", 0))`,
-      mustUse: ['for', '.get('],
+      mustUse: ['.get('],
       hints: [
         'The counting line reads the count so far with `counts.get(day, 0)`, adds 1 and saves the result under the same key. For the last line, `counts["snow"]` would stop with an error, because that key is not there.',
         'Write `counts = {}` and `for day in days:` with `counts[day] = counts.get(day, 0) + 1` inside. After the loop: `print(counts)`, `print("Sun days:", counts["sun"])` and `print("Snow days:", counts.get("snow", 0))`.'

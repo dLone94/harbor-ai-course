@@ -256,7 +256,7 @@ print(f"Per day: {money / 7:.2f}")`,
       practice: true,
       title: 'A city trip',
       task: [
-        'Plan a city trip. Write a program that asks three questions in this order: the city, the number of nights, and the price of the hotel for one night.',
+        'Plan a city trip. Write a program that asks three questions in this order: the city, the number of nights, and the price of the hotel for one night. The price may have a decimal point.',
         'It prints two lines. The hotel cost is the number of nights times the price, shown with 2 digits after the point. When the answers are Rome, 3 and 65, it prints exactly:',
         '`Trip to Rome: 3 nights`',
         '`Hotel: 195.00 euros`'

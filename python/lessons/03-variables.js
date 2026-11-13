@@ -276,7 +276,8 @@ print("After:", price * tickets)`,
         'Then show the total, and how many whole hours and left over minutes that is:',
         '`Minutes: 85`',
         '`Hours: 1`',
-        '`Left over: 25`'
+        '`Left over: 25`',
+        'Use `//` for the whole hours and `%` for the minutes that are left over.'
       ],
       starter: `# Math 45 minutes, reading 40. One hour is 60 minutes
 `,

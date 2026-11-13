@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {lessons, totalSteps, kindOf, KIND_LABEL} from '../python/lessons.js';
-import {trace, printed, checkStep, casesOf, usesPiece, bareCode, withTests} from '../python/check.js';
+import {trace, printed, checkStep, casesOf, usesPiece, bareCode, withTests, tidyTyping} from '../python/check.js';
 import {narrate, SAY} from '../python/narrate.js';
 import {explainLine, firstCodeLine, PIECES} from '../python/explain.js';
 import {PYTHON_KEY, freshPython, loadPython, savePython, codeKey, markDone, stepsDone, lessonDone, allDone, lessonsDone, nextLesson} from '../python/state.js';
@@ -137,6 +137,37 @@ test('The checker explains what is wrong in a useful way', () => {
   assert.equal(checkStep(fn, 'def double(n):\n    return n + 2').kind, 'different');
   assert.equal(checkStep(fn, 'def double(n):\n    return n * 2').ok, true);
   assert.equal(withTests('def f():\n    return 1\n', {tests: 'print(f())'}), 'def f():\n    return 1\n\nprint(f())');
+});
+
+test('Right code is not rejected for what a keyboard did to it, or for showing a question with print()', () => {
+  // Phone and Mac keyboards turn plain quotes into curly ones and two hyphens into a dash.
+  assert.equal(tidyTyping('print(“Total:”, 5 + 7)'), 'print("Total:", 5 + 7)');
+  assert.equal(tidyTyping('name = ‘Ana’'), "name = 'Ana'");
+  assert.equal(tidyTyping('x = 5 — 2\u00a0# don’t — touch'), 'x = 5 - 2 # don’t — touch', 'Comments are left as written');
+  assert.equal(tidyTyping('print("He said “hi” – twice")'), 'print("He said “hi” – twice")', 'Inside a text opened with a plain quote they are part of the text');
+  assert.equal(tidyTyping('a = 1\u200b\nb = „two“'), 'a = 1\nb = "two"');
+  const receipt = {kind: 'write', solution: 'print("Shop receipt")\nprint("Total:", 5 + 7)', mustUse: ['+']};
+  assert.equal(checkStep(receipt, 'print(“Shop receipt”)\nprint(‘Total:’, 5 + 7)').ok, true);
+  assert.deepEqual(printed(trace('print(“It’s fine”)').output), ['It’s fine']);
+  assert.equal(checkStep({kind: 'write', solution: 'print("It\'s fine")'}, 'print(“It’s fine”)').ok, true, 'A curly apostrophe in the output equals a plain one');
+  // The question may be shown with print() before a bare input(): only the lines after it are compared.
+  const greet = {kind: 'write', solution: 'name = input("Name? ")\nprint("Hello,", name)', cases: [{inputs: ['Ana']}, {inputs: ['Bo']}]};
+  assert.equal(checkStep(greet, 'print("What is your name?")\nname = input()\nprint("Hello,", name)').ok, true);
+  assert.equal(checkStep(greet, 'name = input()\nprint("Hello,", name)').ok, true);
+  assert.equal(checkStep(greet, 'print("Hi!")\nname = input("Name? ")\nprint("Hello,", name)').kind, 'different', 'An extra line that is not a question still counts');
+  assert.equal(checkStep(greet, 'print("Name?")\nname = input()\nprint("Hello", name)').ok, false);
+  // A function exercise: copying the test calls under the function is fine, each still runs once.
+  const adult = {kind: 'write', solution: 'def is_adult(age):\n    return age >= 18', tests: 'print(is_adult(18))\nprint(is_adult(12))', mustUse: ['def', 'return']};
+  assert.equal(checkStep(adult, 'def is_adult(age):\n    return age >= 18\n\nprint(is_adult(18))\nprint( is_adult(12) )').ok, true);
+  assert.equal(checkStep(adult, 'def is_adult(age):\n    return age >= 18\n\nprint(is_adult(30))').kind, 'own-prints', 'Other prints of the learner are named for what they are');
+  assert.equal(checkStep(adult, 'def is_adult(age):\n    return age > 18\nprint(is_adult(18))').kind, 'different');
+  assert.equal(usesPiece('print(F"{x}")', 'f"'), true);
+  // The same letters from another alphabet: Cyrillic о and а inside Total look right and are not.
+  assert.equal(checkStep({kind: 'write', solution: 'print("Total:", 12)'}, 'print("Tоtаl:", 12)').kind, 'letters');
+  // A mistake in how the code is written is found before the first line runs, and the page is told so.
+  const comma = trace('print("one")\nprint("Total:" 5 + 7)');
+  assert.deepEqual([comma.error.before, comma.error.line, comma.output.length, comma.moments.length], [true, 2, 0, 1]);
+  assert.equal(trace('print("one")\nprint(two)').error.before, undefined, 'A mistake met while running is not marked');
 });
 
 test('A run is kept line by line, with what each line did, the output so far and the memory', () => {

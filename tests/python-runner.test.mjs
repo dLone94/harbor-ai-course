@@ -261,12 +261,10 @@ test('every friendly message: errors found before running', () => {
   fails("x = 'it", 'unclosed-string', 1);
   fails('x = 3 $ 4', 'bad-symbol', 1, 'I don’t understand the symbol “$”.');
   fails('x = 1\nx = 3 ! 4', 'bad-symbol', 2);
-  fails('x = 3 4', 'unexpected', 1, 'I didn’t expect “4” here.');
-  fails('x = 1\nprint(1))', 'unexpected', 2, 'I didn’t expect “)” here.');
-  fails('x = [1 2]', 'unexpected', 1);
+  fails('x = 1\n= 4', 'unexpected', 2, 'I didn’t expect “=” here.');
+  fails('* 3', 'unexpected', 1);
   fails('import turtle', 'no-import', 1);
   fails('x = 1\nfrom math import pi', 'no-import', 2);
-  fails('x = 3 "hi"', 'unexpected', 1, 'I didn’t expect “"hi"” here.');
   fails(`x = 1\ny = ${'('.repeat(500)}1${')'.repeat(500)}`, 'unexpected', 2);   // absurd nesting is refused, not crashed on
   fails('x = 3 +', 'incomplete', 1);
   fails('x = 1\nx =', 'incomplete', 2);
@@ -281,14 +279,68 @@ test('every friendly message: errors found before running', () => {
   fails('while True:\n    def f():\n        break', 'loop-word-outside', 3);
   for (const header of ['for i range(3):', 'for in range(3):', 'for i in:', 'for i = 0:', 'for 3 in x:']) fails(`x = 1\n${header}\n    pass`, 'for-form', 2);
   for (const header of ['def hop:', 'def (a):', 'def hop(a b):', 'def hop(1):', 'def hop', 'def hop() x:']) fails(`x = 1\n${header}\n    pass`, 'def-form', 2);
-  fails('if True: print(1)', 'same-line', 1);
-  fails('x = 1\nwhile x: x -= 1', 'same-line', 2);
+  // Only what Python itself refuses after a colon: a statement with a block of its own.
+  fails('if True: if True: pass', 'same-line', 1);
+  for (const inner of ['while x: pass', 'for i in range(2): pass', 'def f(): pass']) fails(`x = 1\nif x: ${inner}`, 'same-line', 2);
   fails('a = []\nprint(a.length)', 'unknown-dot', 2, 'I don’t know “.length” for this value.');
   fails('a = "x"\nprint(a.shout())', 'unknown-dot', 2);
   fails('a = []\na.append', 'needs-brackets', 2, 'To run a command, add brackets: append()');
   fails('a = []\na.append(1, 2)', 'arg-count', 2, 'append() needs 1 inside its brackets, but got 2.');
   fails('print\nx = 1', 'needs-brackets', 1);
   assert.deepEqual(run('x = 1\nx\n"just text"\n3').steps.length, 4);   // a bare value is allowed
+});
+
+test('common slips say what is missing and where', () => {
+  // A missing comma inside brackets (the learner's own case comes first).
+  fails('print("Total:" 5 + 7)', 'missing-comma', 1, 'Something is missing between "Total:" and 5. Inside brackets, two things need a comma between them, like this: "Total:", 5');
+  fails('name = "Ana"\nage = 9\nprint(name "is" age)', 'missing-comma', 3, 'Something is missing between name and "is". Inside brackets, two things need a comma between them, like this: name, "is"');
+  fails('x = [1 2]', 'missing-comma', 1);
+  fails('d = {"a": 1 "b": 2}', 'missing-comma', 1);
+  fails('def greet(name, n):\n    pass\ngreet("Ana" 5)', 'missing-comma', 3);
+  fails('print(len("abc") (1))', 'missing-comma', 1);
+  fails('print("a very long text that goes on" 5)', 'missing-comma', 1, 'Something is missing between "a very long text th… and 5. Inside brackets, two things need a comma between them, like this: "a very long text th…, 5');
+  // Two values in a row outside brackets.
+  fails('x = 3 4', 'two-values', 1, 'Python does not know what to do with 4 right after 3. A sign such as + or a comma may be missing between them.');
+  fails('price = 2\namount = 3\ntotal = price amount', 'two-values', 3, 'Python does not know what to do with amount right after price. A sign such as + or a comma may be missing between them.');
+  fails('x = 3 "hi"', 'two-values', 1);
+  fails('x = 2\nprint(2x)', 'two-values', 2);
+  // Two instructions on one line.
+  fails('print("a") print("b")', 'own-line', 1, 'Each instruction needs its own line. Start a new line before print.');
+  fails('x = 1 y = 2', 'own-line', 1, 'Each instruction needs its own line. Start a new line before y.');
+  fails('x = 9\nif x > 5 print(x)', 'own-line', 2);
+  // Names.
+  fails('my name = "Ana"', 'name-space', 1, 'A name cannot have a space in it. Join the words with an underscore: my_name');
+  fails('x = 1\ntotal price now = 5', 'name-space', 2, 'A name cannot have a space in it. Join the words with an underscore: total_price_now');
+  fails('1x = 5', 'number-name', 1, 'A name cannot start with a digit. Put a letter first, for example: x1');
+  fails('x = 1\n2nd_place = "Bo"', 'number-name', 2, 'A name cannot start with a digit. Put a letter first, for example: place_2');
+  fails('x = 1\n5 = x', 'value-on-left', 2, 'The name goes on the left of the = sign and the value on the right. Try it the other way round.');
+  fails('"Ana" = name', 'value-on-left', 1);
+  fails('x = 1\nx + 1 = y', 'value-on-left', 2);
+  // Brackets and quotes.
+  fails('x = 1\nprint("a"))', 'extra-bracket', 2, 'There is one closing bracket “)” too many here, or its opening bracket is missing.');
+  fails('x = 5)', 'extra-bracket', 1);
+  fails(']', 'extra-bracket', 1, 'There is one closing bracket “]” too many here, or its opening bracket is missing.');
+  fails("x = 1\nprint('It's fine')", 'quote-inside', 2, 'This text has the same quote mark inside it as around it, so it ends too early. Put the other kind of quote marks around it.');
+  fails("name = 'O'Brien'", 'quote-inside', 1);
+  fails("print('It's Bob's')", 'quote-inside', 1);
+  fails('print("He said "hi" to me")', 'quote-inside', 1);
+  assert.deepEqual(out(`print("It's fine", 'say "hi"')`), [`It's fine say "hi"`]);
+  // Python words.
+  fails('x = 9\nif x < 5:\n    pass\nelse if x > 5:\n    pass', 'else-if', 4, 'Python writes “else if” as one word: elif');
+  fails('x = 1\nwhlie x < 5:\n    x += 1', 'word-typo', 2, 'I don’t know the word “whlie”. Did you mean “while”?');
+  fails('fro i in range(3):\n    print(i)', 'word-typo', 1, 'I don’t know the word “fro”. Did you mean “for”?');
+  fails('if True:\n    pass\nesle:\n    pass', 'word-typo', 3, 'I don’t know the word “esle”. Did you mean “else”?');
+  for (const word of ['elfi', 'eilf']) fails(`x = 1\nif x > 5:\n    pass\n${word} x:\n    pass`, 'word-typo', 4, `I don’t know the word “${word}”. Did you mean “elif”?`);
+  fails('def f(x):\n    retrun x', 'word-typo', 2, 'I don’t know the word “retrun”. Did you mean “return”?');
+  fails('dfe f():\n    pass', 'word-typo', 1, 'I don’t know the word “dfe”. Did you mean “def”?');
+  fails('x = 3\nfi x > 2:\n    pass', 'word-typo', 2, 'I don’t know the word “fi”. Did you mean “if”?');
+  fails('improt math', 'word-typo', 1, 'I don’t know the word “improt”. Did you mean “import”?');
+  fails('while True:\n    brek', 'word-typo', 2, 'I don’t know the word “brek”. Did you mean “break”?');
+  // Names the program knows are never taken for a misspelled word, and the rare leftovers still say where.
+  assert.deepEqual(out('fo = 3\nfo\nprint(fo)'), ['3']);
+  assert.doesNotThrow(() => compile('weeks: int = 8\nname: str\nfo: float = 1.5\nprint(weeks, fo)', {names: []}));   // a note about the kind is not a slip
+  fails('x = 5 +* 3', 'unexpected-after', 1, 'I did not expect * right after +. Check what is missing between them.');
+  fails('x = 1\nprint(,)', 'unexpected-after', 2, 'I did not expect , right after (. Check what is missing between them.');
 });
 
 test('every friendly message: errors found while running', () => {
@@ -395,6 +447,7 @@ test('list tools: methods, built-ins, slices, del', () => {
 
 test('tuples: unpacking, swapping, returning two values', () => {
   assert.deepEqual(out('x, y = 1, 2\nx, y = y, x\nt = (1, 2)\nprint(x, y, t, (1,), t[0], len(t))\ndef low_high(a):\n    return min(a), max(a)\nlo, hi = low_high([4, 2, 8])\nprint(lo, hi, low_high([1, 5]))'), ['2 1 (1, 2) (1,) 1 2', '2 8 (1, 5)']);
+  assert.deepEqual(out('print((1, 2) + (3,), (0,) * 2, 2 * (1, 2), () * 3)'), ['(1, 2, 3) (0, 0) (1, 2, 1, 2) ()']);
   fails('a, b = [1, 2, 3]', 'unpack-count', 1, 'There are 2 names on the left, but 3 values to put in them.');
   fails('t = (1, 2)\nt[0] = 5', 'tuple-fixed', 2);
 });
@@ -525,16 +578,417 @@ for name in names:
 print(", ".join(tidy))`), ['Largest: 95', 'Average: 78.25', 'Sorted: [58, 72, 88, 95]', 'Cy, Ana, Ben']);
 });
 
+// ---- More of real Python: every expected line below was printed by Python 3 ----
+// What the program printed, one entry per line on the screen (a text may hold several lines).
+const lines = (source) => out(source).flatMap((text) => text.split('\n'));
+
+test("several statements on one line, one value in several names, blocks on the line of their colon", () => {
+  assert.deepEqual(lines("x = 1; y = 2; print(x + y)\nz = 3;\nprint(z)"), ["3", "3"]);
+  assert.deepEqual(lines("a = b = 0\nx = y = []\nx.append(1)\nb += 2\nprint(a, b, x, y, x is y)\ni = j = k = \"s\"; print(i + j + k)\np, q = r = 1, 2\nprint(p, q, r)"), ["0 2 [1] [1] True", "sss", "1 2 (1, 2)"]);
+  assert.deepEqual(lines("x = 3\nif x > 2: print(\"big\")\nelse: print(\"small\")\nif x > 5: print(\"huge\")\nelif x > 2: print(\"medium\")\nelse: print(\"tiny\")"), ["big", "medium"]);
+  assert.deepEqual(lines("for i in range(3): print(i)\nn = 3\nwhile n: n -= 1; print(n)\ndef double(n): return n * 2\nprint(double(4))"), ["0", "1", "2", "2", "1", "0", "8"]);
+  assert.deepEqual(lines(`for i in range(4):
+    if i == 1: continue
+    if i == 3: break
+    print(i)
+def sign(n):
+    if n < 0: return "minus"
+    return "plus"
+print(sign(-1), sign(1))`), ["0", "2", "minus plus"]);
+});
+
+test("texts side by side, texts in triple quotes and docstrings", () => {
+  assert.deepEqual(lines("print(\"Good \" \"morning\")\nn = 3\nprint(\"a\" f\"{n}\" 'b', f\"{n}\" f\"{n + 1}\", \"x\" \"y\" \"z\")"), ["Good morning", "a3b 34 xyz"]);
+  assert.deepEqual(lines(`"""A program
+with a docstring."""
+def area(w, h):
+    """Return the area.
+
+    Two lines of it.
+    """
+    return w * h
+def hello():
+    '''One line.'''
+    print("hi")
+hello()
+print(area(2, 3))`), ["hi", "6"]);
+  assert.deepEqual(lines(`text = """Line one
+  line "two"
+# not a comment
+last"""
+print(text)
+print(len(text), text.count("\\n"))
+name = "Ana"
+print(f"""Hi {name},
+you are {len(name)}""", '''it's''', """one""" + '''two''')`), ["Line one", "  line \"two\"", "# not a comment", "last", "42 3", "Hi Ana,", "you are 3 it's onetwo"]);
+});
+
+test("more ways to write a line: brackets around loop names, +5, 1_000, a backslash, a note about the kind", () => {
+  assert.deepEqual(lines("laps = {\"Mia\": 4, \"Leo\": 2}\nfor (name, count) in laps.items():\n    print(name, count)\nfor (i, word) in enumerate([\"a\"]): print(i, word)"), ["Mia 4", "Leo 2", "0 a"]);
+  assert.deepEqual(lines(`print(+5, -+3, +2.5, 1_000 + 1, 1_000_000, 1_0.5)
+total = 1 + \\
+    2 + \\
+    3
+print(total)
+if total > 2 and \\
+   total < 9:
+    print("ok")
+weeks: int = 8
+name: str
+print(weeks)`), ["5 -3 2.5 1001 1000000 10.5", "6", "ok", "8"]);
+});
+
+test("\"...\".format() fills its places", () => {
+  assert.deepEqual(lines("print(\"{} is {} years\".format(\"Ana\", 9), \"{1} {0} {1}\".format(\"a\", \"b\"), \"{name} has {n:.2f}\".format(name=\"Bo\", n=3.14159))"), ["Ana is 9 years b a b Bo has 3.14"]);
+  assert.deepEqual(lines("print(\"{:>6}|{:<6}|{:^6}|{:,}|{:05d}|{{}}|{!r}|{:.0%}\".format(\"ab\", \"cd\", \"ef\", 1234567, 42, \"q\", 0.5), \"{0}{0}\".format([1]), \"no places\".format(1))"), ["    ab|cd    |  ef  |1,234,567|00042|{}|'q'|50% [1][1] no places"]);
+  assert.deepEqual(lines("row = \"{a}-{b}\"\nprint(row.format(a=1, b=2), \"{:8.2f}|\".format(3.14159), \"{:10s}|{:5d}|\".format(\"item\", 5), \"{0:.1f} {1}\".format(2.55, None))"), ["1-2     3.14| item      |    5| 2.5 None"]);
+});
+
+test("% puts values into a text", () => {
+  assert.deepEqual(lines(`name = "Ana"
+age = 9
+print("%s is %d years" % (name, age), "%.2f" % 3.14159, "%s" % name, "%d%%" % 50, "%5d|%-5d|%05d" % (42, 42, 42), "%i" % 7.9, "%f" % 2.5)`), ["Ana is 9 years 3.14 Ana 50%    42|42   |00042 7 2.500000"]);
+  assert.deepEqual(lines(`print("%-10s|%8.2f|" % ("apple", 0.5), "%10s|" % "right", "%s and %s" % ("a", [1, 2]), "%s" % 3.5, "%d items" % True, "100%%" % (), "%5.1f%%" % 12.345, "%s" % (1,))
+s = "%d-%d"
+s %= (1, 2)
+print(s, 7 % 3)`), ["apple     |    0.50|      right| a and [1, 2] 3.5 1 items 100%  12.3% 1", "1-2 1"]);
+});
+
+test("* hands every item of a list to a call", () => {
+  assert.deepEqual(lines("items = [\"a\", \"b\", \"c\"]\nprint(*items)\nprint(*items, sep=\", \")\nprint(\"x\", *items, \"y\")\nprint(*\"hi\", *[1, 2], sep=\"-\")\nprint(*[])"), ["a b c", "a, b, c", "x a b c y", "h-i-1-2", ""]);
+  assert.deepEqual(lines("def add(a, b, c=0): return a + b + c\nargs = (1, 2)\nprint(add(*args), add(*[1, 2, 3]), max(*[3, 9, 4]), add(1, *[2]))"), ["3 6 9 3"]);
+});
+
+test("else after a loop runs when the loop was not left with break", () => {
+  assert.deepEqual(lines(`for n in [1, 2, 3]:
+    if n == 5: break
+else:
+    print("no five")
+for n in [1, 5]:
+    if n == 5: break
+else:
+    print("never")
+for n in []:
+    pass
+else: print("empty")`), ["no five", "empty"]);
+  assert.deepEqual(lines(`i = 0
+while i < 2:
+    i += 1
+else:
+    print("done", i)
+while True:
+    break
+else:
+    print("never")
+for a in range(2):
+    for b in range(2):
+        if b: break
+    else:
+        print("inner")
+else:
+    print("outer")`), ["done 2", "outer"]);
+  assert.deepEqual(lines(`def find(items, want):
+    for item in items:
+        if item == want:
+            return "found"
+    else:
+        return "missing"
+print(find([1, 2], 2), find([1, 2], 3))`), ["found missing"]);
+});
+
+test("global lets a function change a name of the whole program", () => {
+  assert.deepEqual(lines(`count = 0
+def bump():
+    global count
+    count += 1
+def reset():
+    global count, extra
+    count = 0
+    extra = "new"
+bump(); bump(); print(count)
+reset(); print(count, extra)
+def local():
+    count = 99
+    return count
+print(local(), count)`), ["2", "0 new", "99 0"]);
+  assert.deepEqual(lines("def setup():\n    global best\n    for best in [3, 7]: pass\n    def helper(): return 1\n    return helper()\nprint(setup(), best)"), ["1 7"]);
+});
+
+test("more built-ins", () => {
+  assert.deepEqual(lines(`print(pow(2, 10), pow(2, -1), pow(2.0, 3), divmod(17, 5), divmod(-7, 2), divmod(7.5, 2))
+print(format(3.14159, ".2f"), format(1234567, ","), format(42), format("hi", ">5"), format(0.256, ".1%"))
+print(any([0, "", 3]), any([]), all([1, "a"]), all([1, 0]), all([]), any("ab"))`), ["1024 0.5 8.0 (3, 2) (-4, 1) (3.0, 1.5)", "3.14 1,234,567 42    hi 25.6%", "True False True False True True"]);
+  assert.deepEqual(lines(`print(dict(), dict(Mia=4, Leo=2), dict([("a", 1), ("b", 2)]), dict({"x": 1}, y=2), dict(zip("ab", [1, 2])), tuple([1, 2]), tuple("ab"), tuple())
+print(ord("a"), ord("A"), chr(97), chr(8364), repr("hi"), repr(5), repr([1, "a"]), round(3.14159, ndigits=2), round(2.5), round(7))`), ["{} {'Mia': 4, 'Leo': 2} {'a': 1, 'b': 2} {'x': 1, 'y': 2} {'a': 1, 'b': 2} (1, 2) ('a', 'b') ()", "97 65 a € 'hi' 5 [1, 'a'] 3.14 2 7"]);
+  assert.deepEqual(lines(`words = ["b", "a", "b", "c", "a"]
+print(len(set(words)), "a" in set(words), "z" in set(words), len(set()), sorted(set(words)), len(set("hello")), set(), type(set()))
+seen = set()
+for w in words:
+    if w not in seen:
+        seen.add(w)
+seen.discard("zz"); seen.remove("c")
+print(len(seen), sorted(seen), set([7]))`), ["3 True False 0 ['a', 'b', 'c'] 4 set() <class 'set'>", "2 ['a', 'b'] {7}"]);
+});
+
+test("more methods of lists, texts and dictionaries", () => {
+  assert.deepEqual(lines("a = [1, 2]\na.extend([3, 4]); a.extend(\"ab\"); b = a.copy(); b.append(9); print(a, b)\na.clear(); print(a, len(a))"), ["[1, 2, 3, 4, 'a', 'b'] [1, 2, 3, 4, 'a', 'b', 9]", "[] 0"]);
+  assert.deepEqual(lines(`s = "  Hello World  "
+print([s.lstrip(), s.rstrip(), s.strip(), "xxhixx".strip("x"), "xxhixx".lstrip("x"), "xxhixx".rstrip("x"), "hello.\\n".rstrip("\\n."), "abcab".strip("ab")])
+print("abc".isalpha(), "ab1".isalpha(), "".isalpha(), "ABC".isupper(), "AbC".isupper(), "A1".isupper(), "123".isupper(), "abc".islower(), "a b!".islower(), "ab1".isalnum(), "a b".isalnum(), "  ".isspace(), "".isspace(), " a".isspace())`), ["['Hello World  ', '  Hello World', 'Hello World', 'hi', 'hixx', 'xxhi', 'hello', 'c']", "True False False True False True False True True True False True False False"]);
+  assert.deepEqual(lines(`print("hello".index("l"), "hello".rfind("l"), "hello".rfind("z"), "hello".find("lo"), "7".zfill(3), "-7".zfill(4), "+7".zfill(4), "abc".zfill(2), "12345".zfill(3))
+print(["ab".center(5), "abc".center(6), "ab".center(6, "*"), "a".center(4, "*"), "ab".ljust(5) + "|", "ab".rjust(5), "ab".ljust(5, "."), "ab".rjust(5, "0"), "abc".center(2), "Hello World".swapcase()])`), ["2 3 -1 3 007 -007 +007 abc 12345", "['  ab ', ' abc  ', '**ab**', '*a**', 'ab   |', '   ab', 'ab...', '000ab', 'abc', 'hELLO wORLD']"]);
+  assert.deepEqual(lines(`d = {"a": 1}
+d.update({"b": 2, "a": 5}); print(d, d.setdefault("c", 0), d.setdefault("a", 9), d)
+e = d.copy(); e["z"] = 1; print(d, e, d.popitem(), d); d.clear(); print(d, len(d))
+d = {"ann": 3, "bo": 7}
+print(d.keys(), d.values(), d.items(), list(d.keys()), sorted(d.values()), len(d.items()), "ann" in d.keys())`), ["{'a': 5, 'b': 2, 'c': 0} 0 5 {'a': 5, 'b': 2, 'c': 0}", "{'a': 5, 'b': 2} {'a': 5, 'b': 2, 'c': 0, 'z': 1} ('c', 0) {'a': 5, 'b': 2}", "{} 0", "dict_keys(['ann', 'bo']) dict_values([3, 7]) dict_items([('ann', 3), ('bo', 7)]) ['ann', 'bo'] [3, 7] 2 True"]);
+});
+
+test("more f-string and format pieces", () => {
+  assert.deepEqual(lines(`name = "Ana"; x = 0.5; n = 5
+print(f"{name!r} {x:.0%} {n:+} {-n:+} {x:e} {1234.5678:.2e} {x:+.1f} {n:+05d} {0.256:.1%} {name!s:>5} {name!r:>7} {12345.678:,.1f} {x:%} {3:02d} {n != 4}")
+print(f"{0.000123:e} {123456789:e} {0:e} {n:e} {name:s} {name:6s}| {True:5}|")`), ["'Ana' 50% +5 -5 5.000000e-01 1.23e+03 +0.5 +0005 25.6%   Ana   'Ana' 12,345.7 50.000000% 03 True", "1.230000e-04 1.234568e+08 0.000000e+00 5.000000e+00 Ana Ana   |     1|"]);
+});
+
+test("key= tells sorted, sort, min and max what to go by", () => {
+  assert.deepEqual(lines(`words = ["pear", "Fig", "apple", "kiwi", "Banana"]
+print(sorted(words, key=len), sorted(words, key=str.lower), sorted(words, key=len, reverse=True), sorted([3, -5, 1], key=abs))
+print(min(words, key=len), max(words, key=len), max("aa", "b", "ccc", key=len), min([3, -1, 2], key=abs), max(words, key=str.lower))`), ["['Fig', 'pear', 'kiwi', 'apple', 'Banana'] ['apple', 'Banana', 'Fig', 'kiwi', 'pear'] ['Banana', 'apple', 'pear', 'kiwi', 'Fig'] [1, 3, -5]", "Fig Banana ccc -1 pear"]);
+  assert.deepEqual(lines(`words = ["pear", "Fig", "apple", "kiwi", "Banana"]
+def last(word):
+    return word[-1]
+print(sorted(words, key=last), max(words, key=last))
+words.sort(key=len); print(words)
+words.sort(key=str.lower, reverse=True); print(words)
+d = {"ann": 3, "bo": 7, "cy": 5}
+print(max(d, key=d.get), min(d, key=d.get), sorted(d, key=d.get, reverse=True), sorted(d.items(), key=last))`), ["['Banana', 'apple', 'Fig', 'kiwi', 'pear'] pear", "['Fig', 'pear', 'kiwi', 'apple', 'Banana']", "['pear', 'kiwi', 'Fig', 'Banana', 'apple']", "bo ann ['bo', 'cy', 'ann'] [('ann', 3), ('cy', 5), ('bo', 7)]"]);
+  assert.deepEqual(lines(`pairs = [(1, "b"), (2, "a")]
+def second(p): return p[1]
+print(sorted(pairs, key=second), sorted("ba", key=None), sorted([[3, 1], [2]], key=sum), sorted([[3, 1], [2]], key=min), sorted(["b", "A"], key=str.upper))
+def apply(f, v): return f(v)
+print(apply(len, "abc"), apply(second, "abc"), apply(str.upper, "abc"), str.upper("abc"))`), ["[(2, 'a'), (1, 'b')] ['a', 'b'] [[2], [3, 1]] [[3, 1], [2]] ['A', 'b']", "3 b ABC ABC"]);
+});
+
+test("type() and isinstance() name the kind of a value", () => {
+  assert.deepEqual(lines(`def f(): pass
+print(type(3), type("a"), type(2.5), type(True), type([1]), type({}), type((1, 2)), type(None), type(range(3)), type(int), type(len), type(f))
+x = 3
+print(type(x) == int, type(x) == str, type(x) is int, type("a") == str, type(x) in (int, float), type(2.0) != float, int, str)`), ["<class 'int'> <class 'str'> <class 'float'> <class 'bool'> <class 'list'> <class 'dict'> <class 'tuple'> <class 'NoneType'> <class 'range'> <class 'type'> <class 'builtin_function_or_method'> <class 'function'>", "True False True True True False <class 'int'> <class 'str'>"]);
+  assert.deepEqual(lines(`x = 3
+print(isinstance(x, int), isinstance(x, str), isinstance(2.5, (int, float)), isinstance(True, int), isinstance("a", (int, float)), isinstance([], list), isinstance({}, dict), isinstance((1,), tuple), isinstance(None, int))
+if type(x) == int: print("whole")
+t = type(x)
+print(t, t == int, t("5"))`), ["True False True True False True True True False", "whole", "<class 'int'> True 5"]);
+});
+
+test("programs a beginner from another tutorial would write", () => {
+  assert.deepEqual(lines(`# A receipt with .format
+items = [("Tea", 2, 1.5), ("Cake", 1, 3.25), ("Milk", 3, 0.99)]
+total = 0
+print("{:<8}{:>4}{:>8}".format("Item", "Qty", "Price"))
+print("-" * 20)
+for name, qty, price in items:
+    cost = qty * price
+    total += cost
+    print("{:<8}{:>4}{:>8.2f}".format(name, qty, cost))
+print("-" * 20)
+print("{:<12}{:>8.2f}".format("Total", total))
+print("Thank you, {}! You bought {} things.".format("Ana", len(items)))`), ["Item     Qty   Price", "--------------------", "Tea        2    3.00", "Cake       1    3.25", "Milk       3    2.97", "--------------------", "Total           9.22", "Thank you, Ana! You bought 3 things."]);
+  assert.deepEqual(lines(`# One-line if / else chains
+def grade(score):
+    if score >= 90: return "A"
+    elif score >= 80: return "B"
+    elif score >= 70: return "C"
+    else: return "F"
+scores = [95, 83, 71, 40]; best = worst = scores[0]
+for s in scores:
+    if s > best: best = s
+    if s < worst: worst = s
+    print(s, grade(s))
+print("best", best, "worst", worst)`), ["95 A", "83 B", "71 C", "40 F", "best 95 worst 40"]);
+  assert.deepEqual(lines(`# A table with % formatting
+print("%-8s%6s%8s" % ("City", "Temp", "Rain"))
+for city, temp, rain in [("Oslo", 4.5, 80), ("Cairo", 28.25, 2), ("Lima", 19, 15)]:
+    print("%-8s%6.1f%7d%%" % (city, temp, rain))
+print("%d cities, average %.2f degrees" % (3, (4.5 + 28.25 + 19) / 3))`), ["City      Temp    Rain", "Oslo       4.5     80%", "Cairo     28.2      2%", "Lima      19.0     15%", "3 cities, average 17.25 degrees"]);
+  assert.deepEqual(lines(`# A function with a docstring
+def describe(pets):
+    """Say how many pets there are,
+    and name the one with the longest name."""
+    if not pets:
+        return "no pets"
+    longest = max(pets, key=len)
+    kinds = sorted(set(pets), key=str.lower)
+    return "%d pets, %d kinds, longest: %s, sorted: %s" % (len(pets), len(kinds), longest, ", ".join(kinds))
+
+print(describe([]))
+print(describe(["cat", "Hamster", "dog", "cat"]))
+print(type(describe([])) == str, isinstance(len("ab"), int))`), ["no pets", "4 pets, 3 kinds, longest: Hamster, sorted: cat, dog, Hamster", "True True"]);
+});
+
+test("whole numbers keep every digit, however big they get", () => {
+  assert.deepEqual(lines(`def fact(n):
+    if n <= 1: return 1
+    return n * fact(n - 1)
+print(fact(25), 2 ** 64, 2 ** 100, 10 ** 30 + 1, 9007199254740993, 9007199254740992 + 1)`), ["15511210043330985984000000 18446744073709551616 1267650600228229401496703205376 1000000000000000000000000000001 9007199254740993 9007199254740993"]);
+  assert.deepEqual(lines(`big = 2 ** 70
+print(big - 2 ** 70, big - 1, big // 3, big % 7, -big // 3, -big % 7, big // -3, big % -7, big * big, big / 3, big > 2 ** 69, big == 2 ** 70, big + 1 == big)
+print(-big, +big, abs(-big), int("123456789012345678901234567890"), int(" -99999999999999999999 "), int("+7"), str(big), float(big), big + 0.5, round(big), bool(big))`), ["0 1180591620717411303423 393530540239137101141 2 -393530540239137101142 5 -393530540239137101142 -5 1393796574908163946345982392040522594123776 3.935305402391371e+20 True True False", "-1180591620717411303424 1180591620717411303424 1180591620717411303424 123456789012345678901234567890 -99999999999999999999 7 1180591620717411303424 1.1805916207174113e+21 1.1805916207174113e+21 1180591620717411303424 True"]);
+  assert.deepEqual(lines(`big = 2 ** 70
+print(f"{big:,} {big:d} {big:>25}|", "%d" % big, "{}".format(big), sum([big, big]), max(big, 5), min(big, 5), sorted([big, 1, -big]), divmod(big, 1000), pow(3, 50))
+d = {big: "x"}
+print(d[2 ** 70], big in d, type(big), isinstance(big, int), 5 - 2 ** 60 + 2 ** 60, 10 ** 400 // 10 ** 399, 0 * big, big ** 0, 2 ** 53 + 1, -7 // 2, 7 % -3)`), ["1,180,591,620,717,411,303,424 1180591620717411303424    1180591620717411303424| 1180591620717411303424 1180591620717411303424 2361183241434822606848 1180591620717411303424 5 [-1180591620717411303424, 1, 1180591620717411303424] (1180591620717411303, 424) 717897987691852588770249", "x True <class 'int'> True 5 10 0 1 9007199254740993 -4 -2"]);
+  fails('print(10 ** 5000)', 'too-big', 1);
+  fails('x = 2\nfor i in range(20):\n    x = x * x', 'too-big', 3);
+  fails('print(len(range(2 ** 70)))', 'too-long', 1);
+});
+
+test('real Python that the course leaves out says so, on the right line', () => {
+  const text = (word) => `“${word}” is real Python, but the small Python in this course does not have it. Solve it with what the lessons have shown.`;
+  fails('x = 1\ntry:\n    x = 2\nexcept:\n    pass', 'not-here', 2, text('try'));
+  fails('x = 1\nclass Dog:\n    pass', 'not-here', 2, text('class'));
+  fails('with open("f") as f:\n    pass', 'not-here', 1, text('with'));
+  fails('x = 1\ndouble = lambda n: n * 2', 'not-here', 2, text('lambda'));
+  fails('a = [3, 1]\nprint(sorted(a, key=lambda n: -n))', 'not-here', 2, text('lambda'));
+  fails('def numbers():\n    yield 1', 'not-here', 2, text('yield'));
+  fails('x = 1\nassert x > 0', 'not-here', 2, text('assert'));
+  fails('raise ValueError("no")', 'not-here', 1, text('raise'));
+  fails('def f():\n    x = 1\n    def g():\n        nonlocal x', 'not-here', 4, text('nonlocal'));
+  fails('async def f():\n    pass', 'not-here', 1, text('async'));
+  fails('def f():\n    return 1\nx = await f()', 'not-here', 3, text('await'));
+  for (const word of ['except', 'finally']) fails(`x = 1\n${word}:\n    pass`, 'not-here', 2, text(word));
+  fails('x = 2\nmatch x:\n    case 1:\n        pass', 'not-here', 2, text('match'));
+  assert.deepEqual(out('match = 5\nprint(match)'), ['5']);   // "match" is still a fine name
+  fails('a = [1, 2]\nb = [x * 2 for x in a]', 'not-here', 2, text('[... for ...]'));
+  fails('d = {k: 1 for k in "ab"}', 'not-here', 1, text('{... for ...}'));
+  fails('s = {k for k in "ab"}', 'not-here', 1, text('{... for ...}'));
+  fails('x = 1\nprint(sum(n for n in [1, 2]))', 'not-here', 2, text('(... for ...)'));
+  fails('x = 1\ns = {1, 2}', 'not-here', 2, text('{1, 2}'));
+  fails('s = {"a"}', 'not-here', 1);
+  fails('def f():\n    pass\n@f\ndef g():\n    pass', 'not-here', 3, text('@'));
+  fails('import math', 'no-import', 1);   // import keeps its own message
+});
+
+test('a letter from another alphabet inside a word is pointed out; whole names in another alphabet work', () => {
+  const text = (name) => `“${name}” looks right, but it has a letter from another alphabet in it. Switch your keyboard to English letters and type the word again.`;
+  fails('рrint("hi")', 'mixed-letters', 1, text('рrint'));   // Cyrillic р
+  fails('x = 1\nprіnt(x)', 'mixed-letters', 2, text('prіnt'));
+  fails('n = lеn("abc")', 'mixed-letters', 1, text('lеn'));
+  fails('x = 3\nіf x > 2:\n    print(x)', 'mixed-letters', 2, text('іf'));
+  fails('fоr i in range(3):\n    pass', 'mixed-letters', 1, text('fоr'));
+  fails('x = Тrue', 'mixed-letters', 1, text('Тrue'));
+  fails('x = 1\nprint(х)', 'mixed-letters', 2, text('х'));   // Cyrillic х where the Latin x was defined
+  fails('a = []\na.аppend(1)', 'mixed-letters', 2, text('аppend'));
+  fails(() => compile('move()\nmоve()', {names: robot}), 'mixed-letters', 2, text('mоve'));
+  assert.deepEqual(out('име = "Ана"\nгодини = 9\nprint(име, години + 1)\ngröße = 3\nprint(größe)\nс = 2\nc = 5\nprint(с + c)'), ['Ана 10', '3', '7']);
+});
+
+test('x++ and x-- get their own message', () => {
+  fails('x = 5\nx++', 'no-plus-plus', 2, 'Python has no “++”. Write “x += 1” instead.');
+  fails('i = 3\nwhile i > 0:\n    i--', 'no-plus-plus', 3, 'Python has no “--”. Write “i -= 1” instead.');
+  fails('x = 1; x++; print(x)', 'no-plus-plus', 1);
+  assert.deepEqual(out('x = 5\ny = 2\nprint(x ++ y, x -- y, x - -y)'), ['7 7 7']);   // as in Python, the second sign belongs to y
+});
+
+test('.format() and % say when the text and the values do not fit', () => {
+  fails('x = 1\nprint("{} {}".format(x))', 'bad-places', 2, 'format() can’t fill this text. Every “{ }” in it needs a value inside the brackets of format().');
+  fails('name = "Ana"\nprint("Hello {name}".format(name))', 'bad-places', 2);
+  fails('print("{2}".format(1, 2))', 'bad-places', 1);
+  fails('print("{".format(1))', 'bad-places', 1);
+  fails('print("{:.2f}".format("a"))', 'bad-format', 1, 'The format “:.2f” does not work with this value.');
+  fails('print("{:zz}".format(1))', 'bad-format', 1);
+  fails('print(format("a", "+"))', 'bad-format', 1);
+  fails('x = 1\nprint(f"{x:s}")', 'bad-format', 2);
+  fails('age = "nine"\nprint("%d years" % age)', 'bad-percent', 2, 'The values after “%” don’t fit the text. Each “%s”, “%d” or “%f” in it needs one value, and “%d” and “%f” need a number.');
+  fails('print("%s and %s" % "a")', 'bad-percent', 1);
+  fails('print("%s" % ("a", "b"))', 'bad-percent', 1);
+  fails('print("%.2f" % "a")', 'bad-percent', 1);
+  fails('print("hello" % 5)', 'bad-percent', 1);
+  fails('print("%x" % 5)', 'bad-percent', 1);
+  fails('print("100%" % 5)', 'bad-percent', 1);
+});
+
+test('a command without brackets is a value only where it is handed over', () => {
+  const host = (source, line, text) => fails(() => run(source, {move: () => {}}), 'needs-brackets', line, text);
+  host('def hop():\n    return 1\nhop', 3, 'To run a command, add brackets: hop()');
+  host('def hop():\n    return 1\nif hop:\n    pass', 3);
+  host('x = len', 1, 'To run a command, add brackets: len()');
+  host('while len:\n    pass', 1);
+  host('x = 1\nif x == len:\n    pass', 2);
+  host('int', 1, 'To run a command, add brackets: int()');
+  host('x = 1\nif str:\n    pass', 2);
+  host('for i in range:\n    pass', 1, 'To run a command, add brackets: range()');
+  // Handed to a built-in that has no use for it, a command is still a forgotten ().
+  host('x = int(input)', 1, 'To run a command, add brackets: input()');
+  host('def hop():\n    return 1\nprint(hop)', 3, 'To run a command, add brackets: hop()');
+  host('a = [1]\nprint(a.pop)', 2, 'To run a command, add brackets: pop()');
+  host('a = [1]\na.pop', 2);
+  host('a = [3, 1]\nprint(sorted(a, key=move))', 2, 'To run a command, add brackets: move()');
+  fails('a = [3, 1]\nprint(sorted(a, key=5))', 'bad-value', 2, 'sorted() can’t use this value.');
+  fails('a = ["b", 1]\nprint(max(a, key=len))', 'bad-value', 2, 'len() can’t use this value.');
+  fails('print(isinstance(1, 5))', 'bad-value', 1);
+  fails('print(*5)', 'bad-value', 1, 'print() can’t use this value.');
+  fails('print(sorted([1], size=2))', 'unknown-keyword', 1, 'sorted() can’t be given “size=”.');
+  // The learner's own key function is walked through like any other call, once per item.
+  const {events} = run('def last(word):\n    return word[-1]\nprint(sorted(["ab", "ca"], key=last))');
+  assert.deepEqual(events.map((event) => [event.line, event.event, event.name ?? event.text]), [[1, 'call', 'last'], [2, 'return', 'last'], [1, 'call', 'last'], [2, 'return', 'last'], [3, 'print', "['ca', 'ab']"]]);
+});
+
+test('what the new statements report while they run', () => {
+  const stepped = (source) => run(source).steps.filter((step) => !step.command).map((step) => step.line);
+  assert.deepEqual(stepped('x = 1; y = 2\nif x: y = 3\nelse: y = 4'), [1, 1, 2, 2]);
+  assert.deepEqual(stepped('for i in range(2): pass\nelse:\n    x = 1'), [1, 1, 1, 1, 3]);
+  assert.deepEqual(stepped('"""About\nthis program."""\nx = 1'), [1, 3]);
+  assert.deepEqual(stepped('n = 0\ndef bump():\n    global n\n    n += 1\nbump()'), [1, 2, 5, 3, 4]);
+  assert.deepEqual(run('a = b = 0\nif a: pass\nelse: b = 1\nfor i in []: pass\nelse: b = 2').events.map((event) => [event.line, event.event, event.name ?? '', event.value ?? '']), [
+    [1, 'assign', 'a', '0'], [1, 'assign', 'b', '0'], [2, 'branch', '', ''], [3, 'else', '', ''], [3, 'assign', 'b', '1'], [4, 'loop-end', '', ''], [5, 'assign', 'b', '2'],
+  ]);
+  // A value changed through "global" is reported with the value it had before, and stays global.
+  const steps = [...execute(compile('n = 1\ndef bump():\n    global n\n    n += 1\nbump()'))];
+  assert.deepEqual(plain(steps.findLast((step) => step.event === 'assign')), {line: 4, event: 'assign', name: 'n', value: '2', before: '1'});
+  assert.deepEqual(steps.at(-1).vars.map((item) => [item.name, item.value, item.scope]).filter(([name]) => name === 'n'), [['n', '2', 'global']]);
+  const kinds = [...execute(compile('t = type(1)\ns = set([1])\nk = {"a": 1}.keys()'))].at(-1).vars.map((item) => [item.value, item.kind]);
+  assert.deepEqual(kinds, [["<class 'int'>", 'function'], ['{1}', 'list'], ["dict_keys(['a'])", 'list']]);
+  fails('x = """never closed\nprint(x)', 'unclosed-string', 1);
+  fails('x = 1 + \\', 'incomplete', 1);
+  fails('x = 1\nfor (a, b in [(1, 2)]:\n    pass', 'unclosed-bracket', 2);
+  fails('x = 1\nfor (a, b in [(1, 2)]):\n    pass', 'for-form', 2);
+});
+
+test('random token soup only ever gets a friendly message', () => {
+  let seed = 20261113;
+  const random = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pieces = ['x', 'y', 'items', 'f', 'print', 'len', 'range', 'sorted', 'max', 'int', 'str', 'type', 'isinstance', 'dict', 'set', 'format', 'if', 'elif', 'else', 'while', 'for', 'in', 'def', 'return', 'pass',
+    'break', 'continue', 'and', 'or', 'not', 'is', 'del', 'global', 'True', 'None', 'lambda', 'class', 'match', 'import', '0', '1', '2', '3.5', '1_000', '"a"', "'b'", 'f"{x}"', 'f"{x!r:>5}"', '"%s %d"', '"{} {a}"',
+    '"', "'", '"""', '()', '(x)', '(1, 2)', '[1, 2]', '[0]', '{"a": 1}', '(', ')', '[', ']', '{', '}', ',', ':', '.', ';', '=', '==', '<', '>=', '+', '-', '*', '/', '//', '%', '**', '+=', '%=', '@', '$', '\\', '#', '!',
+    '.append', '.sort', '.format', '.get', '.keys', '.upper', '.join', '.pop', '.center', 'key=', 'reverse=', 'sep=', '*items', 'х', 'рrint', 'x = 1\n', 'items = [3, 1, 2]\n', 'def f(a, b=2):\n    return a\n', 'for x in items:',
+    'if x:', 'print(x)', 'f(1)', '\n', '\n', '\n', '\n    ', '\n    ', '\n        ', ' ', ' ', ''];
+  const seen = new Set();
+  for (let n = 0; n < 6000; n++) {
+    let source = '';
+    for (let i = 0, length = 1 + Math.floor(random() * 25); i < length; i++) source += pieces[Math.floor(random() * pieces.length)] + (random() < 0.6 ? ' ' : '');
+    try {
+      for (const step of execute(compile(source, n % 3 ? {} : {names: ['f']}), {maxSteps: 300, inputs: ['1', 'a'], commands: {f: () => 1}})) assert.equal(typeof step.line, 'number');
+    } catch (error) {
+      assert(error instanceof PyError && Object.hasOwn(MESSAGES, error.id ?? '') && Number.isInteger(error.line), `${JSON.stringify(source)} threw ${error?.stack}`);
+      assert(!/undefined|NaN/.test(error.message), `${JSON.stringify(source)}: “${error.message}”`);
+      seen.add(error.id);
+    }
+  }
+  assert(seen.size > 25, `the soup reached only ${seen.size} different messages`);
+});
+
 test('the message catalog is complete and child-friendly', () => {
   for (const [id, template] of Object.entries(MESSAGES)) {
-    assert(!/syntax|token|identifier/i.test(template), `${id} uses jargon`);
+    assert(!/syntax|token|identifier|exception|operand|iterable/i.test(template), `${id} uses jargon`);
     assert(!/["']/.test(template), `${id} must use curly quotes`);
-    assert(/[.?:)]$/.test(template), `${id} should end like a sentence`);
+    assert(/[.?:)]$|: [^.?]+$/.test(template), `${id} should end like a sentence, or with the code it shows after a colon`);
   }
   // The tests above (they run first, in file order) reached every single message.
   assert.deepEqual(Object.keys(MESSAGES).filter((id) => !asserted.has(id)), []);
   for (const name of ['if', 'elif', 'else', 'while', 'for', 'in', 'def', 'return', 'pass', 'break', 'continue', 'and', 'or', 'not', 'True', 'False', 'None']) assert(KEYWORDS.includes(name), name);
-  assert.deepEqual([...BUILTINS].sort(), ['abs', 'bool', 'enumerate', 'float', 'input', 'int', 'len', 'list', 'max', 'min', 'print', 'range', 'reversed', 'round', 'sorted', 'str', 'sum', 'zip']);
+  for (const name of ['abs', 'bool', 'enumerate', 'float', 'input', 'int', 'len', 'list', 'max', 'min', 'print', 'range', 'reversed', 'round', 'sorted', 'str', 'sum', 'zip']) assert(BUILTINS.includes(name), name);
+  for (const name of BUILTINS) assert.doesNotThrow(() => compile(`${name}()`, {names: []}), name);   // each one is known by its name
   const error = new PyError('Ouch!');
   assert(error instanceof Error);
   assert.deepEqual([error.message, error.line, error.id], ['Ouch!', null, null]);

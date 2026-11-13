@@ -84,7 +84,10 @@ print("2 + 3 =", 2 + 3)`,
       fix: true,
       title: 'Fix the three mistakes',
       task: [
-        'This program should show three lines, but each line has one mistake. Mistakes in code are called bugs, and every programmer makes them all the time.',
+        'Mistakes in code are called bugs, and every programmer makes them all the time. This program has one bug in each line. When all three are fixed, it shows:',
+        '`Welcome`',
+        '`to Python`',
+        '`Have fun`',
         'Press “Run and check”. Python stops at the first mistake and tells you the line. Fix it, run again, and repeat until all three lines work.'
       ],
       starter: `print("Welcome)
@@ -117,7 +120,7 @@ print("Total:", 5 + 7)`,
       mustUse: ['+'],
       hints: [
         'The second line can be one text: `print("Apples: 5 Pears: 7")`. Or use commas: `print("Apples:", 5, "Pears:", 7)`.',
-        'For the last line, give `print()` two things with a comma between them: the text `"Total:"` and the sum `5 + 7`.'
+        'For the last line, give `print()` two things with a comma between them: the text `"Total:"` and the sum `5 + 7`. Python puts the space after the colon itself, so type no space before the closing quote.'
       ],
       after: 'Text in quotes is shown as it is. A sum without quotes is worked out first. With a comma you can put both on one line.'
     },
@@ -144,7 +147,7 @@ print("She sleeps all day")`,
         'You read 12 pages on Saturday and 9 pages on Sunday. Show a line of text, and under it how many pages that is together:',
         '`Pages this weekend`',
         '`21`',
-        'Do not type 21 yourself. Let Python add the two numbers.'
+        'Do not type 21 yourself. Let Python add the two numbers with `+`.'
       ],
       starter: `# Show the text, then the sum of 12 and 9
 `,
@@ -210,7 +213,7 @@ print("Goals in the match:", 3 + 2)`,
         '`Fruit salad`',
         '`Apples and bananas: 2 + 3`',
         '`That makes 5 pieces`',
-        'Line 2 shows the sum as text. In line 3, do not type 5 yourself. Let Python add, with a text before the sum and a text after it.'
+        'Line 2 shows the sum as text. In line 3, do not type 5 yourself. Let Python add `2 + 3`, with a text before the sum and a text after it.'
       ],
       starter: `# Show the title, the sum as text, then the answer
 `,

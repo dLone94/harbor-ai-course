@@ -53,8 +53,10 @@ print(10 % 3)`,
       kind: 'write',
       title: 'Minutes into hours',
       task: [
-        'A film is 135 minutes long. Show two lines: first how many whole hours that is, then how many minutes are left over.',
-        'Do not work it out in your head. Let Python do it with `//` and `%`.'
+        'A film is 135 minutes long. Show two lines: first how many whole hours that is, then how many minutes are left over. Show only the two numbers, with no words:',
+        '`2`',
+        '`15`',
+        'Do not type 2 and 15 yourself. Let Python work them out with `//` and `%`.'
       ],
       starter: `# A film is 135 minutes long. One hour is 60 minutes.
 `,
@@ -84,8 +86,9 @@ print(round(7.8))`,
       kind: 'write',
       title: 'Split the bill',
       task: [
-        'Three friends share a restaurant bill of 47 euros. Show how much each friend pays, rounded to 2 digits after the point.',
-        'The output should be one line: `15.67`'
+        'Three friends share a restaurant bill of 47 euros. Show how much each friend pays, rounded to 2 digits after the point. Show only the number:',
+        '`15.67`',
+        'Do not type 15.67 yourself. Let Python divide with `/`, and round the result with `round()`.'
       ],
       starter: `# 47 euros, shared by 3 friends
 `,
@@ -204,13 +207,14 @@ print("Left over:", 23 % 5)`,
       task: [
         'A recipe uses 250 grams of flour for 12 cookies. Show how much flour one cookie needs, rounded to 2 digits after the point. Then show how much flour 30 cookies need, rounded to a whole number.',
         '`One cookie: 20.83`',
-        '`30 cookies: 625`'
+        '`30 cookies: 625`',
+        'Do not type the two numbers yourself. Let Python calculate them, and use `round()` both times.'
       ],
       starter: `# 250 grams of flour make 12 cookies
 `,
       solution: `print("One cookie:", round(250 / 12, 2))
 print("30 cookies:", round(250 / 12 * 30))`,
-      mustUse: ['round', '/', '*'],
+      mustUse: ['round', '/'],
       hints: [
         'Flour for one cookie is `250 / 12`. For 30 cookies, multiply that by 30. Each calculation goes inside `round()`.',
         'The lines are `print("One cookie:", round(250 / 12, 2))` and `print("30 cookies:", round(250 / 12 * 30))`. With no second number, `round()` gives a whole number.'

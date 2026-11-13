@@ -97,6 +97,10 @@
 .py-gutter span { min-width: 20px; padding-right: 2px; }
 .py-gutter span.is-error { color: #f6b9c1; font-weight: 700; }
 .py-page textarea.py-area { display: block; width: 100%; margin: 0; padding: 12px 14px 12px 12px; border: 0; border-radius: 0; background: transparent; color: #f2f4fb; font: 14px/24.5px 'Harbor Mono', monospace; tab-size: 4; resize: none; white-space: pre; overflow-x: auto; overflow-y: hidden; outline: none; }
+/* Code keys: only where typing signs is slow (touch screens). */
+.py-keys { display: none; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 2px; }
+@media (pointer: coarse) { .py-keys { display: flex; } }
+.py-page .py-keys button { flex: none; min-width: 44px; min-height: 42px; padding: 0 10px; border-radius: 10px; font: 600 15px 'Harbor Mono', monospace; }
 .py-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .py-page .py-controls button { min-height: 46px; padding: 0 18px; }
 .py-page .py-controls button:disabled { opacity: .45; cursor: not-allowed; }

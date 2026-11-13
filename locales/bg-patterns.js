@@ -19,12 +19,23 @@ const fromTemplate = ([english, bulgarian]) => {
 };
 // Learn Python: messages from the Python runner.
 const pythonTemplates = [
+  ['“{name}” looks right, but it has a letter from another alphabet in it. Switch your keyboard to English letters and type the word again.', '„{name}“ изглежда правилно, но в него има буква от друга азбука. Превключи клавиатурата на английски букви и напиши думата отново.'],
   ['I don’t know the name “{name}”. If it is meant as text, put quotes around it. If it is a variable, give it a value on an earlier line.', 'Не познавам името „{name}“. Ако трябва да е текст, сложи го в кавички. Ако е променлива, дай ѝ стойност на по-горен ред.'],
+  ['Something is missing between {before} and {word}. Inside brackets, two things need a comma between them, like this: {before}, {word}', 'Нещо липсва между {before} и {word}. В скобите между две неща трябва запетая, ето така: {before}, {word}'],
+  ['Python does not know what to do with {word} right after {before}. A sign such as + or a comma may be missing between them.', 'Python не знае какво да прави с {word} веднага след {before}. Може би между тях липсва знак като + или запетая.'],
+  ['“{word}” is real Python, but the small Python in this course does not have it. Solve it with what the lessons have shown.', '„{word}“ е истински Python, но малкият Python в този курс го няма. Реши задачата с това, което уроците показаха.'],
   ['There is no item number {index}. This list or text has only {length}, and counting starts at 0.', 'Няма елемент номер {index}. Този списък или текст има само {length}, а броенето започва от 0.'],
+  ['There is one closing bracket “{bracket}” too many here, or its opening bracket is missing.', 'Тук има една затваряща скоба „{bracket}“ в повече или липсва отварящата ѝ скоба.'],
+  ['I did not expect {word} right after {before}. Check what is missing between them.', 'Не очаквах {word} веднага след {before}. Провери какво липсва между тях.'],
+  ['A name cannot have a space in it. Join the words with an underscore: {joined}', 'В име не може да има интервал. Свържи думите с долна черта: {joined}'],
+  ['A name cannot start with a digit. Put a letter first, for example: {example}', 'Име не може да започва с цифра. Сложи буква отпред, например: {example}'],
   ['There are {expected} names on the left, but {got} values to put in them.', 'Отляво има {expected} имена, но стойностите за тях са {got}.'],
+  ['Each instruction needs its own line. Start a new line before {word}.', 'Всяка инструкция иска собствен ред. Започни нов ред преди {word}.'],
   ['{name}() needs {expected} inside its brackets, but got {got}.', '{name}() има нужда от {expected} в скобите си, но получи {got}.'],
   ['“{word}” needs an “if” just above it, lined up the same.', '„{word}“ има нужда от „if“ точно над него, подравнен по същия начин.'],
   ['“{name}” is not a command, so it can’t be used with ( ).', '„{name}“ не е команда, затова не може да се използва със ( ).'],
+  ['I don’t know the word “{name}”. Did you mean “{guess}”?', 'Не познавам думата „{name}“. Може би имаше предвид „{guess}“?'],
+  ['Python has no “{op}”. Write “{name} {short} 1” instead.', 'В Python няма „{op}“. Вместо това напиши „{name} {short} 1“.'],
   ['I don’t know the name “{name}”. Did you mean “{guess}”?', 'Не познавам името „{name}“. Може би имаше предвид „{guess}“?'],
   ['This value is None (nothing), so it has no “.{name}”.', 'Тази стойност е None (нищо), затова няма „.{name}“.'],
   ['The format “:{spec}” does not work with this value.', 'Форматът „:{spec}“ не работи с тази стойност.'],

@@ -170,7 +170,7 @@ print(sum(prices) / len(prices))`,
         '`Highest: 91`',
         '`Lowest: 48`',
         '`Average: 70.0`',
-        'Do not work the numbers out yourself. Let Python get all three from the list.'
+        'Do not work the numbers out yourself. Let Python get all three from the list with `max()`, `min()` and `sum()`.'
       ],
       starter: `marks = [72, 48, 91, 65, 74]
 `,
@@ -178,12 +178,12 @@ print(sum(prices) / len(prices))`,
 print("Highest:", max(marks))
 print("Lowest:", min(marks))
 print("Average:", sum(marks) / len(marks))`,
-      mustUse: ['max', 'min', 'sum', 'len'],
+      mustUse: ['max', 'min', 'sum'],
       hints: [
         '`max(marks)` gives the highest mark and `min(marks)` the lowest. Print each one after its label, with a comma between them: `print("Highest:", max(marks))`.',
         'The average is the sum divided by the number of marks. The last line is `print("Average:", sum(marks) / len(marks))`.'
       ],
-      after: 'Your three lines work for any list of marks, long or short, because `len()` counts the items for you. Division with `/` always gives a decimal number, which is why the average shows as `70.0`.'
+      after: 'With `len(marks)` in the average, the three lines work for any list of marks, long or short, because `len()` counts the items for you. Division with `/` always gives a decimal number, which is why the average shows as `70.0`.'
     },
     {
       kind: 'write',
@@ -227,7 +227,7 @@ stops[1] = "Madrid"
 stops.append("Lisbon")
 print(stops)
 print("Last stop:", stops[-1])`,
-      mustUse: ['[1]', 'append'],
+      mustUse: ['append'],
       hints: [
         'Paris is the second item, so its position is 1. To replace an item, write its position on the left of `=`. `.append()` adds a new item at the end.',
         'The two changes are `stops[1] = "Madrid"` and `stops.append("Lisbon")`. The last line is `print("Last stop:", stops[-1])`.'
@@ -297,7 +297,7 @@ print(bag)`,
       practice: true,
       title: 'A new high score?',
       task: [
-        'The scores of a game are kept in a list. Start with `scores = [120, 95, 140]`. Ask the user for their new score and add it to the list as a number.',
+        'The scores of a game are kept in a list. Start with `scores = [120, 95, 140]`. Ask the user for their new score and add it to the list as a whole number.',
         'Print the scores in order from small to big. Then compare the new score with the biggest score in the list.',
         'For the answer 150:',
         '`[95, 120, 140, 150]`',
@@ -317,7 +317,6 @@ if new_score == max(scores):
 else:
     print("High score to beat:", max(scores))`,
       cases: [{inputs: ['150']}, {inputs: ['100']}],
-      mustUse: ['append', 'sorted'],
       hints: [
         'The new score must be a number, so wrap the `input()` in `int()`, then `.append()` it to the list. `sorted()` gives the list in order, and `max()` gives the biggest item.',
         'After `scores.append(new_score)` comes `print(sorted(scores))`. The check is `if new_score == max(scores):`. The `else` block prints `"High score to beat:"` and `max(scores)`.'

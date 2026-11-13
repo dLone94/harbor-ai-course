@@ -85,7 +85,7 @@ print("Good days:", good_days)`,
         '`Lowest: 16`',
         '`Average: 20.9`',
         '`Days above 20: 4`',
-        'Round the average to 1 digit after the point. Count the days with a loop.'
+        'Round the average to 1 digit after the point. Count the days with a `for` loop.'
       ],
       starter: `temps = [18, 21, 24, 19, 25, 16, 23]
 
@@ -248,7 +248,7 @@ for word, count in counts.items():
 
 # 3. Print how many different words there are
 print("Different words:", len(counts))`,
-      mustUse: ['for'],
+      mustUse: ['counts['],
       hints: [
         'Part 1 is the counting pattern from the dictionaries lesson. Go through `words`. For each word, take the count so far with `counts.get(word, 0)`, add 1 and save it back under the same key.',
         'Part 1: `for word in words:` with `counts[word] = counts.get(word, 0) + 1` inside. Part 2: `for word, count in counts.items():` with `print(word, count)` inside. Part 3: `print("Different words:", len(counts))`.'
@@ -298,7 +298,7 @@ for name, mark in marks.items():
 # 3. How many passed, and the average
 print("Passed:", passed)
 print("Average:", total / len(marks))`,
-      mustUse: ['def', 'return', 'for'],
+      mustUse: ['def', 'return'],
       hints: [
         'Build it part by part and run it after each part. For part 1, write `def result(mark):` with an `if` and an `else` inside, each with its own `return`. Test it with `print(result(82))` before you go on.',
         'Part 2: set `passed = 0` and `total = 0`, then `for name, mark in marks.items():`. Inside: `print(f"{name}: {mark} {result(mark)}")`, then `total += mark`, then `if result(mark) == "pass":` with `passed += 1`. Part 3: `print("Passed:", passed)` and `print("Average:", total / len(marks))`.'
@@ -334,7 +334,7 @@ for number in numbers:
 
 # 3. Print the counter
 print("Even numbers:", even)`,
-      mustUse: ['for', 'if'],
+      mustUse: ['if'],
       hints: [
         'This is the counter pattern: a variable that starts at 0, a `for` loop over the list, and an `if` inside the loop that adds 1 only for the even numbers.',
         'Write `even = 0`, then `for number in numbers:` with `if number % 2 == 0:` and `even += 1` inside. After the loop: `print("Even numbers:", even)`.'
@@ -372,7 +372,7 @@ for word in words:
 # 3. Print the longest word and its number of letters
 print("Longest word:", longest)
 print("Letters:", len(longest))`,
-      mustUse: ['for', 'if'],
+      mustUse: ['if'],
       hints: [
         'Start with `longest = ""`, a text with 0 letters, so the first word is sure to be longer. Inside the loop, compare `len(word)` with `len(longest)`.',
         'The loop is `for word in words:` with `if len(word) > len(longest):` and `longest = word` inside. After the loop: `print("Longest word:", longest)` and `print("Letters:", len(longest))`.'
@@ -415,7 +415,7 @@ else:
 print(f"Food: {food:.2f}")
 print(f"Tip: {tip:.2f}")
 print(f"To pay: {food + tip:.2f}")`,
-      mustUse: ['for', 'if'],
+      mustUse: ['if'],
       hints: [
         'Part 1 is a running total: `food = 0`, then a loop that adds every price. Part 2 is an `if` with an `else`, and both branches give the variable `tip` a value.',
         'Part 2: `if food > 25:` with `tip = food * 10 / 100`, then `else:` with `tip = 0`. Part 3: `print(f"Food: {food:.2f}")`, `print(f"Tip: {tip:.2f}")` and `print(f"To pay: {food + tip:.2f}")`.'
@@ -456,7 +456,7 @@ for degrees in celsius:
 
 # 3. Print the warmest one in Fahrenheit
 print("Warmest:", to_fahrenheit(max(celsius)), "F")`,
-      mustUse: ['def', 'return', 'for'],
+      mustUse: ['def', 'return'],
       hints: [
         'The function needs two lines: the `def` line with one parameter, and a `return` line with the calculation `degrees * 9 / 5 + 32`. The loop then calls the function once for each item of the list.',
         'Part 1: `def to_fahrenheit(degrees):` with `return degrees * 9 / 5 + 32` under it. Part 2: `for degrees in celsius:` with `print(degrees, "C is", to_fahrenheit(degrees), "F")` inside. Part 3: `print("Warmest:", to_fahrenheit(max(celsius)), "F")`.'
@@ -502,7 +502,7 @@ for item, count in stock.items():
 # 3. Print the list and how many items are in it
 print("Order:", to_order)
 print("Items to order:", len(to_order))`,
-      mustUse: ['for', 'if', 'append'],
+      mustUse: ['if'],
       hints: [
         'Start with `to_order = []`. The loop is `for item, count in stock.items():`. Inside it, check `count == 0` first and `count < 5` in an `elif`, because 0 is also less than 5 and only the first branch that is True runs.',
         'Under `if count == 0:` write `print(item, "is sold out")` and `to_order.append(item)`. Under `elif count < 5:` write `print(item, "is low:", count)` and `to_order.append(item)`. After the loop: `print("Order:", to_order)` and `print("Items to order:", len(to_order))`.'
