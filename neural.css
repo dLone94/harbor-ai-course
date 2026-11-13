@@ -487,12 +487,17 @@ body.reduced .spark-title.is-forming { opacity: 1; }
 @keyframes live-rise-light { from { transform: translateY(22px); } }
 @media (pointer: coarse), (max-width: 860px) { .live-rise { animation-name: live-rise-light; animation-duration: .55s; } }
 @keyframes live-sheen { to { background-position: 100% 0; } }
-/* Cards lean toward the pointer and their glow follows it. */
-#app .is-lit { transform: perspective(900px) rotateX(var(--live-rx, 0deg)) rotateY(var(--live-ry, 0deg)) translateY(-3px); box-shadow: var(--live-sx, 0px) calc(var(--live-sy, 0px) + 18px) 60px -22px rgba(110,130,255,.85), 0 0 0 1px rgba(169,182,255,.5); transition: transform .14s ease-out, box-shadow .25s ease; }
+/* Cards lean toward the pointer and light up. live.js eases the three numbers every frame; they are
+   registered so that changing them touches only the card's transform, not its contents or its glow. */
+@property --live-rx { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --live-ry { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --live-lift { syntax: '<length>'; inherits: false; initial-value: 0px; }
+#app .is-leaning { transform: perspective(900px) rotateX(var(--live-rx, 0deg)) rotateY(var(--live-ry, 0deg)) translateY(var(--live-lift, 0px)); transition: box-shadow .25s ease; will-change: transform; }
+#app .is-leaning.is-lit { box-shadow: 0 18px 60px -22px rgba(110,130,255,.85), 0 0 0 1px rgba(169,182,255,.5); }
 body.reduced #live-layer, body.live-off #live-layer { display: none; }
 body.reduced .live-rise, body.reduced #app h1 em, body.reduced #app h2 em { animation: none; }
-body.reduced #app .is-lit { transform: none; }
-@media (prefers-reduced-motion: reduce) { #live-layer { display: none; } .live-rise, #app h1 em, #app h2 em { animation: none; } #app .is-lit { transform: none; } }
+body.reduced #app .is-leaning { transform: none; }
+@media (prefers-reduced-motion: reduce) { #live-layer { display: none; } .live-rise, #app h1 em, #app h2 em { animation: none; } #app .is-leaning { transform: none; } }
 
 /* ---------- Page backdrops (backdrop.js): Build with AI, How it fits, Reviews ---------- */
 .backdrop-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }
