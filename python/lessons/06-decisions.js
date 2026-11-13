@@ -158,7 +158,6 @@ elif age < 65:
 else:
     print("Senior ticket: 6 euros")`,
       cases: [{inputs: ['8']}, {inputs: ['12']}, {inputs: ['40']}, {inputs: ['65']}],
-      mustUse: ['elif'],
       hints: [
         'Start with the youngest group: `if age < 12:` and under it, pushed in, the print for the child ticket. Then add an `elif` line for the next group.',
         'After the first check you already know that the age is 12 or more, so `elif age < 65:` is enough for adults. Everyone who is left is 65 or older, so finish with `else:`.'
@@ -202,7 +201,6 @@ if temperature >= 15 and rain == "no":
 else:
     print("Stay inside today.")`,
       cases: [{inputs: ['20', 'no']}, {inputs: ['20', 'yes']}, {inputs: ['10', 'no']}, {inputs: ['15', 'no']}],
-      mustUse: ['and'],
       hints: [
         'You need one `if` with two conditions joined by `and`. The first compares `temperature` with 15. The second asks whether `rain` is equal to `"no"`.',
         'The line is `if temperature >= 15 and rain == "no":`. Put the first print under it, then `else:` with the second print under that.'

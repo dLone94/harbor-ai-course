@@ -2,7 +2,7 @@
 // A lesson is a row of small steps: read an idea, guess what code prints, write code. Next to
 // every step sits the same panel: the code, and what happens when it runs, line by line.
 import {lessons, totalSteps, KIND_LABEL, kindOf} from './lessons.js';
-import {trace, checkStep, casesOf, withTests} from './check.js';
+import {trace, checkStep, casesOf, withTests, tidyTyping, plainTyping} from './check.js';
 import {narrate} from './narrate.js';
 import {explainLine, firstCodeLine} from './explain.js';
 import {freshPython, codeKey, stepsDone, lessonDone, allDone, lessonsDone, nextLesson, markDone} from './state.js';
@@ -130,7 +130,8 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
     if (!lab.editable || lab.mode === 'step') return listing();
     const rows = Math.max(5, lab.source.split('\n').length + 1);
     return `<label class="py-label" for="py-code">${step.kind === 'write' ? 'Your code' : 'The code (you can change it)'}</label>
-      <div class="py-editor"><div class="py-gutter" aria-hidden="true">${gutter()}</div><textarea id="py-code" class="py-area" rows="${rows}" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-no-translate>${esc(lab.source)}</textarea></div>`;
+      <div class="py-editor"><div class="py-gutter" aria-hidden="true">${gutter()}</div><textarea id="py-code" class="py-area" rows="${rows}" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-no-translate>${esc(lab.source)}</textarea></div>
+      <div class="py-keys" role="group" aria-label="Code keys">${[['in', '⇥', 'Push the line in'], ['out', '⇤', 'Pull the line out'], ['""', '" "', ''], ['()', '( )', ''], [':', ':', ''], ['=', '=', ''], [',', ',', ''], ['+', '+', ''], ['[]', '[ ]', ''], ['{}', '{ }', ''], ['_', '_', ''], ['#', '#', '']].map(([key, show, label]) => `<button type="button" class="quiet" data-key="${esc(key)}"${label ? ` aria-label="${label}"` : ' data-no-translate'}>${esc(show)}</button>`).join('')}</div>`;
   }
   function controlsMarkup() {
     if (step.kind === 'predict' && !ui.solved) return '<p class="py-quiet">Choose your answer first. Then you can run the code and check.</p>';
@@ -152,7 +153,7 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
   }
 
   // ---- Markup: what happened ----
-  const errorMarkup = (error) => `<div class="py-error" tabindex="-1"><p class="py-error-where">${error.inTests ? 'Python stopped in the checking lines' : error.line ? `Python stopped on line ${error.line}` : 'Python could not run this'}</p><p>${esc(error.message)}</p><p class="py-error-tip">Read the message, look at that line and change one thing. Then run it again.</p></div>`;
+  const errorMarkup = (error) => `<div class="py-error" tabindex="-1"><p class="py-error-where">${error.inTests ? 'Python stopped in the checking lines' : error.line ? `Python stopped on line ${error.line}` : 'Python could not run this'}</p><p>${esc(error.message)}</p>${error.before ? '<p class="py-error-tip">Python reads the whole program before it runs the first line. It found this while reading, so no line has run yet and nothing was printed.</p>' : ''}<p class="py-error-tip">Read the message, look at that line and change one thing. Then run it again.</p></div>`;
   const askMarkup = () => `<form class="py-ask" data-ask><label for="py-answer">${lab.ask.prompt.trim() ? `<span>The program asks:</span> <code>${esc(lab.ask.prompt.trim())}</code>` : '<span>The program is waiting for you to type something.</span>'}</label>
     <div class="py-ask-row"><input id="py-answer" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" data-no-translate><button type="submit" class="primary">Enter ↵</button></div></form>`;
   function verdictMarkup() {
@@ -165,6 +166,8 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
     if (v.kind === 'error') return typed + errorMarkup(shown.error);
     if (v.kind === 'must-use') return `<div class="py-verdict is-close" tabindex="-1"><p class="py-verdict-title">Almost there</p><p>The output is right. One more thing: this exercise asks you to use <code>${esc(v.piece === 'f"' ? 'f"..."' : v.piece)}</code> in your code.</p></div>`;
     const say = {nothing: 'Your program ran, but it printed nothing. Use print() to show the result.', case: 'So close! Only capital and small letters are different.', spaces: 'So close! Only the spaces are different.',
+      letters: 'The lines look the same, but some letters in your text come from another alphabet. Switch the keyboard to English and type the text again.',
+      'own-prints': 'Your function gives the right answers, but your code also prints lines of its own. Write only the function. The page adds the test lines itself.',
       fewer: 'Right so far, but your program printed fewer lines than it should.', more: 'Your program printed more lines than it should.', different: 'Your program ran, but it did not print the right thing yet.'}[v.kind];
     const lines = (list, other) => list.length ? list.map((line, i) => `<span class="${line === other[i] ? '' : 'is-diff'}">${esc(line) || ' '}</span>`).join('') : '';
     return `<div class="py-verdict is-bad" tabindex="-1"><p class="py-verdict-title">Not yet</p><p>${say}</p>${typed}
@@ -292,13 +295,29 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
   function onKey(event) {
     const area = event.target, {selectionStart: at, selectionEnd: end, value} = area;
     if (event.key === 'Tab' && !event.shiftKey) { event.preventDefault(); area.setRangeText('    ', at, end, 'end'); }
-    else if (event.key === 'Enter') {
-      const lineStart = value.lastIndexOf('\n', at - 1) + 1, current = value.slice(lineStart, at), space = current.match(/^\s*/)[0];
-      event.preventDefault(); area.setRangeText(`\n${space}${current.trimEnd().endsWith(':') ? '    ' : ''}`, at, end, 'end');
-    } else if (event.key === 'Backspace' && at === end && /(^|\n) {4}$/.test(value.slice(Math.max(0, at - 5), at)) && !value.slice(value.lastIndexOf('\n', at - 1) + 1, at).trim()) {
+    else if (event.key === 'Backspace' && at === end && /(^|\n) {4}$/.test(value.slice(Math.max(0, at - 5), at)) && !value.slice(value.lastIndexOf('\n', at - 1) + 1, at).trim()) {
       event.preventDefault(); area.setRangeText('', at - 4, at, 'end');
     } else return;
     area.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+
+  // A new line starts lined up with the one before it, and 4 spaces further in after a colon.
+  // This listens to the browser's "a line break is about to be typed", which phone keyboards send too.
+  function onBefore(event) {
+    if (event.inputType !== 'insertLineBreak' && event.inputType !== 'insertParagraph') return;
+    const area = event.target, {selectionStart: at, selectionEnd: end, value} = area;
+    const lineStart = value.lastIndexOf('\n', at - 1) + 1, current = value.slice(lineStart, at), space = current.match(/^\s*/)[0];
+    event.preventDefault(); area.setRangeText(`\n${space}${current.trimEnd().endsWith(':') ? '    ' : ''}`, at, end, 'end');
+    area.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+  // The code keys under the editor (shown on touch screens): signs that are slow to reach on a phone keyboard.
+  function pressKey(area, key) {
+    const {selectionStart: at, selectionEnd: end, value} = area, lineStart = value.lastIndexOf('\n', at - 1) + 1;
+    if (key === 'in') { area.setRangeText('    ', lineStart, lineStart, 'end'); area.selectionStart = area.selectionEnd = at + 4; }
+    else if (key === 'out') { const cut = Math.min(4, value.slice(lineStart).match(/^ */)[0].length); area.setRangeText('', lineStart, lineStart + cut, 'end'); area.selectionStart = area.selectionEnd = Math.max(lineStart, at - cut); }
+    else if (key.length === 2 && at === end) { area.setRangeText(key, at, end, 'end'); area.selectionStart = area.selectionEnd = at + 1; }   // a pair: the cursor goes between
+    else area.setRangeText(key, at, end, 'end');
+    area.focus(); area.dispatchEvent(new Event('input', {bubbles: true}));
   }
 
   // ---- Wiring ----
@@ -315,9 +334,15 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
     bindPieces();
     host.querySelectorAll('.py-lab .py-listing li').forEach((item) => item.onclick = () => { if (lab.mode === 'step') return; lab.focus = Number(item.dataset.line); showPieces(); });
     if (area) {
-      area.onkeydown = onKey;
+      area.onkeydown = onKey; area.addEventListener('beforeinput', onBefore);
+      host.querySelectorAll('.py-keys [data-key]').forEach((button) => button.onclick = () => pressKey(area, button.dataset.key));
       area.onkeyup = area.onclick = () => { const at = lineAtCursor(); if (at !== lab.focus) { lab.focus = at; showPieces(); } };
-      area.oninput = () => {
+      area.oninput = (event) => {
+        // Curly quotes and long dashes from a phone or Mac keyboard are turned back into the plain ones Python reads:
+        // what was just typed character by character, and pasted code as a whole.
+        const at = area.selectionStart, data = typeof event?.data === 'string' ? event.data : '', fixed = plainTyping(data);
+        if (data && fixed !== data && area.value.slice(at - data.length, at) === data) { area.setRangeText(fixed, at - data.length, at, 'end'); }
+        else { const typed = tidyTyping(area.value); if (typed !== area.value) { area.value = typed; area.selectionStart = area.selectionEnd = Math.min(at, typed.length); } }
         lab.source = area.value; remember();
         lab.focus = lineAtCursor(); showPieces();
         area.rows = Math.max(5, lab.source.split('\n').length + 1);

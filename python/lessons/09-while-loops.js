@@ -143,7 +143,7 @@ print("Correct")`,
       title: 'Password, please',
       task: [
         'Write a program that asks `Password: ` again and again until the person types `sesame`. Count how many times the person had to type.',
-        'When the password is right, print two lines. If the person types `apple`, then `sesam`, then `sesame`, the output is:',
+        'Print nothing after a wrong password. When the password is right, print two lines. If the person types `apple`, then `sesam`, then `sesame`, the output is:',
         '`Welcome`',
         '`Tries: 3`',
         'If the first try is already right, it prints `Tries: 1`.'

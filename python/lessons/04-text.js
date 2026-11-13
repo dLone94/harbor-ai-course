@@ -271,7 +271,7 @@ print("Characters:", len(team))`,
 code = city[0] + city[-1]
 print(f"City: {city.title()}")
 print(f"Code: {code.upper()}{len(city)}")`,
-      mustUse: ['[0]', '[-1]', 'len'],
+      mustUse: ['[0]', 'len'],
       hints: [
         'The first letter is `city[0]` and the last is `city[-1]`. Join the two and save them: `code = city[0] + city[-1]`. Then `code.upper()` gives capital letters and `len(city)` counts the letters.',
         'The two lines are `print(f"City: {city.title()}")` and `print(f"Code: {code.upper()}{len(city)}")`.'

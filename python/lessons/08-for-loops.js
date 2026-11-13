@@ -126,7 +126,7 @@ total = 0
 for price in prices:
     total += price
 print("Total:", total)`,
-      mustUse: ['for', '+='],
+      mustUse: ['for'],
       hints: [
         '`total = 0` is inside the loop, so the total is set back to 0 on every turn. Where should that line go so that it runs only once, at the start?',
         'Move `total = 0` above the `for` line, at the left edge. Then pull the `print` line back to the left edge too, so that it runs once, after the loop.'
@@ -289,7 +289,7 @@ for price in prices:
         cheap.append(price)
 print("You buy:", cheap)
 print("You pay:", sum(cheap))`,
-      mustUse: ['for', 'if', 'append'],
+      mustUse: ['for', 'if'],
       hints: [
         'Make an empty list before the loop: `cheap = []`. Inside the loop, an `if` checks `price <= 10`, and `.append()` adds that price to the new list. `sum()` adds up a list of numbers.',
         'Under `if price <= 10:` write `cheap.append(price)` with 8 spaces in front. After the loop come `print("You buy:", cheap)` and `print("You pay:", sum(cheap))`.'

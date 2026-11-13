@@ -86,7 +86,7 @@ print("Both rooms:", room + hall)`,
       title: 'Write the function double',
       task: [
         'Write a function named `double` with one parameter `n`. It returns twice that number.',
-        'The two lines under your code call your function and print what it gives back. The output should be:',
+        'Write only the function. The page adds two lines after your code that call it and print what it gives back. The output should be:',
         '`8`',
         '`20`',
         'Do not use `print` inside the function. Use `return`.'
@@ -128,7 +128,7 @@ print(show_double(5))`,
       fix: true,
       title: 'Fix the function that gives None',
       task: [
-        'This function should return the average of a list of numbers. The two lines under it should print:',
+        'This function should return the average of a list of numbers. The two lines that the page adds after it should print:',
         '`7.0`',
         '`15.0`',
         'Press “Run and check”. Both lines print `None`. The calculation is right, so what is missing?'
@@ -154,7 +154,7 @@ print(average([10, 20]))`,
       title: 'Adult or not?',
       task: [
         'Write a function `is_adult` with one parameter `age`. It returns `True` if the age is 18 or more, and `False` if it is less.',
-        'The three lines under your code test it with the ages 18, 12 and 40. The output should be:',
+        'Write only the function. The page adds three lines after your code that test it with the ages 18, 12 and 40. The output should be:',
         '`True`',
         '`False`',
         '`True`'
@@ -198,8 +198,8 @@ welcome("Cleo")`,
       title: 'Price with tax',
       task: [
         'Write a function `price_with_tax` with two parameters: `price` and `percent`. The parameter `percent` has the default value 20.',
-        'The function adds the tax to the price and returns the new price, rounded to 2 digits after the point. The tax is `price * percent / 100`.',
-        'The three lines under your code test it. The output should be:',
+        'The function adds the tax to the price and returns the new price, rounded with `round()` to 2 digits after the point. The tax is `price * percent / 100`.',
+        'Write only the function. The page adds three lines after your code that test it. The output should be:',
         '`60.0`',
         '`55.0`',
         '`23.99`'
@@ -225,7 +225,7 @@ print(price_with_tax(19.99))`,
       title: 'Write the function square',
       task: [
         'Write a function named `square` with one parameter `n`. It returns the number multiplied by itself.',
-        'The two lines under your code call your function and print what it gives back. The output should be:',
+        'Write only the function. The page adds two lines after your code that call it and print what it gives back. The output should be:',
         '`9`',
         '`100`'
       ],
@@ -248,7 +248,7 @@ print(square(10))`,
       title: 'A function that shouts',
       task: [
         'Write a function `shout` with one parameter `word`. It returns the same text in capital letters, with `"!"` joined to the end.',
-        'The two lines under your code test it. The output should be:',
+        'Write only the function. The page adds two lines after your code that test it. The output should be:',
         '`GOAL!`',
         '`WE WON!`'
       ],
@@ -271,7 +271,7 @@ print(shout("we won"))`,
       title: 'Hours and minutes as minutes',
       task: [
         'Write a function `total_minutes` with two parameters: `hours` and `minutes`. It returns the whole time in minutes. One hour has 60 minutes.',
-        'The three lines under your code test it. The last one adds two results together. The output should be:',
+        'Write only the function. The page adds three lines after your code that test it, and the last one adds two results together. The output should be:',
         '`90`',
         '`125`',
         '`105`'
@@ -297,7 +297,7 @@ print(total_minutes(0, 45) + total_minutes(1, 0))`,
       task: [
         'Write a function `pasta_grams` with two parameters: `people` and `per_person`. The parameter `per_person` has the default value 100.',
         'The function returns how many grams of pasta to cook: the number of people times the grams for one person.',
-        'The three lines under your code test it. The output should be:',
+        'Write only the function. The page adds three lines after your code that test it. The output should be:',
         '`400`',
         '`500`',
         '`100`'
@@ -322,7 +322,7 @@ print(pasta_grams(1))`,
       title: 'Points for a football team',
       task: [
         'A football team gets 3 points for a win, 1 point for a draw and 0 points for a loss. Write a function `points` with one parameter `results`: a list of texts like `"win"`, `"draw"` and `"loss"`.',
-        'The function goes through the list, adds up the points and returns the total. The three lines under your code test it. The output should be:',
+        'The function goes through the list, adds up the points and returns the total. The page adds three lines after your code that test it. The output should be:',
         '`4`',
         '`10`',
         '`0`'
