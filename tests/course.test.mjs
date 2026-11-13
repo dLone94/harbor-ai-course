@@ -12,7 +12,8 @@ const requestedConcepts = [
   'fastapi', 'pytorch', 'ollama', 'llm', 'api', 'sdk', 'tokens', 'context',
   'inference', 'rag', 'embeddings', 'vector-db', 'mcp', 'agents', 'finetuning',
   'prompt', 'system-prompts', 'api-keys', 'attention', 'pretraining', 'temperature', 'json',
-  'git', 'github', 'npm', 'frontend', 'backend', 'server', 'database', 'cloud', 'frontier-model', 'multimodal', 'open-weights', 'parameters', 'hallucinations'
+  'git', 'github', 'npm', 'frontend', 'backend', 'server', 'database', 'cloud', 'frontier-model', 'multimodal', 'open-weights', 'parameters', 'hallucinations',
+  'canvas', 'webgl', 'gpu', 'shaders', 'particles'
 ];
 
 test('Model comparisons require the same nonempty task set and compare only shared evidence',()=>{
@@ -28,7 +29,7 @@ test('Model comparisons require the same nonempty task set and compare only shar
 });
 
 test('Every requested concept has substantive teaching, practice, and an exam scenario', () => {
-  assert.equal(lessons.length, 43); // Original course plus seven complete-AI-literacy lessons.
+  assert.equal(lessons.length, 48); // Original course, seven complete-AI-literacy lessons, five graphics lessons.
   assert.equal(new Set(lessons.map(lesson => lesson.id)).size, lessons.length);
   for (const id of requestedConcepts) {
     assert(lessons.some(lesson => lesson.id === id), `Missing requested concept: ${id}`);
@@ -78,8 +79,8 @@ test('Every lesson provides an AI coding bridge, explained words, and three spec
 
 test('Every lesson has an authored visual, with readable diagrams for 27 process concepts', () => {
   assert.deepEqual([...new Set([...Object.keys(sceneCatalog),...diagramLessonIds])].sort(), lessons.map(lesson => lesson.id).sort());
-  assert.equal(diagramLessonIds.length,27);
-  assert.equal(new Set(diagramLessonIds).size,27);
+  assert.equal(diagramLessonIds.length,32);
+  assert.equal(new Set(diagramLessonIds).size,32);
   assert(diagramLessonIds.every(id=>lessons.some(lesson=>lesson.id===id)));
   assert.equal(lessons.filter(lesson=>!diagramLessonIds.includes(lesson.id)).length,16);
   for (const lesson of lessons.filter(lesson=>sceneCatalog[lesson.id])) {
@@ -180,7 +181,7 @@ test('Learning paths cover every concept and comparisons link real lessons', () 
   const ids=lessons.map(l=>l.id);
   assert.deepEqual(Object.keys(conceptKinds).sort(),[...ids].sort());
   assert(learningPaths.some(p=>p.id==='essentials'&&p.lessonIds.length===23));
-  assert(learningPaths.some(p=>p.id==='build-app'&&p.lessonIds.length===20));
+  assert(learningPaths.some(p=>p.id==='build-app'&&p.lessonIds.length===25));
   assert.equal(new Set(learningPaths.slice(0,2).flatMap(path=>path.lessonIds)).size,lessons.length);
   assert.equal(learningPaths.slice(0,2).flatMap(path=>path.lessonIds).length,lessons.length);
   for(const path of learningPaths){assert(path.title&&path.description);assert.equal(new Set(path.lessonIds).size,path.lessonIds.length);assert(path.lessonIds.every(id=>ids.includes(id)));}
@@ -249,7 +250,8 @@ test('Version 8.2 reviews migrate by lesson ID without assigning saved answers t
  assert.equal(restored.reviews['build-app'].index,reviewForPath('build-app').lessonIds.indexOf('vector-db'));
  assert.equal(Object.keys(restored.reviews.essentials.answers).length,16);
  assert.equal(restored.reviews.essentials.submitted,false);
- assert.equal(restored.reviews['build-app'].submitted,true);
+ assert.equal(Object.keys(restored.reviews['build-app'].answers).length,20);
+ assert.equal(restored.reviews['build-app'].submitted,false,'Five new graphics questions reopen the app-building review');
  assert.deepEqual(loadState({getItem:()=>JSON.stringify(restored)}),restored,'Migration is idempotent');
  restored.reviews.essentials=freshReview();
  assert.deepEqual(loadState({getItem:()=>JSON.stringify(restored)}).reviews.essentials,freshReview(),'A reset review does not regain moved answers');
@@ -281,7 +283,7 @@ test('Saved review order snapshots make later reordering safe and reject ambiguo
 });
 
 test('Path reviews contain only their taught concepts and the full review preserves legacy order',()=>{
- for(const [id,count] of [['essentials',23],['build-app',20]]){
+ for(const [id,count] of [['essentials',23],['build-app',25]]){
   const path=learningPaths.find(item=>item.id===id),review=reviewForPath(id);
   assert.equal(review.id,id);assert(review.title&&review.description);
   assert.equal(review.href,`#exam/${id}`);
@@ -493,7 +495,8 @@ test('Every lesson has a learning outcome, practical application, and choice-spe
 test('Expanded lessons retain legacy question order and clear model and tool boundaries',()=>{
  const ids=['javascript','nodejs','threejs','react','nextjs','typescript','python','fastapi','api','sdk','pytorch','ollama','llm','tokens','context','inference','rag','embeddings','vector-db','mcp','agents','finetuning','git','github','npm','vercel','frontend','backend','server','database','cloud','frontier-model','multimodal','open-weights','parameters','hallucinations'];
  assert.deepEqual(lessons.slice(0,36).map(l=>l.id),ids);
- assert.deepEqual(lessons.slice(36).map(l=>l.id),['prompt','system-prompts','api-keys','attention','pretraining','temperature','json']);
+ assert.deepEqual(lessons.slice(36,43).map(l=>l.id),['prompt','system-prompts','api-keys','attention','pretraining','temperature','json']);
+ assert.deepEqual(lessons.slice(43).map(l=>l.id),['canvas','webgl','gpu','shaders','particles']);
  const coding=/Codex|Claude Code|helper|coding|Notes|Save|app|model|project|classifier|SDK|API|record|note|test|file/i;
  for(const l of lessons){
   assert(l.aiPrompt.trim().length>35,l.id+' needs a usable example instruction');

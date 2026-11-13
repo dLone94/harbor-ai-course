@@ -420,5 +420,50 @@ Object.assign(simpleTerms, {
     ],
     example: 'The reply contains title: Send draft and done: false, so the app can inspect each field before adding the task.',
     steps: ['People write information loosely.', 'JSON writes it as labelled pairs: a name and its value.', 'Any program can read that, so it\'s how apps pass data around.']
+  },
+  canvas: {
+    meaning: 'Think of a whiteboard hung inside a web page. Code is the marker: it can draw lines, shapes and pictures anywhere on the board. The board keeps only what is painted on it, so to move something the code wipes it and draws again, many times a second.',
+    comparisons: [
+      { id: 'webgl', difference: 'A canvas is the board on the page. WebGL is one way of painting on that board, using the graphics chip for speed.' },
+      { id: 'frontend', difference: 'The frontend is everything you see and touch in an app. A canvas is one area inside it that code paints freely.' }
+    ],
+    example: 'A weather page draws a moving rain map on a canvas.',
+    steps: ['A blank canvas sits inside the page.', 'Drawing commands paint a ball on it.', 'Each frame the canvas is cleared and the ball is painted further along.']
+  },
+  webgl: {
+    meaning: 'Imagine a mural that one painter would need a week for. WebGL lets a web page hand that mural to a crew of thousands who each paint one small square at the same moment. The crew is the graphics chip, and WebGL is the doorway a page uses to reach it.',
+    comparisons: [
+      { id: 'canvas', difference: 'A canvas is the area being painted. WebGL is the fast way to paint it, through the graphics chip.' },
+      { id: 'threejs', difference: 'WebGL is the low-level doorway to the graphics chip. Three.js is a friendlier toolkit built on top of it.' }
+    ],
+    example: 'A map you can tilt and spin smoothly in the browser.',
+    steps: ['The page holds thousands of points to draw.', 'WebGL hands them to the graphics chip.', 'The chip returns a finished frame, many times a second.']
+  },
+  gpu: {
+    meaning: 'Picture a giant coloring page with two million squares. One careful person would need hours. A GPU is like a hall with thousands of people who each color a few squares at the same moment, so the page is done in a blink. Screens need that for every frame, and AI models need the same kind of teamwork for their arithmetic.',
+    comparisons: [
+      { id: 'server', difference: 'A server is a whole computer that answers requests. A GPU is one chip inside a computer, good at many small sums at once.' },
+      { id: 'inference', difference: 'Inference is a model producing an answer. A GPU is the hardware that usually makes it fast enough.' }
+    ],
+    example: 'A phone’s GPU redraws the whole screen sixty times a second while you scroll.',
+    steps: ['One processor colors pixels one after another.', 'A GPU colors thousands of pixels at the same moment.', 'The same chip does a model’s arithmetic, many numbers at once.']
+  },
+  shaders: {
+    meaning: 'Imagine a crew of thousands of painters who all hold the same short instruction card. One card says where each dot goes. Another says what color each tiny square should be. A shader is that card: one small rule the graphics chip follows for every point and every pixel.',
+    comparisons: [
+      { id: 'webgl', difference: 'WebGL is the doorway to the graphics chip. Shaders are the small programs you send through it.' },
+      { id: 'javascript', difference: 'JavaScript runs on the main processor and decides what happens. A shader runs on the graphics chip and decides how each point and pixel looks.' }
+    ],
+    example: 'A rule that makes each dot bright in the middle and soft at the edge.',
+    steps: ['A rule decides where every dot goes.', 'A second rule decides the color of every pixel.', 'Change one number and every dot changes at once.']
+  },
+  particles: {
+    meaning: 'Think of a stadium crowd holding up colored cards. Each person only knows their own card and when to raise it, yet from far away you see a picture. A particle system works the same way: thousands of tiny dots each follow one small rule, and together they form a word, smoke or a moving shape.',
+    comparisons: [
+      { id: 'shaders', difference: 'A particle system is the idea: many dots following one rule. A shader is the small program that carries out that rule for each dot.' },
+      { id: 'threejs', difference: 'Three.js arranges solid 3D objects, lights and a camera. A particle system builds its picture from loose dots instead.' }
+    ],
+    example: 'The title on this page forming out of points of light.',
+    steps: ['Thousands of dots start scattered.', 'Each dot gets a target on the letters of a word.', 'Every frame each dot moves a little toward its target.']
   }
 });

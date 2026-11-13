@@ -258,5 +258,35 @@ export const explanations = {
     plain: 'JSON is a simple way to write information as labeled values that programs can read.',
     simple: 'JSON is a simple text format that writes information as labeled pieces, such as a title saying “Buy milk” and a done value saying false. Think of a lunchbox with named compartments. When an app asks an AI for structured output in JSON, it can read each piece reliably, but neat formatting does not make the content correct.',
     detail: 'JSON, short for JavaScript Object Notation, is a text format for structured data: objects with named fields, lists, text, numbers, true or false values, and null for empty. Almost every programming language can read it, so it is the usual way APIs exchange data. Structured output means asking a model to reply in JSON that matches a schema, a description of the required fields and their value types, so code can use the answer without guessing. Many services can enforce the shape, but a valid shape is not a correct answer: fields can still hold invented facts, so check content before acting on it.'
+  },
+  canvas: {
+    five: 'A canvas is like a whiteboard on a web page. The computer draws a picture on it very fast. To make a ball move, it wipes the board and draws the ball again a tiny bit further, over and over.',
+    plain: 'A canvas is an area of a web page that code can paint pictures on.',
+    simple: 'A canvas is a blank rectangle inside a web page that JavaScript can draw on, like a whiteboard and a very fast marker. It holds only the finished picture, so to animate something the code wipes it and draws again many times a second. Charts, simple games and animated backgrounds often use one.',
+    detail: 'A canvas is an HTML element that gives JavaScript a grid of pixels to paint. The usual “2D context” offers drawing commands for lines, shapes, images and text. Unlike ordinary page elements, what is drawn is not kept as objects: the canvas remembers only the resulting pixels, so animation means clearing and redrawing each frame, usually about sixty times a second. The same element can instead hand out a WebGL context, which draws through the graphics chip. Because a canvas is one picture, its content is invisible to screen readers and search unless the page provides text as well.'
+  },
+  webgl: {
+    five: 'WebGL lets a web page ask the computer’s picture helper to draw. The picture helper is very fast. It can draw thousands of tiny dots at the same time. That is why everything moves so smoothly.',
+    plain: 'WebGL is a browser feature that lets a page draw using the graphics chip.',
+    simple: 'WebGL is built into browsers and lets a page draw on a canvas with the device’s graphics chip instead of doing all the work in ordinary code. It is like handing a big coloring job to a team instead of one person. Maps, 3D viewers and backgrounds full of moving dots use it.',
+    detail: 'WebGL is a browser API that exposes the graphics chip (GPU) to JavaScript through a canvas. The page uploads data such as point positions into buffers and supplies two shader programs: a vertex shader that places each point and a fragment shader that colors each pixel. The chip runs these for many points and pixels in parallel, which is why large scenes stay smooth. WebGL is low level: libraries such as Three.js are built on top of it. It can be unavailable or lost while a page runs, so careful pages offer a fallback and keep important content as ordinary text.'
+  },
+  gpu: {
+    five: 'A GPU is a helper inside the computer with thousands of tiny hands. Each hand does one small job, all at the same time. That is how it colors a whole picture in a blink.',
+    plain: 'A GPU is a chip that does a great many small calculations at once.',
+    simple: 'A GPU is a chip made for doing huge numbers of small calculations at the same moment. Think of thousands of people each coloring one square of a giant picture together. It was built for drawing screens, and the same strength now runs AI models.',
+    detail: 'A GPU (graphics processing unit) contains thousands of simple processing units that work in parallel. It was designed to compute the color of every pixel for every frame, a job made of many similar, independent calculations. Running or training a neural network is the same kind of job: multiplying and adding very large tables of numbers. That is why GPUs became the standard hardware for AI. A GPU has its own memory, and a model must fit into it to run at full speed; tasks that happen strictly one step after another gain little from it.'
+  },
+  shaders: {
+    five: 'A shader is a tiny rule the computer follows for every dot in a picture. The rule might say: be bright in the middle and softer at the edge. The computer follows it for every dot, super fast.',
+    plain: 'A shader is a small program the graphics chip runs for every point and pixel.',
+    simple: 'A shader is a very short program that the graphics chip runs over and over: once for each point to place it, and once for each pixel to color it. It is like giving every painter in a huge crew the same one-line instruction. Change that instruction and the whole picture changes.',
+    detail: 'Shaders are small programs written in a language such as GLSL and run on the GPU. The vertex shader runs once per point (vertex) and outputs its position on screen, and in particle effects also its size. The fragment shader runs once per pixel covered and outputs a color. Values from the page, called uniforms, such as the current time or the pointer position, let the same rule produce movement. Because one shader governs everything it draws, a tiny edit changes the entire image, and a small error can blank it.'
+  },
+  particles: {
+    five: 'A particle system is a picture made of lots and lots of tiny dots, like fireflies. Each firefly knows only one thing: where to fly. When they all fly to their places, you see a word or a shape.',
+    plain: 'A particle system draws a moving shape out of thousands of tiny dots.',
+    simple: 'A particle system makes a picture out of thousands of tiny dots instead of solid shapes. Every dot follows the same simple rule, for example “move a little toward your spot”. Like a flock of birds, no single dot knows the shape; you see it only when they move together. Smoke, sparks and the moving dots in this app work this way.',
+    detail: 'A particle system stores a small set of numbers for each particle, typically a position, one or more target positions and a random seed, and applies one shared rule to all of them every frame. On the web the numbers are sent to the graphics chip once, and a vertex shader computes each particle’s position from them and the current time, so tens of thousands can move smoothly. Targets can be sampled from anything, such as the pixels of a word drawn off screen. The effect is decoration: the page should keep real text, lower the count on weaker devices and stop when reduced motion is requested.'
   }
 };
