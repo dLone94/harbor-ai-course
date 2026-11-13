@@ -22,7 +22,18 @@ for item in cart:
     total += price
 
 print(f"Total: {total:.2f}")`,
-      tryIt: 'Step through it once. Then add one more `"milk"` to the cart and work out the new total in your head before you run it.'
+      tryIt: 'Step through it once. Then add one more `"milk"` to the cart and work out the new total in your head before you run it.',
+      math: {
+        ideas: ['total', 'decimals'],
+        steps: [
+          'The cart has 4 things. For each one the loop looks up the price and adds it to a running total that starts at 0.',
+          'Turn 1, `"tea"`: 0 + 2.2 = 2.2.',
+          'Turn 2, `"egg"`: 2.2 + 0.3 = 2.5.',
+          'Turn 3, `"egg"` again: 2.5 + 0.3 = 2.8. The egg is in the cart twice, so its price is added twice.',
+          'Turn 4, the last one, `"milk"`: 2.8 + 1.5 = 4.3.',
+          '`:.2f` shows every amount with 2 digits after the point, the way money is written. So 2.2 is shown as `2.20` and 4.3 as `4.30`.'
+        ]
+      }
     },
     {
       kind: 'predict',
@@ -49,7 +60,17 @@ print("Failed:", failed)`,
         'High: 2\nPassed: 2\nFailed: 3'
       ],
       answer: 1,
-      why: 'For each mark Python takes the first branch that is True and skips the others, so 80 and 91 count as high and not again as passed. The marks 72, 58 and 50 are passed, because `>=` includes 50 itself, and 45 and 30 are failed.'
+      why: 'For each mark Python takes the first branch that is True and skips the others, so 80 and 91 count as high and not again as passed. The marks 72, 58 and 50 are passed, because `>=` includes 50 itself, and 45 and 30 are failed.',
+      math: {
+        ideas: ['compare', 'total'],
+        steps: [
+          'Each mark gets up to two questions, in this order: is it 80 or more? If not, is it 50 or more? `>=` includes the number itself.',
+          '72 is not 80 or more, but it is 50 or more: `passed`. 45 is less than 50: `failed`. 80 is 80 or more, because 80 itself counts: `high`.',
+          '58 is 50 or more: `passed`. 30 is less than 50: `failed`. 91 is 80 or more: `high`. 50 is 50 or more, because 50 itself counts: `passed`.',
+          'Count each group. `high`: 80 and 91, so 2. `passed`: 72, 58 and 50, so 3. `failed`: 45 and 30, so 2.',
+          'Check: 2 + 3 + 2 = 7, and the list has 7 marks.'
+        ]
+      }
     },
     {
       kind: 'learn',
@@ -73,7 +94,18 @@ for count in steps:
 # 3. Show the results
 print("Total steps:", total)
 print("Good days:", good_days)`,
-      tryIt: 'Add a part 4 that prints the average number of steps per day: the total divided by `len(steps)`.'
+      tryIt: 'Add a part 4 that prints the average number of steps per day: the total divided by `len(steps)`.',
+      math: {
+        ideas: ['total', 'compare', 'average'],
+        steps: [
+          'The running total starts at 0. Turn 1: 0 + 4200 = 4200. Turn 2: 4200 + 8100 = 12300.',
+          'Turn 3: 12300 + 10500 = 22800. Turn 4: 22800 + 3900 = 26700.',
+          'Turn 5, the last one: 26700 + 12000 = 38700.',
+          'A good day has 8000 steps or more. 4200 and 3900 are less than 8000, so they are not counted.',
+          '8100, 10500 and 12000 are 8000 or more, so the counter goes 0 + 1 = 1, then 1 + 1 = 2, then 2 + 1 = 3.',
+          'The average would be the total divided by the number of days. There are 5 days: 38700 ÷ 5 = 7740. Python shows it as `7740.0`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -116,7 +148,19 @@ print("Days above 20:", warm_days)`,
         'Part 1 needs `max(temps)` and `min(temps)`. For part 2, the average is `sum(temps) / len(temps)`, and `round(average, 1)` keeps 1 digit. Part 3 is a counter that starts at 0 and a loop with an `if` inside.',
         'Part 3: `warm_days = 0`, then `for temp in temps:` with `if temp > 20:` and `warm_days += 1` inside. After the loop: `print("Days above 20:", warm_days)`.'
       ],
-      after: 'This report combined a list with `max()`, `min()`, `sum()` and `len()` from the lists lesson, `round()` from the numbers lesson, and a loop with an `if` and a counter from the loops lesson.'
+      after: 'This report combined a list with `max()`, `min()`, `sum()` and `len()` from the lists lesson, `round()` from the numbers lesson, and a loop with an `if` and a counter from the loops lesson.',
+      math: {
+        ideas: ['average', 'decimals', 'compare'],
+        steps: [
+          'Highest and lowest: the biggest number in the list is 25 and the smallest is 16. `max()` and `min()` find them for you.',
+          'The average, step 1: add all seven. 18 + 21 = 39, 39 + 24 = 63, 63 + 19 = 82, 82 + 25 = 107, 107 + 16 = 123, 123 + 23 = 146.',
+          'Step 2: divide the sum by the number of days, 7. 7 fits into 146 a bit more than 20 times, because 7 × 20 = 140. Exactly: 146 ÷ 7 = 20.857...',
+          'Round to 1 digit after the point: keep 20.8 and look at the next digit, 5. 5 or more rounds up, so the average is 20.9.',
+          'Days above 20: “above 20” means more than 20, and 20 itself would not count. 21, 24, 25 and 23 are above 20. That makes 4 days.',
+          '18, 19 and 16 are less than 20, so they are not counted. Check: 4 + 3 = 7 days.',
+          'In Python the sum is `sum(temps)`, the number of days is `len(temps)`, ÷ is `/`, and “more than” is `>`.'
+        ]
+      }
     },
     {
       kind: 'predict',
@@ -137,7 +181,17 @@ for mark in marks:
     print(mark, grade(mark))`,
       options: ['A\nC\nB\nF', '95 A\n62 C\n70 C\n41 F', '95 A\n62 C\n70 B\n41 F'],
       answer: 2,
-      why: 'Each turn prints the mark and then what `grade` returns for it. 62 is less than 70, so it falls to the next branch and gets a C, while 70 gets a B because `>=` includes 70 itself. This program combined a function with `return`, a list and a loop.'
+      why: 'Each turn prints the mark and then what `grade` returns for it. 62 is less than 70, so it falls to the next branch and gets a C, while 70 gets a B because `>=` includes 70 itself. This program combined a function with `return`, a list and a loop.',
+      math: {
+        ideas: ['compare'],
+        steps: [
+          'Each mark gets up to three questions, in this order: 90 or more? 70 or more? 50 or more? The first yes decides the letter.',
+          '95 is 90 or more, so it gets an A.',
+          '62 is not 90 or more and not 70 or more. But 62 is 50 or more, so it gets a C.',
+          '70 is not 90 or more. But 70 is 70 or more, because `>=` includes 70 itself, so it gets a B.',
+          '41 is less than 90, less than 70 and less than 50. No question gets a yes, so it gets an F.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -175,7 +229,18 @@ print("Best player:", best_name)`,
         'First bug: every `if` line ends with a colon. Second bug: the wrong number in the output is the score of one player, so `total` is not adding up. Which line changes `total`?',
         'Line 7 needs a colon: `if score > best_score:`. Line 6 replaces `total` on every turn. It should add to it: `total += score`.'
       ],
-      after: 'The two kinds of bugs need different tools: when Python stops, read the message and go to that line, and when the result is wrong, read the code or step through it. This program combined a dictionary, a loop over its pairs, a running total and an `if` that remembers the best value so far.'
+      after: 'The two kinds of bugs need different tools: when Python stops, read the message and go to that line, and when the result is wrong, read the code or step through it. This program combined a dictionary, a loop over its pairs, a running total and an `if` that remembers the best value so far.',
+      math: {
+        ideas: ['total', 'compare'],
+        steps: [
+          'The total should be the points of all three players added up: 0 + 12 = 12, then 12 + 7 = 19, then 19 + 15 = 34.',
+          'After the first fix the program shows 15 where 34 should be. 15 is only the last score, so the adding up is not happening.',
+          'The best player: start with a best score of 0 and compare every score with the best so far.',
+          'Ana: 12 is more than 0, so Ana is the best so far, with 12.',
+          'Ben: 7 is not more than 12, so nothing changes.',
+          'Cleo: 15 is more than 12, so Cleo is the best now, with 15.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -212,7 +277,18 @@ print("Tries:", tries)`,
         'Use a `while` loop, because nobody knows how many guesses the person needs. Inside the loop, turn the answer into a number with `int(input("Guess: "))`, add 1 to `tries`, and compare the guess with `secret` using `if`, `elif` and `else`.',
         'One way: `while True:`. Inside it: `guess = int(input("Guess: "))`, then `tries += 1`, then `if guess == secret:` with `break`, then `elif guess < secret:` with `print("Too low")`, then `else:` with `print("Too high")`. After the loop: `print("Correct")` and `print("Tries:", tries)`.'
       ],
-      after: 'This game combined `input()` with `int()`, a `while` loop with `break`, a counter, and `if`, `elif` and `else`. It is a complete small game in 13 lines.'
+      after: 'This game combined `input()` with `int()`, a `while` loop with `break`, a counter, and `if`, `elif` and `else`. It is a complete small game in 13 lines.',
+      math: {
+        ideas: ['compare', 'total'],
+        steps: [
+          'With the answers 3, 9 and 7: compare each guess with the secret number 7, and count every guess.',
+          'The person guesses 3: the counter goes 0 + 1 = 1. 3 is less than 7, so it is too low.',
+          'The person guesses 9: the counter goes 1 + 1 = 2. 9 is more than 7, so it is too high.',
+          'The person guesses 7: the counter goes 2 + 1 = 3. 7 is equal to 7, so the loop stops.',
+          'In Python “less than” is `<`, “more than” is `>`, and “equal to” is `==`, with two signs.',
+          'The counter starts at 0 here, because every guess is asked for inside the loop, also the first one.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -253,7 +329,18 @@ print("Different words:", len(counts))`,
         'Part 1 is the counting pattern from the dictionaries lesson. Go through `words`. For each word, take the count so far with `counts.get(word, 0)`, add 1 and save it back under the same key.',
         'Part 1: `for word in words:` with `counts[word] = counts.get(word, 0) + 1` inside. Part 2: `for word, count in counts.items():` with `print(word, count)` inside. Part 3: `print("Different words:", len(counts))`.'
       ],
-      after: 'Two loops, one after the other: the first builds the dictionary and the second reads it. You combined a list, the counting pattern with `.get()`, a loop over `.items()` and `len()`.'
+      after: 'Two loops, one after the other: the first builds the dictionary and the second reads it. You combined a list, the counting pattern with `.get()`, a loop over `.items()` and `len()`.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'Counting means adding 1 each time: take the count so far for the word, then add 1.',
+          'Word 1, `"to"`: not seen before, so the count so far is 0. Then 0 + 1 = 1.',
+          'Word 2, `"be"`: not seen before, so again 0 + 1 = 1. The words `"or"` and `"not"` are new too, and each gets 0 + 1 = 1.',
+          'Word 5, `"to"` again: the count so far is 1. Then 1 + 1 = 2.',
+          'Word 6, the last one, `"be"` again: 1 + 1 = 2.',
+          'There are 4 different words, and `len(counts)` counts them. Check: 2 + 2 + 1 + 1 = 6, and the list has 6 words.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -303,7 +390,18 @@ print("Average:", total / len(marks))`,
         'Build it part by part and run it after each part. For part 1, write `def result(mark):` with an `if` and an `else` inside, each with its own `return`. Test it with `print(result(82))` before you go on.',
         'Part 2: set `passed = 0` and `total = 0`, then `for name, mark in marks.items():`. Inside: `print(f"{name}: {mark} {result(mark)}")`, then `total += mark`, then `if result(mark) == "pass":` with `passed += 1`. Part 3: `print("Passed:", passed)` and `print("Average:", total / len(marks))`.'
       ],
-      after: 'You wrote a program of about 20 lines with a function, a dictionary, a loop, a counter, a running total and an f-string. These few patterns are what most programs are made of. With them you can read and write real Python.'
+      after: 'You wrote a program of about 20 lines with a function, a dictionary, a loop, a counter, a running total and an f-string. These few patterns are what most programs are made of. With them you can read and write real Python.',
+      math: {
+        ideas: ['average', 'compare', 'total'],
+        steps: [
+          '“50 or more” includes 50 itself: the sign `>=`. 82 is 50 or more: `"pass"`. 47 is less than 50: `"fail"`. 66 is 50 or more: `"pass"`.',
+          'Count the students who passed, Ana and Cleo: 0 + 1 = 1, then 1 + 1 = 2.',
+          'Add up the marks with a running total: 0 + 82 = 82, then 82 + 47 = 129, then 129 + 66 = 195.',
+          'The average is the sum divided by how many marks there are. There are 3 marks: 195 ÷ 3 = 65.',
+          'Dividing with `/` always gives a number with a point in Python, so the average is shown as `65.0`.',
+          'In Python the number of marks is `len(marks)`, so you do not type the 3 yourself.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -339,7 +437,18 @@ print("Even numbers:", even)`,
         'This is the counter pattern: a variable that starts at 0, a `for` loop over the list, and an `if` inside the loop that adds 1 only for the even numbers.',
         'Write `even = 0`, then `for number in numbers:` with `if number % 2 == 0:` and `even += 1` inside. After the loop: `print("Even numbers:", even)`.'
       ],
-      after: '`even = 0` stands before the loop, so it runs once, at the start. `even += 1` stands under the `if`, so it runs only for the numbers that pass the test `number % 2 == 0`.'
+      after: '`even = 0` stands before the loop, so it runs once, at the start. `even += 1` stands under the `if`, so it runs only for the numbers that pass the test `number % 2 == 0`.',
+      math: {
+        ideas: ['even', 'sharing', 'total'],
+        steps: [
+          'A number is even when it splits into two equal whole parts with nothing left over. `%` gives what is left over after dividing.',
+          'The number 4: 2 fits into 4 exactly 2 times, because 2 × 2 = 4. Nothing is left, so 4 % 2 = 0 and 4 is even.',
+          'The number 7: 2 fits into 7 only 3 times, because 3 × 2 = 6 and 4 × 2 = 8 is too much. 7 - 6 = 1 is left, so 7 % 2 = 1 and 7 is odd.',
+          '10 is even, because 5 × 2 = 10 and nothing is left. 3 is odd, because 1 × 2 = 2 and 3 - 2 = 1 is left.',
+          '8 is even, because 4 × 2 = 8. 15 is odd, because 7 × 2 = 14 and 15 - 14 = 1 is left. 6 is even, because 3 × 2 = 6.',
+          'The even numbers are 4, 10, 8 and 6. The counter goes 0 + 1 = 1, then 1 + 1 = 2, then 2 + 1 = 3, then 3 + 1 = 4.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -377,7 +486,19 @@ print("Letters:", len(longest))`,
         'Start with `longest = ""`, a text with 0 letters, so the first word is sure to be longer. Inside the loop, compare `len(word)` with `len(longest)`.',
         'The loop is `for word in words:` with `if len(word) > len(longest):` and `longest = word` inside. After the loop: `print("Longest word:", longest)` and `print("Letters:", len(longest))`.'
       ],
-      after: '`longest` remembers the best word so far, and `longest = word` replaces it only when the `if` finds a longer one. It is the same idea as the best player in the score board: compare every item with the best so far.'
+      after: '`longest` remembers the best word so far, and `longest = word` replaces it only when the `if` finds a longer one. It is the same idea as the best player in the score board: compare every item with the best so far.',
+      math: {
+        ideas: ['compare'],
+        steps: [
+          '`len()` counts the letters of a word. The loop compares that number with the letters of the longest word so far.',
+          'At the start the longest word is the empty text, with 0 letters.',
+          '`"kiwi"` has 4 letters. 4 is more than 0, so it is the longest so far.',
+          '`"banana"` has 6 letters. 6 is more than 4, so it takes the place of `"kiwi"`.',
+          '`"fig"` has 3 letters. 3 is not more than 6, so nothing changes.',
+          '`"mandarin"` has 8 letters. 8 is more than 6, so it takes the place of `"banana"`.',
+          '`"plum"` has 4 letters. 4 is not more than 8, so `"mandarin"` stays the longest, with 8 letters.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -420,7 +541,18 @@ print(f"To pay: {food + tip:.2f}")`,
         'Part 1 is a running total: `food = 0`, then a loop that adds every price. Part 2 is an `if` with an `else`, and both branches give the variable `tip` a value.',
         'Part 2: `if food > 25:` with `tip = food * 10 / 100`, then `else:` with `tip = 0`. Part 3: `print(f"Food: {food:.2f}")`, `print(f"Tip: {tip:.2f}")` and `print(f"To pay: {food + tip:.2f}")`.'
       ],
-      after: 'Both branches of the `if` give `tip` a value, so the print lines after it can use `tip` in every case. `:.2f` inside the curly brackets shows each amount with two digits after the point, the way money is written.'
+      after: 'Both branches of the `if` give `tip` a value, so the print lines after it can use `tip` in every case. `:.2f` inside the curly brackets shows each amount with two digits after the point, the way money is written.',
+      math: {
+        ideas: ['percent', 'total', 'decimals'],
+        steps: [
+          'Add up the prices with a running total: 0 + 8.5 = 8.5, then 8.5 + 12 = 20.5, then 20.5 + 3.2 = 23.7, then 23.7 + 6.8 = 30.5.',
+          'Is the food more than 25 euros? 30.5 is more than 25, so there is a tip.',
+          '10 percent of the food: multiply by 10, then divide by 100. 30.5 × 10 = 305, then 305 ÷ 100 = 3.05.',
+          'To pay: the food plus the tip. 30.5 + 3.05 = 33.55.',
+          '`:.2f` shows 2 digits after the point, so 30.5 is shown as `30.50`. The other two amounts already have 2 digits.',
+          'In Python × is `*` and ÷ is `/`, so the tip is `food * 10 / 100`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -461,7 +593,19 @@ print("Warmest:", to_fahrenheit(max(celsius)), "F")`,
         'The function needs two lines: the `def` line with one parameter, and a `return` line with the calculation `degrees * 9 / 5 + 32`. The loop then calls the function once for each item of the list.',
         'Part 1: `def to_fahrenheit(degrees):` with `return degrees * 9 / 5 + 32` under it. Part 2: `for degrees in celsius:` with `print(degrees, "C is", to_fahrenheit(degrees), "F")` inside. Part 3: `print("Warmest:", to_fahrenheit(max(celsius)), "F")`.'
       ],
-      after: 'The calculation is written once, inside the function, and the program uses it five times: four times in the loop and once for the warmest temperature. The results end in `.0` because `/` always gives a decimal number.'
+      after: 'The calculation is written once, inside the function, and the program uses it five times: four times in the loop and once for the warmest temperature. The results end in `.0` because `/` always gives a decimal number.',
+      math: {
+        ideas: ['formula', 'order', 'decimals'],
+        steps: [
+          'The formula is a recipe with three steps, in this order: multiply by 9, divide by 5, add 32.',
+          '0 degrees: 0 × 9 = 0, then 0 ÷ 5 = 0, then 0 + 32 = 32.',
+          '10 degrees: 10 × 9 = 90, then 90 ÷ 5 = 18, then 18 + 32 = 50.',
+          '25 degrees: 25 × 9 = 225, then 225 ÷ 5 = 45, then 45 + 32 = 77.',
+          '35 degrees: 35 × 9 = 315, then 315 ÷ 5 = 63, then 63 + 32 = 95.',
+          'The warmest: the biggest number in the list is 35, and you already know that 35 degrees Celsius is 95 Fahrenheit.',
+          'In Python × is `*` and ÷ is `/`. Dividing gives a number with a point, so the results are shown as `32.0`, `50.0` and so on.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -507,7 +651,19 @@ print("Items to order:", len(to_order))`,
         'Start with `to_order = []`. The loop is `for item, count in stock.items():`. Inside it, check `count == 0` first and `count < 5` in an `elif`, because 0 is also less than 5 and only the first branch that is True runs.',
         'Under `if count == 0:` write `print(item, "is sold out")` and `to_order.append(item)`. Under `elif count < 5:` write `print(item, "is low:", count)` and `to_order.append(item)`. After the loop: `print("Order:", to_order)` and `print("Items to order:", len(to_order))`.'
       ],
-      after: 'The order of the checks matters: `count == 0` comes first, because 0 would also pass `count < 5` and Python takes only the first branch that is True. There is no `else`, so the items with 5 or more are skipped without a word.'
+      after: 'The order of the checks matters: `count == 0` comes first, because 0 would also pass `count < 5` and Python takes only the first branch that is True. There is no `else`, so the items with 5 or more are skipped without a word.',
+      math: {
+        ideas: ['compare', 'total'],
+        steps: [
+          'Each number gets up to two questions, in this order: is it equal to 0? If not, is it less than 5?',
+          '`"milk"`: 2 is not 0, but 2 is less than 5, so it is low.',
+          '`"bread"`: 0 is equal to 0, so it is sold out. 0 is less than 5 too, but the first yes decides.',
+          '`"eggs"`: 30 is not 0 and not less than 5, so nothing happens.',
+          '`"rice"`: 4 is not 0, but 4 is less than 5, so it is low.',
+          'Three names went into the list: 0 + 1 = 1, then 1 + 1 = 2, then 2 + 1 = 3. `len(to_order)` counts them for you.',
+          'In Python “equal to” is `==` and “less than” is `<`. 5 itself is not less than 5, so a count of 5 is fine.'
+        ]
+      }
     }
   ],
   recap: [

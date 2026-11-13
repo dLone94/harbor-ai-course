@@ -29,7 +29,17 @@ print("age")`,
 amount = 4
 print("One costs", price)
 print("Total:", price * amount)`,
-      tryIt: 'Change the price to 5 on line 1 and run it again. Both output lines change, and you only touched one number.'
+      tryIt: 'Change the price to 5 on line 1 and run it again. Both output lines change, and you only touched one number.',
+      math: {
+        ideas: ['multiply'],
+        steps: [
+          'Python swaps each name for the value in its box: `price` is 3 and `amount` is 4.',
+          'So `price * amount` becomes 3 × 4. The star `*` is the times sign.',
+          'Here it means 4 things that cost 3 each: 3 + 3 + 3 + 3 = 12.',
+          'So 3 × 4 = 12, and the last line shows `Total: 12`.',
+          'For the “Try it”, with a price of 5: 5 + 5 + 5 + 5 = 20. So 5 × 4 = 20.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -51,7 +61,17 @@ print("Saved:", per_week * weeks)`,
         'A variable is made with a name, then `=`, then the value: `weeks = 8`. Put it on its own line under `per_week = 5`.',
         'The last line gives `print()` two things with a comma between them: `print("Saved:", per_week * weeks)`.'
       ],
-      after: 'You made a variable and used two variables in a sum. The names `per_week` and `weeks` tell a reader what the numbers 5 and 8 mean.'
+      after: 'You made a variable and used two variables in a sum. The names `per_week` and `weeks` tell a reader what the numbers 5 and 8 mean.',
+      math: {
+        ideas: ['multiply'],
+        steps: [
+          'You save the same amount every week, so this is a times sum: 5 euros, 8 times.',
+          'Written out as adding: 5 + 5 + 5 + 5 + 5 + 5 + 5 + 5 = 40.',
+          'A shorter way: 2 weeks make 5 + 5 = 10 euros. 8 weeks are 4 times 2 weeks, so 10 × 4 = 40.',
+          'So 5 × 8 = 40.',
+          'In Python, times is `*`, and the two names stand in the place of the numbers.'
+        ]
+      }
     },
     {
       kind: 'learn',
@@ -69,7 +89,17 @@ score = score + 1
 print(score)
 score += 1
 print(score)`,
-      tryIt: 'Step through it and watch the value of `score` change in the Memory box. Then change the last `+= 1` to `+= 10`.'
+      tryIt: 'Step through it and watch the value of `score` change in the Memory box. Then change the last `+= 1` to `+= 10`.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'Follow the box called `score`. Line 1 puts 0 in it. Line 3 throws the 0 away and puts 5 in.',
+          'Line 5 is `score = score + 1`. First the right side, with the value in the box now: 5 + 1 = 6. Then the 6 goes into the box.',
+          'Line 7 is `score += 1`. It does the same in a shorter way: 6 + 1 = 7. Then the 7 goes into the box.',
+          'So the four `print()` lines show 0, 5, 6 and 7.',
+          'For the “Try it”, with `+= 10` in line 7: 6 + 10 = 16.'
+        ]
+      }
     },
     {
       kind: 'predict',
@@ -81,7 +111,16 @@ score += 1
 print(score)`,
       options: ['10', '15', '16', '10\n15\n16'],
       answer: 2,
-      why: 'Line 2 takes the old value 10, adds 5 and saves 15. Line 3 adds 1 more, which makes 16. Only the last line prints, so only the latest value is shown.'
+      why: 'Line 2 takes the old value 10, adds 5 and saves 15. Line 3 adds 1 more, which makes 16. Only the last line prints, so only the latest value is shown.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'Line 1 puts 10 in the box called `score`.',
+          'Line 2 takes the value in the box and adds 5: 10 + 5 = 15. Now the box holds 15.',
+          'Line 3 adds 1 more to that: 15 + 1 = 16. Now the box holds 16.',
+          'Only line 4 prints. It shows what is in the box at that moment: 16.'
+        ]
+      }
     },
     {
       kind: 'predict',
@@ -108,7 +147,16 @@ print(b)`,
 pears = 5
 fruit = apples + pears
 print("Fruit in the bowl:", fruit)`,
-      tryIt: 'Move the last line to the very top and run it. Read the message, then move the line back.'
+      tryIt: 'Move the last line to the very top and run it. Read the message, then move the line back.',
+      math: {
+        ideas: ['signs'],
+        steps: [
+          'Line 3 swaps the names for their values: `apples` is 6 and `pears` is 5.',
+          'So `apples + pears` becomes 6 + 5. To add in small moves, first fill up to 10: 6 + 4 = 10.',
+          'That used 4 of the 5. What is still to add: 5 - 4 = 1. Add it: 10 + 1 = 11.',
+          'So 6 + 5 = 11. The 11 is saved under the name `fruit`, and the last line shows it.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -136,7 +184,16 @@ print("With bonus:", total)`,
         'Line 3: compare the names letter by letter with lines 1 and 2. Capital letters count, so `Red_team` is not the same name as `red_team`.',
         'Line 5 uses `total`, but `total` gets its value one line later. Swap the last two lines so that `total = points + 5` comes first.'
       ],
-      after: 'Two messages, two different causes. A name spelled differently is fixed by making both places match. A name used too early is fixed by moving the line that gives it a value higher up.'
+      after: 'Two messages, two different causes. A name spelled differently is fixed by making both places match. A name used too early is fixed by moving the line that gives it a value higher up.',
+      math: {
+        ideas: ['signs'],
+        steps: [
+          'The numbers in this program are right. Only the names are wrong. Here are the sums, so that you can check your output.',
+          'Points together is the red team plus the blue team: 7 + 8 = 15.',
+          'In small moves: 7 + 3 = 10. That used 3 of the 8, so 8 - 3 = 5 are still to add. 10 + 5 = 15.',
+          'With the bonus, 5 more points come on top of the 15: 15 + 5 = 20.'
+        ]
+      }
     },
     {
       kind: 'learn',
@@ -176,7 +233,17 @@ print("Together:", each * friends)`,
         'Start with three lines that save the numbers: `ticket = 9`, `popcorn = 4`, `friends = 3`. What one friend pays is `ticket + popcorn`.',
         'Save that sum in a fourth variable: `each = ticket + popcorn`. Then print `"Each pays:"` with `each`, and `"Together:"` with `each * friends`.'
       ],
-      after: 'This is how most programs begin: save the facts under clear names at the top, then calculate with the names. If the ticket price changes, you change one line.'
+      after: 'This is how most programs begin: save the facts under clear names at the top, then calculate with the names. If the ticket price changes, you change one line.',
+      math: {
+        ideas: ['multiply', 'signs'],
+        steps: [
+          'First what one friend pays, a ticket and a popcorn: 9 + 4 = 13.',
+          'In small moves: 9 + 1 = 10. That used 1 of the 4, so 4 - 1 = 3 are still to add. 10 + 3 = 13.',
+          'All three friends pay the same, so the 13 is taken 3 times: 13 × 3 = 39.',
+          'Written out as adding: 13 + 13 + 13 = 39. Or in parts: 10 × 3 = 30 and 3 × 3 = 9, together 30 + 9 = 39.',
+          'In Python, save the first sum under a name of its own. Then multiply that name by `friends`, with `*` for times.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -217,7 +284,16 @@ print("Left:", slices - eaten)`,
         'Start with two lines: `slices = 8` and `eaten = 3`. What is left is the first value minus the second.',
         'The last line is `print("Left:", slices - eaten)`.'
       ],
-      after: 'In `slices - eaten` Python replaces each name with its value, so it calculates 8 minus 3. The names make the line readable: anyone can see what is taken away from what.'
+      after: 'In `slices - eaten` Python replaces each name with its value, so it calculates 8 minus 3. The names make the line readable: anyone can see what is taken away from what.',
+      math: {
+        ideas: ['difference'],
+        steps: [
+          '“How many are left?” is a minus sum: what you had, minus what you ate.',
+          'You had 8 slices and you ate 3: 8 - 3 = 5.',
+          'Check by adding back: 5 + 3 = 8.',
+          'In Python the minus sign is the same as on paper, and the two names stand in the place of the numbers.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -240,7 +316,16 @@ print("Evening:", steps)`,
         'You need four lines: make `steps`, show it, change it, show it again. The line that changes it is `steps += 3500`.',
         'Write `steps = 2000`, then `print("Morning:", steps)`, then `steps += 3500`, then `print("Evening:", steps)`.'
       ],
-      after: '`steps += 3500` takes the old value, adds 3500 and saves the result under the same name. Both `print()` lines use the name `steps`, but they show different numbers, because each one shows the value at the moment it runs.'
+      after: '`steps += 3500` takes the old value, adds 3500 and saves the result under the same name. Both `print()` lines use the name `steps`, but they show different numbers, because each one shows the value at the moment it runs.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          '`+=` adds a number to what is already in the box. In the box are 2000 steps, and 3500 come on top.',
+          'Add the thousands first: 2000 + 3000 = 5000.',
+          'Then the 500 that are still missing: 5000 + 500 = 5500.',
+          'So 2000 + 3500 = 5500. That is the new value of `steps`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -265,7 +350,16 @@ print("After:", price * tickets)`,
         'The cost is `price * tickets`. To change the price, save a new value under the same name: `price = 3`.',
         'After `price = 2` and `tickets = 3`, write `print("Before:", price * tickets)`, then `price = 3`, then `print("After:", price * tickets)`.'
       ],
-      after: 'Both `print()` lines hold the same sum, `price * tickets`, but `price = 3` stands between them. Python works out a sum with the values the names have at that moment, so the second answer is different.'
+      after: 'Both `print()` lines hold the same sum, `price * tickets`, but `price = 3` stands between them. Python works out a sum with the values the names have at that moment, so the second answer is different.',
+      math: {
+        ideas: ['multiply'],
+        steps: [
+          'The cost is the price of one ticket, taken once for each ticket. That is a times sum.',
+          'Before: 3 tickets at 2 euros each. 2 + 2 + 2 = 6, so 2 × 3 = 6.',
+          'After: 3 tickets at 3 euros each. 3 + 3 + 3 = 9, so 3 × 3 = 9.',
+          'The sum `price * tickets` is the same both times. Only the value in the box `price` is different.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -292,7 +386,18 @@ print("Left over:", total % 60)`,
         'Save the sum once: `total = math + reading`. Then use `total` in all three `print()` lines. The whole hours are `total // 60`.',
         'The three lines are `print("Minutes:", total)`, `print("Hours:", total // 60)` and `print("Left over:", total % 60)`.'
       ],
-      after: '`total = math + reading` does the sum once and saves the answer, so the three lines below it can all use the name `total`. If one of the times changes, you change one number at the top and all three lines follow.'
+      after: '`total = math + reading` does the sum once and saves the answer, so the three lines below it can all use the name `total`. If one of the times changes, you change one number at the top and all three lines follow.',
+      math: {
+        ideas: ['units', 'sharing'],
+        steps: [
+          'First all the minutes together: 45 + 40 = 85. In small moves: 40 + 40 = 80, then the 5 more: 80 + 5 = 85.',
+          'One hour is 60 minutes. How many whole times does 60 fit into 85?',
+          'Once: 1 × 60 = 60. That fits. Twice: 2 × 60 = 120. That is more than 85, so it is too much. It is 1 whole hour.',
+          'Now the minutes left over: take the 60 away from the 85. 85 - 60 = 25.',
+          'Check: 1 × 60 + 25 = 85. So the homework takes 1 hour and 25 minutes.',
+          'In Python, `//` gives the whole hours and `%` gives the minutes left over. Both stand between `total` and 60.'
+        ]
+      }
     }
   ],
   recap: [

@@ -32,7 +32,17 @@ ages["Rex"] = 4
 ages["Mimi"] += 1
 print(ages)
 print(len(ages))`,
-      tryIt: 'Step through it and watch `ages` in the Memory box after every line. Which lines add a pair, and which lines change one?'
+      tryIt: 'Step through it and watch `ages` in the Memory box after every line. Which lines add a pair, and which lines change one?',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'The dictionary starts with 2 pairs: Rex is 3 and Mimi is 5.',
+          '`ages["Bobo"] = 1` adds a new pair. Count the pairs: 2 + 1 = 3.',
+          '`ages["Rex"] = 4` replaces the 3 with 4. Nothing is added up here, and there are still 3 pairs.',
+          '`ages["Mimi"] += 1` adds 1 to the value of Mimi: 5 + 1 = 6.',
+          '`len(ages)` counts the pairs: Rex, Mimi and Bobo. That makes 3.'
+        ]
+      }
     },
     {
       kind: 'predict',
@@ -47,7 +57,16 @@ print(stock["books"])
 print(len(stock))`,
       options: ['10\n4\n2', '18\n5\n3', '8\n5\n3', '8\n5\n2'],
       answer: 2,
-      why: 'Line 2 replaces the 10 with 8, it does not add to it. Line 3 adds a new pair, so there are 3 pairs now. Line 4 makes the books one more: 5.'
+      why: 'Line 2 replaces the 10 with 8, it does not add to it. Line 3 adds a new pair, so there are 3 pairs now. Line 4 makes the books one more: 5.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          '`stock["pens"] = 8` replaces the 10 with 8. With `=` alone nothing is added up, so the pens are 8 and not 18.',
+          '`stock["bags"] = 2` adds a new pair. The dictionary had 2 pairs, and now it has 2 + 1 = 3.',
+          '`stock["books"] += 1` adds 1 to the books: 4 + 1 = 5.',
+          'So the program prints 8 for the pens, 5 for the books, and 3 for the number of pairs.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -131,7 +150,18 @@ for color in votes:
     counts[color] = counts.get(color, 0) + 1
 print(counts)
 print("red:", counts["red"])`,
-      tryIt: 'Step through it and watch `counts` grow in the Memory box. Then add one more `"blue"` to the list.'
+      tryIt: 'Step through it and watch `counts` grow in the Memory box. Then add one more `"blue"` to the list.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'Counting means adding 1 each time. For every vote: take the count so far for that color, then add 1.',
+          'Vote 1, `"red"`: never seen before, so `.get()` gives the default 0. Then 0 + 1 = 1.',
+          'Vote 2, `"blue"`: never seen before, so again 0 + 1 = 1.',
+          'Vote 3, `"red"`: the count so far is 1. Then 1 + 1 = 2.',
+          'Vote 4, `"green"`, is new too: 0 + 1 = 1. Vote 5, the last one, is `"red"` again: 2 + 1 = 3.',
+          'At the end `"red"` has 3, `"blue"` has 1 and `"green"` has 1. Check: 3 + 1 + 1 = 5, and the list has 5 votes.'
+        ]
+      }
     },
     {
       kind: 'predict',
@@ -146,7 +176,17 @@ print(counts["dog"])
 print(len(counts))`,
       options: ['3\n1\n3', '3\n1\n5', '1\n1\n3', '3\n0\n3'],
       answer: 0,
-      why: '`"cat"` is in the list three times and `"dog"` once. The dictionary has one pair for each different animal: cat, dog and fish. So `len(counts)` is 3, not 5.'
+      why: '`"cat"` is in the list three times and `"dog"` once. The dictionary has one pair for each different animal: cat, dog and fish. So `len(counts)` is 3, not 5.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'Go through the list and add 1 for every animal you meet.',
+          '`"cat"` comes 3 times: 0 + 1 = 1, then 1 + 1 = 2, then 2 + 1 = 3.',
+          '`"dog"` comes once: 0 + 1 = 1. `"fish"` comes once too: 0 + 1 = 1.',
+          '`len(counts)` counts the pairs. There is one pair for each different animal: `"cat"`, `"dog"` and `"fish"`. That makes 3.',
+          'The list has 5 items, but only 3 different animals. Check: 3 + 1 + 1 = 5.'
+        ]
+      }
     },
     {
       kind: 'learn',
@@ -160,7 +200,14 @@ print(len(counts))`,
 for name, age in ages.items():
     print(name, "is", age)
 print("Pets:", len(ages))`,
-      tryIt: 'Add a fourth pet to the dictionary. The loop needs no change. Step through it and watch `name` and `age` get new values on every turn.'
+      tryIt: 'Add a fourth pet to the dictionary. The loop needs no change. Step through it and watch `name` and `age` get new values on every turn.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'The dictionary has 3 pairs, so the loop runs 3 turns: one for Rex, one for Mimi and one for Bobo.',
+          '`len(ages)` counts the pairs for you: 1 + 1 + 1 = 3.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -187,7 +234,19 @@ print("Total:", total)`,
         'Before the loop, set `total = 0`. The loop line is `for item, price in prices.items():`. Inside the loop you have the name in `item` and the number in `price`.',
         'Inside the loop: `print(item, "costs", price)` and `total += price`. After the loop, not pushed in: `print("Total:", total)`.'
       ],
-      after: 'You combined a dictionary, a loop over its pairs and a running total. The same loop would work for a price list with a hundred items.'
+      after: 'You combined a dictionary, a loop over its pairs and a running total. The same loop would work for a price list with a hundred items.',
+      math: {
+        ideas: ['total', 'decimals'],
+        steps: [
+          'Keep a running total that starts at 0, and add one price on every turn.',
+          'Turn 1, the egg: 0 + 0.5 = 0.5.',
+          'Turn 2, the bread: 0.5 + 2 = 2.5.',
+          'Turn 3, the milk: 2.5 + 1.5 = 4.',
+          '0.5 is a half. Two halves make a whole: 0.5 + 0.5 = 1. That is why the last sum comes out even.',
+          'Python shows the total as `4.0`, with a point, because some of the prices have a point.',
+          'In Python, adding to a running total is written with `+=`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -236,7 +295,16 @@ print("Imagine:", plays["Imagine"])`,
         'A value in a dictionary behaves like a variable, so `+=` works on it. A line with a new key in square brackets and `=` adds a pair.',
         'After the first line write `plays["Imagine"] += 2` and `plays["Hello"] = 1`. Then `print("Songs:", len(plays))` and `print("Imagine:", plays["Imagine"])`.'
       ],
-      after: '`plays["Imagine"] += 2` reads the old value, adds 2 and saves the result under the same key. `plays["Hello"] = 1` uses a key that was not there yet, so Python adds a pair and `len(plays)` grows to 3.'
+      after: '`plays["Imagine"] += 2` reads the old value, adds 2 and saves the result under the same key. `plays["Hello"] = 1` uses a key that was not there yet, so Python adds a pair and `len(plays)` grows to 3.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          '`"Imagine"` was played 5 times. You listen 2 more times: 5 + 2 = 7.',
+          'The dictionary starts with 2 songs. One new song is added: 2 + 1 = 3.',
+          '`len()` counts the pairs for you, so you do not type the 3 yourself.',
+          'In Python, adding to a value that is already there is written with `+=`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -289,7 +357,18 @@ print("Runners:", len(laps))`,
         '`laps.items()` hands out the pairs one by one, so the loop needs two variables: one for the name and one for the number. Inside the loop, an `if` decides whether the line is printed.',
         'Write `for name, count in laps.items():`, under it `if count >= 10:`, and under that `print(name, "ran", count, "laps")`. After the loop, at the left edge: `print("Runners:", len(laps))`.'
       ],
-      after: 'The loop line has two variables because `.items()` hands out two things on every turn: the key goes to `name` and the value to `count`. The `if` is inside the loop, so the question is asked again for every runner.'
+      after: 'The loop line has two variables because `.items()` hands out two things on every turn: the key goes to `name` and the value to `count`. The `if` is inside the loop, so the question is asked again for every runner.',
+      math: {
+        ideas: ['compare'],
+        steps: [
+          '“10 laps or more” includes 10 itself. In Python that is the sign `>=`.',
+          'Ana: 12 is more than 10, so her line is printed.',
+          'Ben: 8 is less than 10, so no line is printed.',
+          'Cleo: 15 is more than 10, so her line is printed.',
+          'Dan: 9 is less than 10, so no line is printed. 9 is close, but it is not 10 or more.',
+          '`len(laps)` counts all the pairs, also the runners with no line: Ana, Ben, Cleo and Dan. That makes 4.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -318,7 +397,19 @@ print("Snow days:", counts.get("snow", 0))`,
         'The counting line reads the count so far with `counts.get(day, 0)`, adds 1 and saves the result under the same key. For the last line, `counts["snow"]` would stop with an error, because that key is not there.',
         'Write `counts = {}` and `for day in days:` with `counts[day] = counts.get(day, 0) + 1` inside. After the loop: `print(counts)`, `print("Sun days:", counts["sun"])` and `print("Snow days:", counts.get("snow", 0))`.'
       ],
-      after: '`counts.get(day, 0)` gives 0 the first time a kind of weather shows up, so `+ 1` always has a number to add to. The same default saves the last line: `"snow"` is not a key, and `.get("snow", 0)` answers 0 where square brackets would stop with an error.'
+      after: '`counts.get(day, 0)` gives 0 the first time a kind of weather shows up, so `+ 1` always has a number to add to. The same default saves the last line: `"snow"` is not a key, and `.get("snow", 0)` answers 0 where square brackets would stop with an error.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'Counting means adding 1 each time: take the count so far for that kind of weather, then add 1.',
+          'Day 1, `"sun"`: not seen before, so the count so far is 0. Then 0 + 1 = 1.',
+          'Day 2, `"rain"`: not seen before, so again 0 + 1 = 1.',
+          'Day 3, `"sun"`: the count so far is 1. Then 1 + 1 = 2.',
+          'Day 4, `"cloud"`, is new: 0 + 1 = 1. Day 5, the last one, is `"sun"` again: 2 + 1 = 3.',
+          '`"snow"` was never counted, so nothing is saved for it. With the default value the answer is 0.',
+          'Check: 3 + 1 + 1 = 5, and the list has 5 days.'
+        ]
+      }
     }
   ],
   recap: [

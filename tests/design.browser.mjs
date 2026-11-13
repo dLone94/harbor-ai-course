@@ -117,7 +117,7 @@ try{
   assert.equal(await page.locator('.spark-canvas').count(),0);assert.equal(await page.locator('#main h1.is-forming').count(),0);
   await page.emulateMedia({reducedMotion:'no-preference'});
  });
- await group('live layer: blocks rise in, presses spark without blocking clicks, and reduced motion turns it off',async()=>{
+ await group('live layer: blocks rise in, the mouse draws an unbroken ribbon, cards lean, presses spark without blocking clicks, and reduced motion turns it off',async()=>{
   await go('#reviews');
   const layer=page.locator('#live-layer');assert.equal(await layer.count(),1);assert.equal(await layer.getAttribute('aria-hidden'),'true');
   assert.equal(await layer.evaluate(node=>getComputedStyle(node).pointerEvents),'none','The layer never takes clicks');
@@ -125,6 +125,24 @@ try{
   await page.locator('.topbar nav a[href="#map"]').click();await page.waitForURL('**/#map');
   await page.waitForFunction(()=>document.querySelectorAll('#main .live-rise').length>0,null,{timeout:15000});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  // The mouse ribbon: the drawing surface stays small on any screen, and the light is one unbroken
+  // line even when the mouse jumps 60 pixels between two reports.
+  assert(await layer.evaluate(node=>node.width*node.height<=2.6e6&&node.width<=innerWidth*1.5+1),'The layer keeps a modest drawing surface');
+  await go('#reviews');
+  const gaps=await layer.evaluate(async node=>{
+   const move=x=>window.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:x,clientY:6,bubbles:true}));
+   [300,360,420,480].forEach(move);await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+   const scale=node.width/innerWidth,pen=node.getContext('2d'),y=Math.round(6*scale);let dark=0;
+   for(let x=Math.round(310*scale);x<Math.round(470*scale);x++){const column=pen.getImageData(x,Math.max(0,y-3),1,7).data;let on=false;for(let i=3;i<column.length;i+=4)if(column[i]>10)on=true;if(!on)dark++;}
+   return dark;
+  });
+  assert.equal(gaps,0,'The ribbon has no gaps between two reports of a fast mouse');
+  await page.mouse.move(700,5);
+  const card=page.locator('#main .review-card').first();
+  if(await card.count()){const box=await card.boundingBox();await page.mouse.move(box.x+box.width*.3,box.y+box.height*.4);await page.waitForFunction(()=>document.querySelector('#main .review-card').classList.contains('is-leaning'),null,{timeout:5000});
+   assert.equal(await card.evaluate(node=>getComputedStyle(node).transitionProperty.includes('transform')),false,'The lean is eased frame by frame, not by a restarted transition');
+   await page.mouse.move(5,5);await page.waitForFunction(()=>!document.querySelector('#main .review-card').classList.contains('is-leaning'),null,{timeout:8000});}
+  await go('#map');
   await page.emulateMedia({reducedMotion:'reduce'});await go('#reviews');await page.locator('#main h1').waitFor();
   assert.equal(await page.locator('#main .live-rise').count(),0,'Nothing rises with reduced motion');
   assert.equal(await layer.evaluate(node=>getComputedStyle(node).display),'none');
@@ -327,6 +345,20 @@ try{
   assert.equal(await page.locator('.py-piece-list').count(),0);
   await page.locator('.py-pieces [data-pieces]').click();
   assert.equal(await page.locator('.py-piece-list').count(),1);
+  // Math help: a step with numbers works its sums out in small steps. A question keeps them back until it is answered.
+  await go('#python/numbers');
+  await page.locator('.py-steps [data-go="4"]').click();
+  assert.match(await page.locator('.py-math').innerText(),/Math help/i);
+  assert(await page.locator('.py-math-steps li').count()>=3,'The sums of the exercise are worked out');
+  assert.match(await page.locator('.py-math-steps').innerText(),/2 × 60 = 120/);
+  await page.locator('.py-math-idea summary').first().click();
+  for(const width of [320,1440]){await resized(width);await bounds(`${width}: python math help`)}
+  await scanContrast('python-math');
+  await page.locator('.py-steps [data-go="1"]').click();
+  assert.equal(await page.locator('.py-math-steps').count(),0,'The worked sums would give the answer away');
+  assert(await page.locator('.py-math-idea').count()>=1);
+  await page.locator('[data-option="0"]').click();
+  assert(await page.locator('.py-math-steps li').count()>=2,'After answering, the sums are shown');
   // The summary lists what the lesson taught and which steps are still open.
   await page.locator('.py-steps [data-go]').last().click();
   assert.match(await page.locator('.py-summary').innerText(),/What this lesson taught/i);

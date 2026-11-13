@@ -5,6 +5,7 @@ import {lessons, totalSteps, KIND_LABEL, kindOf} from './lessons.js';
 import {trace, checkStep, casesOf, withTests, tidyTyping, plainTyping, printed} from './check.js';
 import {narrate} from './narrate.js';
 import {explainLine, firstCodeLine} from './explain.js';
+import {mathOf} from './math-help.js';
 import {freshPython, codeKey, stepsDone, lessonDone, allDone, lessonsDone, nextLesson, markDone} from './state.js';
 import {gameSwitch} from '../bughunt.js';
 import {t} from '../i18n.js';
@@ -246,13 +247,28 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
       ${stepping || lab.editable ? '' : '<p class="py-quiet py-pieces-tip">Tap another line of the code to see its pieces.</p>'}`;
   }
 
+  // ---- Markup: math help ----
+  // For a step that needs a calculation: the sums of this very task worked out in small steps, and each
+  // math idea behind them explained in plain words. `worked` is false while a question is still open,
+  // because the worked sums would give its answer away.
+  function mathMarkup(worked = true, open = false) {
+    const help = mathOf(step); if (!help) return '';
+    const sums = worked ? help.steps : [];
+    if (!help.ideas.length && !sums.length) return '';
+    return `<aside class="py-math" aria-label="Math help"><p class="py-math-title"><span aria-hidden="true">＋−×÷</span> <span>Math help</span></p>
+      <p class="py-quiet">You do not need to be good at math here. Every sum is worked out for you.</p>
+      ${sums.length ? `<p class="py-label">The math of this step, one small step at a time</p><ol class="py-math-steps">${sums.map((line) => `<li data-no-translate>${rich(line)}</li>`).join('')}</ol>` : ''}
+      ${help.ideas.map((idea, i) => `<details class="py-math-idea"${open || (!sums.length && i === 0) ? ' open' : ''}><summary data-no-translate>${esc(t(idea.title))}</summary>${idea.text.map((line) => `<p data-no-translate>${rich(line)}</p>`).join('')}<ul>${idea.example.map((line) => `<li data-no-translate>${rich(line)}</li>`).join('')}</ul></details>`).join('')}
+    </aside>`;
+  }
+
   // ---- Markup: the step ----
   function talkMarkup() {
     const kind = kindOf(step), head = `<p class="py-kind is-${kind}"><span>${KIND_LABEL[kind]}</span> <span class="py-kind-count">Step ${index + 1} of ${steps.length}</span></p><h2 id="py-step-title" tabindex="-1">${esc(step.title)}</h2>`;
-    if (step.kind === 'learn') return `${head}${paragraphs(step.text)}${step.tryIt ? `<p class="py-try" data-no-translate><strong>${esc(t('Try it.'))}</strong> ${rich(step.tryIt)}</p>` : ''}`;
+    if (step.kind === 'learn') return `${head}${paragraphs(step.text)}${mathMarkup(true, true)}${step.tryIt ? `<p class="py-try" data-no-translate><strong>${esc(t('Try it.'))}</strong> ${rich(step.tryIt)}</p>` : ''}`;
     if (step.kind === 'predict') {
       const shut = ui.solved;
-      return `${head}${paragraphs(step.text)}<p class="py-ask-line">What does this code print? Choose one.</p>
+      return `${head}${paragraphs(step.text)}${mathMarkup(shut)}<p class="py-ask-line">What does this code print? Choose one.</p>
         <div class="py-options" role="group" aria-label="Possible outputs">${step.options.map((option, i) => {
           const right = shut && i === step.answer, wrong = ui.wrong.includes(i);
           return `<button type="button" class="py-option${right ? ' is-right' : wrong ? ' is-wrong' : ''}" data-option="${i}" ${shut || wrong ? 'disabled' : ''}><span class="py-option-letter" aria-hidden="true">${'ABCD'[i]}</span><pre data-no-translate><code>${esc(option)}</code></pre>${right ? '<span class="py-option-mark">✓</span>' : wrong ? '<span class="py-option-mark">✕</span>' : ''}</button>`; }).join('')}</div>
@@ -261,7 +277,7 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
     }
     const cases = casesOf(step).filter((item) => item.inputs.length);
     ui.expected ??= casesOf(step).map((item) => printed(trace(withTests(step.solution, step), {inputs: item.inputs}).output));
-    return `${head}${paragraphs(step.task, ui.expected)}
+    return `${head}${paragraphs(step.task, ui.expected)}${mathMarkup()}
       ${cases.length ? `<p class="py-typed"><span>${cases.length > 1 ? 'Your program is checked more than once. When it asks for input, the check types:' : 'When your program asks for input, the check types:'}</span> ${cases.map((item) => item.inputs.map((value) => `<code>${esc(value)}</code>`).join(' ')).join(' <span class="py-then">then</span> ')}</p>` : ''}
       ${step.tests ? `<p class="py-typed"><span>To check your code, these lines are added after it:</span></p>${block(step.tests)}` : ''}
       ${ui.hints ? `<ul class="py-hints">${step.hints.slice(0, ui.hints).map((hint) => `<li data-no-translate><span aria-hidden="true">💡</span> ${rich(hint)}</li>`).join('')}</ul>` : ''}

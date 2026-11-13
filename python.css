@@ -55,6 +55,20 @@
 .py-quiet { margin: 0; font-size: 14px !important; line-height: 1.6; color: #a9b0c8 !important; }
 .py-label { margin: 0 0 6px; display: block; font: 10px/1.6 'Harbor Mono', monospace !important; letter-spacing: .12em; text-transform: uppercase; color: #a9b0c8 !important; }
 
+/* Math help: the sums of a step worked out, and each idea in plain words */
+.py-math { display: grid; gap: 10px; padding: 14px 16px; border-radius: 14px; background: rgba(159,216,230,.07); border: 1px solid rgba(159,216,230,.35); }
+.py-math-title { display: flex; gap: 10px; align-items: baseline; margin: 0; font: 700 11px/1.6 'Harbor Mono', monospace !important; letter-spacing: .12em; text-transform: uppercase; color: #9fd8e6 !important; }
+.py-math .py-label { margin: 2px 0 0; color: #9fd8e6 !important; }
+.py-math-steps { margin: 0; padding: 0; list-style: none; counter-reset: sum; display: grid; gap: 6px; }
+.py-math-steps li { counter-increment: sum; position: relative; padding: 9px 12px 9px 44px; border-radius: 10px; background: #05060d; border: 1px solid rgba(242,244,251,.1); font-size: 15px; line-height: 1.6; color: #f2f4fb; }
+.py-math-steps li::before { content: counter(sum); position: absolute; left: 12px; top: 10px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #9fd8e6; color: #0b0d1c; font: 700 11px 'Harbor Mono', monospace; }
+.py-page .py-math-idea, .py-page .py-math-idea[open] { margin: 0; padding: 0; border-radius: 10px; border: 1px solid rgba(242,244,251,.12); background: rgba(9,11,24,.55); }
+.py-page .py-math-idea summary { margin: 0; padding: 10px 12px; cursor: pointer; font-size: 14.5px; font-weight: 600; color: #f2f4fb; }
+.py-math-idea summary:hover { color: #9fd8e6; }
+.py-page .py-math-idea > p { margin: 0 12px 10px; padding: 0; font-size: 15px !important; line-height: 1.65; }
+.py-page .py-math-idea ul { margin: 0 12px 12px; padding: 10px 12px; list-style: none; display: grid; gap: 4px; border-radius: 8px; background: #05060d; font: 14px/1.6 'Harbor Mono', monospace; color: #dfe3f0; }
+.py-math code { padding: 1px 6px; border-radius: 6px; background: rgba(169,182,255,.13); border: 1px solid rgba(169,182,255,.2); color: #e6e9ff; font-size: .9em; }
+
 /* Predict: the possible outputs */
 .py-options { display: grid; gap: 8px; }
 .py-page .py-option { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(242,244,251,.18); background: #05060d; color: #f2f4fb; text-align: left; cursor: pointer; }

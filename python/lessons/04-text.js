@@ -25,7 +25,15 @@ print(first_name + " " + last_name)`,
 print(3 + 4)`,
       options: ['7\n7', '3 4\n7', '34\n34', '34\n7'],
       answer: 3,
-      why: 'In line 1 the quotes make `"3"` and `"4"` texts, and `+` joins texts, so the 4 is glued behind the 3. In line 2 there are no quotes, so they are numbers and `+` adds them.'
+      why: 'In line 1 the quotes make `"3"` and `"4"` texts, and `+` joins texts, so the 4 is glued behind the 3. In line 2 there are no quotes, so they are numbers and `+` adds them.',
+      math: {
+        ideas: ['signs'],
+        steps: [
+          'Line 1 has quotes, so `"3"` and `"4"` are texts. No sum is done. The 4 is glued behind the 3, and that gives `34`.',
+          'That `34` is not the amount thirty-four. It is the character 3 with the character 4 next to it.',
+          'Line 2 has no quotes, so it is a real sum: 3 + 4 = 7.'
+        ]
+      }
     },
     {
       kind: 'learn',
@@ -74,7 +82,16 @@ print(pet + " has " + str(legs) + " legs")`,
 age = 9
 print(f"Hello {name}, you are {age}.")
 print(f"Next year you will be {age + 1}.")`,
-      tryIt: 'Remove the `f` before the first quote in line 3 and run it. Without the `f`, Python shows the curly brackets as plain text.'
+      tryIt: 'Remove the `f` before the first quote in line 3 and run it. Without the `f`, Python shows the curly brackets as plain text.',
+      math: {
+        ideas: ['signs'],
+        steps: [
+          'In line 4 the curly brackets hold a sum, `age + 1`. Python works it out before it builds the sentence.',
+          '`age` is 9, so the sum is 9 + 1 = 10.',
+          'The 10 takes the place of the curly brackets: `Next year you will be 10.`',
+          'The variable itself does not change. `age` is still 9, because no line saves a new value under that name.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -97,7 +114,16 @@ print(f"Tomorrow: {degrees + 3} degrees.")`,
         'An f-string has an `f` before the first quote, and the variable names go in curly brackets: `print(f"In {city} it is ...")`.',
         'The first line is `print(f"In {city} it is {degrees} degrees.")`. The second is `print(f"Tomorrow: {degrees + 3} degrees.")`.'
       ],
-      after: 'An f-string lets you write the sentence the way it should look and drop the values into it. If you change `city` or `degrees` at the top, both sentences follow.'
+      after: 'An f-string lets you write the sentence the way it should look and drop the values into it. If you change `city` or `degrees` at the top, both sentences follow.',
+      math: {
+        ideas: ['signs'],
+        steps: [
+          '“3 degrees warmer” means 3 more, so it is a plus sum: the degrees of today plus 3.',
+          'Today it is 24 degrees: 24 + 3 = 27.',
+          'You can count on from 24, three steps: 25, 26, 27.',
+          'In Python the sum goes inside the curly brackets, with the name `degrees` in the place of the 24.'
+        ]
+      }
     },
     {
       kind: 'learn',
@@ -128,7 +154,18 @@ print(len("ice cream"))
 print(name[0])
 print(name[1])
 print(name[-1])`,
-      tryIt: 'Add the line `print(name[4])` and read the message. The text has 4 characters, so their positions are 0, 1, 2 and 3.'
+      tryIt: 'Add the line `print(name[4])` and read the message. The text has 4 characters, so their positions are 0, 1, 2 and 3.',
+      math: {
+        ideas: ['positions'],
+        steps: [
+          '`len()` counts every character, one by one. M, i, r, a: that is 4 characters.',
+          '“ice cream” has 3 letters in “ice”, then 1 space, then 5 letters in “cream”: 3 + 1 + 5 = 9.',
+          'Positions start at 0, so a position is always 1 less than the place in the row. The first letter, M, has position 1 - 1 = 0.',
+          'The second letter, i, has position 2 - 1 = 1. So `name[1]` is `i`.',
+          'The last of the 4 characters has position 4 - 1 = 3. That is why `name[4]` in the “Try it” does not exist.',
+          '`name[-1]` counts from the end: 1 step back from the end is the last letter, `a`.'
+        ]
+      }
     },
     {
       kind: 'predict',
@@ -141,7 +178,16 @@ print(len(word))
 print(word[1])`,
       options: ['GOOD DAY\n8\no', 'Good day\n7\no', 'Good day\n8\no', 'Good day\n8\nG'],
       answer: 2,
-      why: 'Line 2 makes a copy in capital letters, but nothing saves it, so `word` stays the same. The text has 8 characters because the space counts. Counting starts at 0, so position 1 is the second character, `o`.'
+      why: 'Line 2 makes a copy in capital letters, but nothing saves it, so `word` stays the same. The text has 8 characters because the space counts. Counting starts at 0, so position 1 is the second character, `o`.',
+      math: {
+        ideas: ['positions'],
+        steps: [
+          'Count the characters of “Good day”: “Good” has 4 letters, the space is 1 character and “day” has 3 letters.',
+          'Add them: 4 + 1 + 3 = 8. So `len(word)` is 8. Forgetting the space gives 4 + 3 = 7, and that is wrong.',
+          'Positions start at 0: G has position 0 and the first o has position 1. So `word[1]` is `o`.',
+          'The rule: a position is 1 less than the place in the row. The second character has position 2 - 1 = 1.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -230,7 +276,15 @@ print(f"Double points: {points * 2}.")`,
         'Start with `player = "Nia"` and `points = 40`. An f-string has an `f` before the first quote, and the names go in curly brackets.',
         'The two lines are `print(f"{player} has {points} points.")` and `print(f"Double points: {points * 2}.")`.'
       ],
-      after: 'The `f` before the quote tells Python to look for curly brackets in the text and to put values in their place. Inside `{points * 2}` Python calculates first and then drops the result into the sentence.'
+      after: 'The `f` before the quote tells Python to look for curly brackets in the text and to put values in their place. Inside `{points * 2}` Python calculates first and then drops the result into the sentence.',
+      math: {
+        ideas: ['multiply'],
+        steps: [
+          'Double means the same amount 2 times: 40 points, taken twice.',
+          'Written out as adding: 40 + 40 = 80. So 40 × 2 = 80.',
+          'In Python, times is `*`. The sum goes inside the curly brackets, with the name `points` in the place of the 40.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -253,7 +307,16 @@ print("Characters:", len(team))`,
         '`.upper()` and `.title()` come after the variable, with a dot: `team.upper()`. `len()` goes around it: `len(team)`.',
         'After `team = "blue tigers"`, the lines are `print(team.upper())`, `print(team.title())` and `print("Characters:", len(team))`.'
       ],
-      after: '`team.upper()` and `team.title()` each hand back a changed copy for `print()` to show, and `team` itself stays in small letters. `len(team)` gives 11 and not 10, because the space is a character too.'
+      after: '`team.upper()` and `team.title()` each hand back a changed copy for `print()` to show, and `team` itself stays in small letters. `len(team)` gives 11 and not 10, because the space is a character too.',
+      math: {
+        ideas: ['positions'],
+        steps: [
+          '`len()` counts every character, and a space is a character too.',
+          '“blue” has 4 letters, then comes 1 space, and “tigers” has 6 letters.',
+          'Add them: 4 + 1 + 6 = 11. Without the space it would be 4 + 6 = 10, and that is the mistake to watch for.',
+          'You do not type the 11 yourself. `len(team)` does the counting for you.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -276,7 +339,16 @@ print(f"Code: {code.upper()}{len(city)}")`,
         'The first letter is `city[0]` and the last is `city[-1]`. Join the two and save them: `code = city[0] + city[-1]`. Then `code.upper()` gives capital letters and `len(city)` counts the letters.',
         'The two lines are `print(f"City: {city.title()}")` and `print(f"Code: {code.upper()}{len(city)}")`.'
       ],
-      after: '`city[0]` and `city[-1]` pick the first and the last letter whatever the city is, so the same lines make a tag for any name. In the last line the two pairs of curly brackets touch, so the letters and the number stand side by side with no space.'
+      after: '`city[0]` and `city[-1]` pick the first and the last letter whatever the city is, so the same lines make a tag for any name. In the last line the two pairs of curly brackets touch, so the letters and the number stand side by side with no space.',
+      math: {
+        ideas: ['positions'],
+        steps: [
+          'Count the letters of “lisbon”: l, i, s, b, o, n. That is 6 letters, and that is what `len(city)` gives.',
+          'The first letter stands in place 1. Positions start at 0, so its position is 1 - 1 = 0.',
+          'The last letter stands in place 6, so its position is 6 - 1 = 5. The shortcut `[-1]` finds it without any counting.',
+          'So the code is the letters l and n as capital letters, followed by the 6: `LN6`.'
+        ]
+      }
     }
   ],
   recap: [

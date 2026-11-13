@@ -44,7 +44,17 @@ print("Done")`,
     print("Turn", number)
 for number in range(1, 5):
     print("Page", number)`,
-      tryIt: 'Change `range(1, 5)` so that the pages go from 1 to 10. Which end number do you need?'
+      tryIt: 'Change `range(1, 5)` so that the pages go from 1 to 10. Which end number do you need?',
+      math: {
+        ideas: ['range'],
+        steps: [
+          '`range(3)` starts counting at 0 and stops before 3. It gives 0, 1, 2. That is 3 numbers, so the loop makes 3 turns.',
+          'The last number is always one less than the end number: 3 - 1 = 2.',
+          '`range(1, 5)` starts at 1 and stops before 5. It gives 1, 2, 3, 4. The last number is 5 - 1 = 4.',
+          'How many turns is that? Take the start number away from the end number: 5 - 1 = 4 turns.',
+          'The rule the other way around: the end number is one more than the last number you want. For a last number of 4: 4 + 1 = 5.'
+        ]
+      }
     },
     {
       kind: 'predict',
@@ -53,7 +63,17 @@ for number in range(1, 5):
     print(number * 10)`,
       options: ['10\n20\n30\n40', '0\n10\n20\n30', '10\n20\n30', '1\n2\n3'],
       answer: 2,
-      why: '`range(1, 4)` starts at 1 and stops before 4, so the loop runs for 1, 2 and 3. The end number is never included.'
+      why: '`range(1, 4)` starts at 1 and stops before 4, so the loop runs for 1, 2 and 3. The end number is never included.',
+      math: {
+        ideas: ['range', 'multiply'],
+        steps: [
+          '`range(1, 4)` starts at 1 and stops before 4. The last number is 4 - 1 = 3, so the loop gets 1, 2 and 3.',
+          'Turn 1: `number` is 1. 1 × 10 = 10.',
+          'Turn 2: `number` is 2. 2 × 10 = 20.',
+          'Turn 3, the last one: `number` is 3. 3 × 10 = 30.',
+          'There is no turn for 4, so 40 is never printed. The loop starts at 1 and not at 0, so 0 is not printed.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -76,7 +96,19 @@ for number in range(1, 5):
         'The loop needs the numbers 1 to 10. Remember that `range()` stops before its end number, so you need `range(1, 11)`.',
         'Inside the loop, print the pieces with commas between them: `print("7 x", number, "=", 7 * number)`. An f-string works too: `print(f"7 x {number} = {7 * number}")`.'
       ],
-      after: 'Two lines of code made ten lines of output. Change the 11 to 101 and the same two lines print a hundred lines.'
+      after: 'Two lines of code made ten lines of output. Change the 11 to 101 and the same two lines print a hundred lines.',
+      math: {
+        ideas: ['range', 'multiply'],
+        steps: [
+          'The table needs the numbers 1 to 10. `range()` stops before its end number, so the end must be one more: 10 + 1 = 11.',
+          'Turn 1: `number` is 1. 7 × 1 = 7.',
+          'Turn 2: `number` is 2. 7 × 2 = 14. That is 7 more than before: 7 + 7 = 14.',
+          'Turn 3: `number` is 3. 7 × 3 = 21. Again 7 more: 14 + 7 = 21.',
+          'Last turn: `number` is 10. 7 × 10 = 70.',
+          'You do not work these out yourself. In Python × is written `*`, so Python does it when you write `7 * number`.',
+          'The `x` in the output is only a letter inside the text. It does no multiplying.'
+        ]
+      }
     },
     {
       kind: 'learn',
@@ -92,7 +124,18 @@ total = 0
 for price in prices:
     total += price
 print("Total:", total)`,
-      tryIt: 'Push the last line in with 4 spaces, so that it is inside the loop. Now you see the total after every item.'
+      tryIt: 'Push the last line in with 4 spaces, so that it is inside the loop. Now you see the total after every item.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'Before the loop: `total` is 0.',
+          'Turn 1: `price` is 3. 0 + 3 = 3. Now `total` is 3.',
+          'Turn 2: `price` is 8. 3 + 8 = 11. Now `total` is 11.',
+          'Turn 3: `price` is 2. 11 + 2 = 13. Now `total` is 13.',
+          'Turn 4, the last one: `price` is 12. 13 + 12 = 25. Now `total` is 25.',
+          'After the loop the program prints 25. `total += price` is a short way to write `total = total + price`.'
+        ]
+      }
     },
     {
       kind: 'predict',
@@ -105,7 +148,18 @@ for gift in gifts:
 print(savings)`,
       options: ['40', '30', '15\n35\n40', '15'],
       answer: 0,
-      why: '`savings` starts at 10 and grows on every turn: 15, then 35, then 40. The `print` is at the left edge, so it runs once, after the loop, and shows only the final value.'
+      why: '`savings` starts at 10 and grows on every turn: 15, then 35, then 40. The `print` is at the left edge, so it runs once, after the loop, and shows only the final value.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'Before the loop: `savings` is 10, not 0.',
+          'Turn 1: `gift` is 5. 10 + 5 = 15.',
+          'Turn 2: `gift` is 20. 15 + 20 = 35.',
+          'Turn 3, the last one: `gift` is 5. 35 + 5 = 40.',
+          'The `print` line runs once, after the loop, so only 40 is shown.',
+          'The answer 30 is the three gifts alone: 5 + 20 + 5 = 30. It forgets the 10 that was saved before.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -131,7 +185,18 @@ print("Total:", total)`,
         '`total = 0` is inside the loop, so the total is set back to 0 on every turn. Where should that line go so that it runs only once, at the start?',
         'Move `total = 0` above the `for` line, at the left edge. Then pull the `print` line back to the left edge too, so that it runs once, after the loop.'
       ],
-      after: 'The place of a line decides how often it runs. Before the loop: once, at the start. Pushed in under `for`: once for each item. After the loop, at the left edge: once, at the end.'
+      after: 'The place of a line decides how often it runs. Before the loop: once, at the start. Pushed in under `for`: once for each item. After the loop, at the left edge: once, at the end.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'A correct running total is set to 0 one time only, before the first turn.',
+          'Turn 1: add the price 4. 0 + 4 = 4.',
+          'Turn 2: add the price 12. 4 + 12 = 16.',
+          'Turn 3, the last one: add the price 7. 16 + 7 = 23.',
+          'The broken program goes back to 0 on every turn. So it works out 0 + 4 = 4, then 0 + 12 = 12, then 0 + 7 = 7.',
+          'That is why it shows 4, 12 and 7, and never 23. Nothing is carried over from one turn to the next.'
+        ]
+      }
     },
     {
       kind: 'learn',
@@ -150,7 +215,19 @@ for mark in marks:
         good_marks.append(mark)
 print("Passed:", passed)
 print(good_marks)`,
-      tryIt: 'Change 50 to 80 and guess both lines of the output before you run it.'
+      tryIt: 'Change 50 to 80 and guess both lines of the output before you run it.',
+      math: {
+        ideas: ['total', 'compare'],
+        steps: [
+          'Before the loop: `passed` is 0.',
+          'Turn 1: `mark` is 70. Is 70 equal to 50, or bigger? Yes. Count it: 0 + 1 = 1.',
+          'Turn 2: `mark` is 45. Is 45 equal to 50, or bigger? No, it is smaller. `passed` stays 1.',
+          'Turn 3: `mark` is 90. Yes, 90 is bigger than 50. Count it: 1 + 1 = 2.',
+          'Turn 4: `mark` is 30. No, 30 is smaller than 50. `passed` stays 2.',
+          'Turn 5, the last one: `mark` is 61. Yes, 61 is bigger than 50. Count it: 2 + 1 = 3.',
+          'So 3 marks passed: 70, 90 and 61. A mark of exactly 50 would pass too, because `>=` means “50 or more”.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -173,7 +250,19 @@ print("Long words:", count)`,
         'Start a counter before the loop: `count = 0`. Then write `for word in words:`, and inside the loop an `if` that checks `len(word) > 5`.',
         'Under the `if`, pushed in with 8 spaces, write `count += 1`. After the loop, at the left edge, write `print("Long words:", count)`.'
       ],
-      after: 'You put three things together: a loop, a decision and a counter. Most programs that work through data are built from these same pieces.'
+      after: 'You put three things together: a loop, a decision and a counter. Most programs that work through data are built from these same pieces.',
+      math: {
+        ideas: ['total', 'compare'],
+        steps: [
+          'Before the loop the counter is 0. “More than 5 letters” means 6 or more. Exactly 5 does not count.',
+          'Turn 1: `"tiger"` has 5 letters. Is 5 bigger than 5? No, a number is not bigger than itself. The counter stays 0.',
+          'Turn 2: `"elephant"` has 8 letters. Is 8 bigger than 5? Yes. Count it: 0 + 1 = 1.',
+          'Turn 3: `"cat"` has 3 letters. Is 3 bigger than 5? No. The counter stays 1.',
+          'Turn 4: `"giraffe"` has 7 letters. Is 7 bigger than 5? Yes. Count it: 1 + 1 = 2.',
+          'Turn 5, the last one: `"monkey"` has 6 letters. Is 6 bigger than 5? Yes. Count it: 2 + 1 = 3.',
+          '“More than 5” is written with `>` and no equals sign: `len(word) > 5`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -221,7 +310,19 @@ print("All pets are fed.")`,
         'The laps are the numbers 1 to 4. `range()` stops before its end number, so you need `range(1, 5)`. The distance is the lap number times 400.',
         'The loop is `for lap in range(1, 5):`. Under it, pushed in, write `print("Lap", lap, "done:", lap * 400, "meters")`.'
       ],
-      after: '`range(1, 5)` hands the loop the numbers 1, 2, 3 and 4, one for each turn, so `lap` is a number you can multiply. The end number is never used, which is why 4 laps need a 5 there.'
+      after: '`range(1, 5)` hands the loop the numbers 1, 2, 3 and 4, one for each turn, so `lap` is a number you can multiply. The end number is never used, which is why 4 laps need a 5 there.',
+      math: {
+        ideas: ['range', 'multiply'],
+        steps: [
+          'The laps are the numbers 1 to 4. `range()` stops before its end number, so the end must be one more: 4 + 1 = 5.',
+          'Every lap is 400 meters long, so the distance is the lap number times 400.',
+          'Turn 1: `lap` is 1. 1 × 400 = 400.',
+          'Turn 2: `lap` is 2. 2 × 400 = 800. That is 400 more than before: 400 + 400 = 800.',
+          'Turn 3: `lap` is 3. 3 × 400 = 1200.',
+          'Turn 4, the last one: `lap` is 4. 4 × 400 = 1600.',
+          'In Python × is written `*`: `lap * 400`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -243,7 +344,19 @@ print("Saved after 30 days:", total)`,
         'Before the loop, write `total = 0`. The loop needs the numbers 1 to 30, so it is `for day in range(1, 31):`. Inside it, add the number of the day to the total.',
         'Inside the loop, pushed in, write `total += day`. After the loop, at the left edge, write `print("Saved after 30 days:", total)`.'
       ],
-      after: '`total = 0` stands before the loop, so it runs once, and `total += day` is pushed in, so it runs 30 times and adds a bigger number each time. The `print()` is back at the left edge, so it shows only the final amount.'
+      after: '`total = 0` stands before the loop, so it runs once, and `total += day` is pushed in, so it runs 30 times and adds a bigger number each time. The `print()` is back at the left edge, so it shows only the final amount.',
+      math: {
+        ideas: ['range', 'total'],
+        steps: [
+          'The days are the numbers 1 to 30. `range()` stops before its end number, so the end must be one more: 30 + 1 = 31.',
+          'Before the loop: the total is 0.',
+          'Turn 1: add the 1 euro of day 1. 0 + 1 = 1.',
+          'Turn 2: add the 2 euros of day 2. 1 + 2 = 3.',
+          'Turn 3: add the 3 euros of day 3. 3 + 3 = 6.',
+          'It goes on like this. After 29 turns the total is 435. Last turn: add the 30 euros of day 30. 435 + 30 = 465.',
+          'Nobody has to do 30 sums by hand. The loop does one sum on each turn, with `total += day`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -267,7 +380,19 @@ print("Letter a:", count)`,
         'A `for` loop over a text gives you one letter on each turn. Start a counter at 0 before the loop, and inside the loop ask `if letter == "a":`.',
         'Under the `if`, pushed in with 8 spaces, write `count += 1`. After the loop, at the left edge, write `print("Letter a:", count)`.'
       ],
-      after: 'The `if` is inside the loop, so Python asks the question again for every letter, and `count += 1` runs only for the letters that pass. Six letters go through the loop and three of them are equal to `"a"`.'
+      after: 'The `if` is inside the loop, so Python asks the question again for every letter, and `count += 1` runs only for the letters that pass. Six letters go through the loop and three of them are equal to `"a"`.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'Before the loop the counter is 0. The word `"banana"` has 6 letters, so the loop makes 6 turns.',
+          'Turn 1: the letter is `"b"`. It is not `"a"`, so the counter stays 0.',
+          'Turn 2: the letter is `"a"`. Count it: 0 + 1 = 1.',
+          'Turn 3: the letter is `"n"`. The counter stays 1.',
+          'Turn 4: the letter is `"a"`. Count it: 1 + 1 = 2.',
+          'Turn 5 is `"n"`, so nothing changes. Turn 6, the last one: the letter is `"a"`. Count it: 2 + 1 = 3.',
+          'Counting means adding 1 each time. In Python that is `count += 1`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -294,7 +419,19 @@ print("You pay:", sum(cheap))`,
         'Make an empty list before the loop: `cheap = []`. Inside the loop, an `if` checks `price <= 10`, and `.append()` adds that price to the new list. `sum()` adds up a list of numbers.',
         'Under `if price <= 10:` write `cheap.append(price)` with 8 spaces in front. After the loop come `print("You buy:", cheap)` and `print("You pay:", sum(cheap))`.'
       ],
-      after: '`cheap = []` stands before the loop, so the list is made once and then only grows. `cheap.append(price)` is under the `if`, so only the prices that pass get in, and `<=` lets the souvenir for exactly 10 euros in too.'
+      after: '`cheap = []` stands before the loop, so the list is made once and then only grows. `cheap.append(price)` is under the `if`, so only the prices that pass get in, and `<=` lets the souvenir for exactly 10 euros in too.',
+      math: {
+        ideas: ['compare', 'total'],
+        steps: [
+          '“10 euros or less” includes 10 itself, so the comparison needs `<=`.',
+          'Turn 1: the price is 12. Is 12 equal to 10, or smaller? No, it is 2 more, because 12 - 10 = 2. You do not buy it.',
+          'Turn 2: the price is 8. Is 8 equal to 10, or smaller? Yes, it is smaller. It goes into the new list.',
+          'The next three turns go the same way: 45 no, 5 yes, 30 no.',
+          'Last turn: the price is 10. 10 is equal to 10, so it counts. The new list is 8, 5, 10.',
+          'Now add up what you pay, one price at a time: 8 + 5 = 13, then 13 + 10 = 23.',
+          'In Python the check is `price <= 10`, and `sum()` adds up the new list for you.'
+        ]
+      }
     }
   ],
   recap: [

@@ -57,7 +57,15 @@ print("Time to code")`,
       code: `print(7)
 print(3 + 4)
 print("3 + 4")`,
-      tryIt: 'Change the numbers, or put quotes around the first 7. Does the output look different?'
+      tryIt: 'Change the numbers, or put quotes around the first 7. Does the output look different?',
+      math: {
+        ideas: ['signs'],
+        steps: [
+          'Line 2 has a sum without quotes, so Python works it out: 3 + 4 = 7.',
+          'You can check it by counting on from 3, four steps: 4, 5, 6, 7.',
+          'Line 3 has quotes around the same characters, so there is no sum to do. Python shows `3 + 4` as it is.'
+        ]
+      }
     },
     {
       kind: 'predict',
@@ -66,7 +74,15 @@ print("3 + 4")`,
 print(2 + 2)`,
       options: ['2 + 2\n4', '4\n4', '2 + 2\n2 + 2', '"2 + 2"\n4'],
       answer: 0,
-      why: 'Line 1 has quotes, so it is text and is shown exactly, without the quotes. Line 2 has no quotes, so Python does the sum first and shows the result.'
+      why: 'Line 1 has quotes, so it is text and is shown exactly, without the quotes. Line 2 has no quotes, so Python does the sum first and shows the result.',
+      math: {
+        ideas: ['signs'],
+        steps: [
+          'Line 1 has quotes, so Python does not calculate. It shows the characters `2 + 2` as they are.',
+          'Line 2 has no quotes, so it is a sum: 2 + 2 = 4.',
+          'So the output is the text `2 + 2`, and under it the number `4`.'
+        ]
+      }
     },
     {
       kind: 'learn',
@@ -77,7 +93,15 @@ print(2 + 2)`,
       ],
       code: `print("I have", 3, "apples")
 print("2 + 3 =", 2 + 3)`,
-      tryIt: 'Add a fourth thing to the first line, for example `, "today"` just before the closing bracket.'
+      tryIt: 'Add a fourth thing to the first line, for example `, "today"` just before the closing bracket.',
+      math: {
+        ideas: ['signs'],
+        steps: [
+          'In line 2 the first thing, `"2 + 3 ="`, is in quotes. It is text, so Python shows it as it is and does no sum there.',
+          'After the comma comes a sum without quotes, so Python works it out: 2 + 3 = 5.',
+          'Both are shown on one line: `2 + 3 = 5`. The left part was typed by a person, and the 5 was worked out by Python.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -122,7 +146,17 @@ print("Total:", 5 + 7)`,
         'The second line can be one text: `print("Apples: 5 Pears: 7")`. Or use commas: `print("Apples:", 5, "Pears:", 7)`.',
         'For the last line, give `print()` two things with a comma between them: the text `"Total:"` and the sum `5 + 7`. Python puts the space after the colon itself, so type no space before the closing quote.'
       ],
-      after: 'Text in quotes is shown as it is. A sum without quotes is worked out first. With a comma you can put both on one line.'
+      after: 'Text in quotes is shown as it is. A sum without quotes is worked out first. With a comma you can put both on one line.',
+      math: {
+        ideas: ['signs'],
+        steps: [
+          'The total is the apples and the pears together, so it is a plus sum: 5 + 7.',
+          'To add in small moves, first fill up to 10: 5 + 5 = 10.',
+          'That used 5 of the 7. What is still to add: 7 - 5 = 2.',
+          'Add those 2: 10 + 2 = 12. So 5 + 7 = 12.',
+          'In Python the plus sign is the same as on paper. The sum stands without quotes, after the comma: `5 + 7`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -158,7 +192,16 @@ print(12 + 9)`,
         'The first line is text, so it goes in quotes. The second line is a sum, and a sum has no quotes.',
         'The second line is `print(12 + 9)`. Without quotes Python works out the sum and shows the result.'
       ],
-      after: '`print(12 + 9)` has no quotes, so Python sees two numbers, adds them and shows 21. With quotes it would show the characters `12 + 9` as they are.'
+      after: '`print(12 + 9)` has no quotes, so Python sees two numbers, adds them and shows 21. With quotes it would show the characters `12 + 9` as they are.',
+      math: {
+        ideas: ['signs'],
+        steps: [
+          '“Together” means a plus sum: the pages of Saturday plus the pages of Sunday, 12 + 9.',
+          'A handy way to add 9: add 10 first. 12 + 10 = 22.',
+          'That was 1 too many, so take 1 away again: 22 - 1 = 21.',
+          'So 12 + 9 = 21. In Python the sum is written the same way, without quotes: `12 + 9`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -202,7 +245,16 @@ print("Goals in the match:", 3 + 2)`,
         'The first line can be four things with commas between them: a team, its goals, the other team, its goals. The second line is a text and a sum.',
         'Write `print("Lions", 3, "Tigers", 2)` and then `print("Goals in the match:", 3 + 2)`.'
       ],
-      after: 'In `print("Goals in the match:", 3 + 2)` the comma splits the line into a text, which is shown as it is, and a sum, which is worked out first. That is why the words and the colon stay inside the quotes and `3 + 2` stays outside.'
+      after: 'In `print("Goals in the match:", 3 + 2)` the comma splits the line into a text, which is shown as it is, and a sum, which is worked out first. That is why the words and the colon stay inside the quotes and `3 + 2` stays outside.',
+      math: {
+        ideas: ['signs'],
+        steps: [
+          'The goals in the match are the goals of both teams together, so it is a plus sum.',
+          'The Lions have 3 goals and the Tigers have 2: 3 + 2 = 5.',
+          'You can count on from 3, two steps: 4, 5.',
+          'In Python the sum stands outside the quotes, after the comma: `3 + 2`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -225,7 +277,15 @@ print("That makes", 2 + 3, "pieces")`,
         'Line 2 is one text, so everything goes inside the quotes, `2 + 3` too. Line 3 gives `print()` three things with commas between them.',
         'Line 3 is `print("That makes", 2 + 3, "pieces")`: a text, then the sum without quotes, then another text.'
       ],
-      after: 'The same characters `2 + 3` do two different jobs here. Inside quotes they are text and are shown as written, and outside quotes they are a sum that Python works out before `print()` shows it.'
+      after: 'The same characters `2 + 3` do two different jobs here. Inside quotes they are text and are shown as written, and outside quotes they are a sum that Python works out before `print()` shows it.',
+      math: {
+        ideas: ['signs'],
+        steps: [
+          'Line 2 shows `2 + 3` inside quotes. That is text, so nothing is calculated there.',
+          'Line 3 needs the real sum, the apples plus the bananas: 2 + 3 = 5.',
+          'So in line 3 the sum stands without quotes, `2 + 3`, with a comma before it and a comma after it.'
+        ]
+      }
     }
   ],
   recap: [
