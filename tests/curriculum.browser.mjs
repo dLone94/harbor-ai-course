@@ -92,7 +92,7 @@ try {
       assert.deepEqual(state.reviewLessonIds[id],pathIds(id));
     }
     assert.equal(state.reviews.essentials.submitted,false);
-    assert.equal(state.reviews['build-app'].submitted,true);
+    assert.equal(state.reviews['build-app'].submitted,false,'Five new graphics questions reopen the app-building review');
     const afterMigration = JSON.stringify(state);
     await page.reload();
     assert.equal(JSON.stringify(await stored('harbor-course-v1')),afterMigration,'A second load must not remigrate answers');
@@ -272,8 +272,9 @@ try {
   });
 
   await group('expanded reviews submit correct scores and keep separate stored results',async()=>{
-    for(const id of ['all','essentials']) {
-      await go(id==='all'?'#exam':'#exam/essentials');
+    // The app-building review reopened with five new graphics questions, so it is finished here too.
+    for(const id of ['all','essentials','build-app']) {
+      await go(id==='all'?'#exam':`#exam/${id}`);
       const ids=id==='all'?lessons.map(lesson=>lesson.id):pathIds(id);
       for(let index=0;index<ids.length;index++) {
         await page.locator(`[data-exam-jump="${index}"]`).click();

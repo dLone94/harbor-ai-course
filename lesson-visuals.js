@@ -239,6 +239,41 @@ Object.assign(scenes,{
    arrow(210,89,210,106)+fade(formatted,rect(27,112,366,82,paper)+text(44,144,'{"title": "Send draft",',19,teal)+text(44,174,' "done": false}',19,teal))+
    arrow(210,197,210,214)+fade(checked,card(27,mix(310,220,checked),366,69,'Parse + check the field types','Shape accepted; facts still need checking.',lime))+
    foot('Structured output is data an app can inspect.');
+ },
+ canvas(s,p){
+  const board=stageProgress(s,p,0),ball=stageProgress(s,p,1),move=stageProgress(s,p,2),x=mix(70,350,move);
+  return fade(board,card(27,24,366,58,'A canvas inside the page','An empty area that code can paint.'))+
+   fade(board,rect(27,98,366,112,'#0a0d1a','#3d4468',12))+
+   fade(ball*(1-move*.8),circle(70,154,14,teal))+fade(move,circle(x,154,14,teal))+
+   fade(move,card(27,mix(310,226,move),366,70,'Clear, then paint again','Each frame draws the ball further along.',lime))+
+   foot('The canvas keeps only the latest picture.');
+ },
+ webgl(s,p){
+  const send=stageProgress(s,p,0),chip=stageProgress(s,p,1),frame=stageProgress(s,p,2);
+  return fade(send,card(27,24,366,62,'Page: 50,000 dot positions','Sent once to the graphics chip.'))+
+   arrow(210,89,210,106)+fade(chip,card(27,112,366,70,'Graphics chip','Places and colors every dot together.'))+
+   arrow(210,185,210,202)+fade(frame,card(27,mix(310,208,frame),366,72,'Finished frame on the canvas','Repeated about 60 times a second.',lime))+
+   foot('WebGL is the doorway; the page decides what to draw.');
+ },
+ gpu(s,p){
+  const single=stageProgress(s,p,0),many=stageProgress(s,p,1),model=stageProgress(s,p,2);
+  return fade(single,card(27,24,366,62,'Main processor: one at a time','2,000,000 pixels wait in line.'))+
+   arrow(210,89,210,106)+fade(many,card(27,112,366,70,'GPU: thousands at once','The same pixels, colored together.'))+
+   arrow(210,185,210,202)+fade(model,card(27,mix(310,208,model),366,72,'Same chip, AI work','A model’s numbers multiplied in bulk.',lime))+
+   foot('Many similar small jobs suit a GPU.');
+ },
+ shaders(s,p){
+  const place=stageProgress(s,p,0),color=stageProgress(s,p,1),change=stageProgress(s,p,2);
+  return fade(place,card(27,24,366,62,'Vertex shader: where?','Runs once for every point.'))+
+   arrow(210,89,210,106)+fade(color,card(27,112,366,70,'Fragment shader: what color?','Runs once for every pixel.'))+
+   arrow(210,185,210,202)+fade(change,card(27,mix(310,208,change),366,72,'Change one number','Every dot changes together.',lime))+
+   foot('One short rule, applied everywhere.');
+ },
+ particles(s,p){
+  const start=stageProgress(s,p,0),aim=stageProgress(s,p,1),move=stageProgress(s,p,2),count=26;
+  const dots=Array.from({length:count},(_,i)=>{const a=i/count*Math.PI*2,tx=210+Math.cos(a)*92,ty=178+Math.sin(a)*92,rx=44+(i*73)%332,ry=74+(i*131)%208;
+   return fade(aim,circle(tx,ty,5,'none','stroke="'+muted+'" stroke-width="1.5"'))+fade(start,circle(mix(rx,tx,move),mix(ry,ty,move),4,teal));}).join('');
+  return text(27,40,s===0?'Scattered dots':s===1?'Each dot gets a target':'Each frame: a little closer',19)+dots+foot('No dot knows the whole shape.');
  }
 });
 

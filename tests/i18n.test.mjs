@@ -60,7 +60,7 @@ test('Every Bug Hunt level, report and reply has a Bulgarian translation', () =>
     assert(cyrillic.test(t(sample)), sample);
 });
 
-const productNames = new Set(['JavaScript', 'Node.js', 'React', 'Next.js', 'TypeScript', 'Python', 'FastAPI', 'API', 'SDK', 'MCP', 'GitHub']);
+const productNames = new Set(['JavaScript', 'Node.js', 'React', 'Next.js', 'TypeScript', 'Python', 'FastAPI', 'API', 'SDK', 'MCP', 'GitHub', 'Canvas', 'WebGL', 'GPU']);
 test('Every picture caption and picture label has a Bulgarian translation', () => {
   for (const [id, term] of Object.entries(simpleTerms)) {
     for (const caption of term.steps) assertBulgarian(caption, `caption ${id}`);
