@@ -1,6 +1,6 @@
 # Harbor — AI, explained
 
-A browser-only course for beginners: **43 lessons, 86 practice questions, a game, Bug Hunt (find bugs and check AI fixes), and a step-by-step Python course (read and write real code)**. No account, no paid AI calls. Progress stays on this browser.
+A browser-only course for beginners: **48 lessons, 96 practice questions, a game, Bug Hunt (find bugs and check AI fixes), and a step-by-step Python course (read and write real code)**. No account, no paid AI calls. Progress stays on this browser.
 
 ## Develop and verify
 
@@ -54,7 +54,7 @@ Each lesson opens with an explanation card. A **How simple?** switch offers four
 
 The Understand, Watch it work, and Try & check views keep prepared activities, animations, and two-question checks available. A native disclosure keeps deeper explanations, pictures, glossary terms, and source links one click away while the core framework and sandbox stay visible. The continuous MCP lesson retains its dedicated accessible SVG explanation within the same shared framework. The original 36 local WebP illustrations remain; seven new concepts use authored comparison cards and SVG explanations. The new lessons are prompts, system prompts, API keys, self-attention, pre-training, temperature, and structured output (JSON).
 
-The **23-lesson AI basics** path covers model foundations, behavior and training, grounding, and tool use. The **20-lesson app-building** path covers the screen, services, storage, languages, and publishing tools. Each has a separate scoped review; the full review has 43 questions.
+The **23-lesson AI basics** path covers model foundations, behavior and training, grounding, and tool use. The **25-lesson app-building** path covers the screen, services, storage, languages, publishing tools, and how the moving graphics are drawn (canvas, WebGL, GPU, shaders, particle systems). Each has a separate scoped review; the full review has 43 questions.
 
 **How it fits** groups every concept into four clickable stages: Input & Packaging, The Brain, Grounding & Memory, and Real-World Action. Completion checkmarks come from saved lesson results. This is a conceptual map, not a claim that training happens during every request.
 
@@ -118,9 +118,9 @@ Older question revisions retain valid completed lessons and preferences while cl
 - `lesson-framework.js` authors the four learning parts for every lesson. See `docs/curriculum-audit.md` for the content inventory.
 - `learning.js` owns paths, concept labels, and scoped reviews; `learning-view.js` renders comparisons, connections, and the complete pipeline.
 - `micro-sandboxes.js` and its stylesheet own the new local simulations.
-- `activities.js` implements the 43 prepared practice activities. `lesson-visuals.js` supplies 27 SVG explanations in the same dark palette; `diagrams.js` provides the remaining Three.js views.
+- `activities.js` implements the 48 prepared practice activities. `lesson-visuals.js` supplies 32 SVG explanations in the same dark palette; `diagrams.js` provides the remaining Three.js views.
 - `illustrations.js` describes local pictures and comparison illustrations. `simple-terms.js` supplies each term's comparisons, app example and the three captions of its picture; `simple-term-view.js` displays the explanation card and the term pop-ups in Bug Hunt.
-- `term-scenes.js` describes the **Watch it happen** pictures: for each of the 43 terms, three steps of its own mechanism (text splitting into tokens, a request travelling between programs, a network, clusters of meaning) as simple marks on a 320 × 195 board. `term-stage.js` draws those marks with particles of light, in the same style as the homepage story, and morphs them from step to step; words sit on top as ordinary text. It is a drawing, not a live AI or service call.
+- `term-scenes.js` describes the **Watch it happen** pictures: for each of the 48 terms, three steps of its own mechanism (text splitting into tokens, a request travelling between programs, a network, clusters of meaning) as simple marks on a 320 × 195 board. `term-stage.js` draws those marks with particles of light, in the same style as the homepage story, and morphs them from step to step; words sit on top as ordinary text. It is a drawing, not a live AI or service call.
 - `app.js` owns routing and lesson controls; `state.js` validates, migrates, and saves course progress. The `bughunt*` modules own the Bug Hunt game and its separate saved stars.
 
 ## Deployment

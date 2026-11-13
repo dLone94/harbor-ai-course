@@ -125,6 +125,21 @@
 .py-verdict.is-close .py-verdict-title { color: #cfc6ff; }
 .py-verdict .actions { margin-top: 4px; }
 .py-verdict .primary { min-height: 46px; padding: 0 18px; }
+/* The two outputs, line against line */
+.py-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; align-items: stretch; }
+.py-rows .py-label { margin: 4px 0 2px; }
+.py-cell { display: flex; gap: 10px; align-items: baseline; min-height: 34px; padding: 6px 10px; border-radius: 8px; background: #05060d; border: 1px solid rgba(242,244,251,.12); }
+.py-cell code { font: 13px/1.6 'Harbor Mono', monospace; color: #f2f4fb; white-space: pre-wrap; overflow-wrap: anywhere; padding: 0 !important; border: 0 !important; background: none !important; }
+.py-cell.is-changed, .py-cell.is-missing, .py-cell.is-extra { border-color: rgba(240,138,152,.6); background: rgba(66,28,34,.5); }
+.py-cell.is-empty { border-style: dashed; background: transparent; color: #f6b9c1; font-size: 13px; font-style: italic; }
+.py-cell mark { background: rgba(240,138,152,.45); color: #fff; border-radius: 3px; padding: 0 1px; }
+.py-cell mark:empty { padding: 0 3px; }
+/* A task's whole expected output: numbered, with a line that says so */
+.py-sample-box { margin: -6px 0 0; }
+.py-sample-box figcaption { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #cfc6ff; }
+.py-talk .py-sample-box .py-sample { margin: 0; }
+.py-sample-box .py-sample > span { display: flex; gap: 12px; align-items: baseline; }
+.py-sample-box .py-sample code { padding: 0; border: 0; background: none; color: inherit; font-size: inherit; }
 .py-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .py-compare pre { margin: 0; padding: 10px 12px; overflow-x: auto; font: 13px/1.7 'Harbor Mono', monospace; color: #f2f4fb; }
 .py-compare span { display: block; min-height: 1.7em; }

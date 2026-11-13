@@ -202,6 +202,24 @@ scenes.npm = [[box(160, 97, 180, 110, 1, 'Project'), box(116, 100, 60, 26, 4), b
     [box(52, 97, 76, 60, 1, 'You'), flow(92, 97, 130, 97, 2), box(204, 96, 150, 116, 6, 'Cloud'), ...racks(3, 2), lab('Rented', 204, 172, 2)],
     [box(52, 97, 76, 60, 1, 'You'), flow(92, 90, 130, 90, 3), flow(92, 104, 130, 104, 3), box(204, 96, 150, 116, 6, 'Cloud'), ...racks(10, 3), lab('More when busy, less when quiet', 190, 172, 3)]];
 }
+// Graphics terms: how the moving pictures themselves are made.
+{ const dots = (c, r) => [0, 1, 2, 3, 4, 5].flatMap(i => { const x = 60 + i * 40, y = 62 + (i % 2) * 44; return r ? [node(x, y, 4, c), ring(x, y, r, c)] : [node(x, y, 4, c)]; });
+  scenes.canvas = [[box(160, 97, 230, 130, 6, 'Page'), tile('Title', 100, 50, 0), box(160, 112, 190, 80, 0, 'Canvas')],
+    [box(160, 97, 230, 130, 6, 'Page'), box(160, 112, 190, 80, 0, 'Canvas'), node(100, 114, 6, 2), ring(100, 114, 10, 2), code('arc(x, 75, 12)', 196, 96, 2)],
+    [box(160, 97, 230, 130, 6, 'Page'), box(160, 112, 190, 80, 0, 'Canvas'), ring(100, 114, 10, 6), flow(114, 114, 206, 114, 2, 1.2), node(220, 114, 6, 2), ring(220, 114, 10, 2), lab('Clear, paint again', 160, 140, 2)]];
+  scenes.webgl = [[grid(78, 92, 100, 80, 8, 6, 2), lab('Points', 78, 150, 2), box(238, 92, 96, 70, 5, 'Graphics chip')],
+    [grid(78, 92, 100, 80, 8, 6, 2), flow(132, 92, 186, 92, 2, 1.3), box(238, 92, 96, 70, 5, 'Graphics chip'), grid(238, 96, 70, 40, 7, 4, 5)],
+    [box(78, 92, 110, 84, 0, 'Canvas'), blob(78, 96, 40, 26, 2, 1.4), flow(190, 92, 136, 92, 5, 1.3), box(238, 92, 96, 70, 5, 'Graphics chip'), lab('60 frames a second', 160, 162, 0)]];
+  scenes.gpu = [[grid(110, 88, 150, 90, 10, 6, 6), node(236, 88, 7, 5, 'Processor'), flow(226, 88, 188, 88, 5, .5), lab('One at a time', 160, 164, 5)],
+    [grid(110, 88, 150, 90, 10, 6, 2), box(244, 88, 70, 70, 2, 'GPU'), grid(244, 92, 48, 44, 5, 5, 2), flow(207, 66, 188, 66, 2, 1.4), flow(207, 88, 188, 88, 2, 1.4), flow(207, 110, 188, 110, 2, 1.4), lab('All at once', 160, 164, 2)],
+    [net(110, 88, 160, 100, [4, 6, 6, 3], 1), box(244, 88, 70, 70, 2, 'GPU'), grid(244, 92, 48, 44, 5, 5, 2), flow(207, 88, 192, 88, 2, 1.4), lab('Same chip, model arithmetic', 160, 166, 1)]];
+  scenes.shaders = [[...dots(1), lab('Where does each point go?', 160, 142, 1), lab('For every point', 160, 166, 0)],
+    [...dots(2, 9), lab('What color is each pixel?', 160, 142, 2), lab('For every pixel', 160, 166, 0)],
+    [...dots(4, 14), code('glow = 0.4 → 0.9', 160, 142, 4), lab('One number, every dot', 160, 166, 0)]];
+  scenes.particles = [[blob(160, 88, 130, 66, 6, 2.2), lab('Scattered dots', 160, 176, 6)],
+    [blob(160, 88, 130, 66, 6, 1), word('HI', 160, 88, 46, 1), lab('Each dot gets a target', 160, 176, 1)],
+    [word('HI', 160, 88, 62, 2), ring(160, 88, 76, 6), lab('All together: a word', 160, 176, 2)]];
+}
 export const termScenes = Object.freeze(scenes);
 
 // Turns one step into what the stage needs: places for particles (emitters, each with a weight

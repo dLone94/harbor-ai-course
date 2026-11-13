@@ -26,14 +26,14 @@ export const pipelineStages = [
     description: 'Give the model an instruction and put information into forms it can use.',
     example: '“What is our return policy?” becomes a prompt, text pieces, and numbers used to find related information.',
     core: ['prompt', 'system-prompts', 'tokens', 'embeddings', 'multimodal'],
-    supporting: ['frontend', 'javascript', 'react', 'typescript']
+    supporting: ['frontend', 'javascript', 'react', 'typescript', 'canvas', 'webgl', 'shaders', 'particles']
   },
   {
     title: 'The Brain',
     description: 'How a trained model uses the available information to produce an answer.',
     example: 'The model works within limited space, relates parts of the message, and chooses the next pieces of an answer. “Brain” is a metaphor; the model does not think like a person.',
     core: ['llm', 'context', 'attention', 'parameters', 'temperature', 'pretraining', 'inference'],
-    supporting: ['pytorch', 'frontier-model', 'open-weights', 'ollama']
+    supporting: ['pytorch', 'frontier-model', 'open-weights', 'ollama', 'gpu']
   },
   {
     title: 'Grounding & Memory',

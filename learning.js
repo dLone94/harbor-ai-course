@@ -43,11 +43,16 @@ export const conceptKinds = {
   attention: {label: 'Connections within a message', description: 'A model calculation that weighs how pieces of the available text relate to one another.'},
   pretraining: {label: 'Learning before use', description: 'Initial training that adjusts a model’s settings using many examples.'},
   temperature: {label: 'Response variety setting', description: 'A setting that changes how strongly generation favors more likely next pieces of text.'},
-  json: {label: 'Structured information format', description: 'A text format with named fields that software can read and check.'}
+  json: {label: 'Structured information format', description: 'A text format with named fields that software can read and check.'},
+  canvas: {label: 'Drawing board in a page', description: 'An area of a web page that code paints on, one frame at a time.'},
+  webgl: {label: 'Fast drawing in the browser', description: 'A browser feature that draws through the graphics chip.'},
+  gpu: {label: 'Chip for many sums at once', description: 'Hardware that draws screens and runs AI models by calculating in parallel.'},
+  shaders: {label: 'Tiny rule for every pixel', description: 'A small program the graphics chip runs for each point and pixel.'},
+  particles: {label: 'Picture made of moving dots', description: 'Thousands of small dots that each follow one simple rule.'}
 };
 
 const essentials = ['llm', 'prompt', 'system-prompts', 'tokens', 'context', 'embeddings', 'attention', 'parameters', 'pretraining', 'inference', 'temperature', 'hallucinations', 'rag', 'finetuning', 'api', 'api-keys', 'json', 'agents', 'mcp', 'multimodal', 'frontier-model', 'open-weights', 'ollama'];
-const building = ['frontend', 'backend', 'server', 'database', 'cloud', 'javascript', 'react', 'typescript', 'nodejs', 'nextjs', 'threejs', 'python', 'fastapi', 'sdk', 'vector-db', 'pytorch', 'npm', 'git', 'github', 'vercel'];
+const building = ['frontend', 'backend', 'server', 'database', 'cloud', 'javascript', 'react', 'typescript', 'nodejs', 'nextjs', 'threejs', 'canvas', 'webgl', 'gpu', 'shaders', 'particles', 'python', 'fastapi', 'sdk', 'vector-db', 'pytorch', 'npm', 'git', 'github', 'vercel'];
 
 export const learningPaths = [
   {

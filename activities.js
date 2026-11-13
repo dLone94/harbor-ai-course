@@ -605,6 +605,70 @@ Object.assign(instructions,{
     ...result(s.checked?checked.reason:'Select a reply and check it.', 'JSON gives information a predictable structure. Parsing checks its notation; a shape check verifies required fields and their types. A reply can pass both checks and still contain a false claim, so check the facts too.')
    };
   }
+ },
+ canvas:{
+  title:'Paint, move and clear',
+  instruction:'A ball is painted on a small canvas. Paint the next frames with and without clearing the canvas first.',
+  initial:()=>({clear:true,places:[1]}),
+  controls:()=>check('clear','Clear the canvas before each frame',true)+button('frame','Paint the next frame')+button('reset','Start again'),
+  act:(s,a,c)=>{if(a==='change')s.clear=c.clear;if(a==='frame'){const next=s.places[s.places.length-1]%6+1;s.places=s.clear?[next]:[...new Set([...s.places,next])];}if(a==='reset')s.places=[1];},
+  view:s=>({
+   stage:flow(card('Canvas',[1,2,3,4,5,6].map(n=>s.places.includes(n)?'●':'·').join(' ')),card('Painted this frame','Ball at place '+s.places[s.places.length-1]),card('What you see',s.places.length>1?'A trail of '+s.places.length+' balls':'One ball','','hands-on-card-accent')),
+   ...result(s.clear?'Clearing first leaves only the newest ball.':'Without clearing, every earlier ball stays on the canvas.', 'A canvas keeps whatever has been painted on it. To look like one moving ball, each frame has to erase the last picture before painting the new one. This strip is a prepared illustration, not a real canvas.')
+  })
+ },
+ webgl:{
+  title:'Draw more dots than ordinary code can handle',
+  instruction:'Choose how many dots to animate and whether the graphics chip does the drawing.',
+  initial:()=>({count:'500',webgl:false}),
+  controls:()=>select('count','Dots to animate',[['500','500 dots'],['20000','20,000 dots'],['200000','200,000 dots']])+check('webgl','Draw with WebGL'),
+  act:(s,a,c)=>{if(a==='change'){s.count=c.count;s.webgl=c.webgl;}},
+  view:s=>{
+   const smooth=s.webgl||s.count==='500';
+   return {
+    stage:flow(card('Dots',{500:'500 dots',20000:'20,000 dots',200000:'200,000 dots'}[s.count]),card('Drawn by',s.webgl?'Graphics chip (WebGL)':'Ordinary code, one dot at a time'),card('Prepared result',smooth?'Smooth: about 60 frames a second':s.count==='20000'?'Stutters: about 15 frames a second':'Barely moves: about 2 frames a second','','hands-on-card-accent')),
+    ...result(smooth?'The work fits in the time for one frame.':'One-at-a-time drawing cannot finish each frame in time.', 'Prepared numbers, not a measurement of your device. Real speed depends on the device, the browser and what each dot does. WebGL helps most when many simple things move at once.')
+   };
+  }
+ },
+ gpu:{
+  title:'One worker or thousands',
+  instruction:'Pick a job and choose who does it: the main processor or the GPU.',
+  initial:()=>({job:'pixels',gpu:false}),
+  controls:()=>select('job','Job',[['pixels','Color two million pixels'],['model','Multiply a model’s numbers'],['steps','Follow ten steps in order']])+check('gpu','Give the job to the GPU'),
+  act:(s,a,c)=>{if(a==='change'){s.job=c.job;s.gpu=c.gpu;}},
+  view:s=>{
+   const chain=s.job==='steps';
+   return {
+    stage:flow(card('Job',{pixels:'Color two million pixels',model:'Multiply a model’s numbers',steps:'Follow ten steps in order'}[s.job]),card('Done by',s.gpu?'GPU: thousands of small units':'Main processor: a few strong units'),card('Prepared result',chain?(s.gpu?'No faster: each step waits for the one before':'Fine: ten steps, one after another'):s.gpu?'Fast: the pieces are done together':'Slow: the pieces wait in line','','hands-on-card-accent')),
+    ...result(chain?'A chain of steps cannot be split up.':s.gpu?'Many similar pieces, all at once.':'The same pieces, one after another.', 'Prepared outcomes, not a measurement. A GPU helps when a job splits into many similar pieces that do not depend on each other. Drawing a frame and running a model are like that; a chain of steps is not.')
+   };
+  }
+ },
+ shaders:{
+  title:'Change the rule, change every dot',
+  instruction:'One rule colors every dot. Change the rule and watch all of them follow.',
+  initial:()=>({edge:'hard',color:'blue'}),
+  controls:()=>select('edge','Edge rule',[['hard','Hard edge'],['soft','Fade toward the edge'],['ring','Only a ring']])+select('color','Color rule',[['blue','Blue'],['place','Color by position']]),
+  act:(s,a,c)=>{if(a==='change'){s.edge=c.edge;s.color=c.color;}},
+  view:s=>({
+   stage:flow(card('Rule sent to the chip',{hard:'Hard edge',soft:'Fade toward the edge',ring:'Only a ring'}[s.edge],{blue:'Color: blue',place:'Color: by position'}[s.color]),card('Runs for','Every pixel of every dot'),card('What all 5,000 dots show',{hard:{blue:'Hard-edged blue dots',place:'Hard-edged dots, violet on the left to cyan on the right'},soft:{blue:'Soft blue dots',place:'Soft dots, violet on the left to cyan on the right'},ring:{blue:'Blue rings',place:'Rings, violet on the left to cyan on the right'}}[s.edge][s.color],'','hands-on-card-accent')),
+   ...result('One rule, every dot.', 'Prepared descriptions, not a live shader. A fragment shader is one small rule the graphics chip applies to each pixel, so a single change shows on every dot at once.')
+  })
+ },
+ particles:{
+  title:'Scatter, target, arrive',
+  instruction:'Give the dots a target and step through the frames.',
+  initial:()=>({target:'none',frame:0}),
+  controls:()=>select('target','Target for the dots',[['none','No target'],['word','The letters HI'],['ring','A ring']])+button('step','Draw the next frame')+button('scatter','Scatter again'),
+  act:(s,a,c)=>{if(a==='change'){s.target=c.target;s.frame=0;}if(a==='step'){s.target=c.target;s.frame=Math.min(3,s.frame+1);}if(a==='scatter')s.frame=0;},
+  view:s=>{
+   const none=s.target==='none',seen=none||s.frame===0?'A random cloud':s.frame===1?'40% of the way: the shape is appearing':s.frame===2?'80% of the way: the shape is appearing':s.target==='word'?'The letters HI, made of dots':'A ring made of dots';
+   return {
+    stage:flow(card('Each dot knows',none?'Only its random place':'Its place and its target'),card('Frame',String(s.frame)),card('What you see',seen,'','hands-on-card-accent')),
+    ...result(none?'Without targets the dots have nowhere to go.':'Every dot moves a little toward its own target each frame.', 'A prepared walk-through, not a live simulation. No dot knows the whole shape. Each one closes part of the gap to its target every frame, and the picture appears from all of them together.')
+   };
+  }
  }
 });
 
@@ -675,6 +739,11 @@ export const activityCases = Object.freeze([
   {id:'javascript',steps:[clickCase('ring','Note created')]},
   {id:'nodejs',steps:[clickCase('read','Waiting for the notes file'),clickCase('other','1 request handled'),clickCase('ready','Notes file received')]},
   {id:'threejs',steps:[{action:'range',selector:'[data-activity-control="angle"]',value:'45',expect:'Viewpoint 45°'},checkCase('light',false,'light off')]},
+  {id:'canvas',steps:[clickCase('frame','One ball'),checkCase('clear',false,'One ball'),clickCase('frame','A trail of 2 balls')]},
+  {id:'webgl',steps:[selectCase('count','20000','Stutters'),checkCase('webgl',true,'Smooth')]},
+  {id:'gpu',steps:[checkCase('gpu',true,'Fast'),selectCase('job','steps','No faster')]},
+  {id:'shaders',steps:[selectCase('edge','soft','Soft blue dots'),selectCase('color','place','violet on the left')]},
+  {id:'particles',steps:[selectCase('target','word','A random cloud'),clickCase('step','40% of the way'),clickCase('step','80% of the way'),clickCase('step','The letters HI')]},
   {id:'react',steps:[clickCase('apples','1 note'),clickCase('bread','2 notes')]},
   {id:'nextjs',steps:[clickCase('notePages','Save-button bug note'),clickCase('shopping','App settings')]},
   {id:'typescript',steps:[selectCase('value','quoted','Choose a value'),clickCase('check','Wrong kind of value')]},

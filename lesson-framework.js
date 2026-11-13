@@ -305,5 +305,40 @@ export const lessonFramework = {
     '“Book dentist is a high-priority task.”\nThe app must guess which words belong to each field.',
     '{\n  "title": "Book dentist",\n  "priority": "high"\n}',
     'JSON is a data format. Valid JSON and matching fields do not prove the values are true, safe, or suitable; validate before taking action.',
-    ['prompt', 'api'], ['agents', 'database'], 'Free-form reply', 'Structured reply')
+    ['prompt', 'api'], ['agents', 'database'], 'Free-form reply', 'Structured reply'),
+  canvas: frame(
+    'A canvas is a blank drawing board inside a web page that code paints on.',
+    'You meet a canvas in charts, games, photo editors and animated backgrounds. Builders choose it when a page must draw many moving things that ordinary boxes and text cannot show smoothly.',
+    'A page shows a title and three buttons.\nNothing on it can be painted freely.',
+    'A canvas area appears on the page.\nCode paints a moving dot on it, frame by frame.',
+    'A canvas shows only what code has painted. It does not remember shapes, so movement means painting again.',
+    ['frontend', 'javascript'], ['webgl', 'particles']),
+  webgl: frame(
+    'WebGL lets a web page draw with the computer’s graphics chip, so thousands of things can move at once.',
+    'You meet WebGL in 3D product viewers, maps, browser games and particle backgrounds. Builders reach for it when ordinary drawing becomes too slow for the number of things on screen.',
+    'A page moves 50,000 dots with ordinary drawing.\nThe animation stutters.',
+    'The same dots are drawn through WebGL.\nThe graphics chip moves them all smoothly.',
+    'WebGL hands the drawing to the graphics chip; the page still decides what to draw.',
+    ['canvas', 'javascript'], ['gpu', 'shaders', 'threejs']),
+  gpu: frame(
+    'A GPU is a chip that does a huge number of small calculations at the same time.',
+    'You meet GPUs in phones and laptops, where they draw every frame you see, and in data centers, where they run and train AI models. The same strength, many simple sums at once, serves both.',
+    'One worker colors two million squares.\nThe picture takes minutes.',
+    'Thousands of workers each color a few squares.\nThe picture is ready in a blink.',
+    'A GPU is fast at many similar jobs done together. A job with one step after another still suits the main processor.',
+    ['server'], ['webgl', 'inference', 'pytorch'], 'One worker', 'Thousands of workers'),
+  shaders: frame(
+    'A shader is a tiny program the graphics chip runs for every point and every pixel it draws.',
+    'Shaders are behind water that ripples, glowing lights and every moving particle in a browser scene. Builders write or adjust them when they want to control exactly how something looks or moves.',
+    'A dot is drawn in one fixed color.\nIt looks flat.',
+    'A shader runs for each pixel of the dot.\nIt fades softly toward the edge and glows.',
+    'A shader is the same small rule applied to every point or pixel. Change the rule and the whole picture changes.',
+    ['webgl'], ['particles', 'threejs']),
+  particles: frame(
+    'A particle system draws something big out of thousands of tiny dots that each follow a simple rule.',
+    'You see particle systems as smoke, rain, sparks and star fields in games and films, and as the moving dots across this app. Builders use them when a shape should flow or scatter instead of sitting still.',
+    'A word is shown as ordinary flat text.\nIt simply appears.',
+    'The same word is made of 5,000 dots.\nThey fly in, form the letters and drift.',
+    'Each dot only knows its own target and rule. The picture you see comes from all of them together.',
+    ['shaders', 'canvas'], ['threejs'])
 };
