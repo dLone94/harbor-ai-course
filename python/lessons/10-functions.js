@@ -79,7 +79,17 @@ room = rectangle_area(3, 4)
 hall = rectangle_area(2, 5)
 print(room)
 print("Both rooms:", room + hall)`,
-      tryIt: 'Add `print(area)` as the last line and run it. Python does not know `area` outside the function.'
+      tryIt: 'Add `print(area)` as the last line and run it. Python does not know `area` outside the function.',
+      math: {
+        ideas: ['area', 'multiply'],
+        steps: [
+          'The function multiplies the width by the height. That gives the area of a rectangle, such as the floor of a room.',
+          'First call, `rectangle_area(3, 4)`: `width` is 3 and `height` is 4. 3 × 4 = 12, so `room` is 12.',
+          'Second call, `rectangle_area(2, 5)`: `width` is 2 and `height` is 5. 2 × 5 = 10, so `hall` is 10.',
+          'The last line adds the two results: 12 + 10 = 22.',
+          'In Python × is written `*`, so the function says `width * height`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -102,7 +112,16 @@ print(double(10))`,
         'The first line is `def double(n):`. Do not forget the colon. The line under it is pushed in and starts with `return`.',
         'The whole function is two lines: `def double(n):` and under it, pushed in by 4 spaces, `return n * 2`.'
       ],
-      after: 'Your function works for any number, not only for 4 and 10. Write it once, use it as often as you like.'
+      after: 'Your function works for any number, not only for 4 and 10. Write it once, use it as often as you like.',
+      math: {
+        ideas: ['multiply'],
+        steps: [
+          '“Twice” a number means the number times 2.',
+          'First test, `double(4)`: `n` is 4. 4 × 2 = 8.',
+          'Second test, `double(10)`: `n` is 10. 10 × 2 = 20.',
+          'In Python × is written `*`. Inside the function you do not know the number yet, so the name `n` stands in its place.'
+        ]
+      }
     },
     {
       kind: 'predict',
@@ -121,7 +140,16 @@ print(get_double(5))
 print(show_double(5))`,
       options: ['10\n10', '10\nNone', '10\n10\nNone', '10\nNone\n10'],
       answer: 2,
-      why: 'The first call returns 10, and `print` shows it. The second call shows 10 by itself, from inside the function. But it returns nothing, so the `print` around it has only `None` to show.'
+      why: 'The first call returns 10, and `print` shows it. The second call shows 10 by itself, from inside the function. But it returns nothing, so the `print` around it has only `None` to show.',
+      math: {
+        ideas: ['multiply'],
+        steps: [
+          'Both functions work out the same sum. `n` is 5, and `n * 2` is 5 times 2: 5 × 2 = 10.',
+          '`get_double(5)` hands the 10 back, and the `print` around it shows it. That is the first line.',
+          '`show_double(5)` shows the 10 itself, from inside the function. That is the second line.',
+          'It hands nothing back, so the `print` around it has no number to show and prints `None`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -147,7 +175,18 @@ print(average([10, 20]))`,
         'The function works out `result`, but `result` lives only inside the function. How does a value get out of a function?',
         'Add a last line inside the function, pushed in like the lines above it: `return result`.'
       ],
-      after: 'When you see `None` where you expected a value, check the function first: a `return` is probably missing. A result that stays inside the function is lost when the function ends.'
+      after: 'When you see `None` where you expected a value, check the function first: a `return` is probably missing. A result that stays inside the function is lost when the function ends.',
+      math: {
+        ideas: ['average', 'decimals'],
+        steps: [
+          'The average takes two steps: add all the numbers, then divide the sum by how many numbers there are.',
+          'First test, `[4, 8, 9]`: `sum(numbers)` adds them. 4 + 8 + 9 = 21.',
+          '`len(numbers)` counts them: there are 3. Divide the sum by 3: 21 ÷ 3 = 7.',
+          'Second test, `[10, 20]`: 10 + 20 = 30. There are 2 numbers, so 30 ÷ 2 = 15.',
+          'Dividing with `/` always gives a number with a point in Python, so the results are `7.0` and `15.0`.',
+          'So the sums in the function are right. Only the way out of the function is missing.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -171,7 +210,17 @@ print(is_adult(40))`,
         'Inside the function you can use `if age >= 18:` with `return True` under it, and `else:` with `return False` under it. A function may have more than one `return`. It ends at the first one it reaches.',
         'There is a shorter way. The comparison `age >= 18` is already True or False, so you can return it directly: `return age >= 18`.'
       ],
-      after: 'A function that answers a yes or no question returns `True` or `False`. You can use it right inside an `if`, like `if is_adult(age):`.'
+      after: 'A function that answers a yes or no question returns `True` or `False`. You can use it right inside an `if`, like `if is_adult(age):`.',
+      math: {
+        ideas: ['compare'],
+        steps: [
+          '“18 or more” includes 18 itself. In Python that is the sign `>=`.',
+          'First test, age 18: 18 is “18 or more”, because 18 itself counts. The result is True.',
+          'Second test, age 12: 12 is less than 18. The result is False.',
+          'Third test, age 40: 40 is more than 18. The result is True.',
+          'With `>` alone, the first test would give False, because 18 is not more than 18.'
+        ]
+      }
     },
     {
       kind: 'learn',
@@ -217,7 +266,19 @@ print(price_with_tax(19.99))`,
         'The first line is `def price_with_tax(price, percent=20):`. Inside, work out the new price first: `total = price + price * percent / 100`.',
         'The last line of the function rounds and returns the result: `return round(total, 2)`. Here your function uses another function, `round`.'
       ],
-      after: 'The first test gives only the price, so the default of 20 percent is used. The second test gives its own percent. One function now handles every price and every tax.'
+      after: 'The first test gives only the price, so the default of 20 percent is used. The second test gives its own percent. One function now handles every price and every tax.',
+      math: {
+        ideas: ['percent', 'decimals', 'order'],
+        steps: [
+          'Percent means “out of 100”. The tax is the price times the percent, divided by 100. Then add the tax to the price.',
+          'First test, price 50. No percent is given, so the default 20 is used: 50 × 20 = 1000, then 1000 ÷ 100 = 10. With tax: 50 + 10 = 60.',
+          'Second test, price 50 and 10 percent: 50 × 10 = 500, then 500 ÷ 100 = 5. With tax: 50 + 5 = 55.',
+          'Third test, price 19.99 and the default 20 percent: 19.99 × 20 = 399.8, then 399.8 ÷ 100 = 3.998.',
+          'With tax: 19.99 + 3.998 = 23.988. Rounded to 2 digits after the point it is 23.99, because the next digit is 8, and 5 or more rounds up.',
+          'Dividing gives a number with a point, so the first two results are shown as `60.0` and `55.0`.',
+          'In Python × is `*` and ÷ is `/`. Times and divided by are done before plus, so `price + price * percent / 100` needs no brackets.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -240,7 +301,16 @@ print(square(10))`,
         'The first line is `def square(n):`. The line under it is pushed in and starts with `return`.',
         'The whole function is two lines: `def square(n):` and under it, pushed in by 4 spaces, `return n * n`.'
       ],
-      after: '`def square(n):` gives the recipe a name and one parameter. `return n * n` hands the result back to the line that called the function, which is why `print(square(3))` has a 9 to show.'
+      after: '`def square(n):` gives the recipe a name and one parameter. `return n * n` hands the result back to the line that called the function, which is why `print(square(3))` has a 9 to show.',
+      math: {
+        ideas: ['multiply', 'power'],
+        steps: [
+          '“Multiplied by itself” means the number times the same number.',
+          'First test, `square(3)`: `n` is 3. 3 × 3 = 9.',
+          'Second test, `square(10)`: `n` is 10. 10 × 10 = 100.',
+          'In Python × is written `*`. In the function, the name `n` stands in the place of the number, on both sides of the sign.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -288,7 +358,19 @@ print(total_minutes(0, 45) + total_minutes(1, 0))`,
         'Two parameters stand in the brackets of `def` with a comma between them. The arguments are matched in order: the first one goes to `hours` and the second one to `minutes`.',
         'The function is `def total_minutes(hours, minutes):` and under it, pushed in, `return hours * 60 + minutes`.'
       ],
-      after: 'The arguments are matched in order, so in `total_minutes(1, 30)` the 1 goes to `hours` and the 30 to `minutes`. The last test adds two results, and that only works because `return` hands a number back: a function that only prints would hand back `None`.'
+      after: 'The arguments are matched in order, so in `total_minutes(1, 30)` the 1 goes to `hours` and the 30 to `minutes`. The last test adds two results, and that only works because `return` hands a number back: a function that only prints would hand back `None`.',
+      math: {
+        ideas: ['units', 'order', 'multiply'],
+        steps: [
+          'One hour has 60 minutes. So turn the hours into minutes with times 60, then add the minutes you already have.',
+          'First test, 1 hour and 30 minutes: 1 × 60 = 60, then 60 + 30 = 90.',
+          'Second test, 2 hours and 5 minutes: 2 × 60 = 120, then 120 + 5 = 125.',
+          'Third test, first call, 0 hours and 45 minutes: 0 × 60 = 0, then 0 + 45 = 45.',
+          'Third test, second call, 1 hour and 0 minutes: 1 × 60 = 60, then 60 + 0 = 60.',
+          'The third test adds its two results: 45 + 60 = 105.',
+          'In Python × is `*`. Times is done before plus, so `hours * 60 + minutes` needs no brackets.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -314,7 +396,17 @@ print(pasta_grams(1))`,
         'A default value is written in the `def` line with `=`, like this: `per_person=100`. The parameter with the default comes last in the brackets.',
         'The function is `def pasta_grams(people, per_person=100):` and under it, pushed in, `return people * per_person`.'
       ],
-      after: '`per_person=100` in the `def` line is the value that is used when a call gives only one argument, as in `pasta_grams(4)`. The call `pasta_grams(4, 125)` gives its own value, and that one wins over the default.'
+      after: '`per_person=100` in the `def` line is the value that is used when a call gives only one argument, as in `pasta_grams(4)`. The call `pasta_grams(4, 125)` gives its own value, and that one wins over the default.',
+      math: {
+        ideas: ['multiply'],
+        steps: [
+          'Every person gets the same amount, so multiply: the number of people times the grams for one person.',
+          'First test, 4 people. No second value is given, so the default 100 is used: 4 × 100 = 400.',
+          'Second test, 4 people and 125 grams each: 4 × 125 = 500. Check by adding 125 four times: 125 + 125 + 125 + 125 = 500.',
+          'Third test, 1 person and the default 100: 1 × 100 = 100.',
+          'In Python × is written `*`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -345,7 +437,17 @@ print(points(["loss", "loss"]))`,
         'Inside the function, use the running total pattern: `total = 0`, then a `for` loop over `results` with an `if` for `"win"` and an `elif` for `"draw"`. The `return` comes after the loop.',
         'Under `def points(results):` write `total = 0` and `for result in results:`. Inside the loop: `if result == "win":` with `total += 3`, then `elif result == "draw":` with `total += 1`. The last line is `return total`, pushed in by 4 spaces only.'
       ],
-      after: '`return total` is pushed in by 4 spaces, so it belongs to the function but not to the loop: it runs after the last turn. Pushed in under the `for`, it would end the function on the first turn, because `return` leaves a function at once.'
+      after: '`return total` is pushed in by 4 spaces, so it belongs to the function but not to the loop: it runs after the last turn. Pushed in under the `for`, it would end the function on the first turn, because `return` leaves a function at once.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'Keep a running total that starts at 0. A win adds 3, a draw adds 1, and a loss adds nothing.',
+          'First test, `"win"`, `"draw"`, `"loss"`: 0 + 3 = 3, then 3 + 1 = 4. The loss adds nothing, so the total is 4.',
+          'Second test, `"win"`, `"win"`, `"draw"`, `"win"`: 0 + 3 = 3, then 3 + 3 = 6, then 6 + 1 = 7, then 7 + 3 = 10.',
+          'Third test, `"loss"`, `"loss"`: nothing is added, so the total stays 0.',
+          'In Python, adding to a running total is written with `+=`.'
+        ]
+      }
     }
   ],
   recap: [

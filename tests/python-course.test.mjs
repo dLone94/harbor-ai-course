@@ -4,6 +4,7 @@ import {lessons, totalSteps, kindOf, KIND_LABEL} from '../python/lessons.js';
 import {trace, printed, checkStep, casesOf, usesPiece, bareCode, withTests, tidyTyping, lineUp} from '../python/check.js';
 import {narrate, SAY} from '../python/narrate.js';
 import {explainLine, firstCodeLine, PIECES} from '../python/explain.js';
+import {MATH, mathOf, sumsIn} from '../python/math-help.js';
 import {PYTHON_KEY, freshPython, loadPython, savePython, codeKey, markDone, stepsDone, lessonDone, allDone, lessonsDone, nextLesson} from '../python/state.js';
 
 const each = (kind) => lessons.flatMap((lesson) => lesson.steps.map((step, i) => ({lesson, step, i, where: `${lesson.id} step ${i + 1}`})).filter((item) => !kind || item.step.kind === kind));
@@ -74,6 +75,34 @@ test('Every exercise: the solution passes, the starter does not, and required pi
     // An exercise with input() must be checked with typed answers, and more than once if it decides something.
     if (/\binput\(/.test(bareCode(step.solution))) for (const item of casesOf(step)) assert(item.inputs.length > 0, `${where}: needs typed answers`);
   }
+});
+
+test('Math help: every idea is explained, every step with numbers is worked out, and every sum in it is true', () => {
+  // The course runner does the arithmetic, so the help can never disagree with what the code prints.
+  const value = (sum) => Number(printed(trace(`print(${sum.replace(/×/g, '*').replace(/÷/g, '/')})`).output)[0]);
+  const proven = (text, where) => { for (const {sum, result} of sumsIn(text)) assert(Math.abs(value(sum) - result) < 1e-9, `${where}: ${sum} = ${result} is wrong, it is ${value(sum)}`); return sumsIn(text).length; };
+  assert.deepEqual(sumsIn('First 3 × 4 = 12, then 2 + 12 = 14.'), [{sum: '3 × 4', result: 12}, {sum: '2 + 12', result: 14}]);
+  assert.deepEqual(sumsIn('2 ** 3 = 2 × 2 × 2 = 8 and `17 % 5` = 2'), [{sum: '2 × 2 × 2', result: 8}, {sum: '17 % 5', result: 2}]);
+  let sums = 0;
+  for (const [id, idea] of Object.entries(MATH)) {
+    assert(idea.title.length > 5 && idea.text.length >= 1 && idea.text.length <= 3 && idea.example.length >= 2 && idea.example.length <= 5, `math idea ${id} is complete`);
+    for (const line of [...idea.text, ...idea.example]) { assert(balanced(line), `math idea ${id}: unbalanced backticks`); sums += proven(line, `math idea ${id}`); }
+  }
+  let helped = 0;
+  for (const {lesson, step, where} of each()) {
+    if (!step.math) { assert.equal(mathOf(step), null); continue; }
+    helped++;
+    const {ideas = [], steps = []} = step.math;
+    assert(ideas.length + steps.length > 0 && ideas.length <= 3 && steps.length <= 7, `${where}: math help has up to 3 ideas and 7 small steps`);
+    for (const id of ideas) assert(MATH[id], `${where}: unknown math idea ${id}`);
+    for (const line of steps) { assert(typeof line === 'string' && balanced(line) && !/\s$|^\s/.test(line) && line.length <= 170, `${where}: math step “${String(line).slice(0, 40)}”`); sums += proven(line, where); }
+    assert.deepEqual(mathOf(step).ideas.map((idea) => idea.id), ideas);
+  }
+  // The lesson about numbers is all arithmetic: every one of its steps is helped. So are most exercises with sums elsewhere.
+  const numbers = lessons.find((lesson) => lesson.id === 'numbers');
+  assert(numbers.steps.every((step) => step.math?.steps?.length), 'every step of the numbers lesson has its sums worked out');
+  assert(helped >= 60, `${helped} steps have math help`);
+  assert(sums >= 150, `${sums} sums were recomputed`);
 });
 
 test('Every line of the course can be explained piece by piece', () => {

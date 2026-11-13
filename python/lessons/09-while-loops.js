@@ -17,7 +17,17 @@ while count <= 3:
     print("Turn", count)
     count += 1
 print("Done")`,
-      tryIt: 'Press “Step through it” and watch `count` in the Memory box. See how Python goes back up to the `while` line after every turn. Then change the 3 to 5.'
+      tryIt: 'Press “Step through it” and watch `count` in the Memory box. See how Python goes back up to the `while` line after every turn. Then change the 3 to 5.',
+      math: {
+        ideas: ['compare', 'total'],
+        steps: [
+          '`count` starts at 1. Before every turn Python asks: is `count <= 3` True? That means “3 or less”, and 3 itself counts.',
+          'Turn 1: 1 is 3 or less, so the loop runs. Then `count += 1` adds 1: 1 + 1 = 2.',
+          'Turn 2: 2 is 3 or less, so the loop runs. Then 2 + 1 = 3.',
+          'Turn 3: 3 is 3 or less, because `<=` includes 3 itself. The loop runs. Then 3 + 1 = 4.',
+          'Now `count` is 4. 4 is more than 3, so `count <= 3` is False and the loop stops. It ran 3 turns.'
+        ]
+      }
     },
     {
       kind: 'predict',
@@ -33,7 +43,17 @@ while number > 0:
 print("Go!")`,
       options: ['3\n2\n1\n0\nGo!', '3\n2\n1\nGo!', '3\nGo!', '2\n1\n0\nGo!'],
       answer: 1,
-      why: 'The loop prints 3, 2 and 1. After that `number` is 0, and `0 > 0` is False, so the loop stops before it can print 0. Then the line after the loop prints `Go!` once.'
+      why: 'The loop prints 3, 2 and 1. After that `number` is 0, and `0 > 0` is False, so the loop stops before it can print 0. Then the line after the loop prints `Go!` once.',
+      math: {
+        ideas: ['compare', 'difference'],
+        steps: [
+          '`number` starts at 3. Before every turn Python asks: is `number > 0` True? That means “more than 0”, and 0 itself does not count.',
+          'Turn 1: 3 is more than 0. The loop prints 3, then `number -= 1` takes 1 away: 3 - 1 = 2.',
+          'Turn 2: 2 is more than 0. The loop prints 2, then 2 - 1 = 1.',
+          'Turn 3: 1 is more than 0. The loop prints 1, then 1 - 1 = 0.',
+          'Now `number` is 0. 0 is not more than 0, so `number > 0` is False. The loop stops, and 0 is never printed.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -59,7 +79,17 @@ print("Go!")`,
         'You need three things: a variable that starts at 5, a `while` line with a condition that is True for 5, 4, 3, 2 and 1, and a line inside the loop that makes the variable smaller.',
         'Start with `number = 5` and `while number > 0:`. Inside the loop, print `number` and then write `number -= 1`. The line `print("Go!")` comes after the loop and is not pushed in.'
       ],
-      after: 'Every `while` loop you write has the same three parts: a starting value, a condition, and a line inside the loop that changes the value.'
+      after: 'Every `while` loop you write has the same three parts: a starting value, a condition, and a line inside the loop that changes the value.',
+      math: {
+        ideas: ['compare', 'difference'],
+        steps: [
+          'The counter starts at 5 and gets smaller by 1 on every turn: 5 - 1 = 4, then 4 - 1 = 3, and so on.',
+          'The last number to print is 1. After that turn the counter becomes 1 - 1 = 0.',
+          'So the loop must run for 5, 4, 3, 2 and 1, but not for 0.',
+          '“More than 0” fits: it is True for 1 and False for 0, because 0 is not more than 0.',
+          'In Python “more than” is the sign `>`, and taking 1 away from a variable is written with `-= 1`.'
+        ]
+      }
     },
     {
       kind: 'learn',
@@ -77,7 +107,18 @@ while money >= ticket:
     rides += 1
 print("Rides:", rides)
 print("Money left:", money)`,
-      tryIt: 'Give yourself 50 euros and run it again. Then step through it and watch `money` go down turn by turn.'
+      tryIt: 'Give yourself 50 euros and run it again. Then step through it and watch `money` go down turn by turn.',
+      math: {
+        ideas: ['difference', 'compare', 'sharing'],
+        steps: [
+          'Before every turn Python asks: is the money enough for one more ticket? `money >= ticket` means “6 or more”.',
+          'Turn 1: 20 is 6 or more. Pay for one ride: 20 - 6 = 14. Count the ride: 0 + 1 = 1.',
+          'Turn 2: 14 is 6 or more. Pay: 14 - 6 = 8. Rides: 1 + 1 = 2.',
+          'Turn 3: 8 is 6 or more. Pay: 8 - 6 = 2. Rides: 2 + 1 = 3.',
+          'Now 2 euros are left. 2 is less than 6, so `money >= ticket` is False and the loop stops.',
+          'The result: 3 rides, and 2 euros are left. Check: 3 × 6 = 18 for the rides, and 18 + 2 = 20.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -104,7 +145,18 @@ while number <= 5:
         'Look at the condition `number <= 5`. Does anything inside the loop change `number`? If it stays 1, the condition is True forever.',
         'Add one more line inside the loop, pushed in like the `print` line: `number += 1`.'
       ],
-      after: 'A loop that never ends is one of the most common bugs with `while`. When you see it, ask: which line inside the loop changes what the condition checks?'
+      after: 'A loop that never ends is one of the most common bugs with `while`. When you see it, ask: which line inside the loop changes what the condition checks?',
+      math: {
+        ideas: ['multiply', 'compare', 'total'],
+        steps: [
+          'The 3 times table: `number * 3` multiplies the counter by 3. `*` is the Python sign for ×.',
+          'With the counter at 1: 1 × 3 = 3. At 2: 2 × 3 = 6. At 3: 3 × 3 = 9.',
+          'At 4: 4 × 3 = 12. At 5: 5 × 3 = 15. That is the last line you want.',
+          'So the counter has to go 1, 2, 3, 4, 5. It must grow by 1 on every turn: 1 + 1 = 2, then 2 + 1 = 3, and so on.',
+          'After the fifth turn the counter is 5 + 1 = 6. 6 is not “5 or less”, so `number <= 5` is False and the loop stops.',
+          'In the broken program the counter stays 1. 1 is always 5 or less, so the loop prints 3 again and again.'
+        ]
+      }
     },
     {
       kind: 'predict',
@@ -118,7 +170,18 @@ while number < 100:
 print(turns, number)`,
       options: ['4 80', '5 100', '5 160', '6 320'],
       answer: 2,
-      why: 'The number goes 10, 20, 40, 80, 160. After the fourth turn it is 80, which is still less than 100, so one more turn runs. After five turns it is 160, the condition is False and the loop stops.'
+      why: 'The number goes 10, 20, 40, 80, 160. After the fourth turn it is 80, which is still less than 100, so one more turn runs. After five turns it is 160, the condition is False and the loop stops.',
+      math: {
+        ideas: ['multiply', 'compare', 'total'],
+        steps: [
+          '`number` starts at 5. Every turn doubles it: `number * 2` is the number times 2. The loop runs as long as the number is less than 100.',
+          'Turn 1: 5 is less than 100, so the loop runs. 5 × 2 = 10.',
+          'Turn 2: 10 × 2 = 20. Turn 3: 20 × 2 = 40.',
+          'Turn 4: 40 × 2 = 80. 80 is still less than 100, so one more turn runs.',
+          'Turn 5: 80 × 2 = 160. 160 is not less than 100, so the loop stops.',
+          '`turns` grew by 1 on every turn, so it is 5. The last line prints `5 160`.'
+        ]
+      }
     },
     {
       kind: 'learn',
@@ -136,7 +199,16 @@ while answer != "42":
 print("Correct")`,
       inputs: ['36', '48', '42'],
       ask: true,
-      tryIt: 'Run it and give a few wrong answers before the right one. Then run it again and answer 42 at once: the loop does not run even one turn.'
+      tryIt: 'Run it and give a few wrong answers before the right one. Then run it again and answer 42 at once: the loop does not run even one turn.',
+      math: {
+        ideas: ['multiply'],
+        steps: [
+          'The question is 6 times 7. That means: take 7 six times.',
+          'Add 7 six times: 7 + 7 + 7 + 7 + 7 + 7 = 42. So 6 × 7 = 42.',
+          'With the answers 36, 48 and 42: 36 is not 42, so the loop asks again. 48 is not 42, so it asks again.',
+          '42 is the right answer, so the loop stops. It ran 2 turns, one for each wrong answer.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -163,7 +235,18 @@ print("Tries:", tries)`,
         'Ask once before the loop and set `tries = 1`. The loop repeats while the password is not equal to `"sesame"`. Inside the loop, ask again and add 1 to `tries`.',
         'The loop is `while password != "sesame":` with two pushed-in lines: `password = input("Password: ")` and `tries += 1`. After the loop come `print("Welcome")` and `print("Tries:", tries)`.'
       ],
-      after: 'Your program did two things in one loop: it asked again, and it counted. Many real programs work like this, for example a login page that asks until the password is right.'
+      after: 'Your program did two things in one loop: it asked again, and it counted. Many real programs work like this, for example a login page that asks until the password is right.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'With the answers `apple`, `sesam` and `sesame`: count every time the person types.',
+          'The first answer is typed before the loop, so the counter starts at 1, not at 0.',
+          '`apple` is wrong, so the person types again: 1 + 1 = 2.',
+          '`sesam` is wrong, so the person types again: 2 + 1 = 3.',
+          '`sesame` is right, so the loop stops. The counter is 3.',
+          'In Python, adding 1 to a counter is written with `+= 1`.'
+        ]
+      }
     },
     {
       kind: 'learn',
@@ -182,7 +265,16 @@ while True:
 print(len(guests), "guests:", guests)`,
       inputs: ['Ana', 'Ben', 'done'],
       ask: true,
-      tryIt: 'Step through it and watch what happens on the `break` line: the line with `append` is skipped and the loop is over. Then run it with more names.'
+      tryIt: 'Step through it and watch what happens on the `break` line: the line with `append` is skipped and the loop is over. Then run it with more names.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'With the answers `Ana`, `Ben` and `done`: the list starts empty, with 0 names.',
+          '`Ana` is added: 0 + 1 = 1 name. `Ben` is added: 1 + 1 = 2 names.',
+          '`done` is not added, because `break` leaves the loop before the line with `append`.',
+          '`len(guests)` counts the names in the list: 2.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -209,7 +301,18 @@ print("Total:", total)`,
         'Use `while True:`. Inside the loop, ask for a number with `int(input("Number: "))`. If the number is 0, leave the loop with `break`. If not, add it to `total`.',
         'Inside the loop: `number = int(input("Number: "))`, then `if number == 0:` with `break` under it, then `total += number`. After the loop: `print("Total:", total)`.'
       ],
-      after: 'You combined `while`, `input()`, `if`, `break` and a running total. This is the shape of many programs: keep taking input until the person says stop.'
+      after: 'You combined `while`, `input()`, `if`, `break` and a running total. This is the shape of many programs: keep taking input until the person says stop.',
+      math: {
+        ideas: ['total'],
+        steps: [
+          'With the answers 4, 10, 6 and 0: keep a running total that starts at 0.',
+          'The person types 4: 0 + 4 = 4.',
+          'The person types 10: 4 + 10 = 14.',
+          'The person types 6: 14 + 6 = 20.',
+          'The person types 0. That is the signal to stop, so nothing is added and the total stays 20.',
+          'In Python, adding a number to a running total is written with `+=`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -236,7 +339,17 @@ print("You win")`,
         'This is the counter pattern: a variable that starts at 1, a `while` line that is True for 1, 2, 3 and 4, and a line inside the loop that adds 1.',
         'Start with `level = 1` and `while level <= 4:`. Inside the loop write `print("Level", level)` and `level += 1`. The line `print("You win")` comes after the loop and is not pushed in.'
       ],
-      after: '`level += 1` is pushed in, so it runs on every turn and the condition `level <= 4` can become False. `print("You win")` stands at the left edge, so it runs once, when the loop is over.'
+      after: '`level += 1` is pushed in, so it runs on every turn and the condition `level <= 4` can become False. `print("You win")` stands at the left edge, so it runs once, when the loop is over.',
+      math: {
+        ideas: ['total', 'compare'],
+        steps: [
+          'The counter starts at 1 and grows by 1 on every turn: 1 + 1 = 2, then 2 + 1 = 3, then 3 + 1 = 4.',
+          'The last level is 4. After that turn the counter becomes 4 + 1 = 5.',
+          'So the loop must run for 1, 2, 3 and 4, but not for 5.',
+          '“4 or less” fits: it is True for 4, because 4 itself counts, and False for 5.',
+          'In Python “or less” is the sign `<=`, and adding 1 to a variable is written with `+= 1`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -261,7 +374,18 @@ while minute < 60:
         'A counter does not have to grow by 1. Start it at 0, add 15 inside the loop, and choose a condition that is True for 45 but False for 60.',
         'Write `minute = 0` and `while minute < 60:`. Inside the loop: `print("Bus at minute", minute)` and then `minute += 15`.'
       ],
-      after: 'The condition is `minute < 60` and not `minute <= 60`, because minute 60 already belongs to the next hour. `minute += 15` sets the size of each step, and the condition says where the steps end.'
+      after: 'The condition is `minute < 60` and not `minute <= 60`, because minute 60 already belongs to the next hour. `minute += 15` sets the size of each step, and the condition says where the steps end.',
+      math: {
+        ideas: ['total', 'compare', 'units'],
+        steps: [
+          'The counter starts at 0 and grows by 15 on every turn.',
+          'Turn 1 prints 0, then 0 + 15 = 15. Turn 2 prints 15, then 15 + 15 = 30.',
+          'Turn 3 prints 30, then 30 + 15 = 45. Turn 4 prints 45, then 45 + 15 = 60.',
+          'One hour has 60 minutes, so minute 60 already belongs to the next hour. The loop must stop there.',
+          'So the loop runs for 45 but not for 60. “Less than 60” fits: it is True for 45 and False for 60.',
+          'In Python “less than” is the sign `<`, and growing by 15 is written with `+= 15`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -288,7 +412,18 @@ print("Height:", height)`,
         'You need two variables: `height` starts at 5 and `weeks` starts at 0. The loop repeats as long as the plant is still under 30 cm. Inside the loop both variables change.',
         'Write `while height < 30:` with two pushed-in lines: `height += 3` and `weeks += 1`. After the loop: `print("Weeks:", weeks)` and `print("Height:", height)`.'
       ],
-      after: 'Nobody told you the number of turns, only when to stop, so `while` was the right loop. `height += 3` is the line that lets the loop stop: it changes the value that the condition `height < 30` checks.'
+      after: 'Nobody told you the number of turns, only when to stop, so `while` was the right loop. `height += 3` is the line that lets the loop stop: it changes the value that the condition `height < 30` checks.',
+      math: {
+        ideas: ['total', 'compare'],
+        steps: [
+          'The plant starts at 5 cm. Every turn of the loop is one week: it adds 3 cm and counts 1 more week.',
+          'Week 1: 5 + 3 = 8. Week 2: 8 + 3 = 11. Week 3: 11 + 3 = 14.',
+          'It goes on like this: 17, 20, 23, 26. In week 8 the plant reaches 26 + 3 = 29 cm.',
+          '29 is still less than 30, so one more week is needed. Week 9: 29 + 3 = 32.',
+          '32 is “30 or more”, so the loop stops: 9 weeks, 32 cm. The plant is never exactly 30 cm, because steps of 3 jump over it.',
+          'The loop keeps going as long as the plant is under 30 cm. In Python “less than” is the sign `<`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -315,7 +450,18 @@ print("Price:", pizzas * 9)`,
         'Ask once before the loop. The loop repeats while the answer is not good, so its condition is `pizzas < 1`. Inside the loop, print the message and ask again.',
         'Before the loop: `pizzas = int(input("How many pizzas? "))`. Then `while pizzas < 1:` with `print("Please type 1 or more.")` and the same `input` line again under it. After the loop: `print("Price:", pizzas * 9)`.'
       ],
-      after: 'The `input()` line is written twice for a reason: the first one gives `pizzas` its first value, and the one inside the loop gives it a new value on every turn, so the condition `pizzas < 1` can become False. The price line stands after the loop, so it only runs with a number that makes sense.'
+      after: 'The `input()` line is written twice for a reason: the first one gives `pizzas` its first value, and the one inside the loop gives it a new value on every turn, so the condition `pizzas < 1` can become False. The price line stands after the loop, so it only runs with a number that makes sense.',
+      math: {
+        ideas: ['compare', 'multiply'],
+        steps: [
+          'With the answers 0, -2 and 3: before every turn Python asks whether the number is less than 1.',
+          'The answer 0 is less than 1, so the message is printed and the program asks again.',
+          'The answer -2 is a number below zero. It is even smaller than 0, so it is less than 1 too. The program asks again.',
+          'The answer 3 is not less than 1, so the loop stops.',
+          'Now the price: 3 pizzas that cost 9 euros each. 3 × 9 = 27.',
+          'In Python “less than” is the sign `<`, and × is written `*`.'
+        ]
+      }
     },
     {
       kind: 'write',
@@ -344,7 +490,19 @@ print("Space left:", space, "kg")`,
         'Start with `space = 20`. The loop runs while `space > 0`. Inside the loop, ask for the weight with `int(input("Item weight: "))`. If the item is heavier than `space`, print the message and leave the loop with `break`. If not, make `space` smaller.',
         'Inside `while space > 0:` write `item = int(input("Item weight: "))`, then `if item > space:` with `print("Too heavy")` and `break` under it, then `space -= item`. After the loop: `print("Space left:", space, "kg")`.'
       ],
-      after: 'This loop has two ways to end: the condition `space > 0` ends it when the suitcase is full, and `break` ends it at once when an item does not fit. `space -= item` stands after the `if`, so it only runs for items that fit.'
+      after: 'This loop has two ways to end: the condition `space > 0` ends it when the suitcase is full, and `break` ends it at once when an item does not fit. `space -= item` stands after the `if`, so it only runs for items that fit.',
+      math: {
+        ideas: ['difference', 'compare'],
+        steps: [
+          'With the answers 8, 7 and 9: the suitcase starts with space for 20 kg.',
+          'Item 1 weighs 8 kg. 8 is not more than 20, so it fits. Take it away: 20 - 8 = 12 kg are left.',
+          'Item 2 weighs 7 kg. 7 is not more than 12, so it fits: 12 - 7 = 5 kg are left.',
+          'Item 3 weighs 9 kg. 9 is more than 5, so it does not fit. The loop ends here and nothing is taken away.',
+          'So the space that is left stays 5 kg.',
+          'With the answers 12 and 8 it goes: 20 - 12 = 8, then 8 - 8 = 0. 0 is not more than 0, so the loop stops by itself.',
+          'In Python “more than” is the sign `>`, and taking an amount away from a variable is written with `-=`.'
+        ]
+      }
     }
   ],
   recap: [

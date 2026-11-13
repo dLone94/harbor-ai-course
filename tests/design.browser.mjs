@@ -327,6 +327,20 @@ try{
   assert.equal(await page.locator('.py-piece-list').count(),0);
   await page.locator('.py-pieces [data-pieces]').click();
   assert.equal(await page.locator('.py-piece-list').count(),1);
+  // Math help: a step with numbers works its sums out in small steps. A question keeps them back until it is answered.
+  await go('#python/numbers');
+  await page.locator('.py-steps [data-go="4"]').click();
+  assert.match(await page.locator('.py-math').innerText(),/Math help/i);
+  assert(await page.locator('.py-math-steps li').count()>=3,'The sums of the exercise are worked out');
+  assert.match(await page.locator('.py-math-steps').innerText(),/2 × 60 = 120/);
+  await page.locator('.py-math-idea summary').first().click();
+  for(const width of [320,1440]){await resized(width);await bounds(`${width}: python math help`)}
+  await scanContrast('python-math');
+  await page.locator('.py-steps [data-go="1"]').click();
+  assert.equal(await page.locator('.py-math-steps').count(),0,'The worked sums would give the answer away');
+  assert(await page.locator('.py-math-idea').count()>=1);
+  await page.locator('[data-option="0"]').click();
+  assert(await page.locator('.py-math-steps li').count()>=2,'After answering, the sums are shown');
   // The summary lists what the lesson taught and which steps are still open.
   await page.locator('.py-steps [data-go]').last().click();
   assert.match(await page.locator('.py-summary').innerText(),/What this lesson taught/i);

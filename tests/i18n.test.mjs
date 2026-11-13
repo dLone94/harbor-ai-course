@@ -10,6 +10,7 @@ import {lessons as pythonLessons, KIND_LABEL} from '../python/lessons.js';
 import {MESSAGES} from '../python/runner.js';
 import {SAY} from '../python/narrate.js';
 import {PIECES} from '../python/explain.js';
+import {MATH} from '../python/math-help.js';
 import {termScenes, expandStep} from '../term-scenes.js';
 import {strings, patterns} from '../locales/bg.js';
 import {freshState, loadState} from '../state.js';
@@ -80,12 +81,14 @@ test('The Python course has Bulgarian for every lesson text, hint, sentence abou
     for (const text of [lesson.title, lesson.goal, ...lesson.recap]) check(text, `python ${lesson.id}`);
     lesson.steps.forEach((step, i) => {
       const where = `python ${lesson.id} step ${i + 1}`;
-      for (const text of [step.title, ...(step.text || []), ...(step.task || []), ...(step.hints || []), step.why, step.after, step.tryIt].filter((item) => item !== undefined && !sample(item))) check(text, where);
+      for (const text of [step.title, ...(step.text || []), ...(step.task || []), ...(step.hints || []), step.why, step.after, step.tryIt, ...(step.math?.steps || [])].filter((item) => item !== undefined && !sample(item))) check(text, where);
       // Comment lines are shown in the learner's language (python/view.js localCode).
       for (const code of [step.code, step.starter].filter(Boolean)) for (const line of code.split('\n')) { const comment = /^\s*# (.+)$/.exec(line); if (comment) assertBulgarian(comment[1], `${where} comment`); }
     });
   }
   for (const label of Object.values(KIND_LABEL)) assertBulgarian(label, 'python step kind');
+  // Math help: every line with words in it is translated; a line that is only a sum is the same in both languages.
+  for (const [id, idea] of Object.entries(MATH)) for (const text of [idea.title, ...idea.text, ...idea.example]) if (/[A-Za-z]{2}/.test(text.replace(/`[^`]*`/g, ''))) check(text, `python math idea ${id}`);
   for (const [id, text] of Object.entries(SAY)) { assertBulgarian(text, `python sentence ${id}`); assert.deepEqual(pieces(t(text)), pieces(text), `python sentence ${id}: the {pieces} changed`); }
   for (const [id, text] of Object.entries(PIECES)) { assertBulgarian(text, `python piece ${id}`); assert.deepEqual(pieces(t(text)), pieces(text), `python piece ${id}: the {pieces} changed`); }
   for (const [id, text] of Object.entries(MESSAGES)) {
