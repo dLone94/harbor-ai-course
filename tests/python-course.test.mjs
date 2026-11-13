@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {lessons, totalSteps, kindOf, KIND_LABEL} from '../python/lessons.js';
-import {trace, printed, checkStep, casesOf, usesPiece, bareCode, withTests, tidyTyping} from '../python/check.js';
+import {trace, printed, checkStep, casesOf, usesPiece, bareCode, withTests, tidyTyping, lineUp} from '../python/check.js';
 import {narrate, SAY} from '../python/narrate.js';
 import {explainLine, firstCodeLine, PIECES} from '../python/explain.js';
 import {PYTHON_KEY, freshPython, loadPython, savePython, codeKey, markDone, stepsDone, lessonDone, allDone, lessonsDone, nextLesson} from '../python/state.js';
@@ -108,6 +108,28 @@ test('Every line of the course can be explained piece by piece', () => {
   assert.deepEqual([firstCodeLine('# note\n\nprint(1)'), firstCodeLine(''), firstCodeLine('x = 1')], [3, 1, 1]);
 });
 
+test('Output that is not right is lined up, so the page can name the line that is missing, too many or different', () => {
+  // The report that led to this: a title line the learner did not print.
+  const note = {kind: 'write', solution: 'print("Shopping note")\nprint(6, "eggs")\nprint(2, "lemons")'};
+  const missed = checkStep(note, 'print(6, "eggs")\nprint(2, "lemons")');
+  assert.deepEqual([missed.kind, missed.count, missed.first], ['missing', {missing: 1, extra: 0}, {state: 'missing', want: 'Shopping note', wantLine: 1}]);
+  assert.deepEqual(missed.rows.map((row) => [row.state, row.gotLine ?? 0, row.wantLine ?? 0]), [['missing', 0, 1], ['same', 1, 2], ['same', 2, 3]]);
+  const middle = checkStep(note, 'print("Shopping note")\nprint(2, "lemons")');
+  assert.deepEqual([middle.kind, middle.first.want, middle.first.wantLine], ['missing', '6 eggs', 2]);
+  const more = checkStep(note, 'print("My note")\nprint("Shopping note")\nprint(6, "eggs")\nprint(2, "lemons")\nprint("Bye")');
+  assert.deepEqual([more.kind, more.count, more.first.got, more.first.gotLine], ['extra', {missing: 0, extra: 2}, 'My note', 1]);
+  const changed = checkStep(note, 'print("Shopping note")\nprint(6, "egg")\nprint(2, "lemons")');
+  assert.deepEqual([changed.kind, changed.first], ['different', {state: 'changed', got: '6 egg', gotLine: 2, want: '6 eggs', wantLine: 2}]);
+  const mixed = checkStep(note, 'print("Shopping list")\nprint(2, "lemons")\nprint("Done")');
+  assert.equal(mixed.kind, 'different');
+  assert.deepEqual(mixed.rows.map((row) => row.state), ['changed', 'missing', 'same', 'extra']);
+  assert.deepEqual(lineUp([], ['a']).map((row) => row.state), ['missing']);
+  assert.deepEqual(lineUp(['a', 'b'], ['a', 'b']).map((row) => row.state), ['same', 'same']);
+  assert.deepEqual(lineUp(['It’s'], ["It's"]).map((row) => row.state), ['same'], 'Look-alike quotes count as the same line');
+  // The other verdicts carry the rows too, so the page can always show the two outputs side by side.
+  assert.deepEqual(checkStep(note, 'print("shopping note")\nprint(6, "eggs")\nprint(2, "lemons")').rows.map((row) => row.state), ['changed', 'same', 'same']);
+});
+
 test('The checker explains what is wrong in a useful way', () => {
   const step = {kind: 'write', solution: 'print("Good morning")\nprint("Time to code")', mustUse: ['print']};
   const kind = (source, extra = {}) => checkStep({...step, ...extra}, source).kind;
@@ -115,8 +137,8 @@ test('The checker explains what is wrong in a useful way', () => {
   assert.equal(kind('# nothing yet'), 'nothing');
   assert.equal(kind('print("good morning")\nprint("Time to code")'), 'case');
   assert.equal(kind('print("Good  morning")\nprint("Time to code")'), 'spaces');
-  assert.equal(kind('print("Good morning")'), 'fewer');
-  assert.equal(kind('print("Good morning")\nprint("Time to code")\nprint("!")'), 'more');
+  assert.equal(kind('print("Good morning")'), 'missing');
+  assert.equal(kind('print("Good morning")\nprint("Time to code")\nprint("!")'), 'extra');
   assert.equal(kind('print("Hello")\nprint("Time to code")'), 'different');
   assert.equal(kind('print("Good morning")\nprint("Time to code")   \n\n'), 'ok', 'Spaces at line ends and empty last lines never matter');
   const broken = checkStep(step, 'print("Good morning")\nprnt("Time to code")');
@@ -154,7 +176,7 @@ test('Right code is not rejected for what a keyboard did to it, or for showing a
   const greet = {kind: 'write', solution: 'name = input("Name? ")\nprint("Hello,", name)', cases: [{inputs: ['Ana']}, {inputs: ['Bo']}]};
   assert.equal(checkStep(greet, 'print("What is your name?")\nname = input()\nprint("Hello,", name)').ok, true);
   assert.equal(checkStep(greet, 'name = input()\nprint("Hello,", name)').ok, true);
-  assert.equal(checkStep(greet, 'print("Hi!")\nname = input("Name? ")\nprint("Hello,", name)').kind, 'different', 'An extra line that is not a question still counts');
+  assert.equal(checkStep(greet, 'print("Hi!")\nname = input("Name? ")\nprint("Hello,", name)').kind, 'extra', 'An extra line that is not a question still counts');
   assert.equal(checkStep(greet, 'print("Name?")\nname = input()\nprint("Hello", name)').ok, false);
   // A function exercise: copying the test calls under the function is fine, each still runs once.
   const adult = {kind: 'write', solution: 'def is_adult(age):\n    return age >= 18', tests: 'print(is_adult(18))\nprint(is_adult(12))', mustUse: ['def', 'return']};

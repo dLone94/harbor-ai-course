@@ -2,7 +2,7 @@
 // A lesson is a row of small steps: read an idea, guess what code prints, write code. Next to
 // every step sits the same panel: the code, and what happens when it runs, line by line.
 import {lessons, totalSteps, KIND_LABEL, kindOf} from './lessons.js';
-import {trace, checkStep, casesOf, withTests, tidyTyping, plainTyping} from './check.js';
+import {trace, checkStep, casesOf, withTests, tidyTyping, plainTyping, printed} from './check.js';
 import {narrate} from './narrate.js';
 import {explainLine, firstCodeLine} from './explain.js';
 import {freshPython, codeKey, stepsDone, lessonDone, allDone, lessonsDone, nextLesson, markDone} from './state.js';
@@ -15,13 +15,21 @@ const pad = (n) => String(n).padStart(2, '0');
 const rich = (text) => t(text).split('`').map((part, i) => i % 2 ? `<code>${esc(part)}</code>` : esc(part)).join('');
 // A paragraph that is only code is a line of sample output.
 const isSample = (text) => /^`[^`]+`$/.test(text);
-function paragraphs(list = []) {
-  let out = '';
+// `expected` (for an exercise) is what the solution prints, per check. A block that shows that whole output
+// says so and numbers its lines: every one of them must be printed, a first line that looks like a title too.
+const sampleBox = (lines) => `<figure class="py-sample-box" data-no-translate><figcaption>${esc(lines.length === 1 ? t('Your program must print exactly this line:') : t('Your program must print exactly these {count} lines:').replace('{count}', lines.length))}</figcaption><pre class="py-sample">${lines.map((line, k) => `<span><span class="py-num" aria-hidden="true">${k + 1}</span><code>${esc(line) || ' '}</code></span>`).join('')}</pre></figure>`;
+const sameLines = (a, b) => a.length === b.length && a.every((line, k) => line === b[k]);
+function paragraphs(list = [], expected = []) {
+  let out = '', shown = false;
   for (let i = 0; i < list.length; i++) {
     if (!isSample(list[i])) { out += `<p data-no-translate>${rich(list[i])}</p>`; continue; }
     const lines = []; while (i < list.length && isSample(list[i])) lines.push(list[i++].slice(1, -1)); i--;
-    out += `<pre class="py-sample" data-no-translate><code>${esc(lines.join('\n'))}</code></pre>`;
+    const whole = expected.some((output) => sameLines(output, lines));
+    shown ||= whole;
+    out += whole ? sampleBox(lines) : `<pre class="py-sample" data-no-translate><code>${esc(lines.join('\n'))}</code></pre>`;
   }
+  // A task that describes its output only in words, or shows only part of it, gets the whole output at the end.
+  if (expected.length === 1 && expected[0].length && !shown) out += sampleBox(expected[0]);
   return out;
 }
 // A sentence template with {pieces} of code in it.
@@ -165,14 +173,29 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
     if (v.kind === 'no-function') return `<div class="py-verdict is-bad" tabindex="-1"><p class="py-verdict-title">Not yet</p><p>The check uses a function named <code>${esc(v.piece)}</code>, but your code does not have one yet. Start it with <code>def ${esc(v.piece)}(</code> and check the spelling of the name.</p></div>`;
     if (v.kind === 'error') return typed + errorMarkup(shown.error);
     if (v.kind === 'must-use') return `<div class="py-verdict is-close" tabindex="-1"><p class="py-verdict-title">Almost there</p><p>The output is right. One more thing: this exercise asks you to use <code>${esc(v.piece === 'f"' ? 'f"..."' : v.piece)}</code> in your code.</p></div>`;
-    const say = {nothing: 'Your program ran, but it printed nothing. Use print() to show the result.', case: 'So close! Only capital and small letters are different.', spaces: 'So close! Only the spaces are different.',
-      letters: 'The lines look the same, but some letters in your text come from another alphabet. Switch the keyboard to English and type the text again.',
-      'own-prints': 'Your function gives the right answers, but your code also prints lines of its own. Write only the function. The page adds the test lines itself.',
-      fewer: 'Right so far, but your program printed fewer lines than it should.', more: 'Your program printed more lines than it should.', different: 'Your program ran, but it did not print the right thing yet.'}[v.kind];
-    const lines = (list, other) => list.length ? list.map((line, i) => `<span class="${line === other[i] ? '' : 'is-diff'}">${esc(line) || ' '}</span>`).join('') : '';
-    return `<div class="py-verdict is-bad" tabindex="-1"><p class="py-verdict-title">Not yet</p><p>${say}</p>${typed}
-      <div class="py-compare"><div><p class="py-label">Your program printed</p>${shown.got.length ? `<pre data-no-translate>${lines(shown.got, shown.want)}</pre>` : '<p class="py-quiet">Nothing.</p>'}</div>
-      <div><p class="py-label">It should print</p><pre data-no-translate>${lines(shown.want, shown.got)}</pre></div></div></div>`;
+    // What is wrong with the output, as exactly as it can be said: which line, and what it should be.
+    const first = v.first, shownLine = (text) => text === '' ? t('an empty line') : text;
+    const said = v.kind === 'nothing' ? esc(t('Your program ran, but it printed nothing. Use print() to show the result.'))
+      : v.kind === 'case' ? fill('So close! Only capital and small letters are different. Look at line {n}.', {n: first.wantLine})
+      : v.kind === 'spaces' ? fill('So close! Only the spaces are different, in line {n}. Below, every space is shown as a dot.', {n: first.wantLine})
+      : v.kind === 'letters' ? esc(t('The lines look the same, but some letters in your text come from another alphabet. Switch the keyboard to English and type the text again.'))
+      : v.kind === 'own-prints' ? esc(t('Your function gives the right answers, but your code also prints lines of its own. Write only the function. The page adds the test lines itself.'))
+      : v.kind === 'missing' ? (v.count.missing === 1 ? fill('One line is missing from your output. Line {n} should be: {line}', {n: first.wantLine, line: shownLine(first.want)}) : fill('{count} lines are missing from your output. The first one is line {n}: {line}', {count: v.count.missing, n: first.wantLine, line: shownLine(first.want)}))
+      : v.kind === 'extra' ? (v.count.extra === 1 ? fill('Your program prints one line too many: {line}', {line: shownLine(first.got)}) : fill('Your program prints {count} lines too many. The first one is: {line}', {count: v.count.extra, line: shownLine(first.got)}))
+      : first.state === 'changed' ? fill('Line {n} is not right yet. Your program printed {got}, and it should be {want}.', {n: first.wantLine, got: shownLine(first.got), want: shownLine(first.want)})
+      : first.state === 'missing' ? fill('Line {n} of the output is missing: {line}. Compare the two sides below, line by line.', {n: first.wantLine, line: shownLine(first.want)})
+      : fill('Your program prints a line that should not be there: {line}. Compare the two sides below, line by line.', {line: shownLine(first.got)});
+    // The two outputs side by side, line against line. In a line that differs, the part that differs is marked.
+    const dots = v.kind === 'spaces', visible = (text) => esc(dots ? text.replace(/ /g, '·') : text) || ' ';
+    const marked = (text, other) => {
+      if (other === undefined || text === other) return visible(text);
+      let a = 0; while (a < text.length && a < other.length && text[a] === other[a]) a++;
+      let z = 0; while (z < text.length - a && z < other.length - a && text[text.length - 1 - z] === other[other.length - 1 - z]) z++;
+      return `${visible(text.slice(0, a))}<mark>${visible(text.slice(a, text.length - z)) || ''}</mark>${text.length - z > a || z ? visible(text.slice(text.length - z)) : ''}`;
+    };
+    const cell = (text, line, other, state) => text === undefined ? `<div class="py-cell is-empty is-${state}"><span>no line here</span></div>` : `<div class="py-cell is-${state}"><span class="py-num" aria-hidden="true">${line}</span><code>${marked(text, other)}</code></div>`;
+    const rows = v.rows ? `<div class="py-rows"><p class="py-label">Your program printed</p><p class="py-label">It should print</p>${v.rows.map((row) => cell(row.got, row.gotLine, row.want, row.state) + cell(row.want, row.wantLine, row.got, row.state)).join('')}</div>` : '';
+    return `<div class="py-verdict is-bad" tabindex="-1"><p class="py-verdict-title">Not yet</p><p data-no-translate>${said}</p>${typed}${rows}</div>`;
   }
   function liveMarkup() {
     if (lab.mode === 'idle') return '';
@@ -237,7 +260,8 @@ export function mountPythonCourse(host, {state, route = '', onSave}) {
           : ui.wrong.length ? '<p class="py-miss" tabindex="-1">Not that one. Read the code again, one line at a time, and try another answer.</p>' : ''}</div>`;
     }
     const cases = casesOf(step).filter((item) => item.inputs.length);
-    return `${head}${paragraphs(step.task)}
+    ui.expected ??= casesOf(step).map((item) => printed(trace(withTests(step.solution, step), {inputs: item.inputs}).output));
+    return `${head}${paragraphs(step.task, ui.expected)}
       ${cases.length ? `<p class="py-typed"><span>${cases.length > 1 ? 'Your program is checked more than once. When it asks for input, the check types:' : 'When your program asks for input, the check types:'}</span> ${cases.map((item) => item.inputs.map((value) => `<code>${esc(value)}</code>`).join(' ')).join(' <span class="py-then">then</span> ')}</p>` : ''}
       ${step.tests ? `<p class="py-typed"><span>To check your code, these lines are added after it:</span></p>${block(step.tests)}` : ''}
       ${ui.hints ? `<ul class="py-hints">${step.hints.slice(0, ui.hints).map((hint) => `<li data-no-translate><span aria-hidden="true">💡</span> ${rich(hint)}</li>`).join('')}</ul>` : ''}

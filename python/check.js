@@ -128,9 +128,37 @@ const latin = (line) => [...plain(line)].map((c) => TWINS[c] ?? c).join('');
 // The lines a learner may have copied under their function from the task: the same calls the check adds itself.
 const withoutCopiedTests = (source, step) => { const tests = new Set(step.tests.split('\n').map((line) => line.replace(/\s+/g, '')).filter(Boolean)); return source.split('\n').map((line) => tests.has(tidyTyping(line).replace(/\s+/g, '')) ? '' : line).join('\n'); };
 
+// Line up what was printed with what should have been printed, so the page can say exactly which line
+// is missing, which is too many and which is different, instead of only "not right".
+// Returns rows: {state: 'same' | 'missing' | 'extra' | 'changed', got?, want?, gotLine?, wantLine?} (line numbers from 1).
+export function lineUp(got, want) {
+  const n = got.length, m = want.length, eq = (i, j) => plain(got[i]) === plain(want[j]);
+  // The longest run of lines both have in common, in order (enough for outputs of this size).
+  const table = Array.from({length: n + 1}, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) table[i][j] = eq(i, j) ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1]);
+  const rows = [];
+  for (let i = 0, j = 0; i < n || j < m;) {
+    if (i < n && j < m && eq(i, j)) rows.push({state: 'same', got: got[i], want: want[j], gotLine: ++i, wantLine: ++j});
+    else if (j < m && (i >= n || table[i][j + 1] >= table[i + 1][j])) rows.push({state: 'missing', want: want[j], wantLine: ++j});
+    else rows.push({state: 'extra', got: got[i], gotLine: ++i});
+  }
+  // Between two lines that fit, what is missing and what is too many are paired in order: such a pair is
+  // one line that was printed differently. What is left over is really missing or really too many.
+  const out = [];
+  for (let k = 0; k < rows.length;) {
+    if (rows[k].state === 'same') { out.push(rows[k++]); continue; }
+    const gap = []; while (k < rows.length && rows[k].state !== 'same') gap.push(rows[k++]);
+    const missing = gap.filter((row) => row.state === 'missing'), extra = gap.filter((row) => row.state === 'extra');
+    for (let p = 0; p < Math.max(missing.length, extra.length); p++) out.push(missing[p] && extra[p] ? {state: 'changed', got: extra[p].got, gotLine: extra[p].gotLine, want: missing[p].want, wantLine: missing[p].wantLine} : missing[p] || extra[p]);
+  }
+  return out;
+}
+
 // Check an exercise: run the learner's code and the solution the same way and compare what they print.
-// Returns {ok, kind, cases: [{inputs, got, want, same, error, firstDiff}], failed (index), piece?}.
-// kind: 'ok' | 'error' | 'no-function' | 'nothing' | 'case' | 'spaces' | 'letters' | 'own-prints' | 'fewer' | 'more' | 'different' | 'must-use'
+// Returns {ok, kind, cases: [{inputs, got, want, same, error, firstDiff}], failed (index), piece?, rows?, first?}.
+// For output that is not right, `rows` is lineUp(got, want) and `first` the first row that is not the same.
+// kind: 'ok' | 'error' | 'no-function' | 'nothing' | 'case' | 'spaces' | 'letters' | 'own-prints' | 'missing' | 'extra' | 'different' | 'must-use'
+// ('missing': every printed line is right but some are not there; 'extra': all are there, plus some that should not be.)
 export function checkStep(step, source) {
   const ownLines = source.replace(/\s+$/, '').split('\n').length;
   const cases = casesOf(step).map(({inputs}) => {
@@ -157,7 +185,10 @@ export function checkStep(step, source) {
     : squash(got, (line) => line.replace(/\s+/g, '')) === squash(want, (line) => line.replace(/\s+/g, '')) ? 'spaces'
     : squash(got, latin) === squash(want, latin) ? 'letters'
     : step.tests && got.length > want.length && same(got.slice(-want.length), want) ? 'own-prints'
-    : got.length < want.length && same(got, want.slice(0, got.length)) ? 'fewer'
-    : got.length > want.length && same(want, got.slice(0, want.length)) ? 'more' : 'different';
-  return {ok: false, kind, cases, failed};
+    : 'lines';
+  if (kind !== 'lines' && (error || kind === 'nothing')) return {ok: false, kind, cases, failed};
+  const rows = lineUp(got, want), wrong = rows.filter((row) => row.state !== 'same'), first = wrong[0];
+  const count = {missing: wrong.filter((row) => row.state === 'missing').length, extra: wrong.filter((row) => row.state === 'extra').length};
+  const lines = wrong.every((row) => row.state === 'missing') ? 'missing' : wrong.every((row) => row.state === 'extra') ? 'extra' : 'different';
+  return {ok: false, kind: kind === 'lines' ? lines : kind, cases, failed, rows, first, count};
 }

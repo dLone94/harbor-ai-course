@@ -263,7 +263,16 @@ try{
   // While typing, the box explains the line the cursor is on.
   assert.match(await page.locator('.py-pieces .py-label').innerText(),/Line 2, piece by piece/i);
   assert.deepEqual(await page.locator('.py-piece-list dt').allInnerTexts(),['print','( )','"time to code"']);
-  assert.equal(await page.locator('.py-compare .is-diff').count(),2);
+  assert.equal(await page.locator('.py-rows .py-cell.is-changed').count(),2,'The line that differs is marked on both sides');
+  assert.match(await page.locator('.py-rows .is-changed mark').first().innerText(),/^t$/,'and the letter that differs inside it');
+  // A line that was not printed is named, with its number.
+  await page.locator('#py-code').fill('print("Time to code")');
+  await page.locator('[data-check]').click();
+  assert.match(await page.locator('.py-verdict').innerText(),/One line is missing from your output\. Line\s+1\s+should be:\s+Good morning/);
+  assert.equal(await page.locator('.py-rows .py-cell.is-empty').count(),1);
+  assert.match(await page.locator('.py-sample-box figcaption').innerText(),/must print exactly these 2 lines/);
+  await page.locator('#py-code').fill('print("Good morning")\nprint("time to code")');
+  await page.locator('[data-check]').click();
   await bounds('python compare');await scanContrast('python-compare');
   await page.locator('#py-code').fill('print("Good morning")\nprnt("Time to code")');
   await page.locator('[data-check]').click();
